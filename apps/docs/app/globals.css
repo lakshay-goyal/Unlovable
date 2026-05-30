@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "@repo/ui-web/globals.css";
 @import "@repo/tailwind-config";
 
 :root {
