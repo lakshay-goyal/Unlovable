@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@repo/state-management"],
+  transpilePackages: ["@repo/state-management", "@repo/ui-web"],
   typescript: {
     ignoreBuildErrors: true,
   },
