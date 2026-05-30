@@ -2,7 +2,7 @@ import { Button } from "@repo/ui-web/components/button";
 
 export default async function Page() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-background p-8 text-foreground">
+    <main className="flex min-h-[calc(100vh-3.5rem)] flex-col items-center justify-center gap-8 bg-background p-8 text-foreground">
       <section className="flex w-full max-w-xl flex-col items-center gap-5 text-center">
         <p className="rounded-md border bg-muted px-3 py-1 font-mono text-sm text-muted-foreground">
           apps/web
