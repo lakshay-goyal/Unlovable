@@ -1,1 +1,1 @@
-export { useCounterStore } from "./store";
+export {};

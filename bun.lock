@@ -47,8 +47,6 @@
       "name": "web",
       "version": "1.0.0",
       "dependencies": {
-        "@repo/db": "*",
-        "@repo/state-management": "*",
         "@repo/ui-web": "*",
         "geist": "^1.7.1",
         "next": "16.2.0",
@@ -106,15 +104,9 @@
     "packages/state-management": {
       "name": "@repo/state-management",
       "version": "0.0.0",
-      "dependencies": {
-        "zustand": "^5.0.14",
-      },
       "devDependencies": {
         "@repo/typescript-config": "*",
         "typescript": "5.9.2",
-      },
-      "peerDependencies": {
-        "react": "^19",
       },
     },
     "packages/tailwind-config": {
@@ -1721,8 +1713,6 @@
     "zod": ["zod@3.25.76", "", {}, "sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ=="],
 
     "zod-to-json-schema": ["zod-to-json-schema@3.25.2", "", { "peerDependencies": { "zod": "^3.25.28 || ^4" } }, "sha512-O/PgfnpT1xKSDeQYSCfRI5Gy3hPf91mKVDuYLUHZJMiDFptvP41MSnWofm8dnCm0256ZNfZIM7DSzuSMAFnjHA=="],
-
-    "zustand": ["zustand@5.0.14", "", { "peerDependencies": { "@types/react": ">=18.0.0", "immer": ">=9.0.6", "react": ">=18.0.0", "use-sync-external-store": ">=1.2.0" }, "optionalPeers": ["@types/react", "immer", "react", "use-sync-external-store"] }, "sha512-/8tAspM5LMPr28b3fwLYrtdj77ECpfZviaP75CMTnwO8ISyaE4GDIG/9rDDYq/cH9D2Xw2A2RXglLInmVBQB/g=="],
 
     "@dotenvx/dotenvx/commander": ["commander@11.1.0", "", {}, "sha512-yPVavfyCcRhmorC7rWlkHn15b4wDVgVmBA7kV4QVBsF7kv/9TKJAbAXVTxvTnwP8HHKjRCJDClKbciiYS7p0DQ=="],
 

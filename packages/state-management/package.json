@@ -10,12 +10,6 @@
   "scripts": {
     "check-types": "tsc --noEmit"
   },
-  "dependencies": {
-    "zustand": "^5.0.14"
-  },
-  "peerDependencies": {
-    "react": "^19"
-  },
   "devDependencies": {
     "@repo/typescript-config": "*",
     "typescript": "5.9.2"

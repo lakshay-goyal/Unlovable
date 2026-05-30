@@ -1,12 +1,6 @@
 import { Button } from "@repo/ui-web/components/button";
-import { CounterTest } from "./counter-test";
-import { getPersistedCounter } from "./counter-actions";
-
-export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  const count = await getPersistedCounter();
-
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-background p-8 text-foreground">
       <section className="flex w-full max-w-xl flex-col items-center gap-5 text-center">
@@ -28,8 +22,6 @@ export default async function Page() {
           <Button variant="secondary">Secondary button</Button>
         </div>
       </section>
-
-      <CounterTest initialCount={count} />
     </main>
   );
 }
