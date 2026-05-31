@@ -1,7 +1,11 @@
+import { config } from "dotenv";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 
 import * as schema from "./schema";
+
+config({ path: "../../.env", quiet: true });
+config({ path: ".env", override: true, quiet: true });
 
 const connectionString = process.env.DATABASE_URL;
 

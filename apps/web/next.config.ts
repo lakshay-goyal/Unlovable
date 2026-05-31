@@ -1,7 +1,11 @@
+import { config } from "dotenv";
 import type { NextConfig } from "next";
 
+config({ path: "../../.env", quiet: true });
+config({ path: ".env.local", override: true, quiet: true });
+
 const nextConfig: NextConfig = {
-  transpilePackages: ["@repo/ui-web"],
+  transpilePackages: ["@repo/auth", "@repo/state-management", "@repo/ui-web"],
   typescript: {
     ignoreBuildErrors: true,
   },

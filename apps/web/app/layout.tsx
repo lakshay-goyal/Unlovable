@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
+import { AuthStateSync } from "@/components/auth-state-sync";
 import { Navbar } from "@/components/navbar";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={GeistSans.className}>
+        <AuthStateSync />
         <Navbar />
         {children}
       </body>
