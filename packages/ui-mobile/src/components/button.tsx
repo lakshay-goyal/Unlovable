@@ -11,7 +11,9 @@ export type ButtonSize = keyof typeof mobileTheme.button.size;
 export type ButtonProps = PressableProps & {
   children: ReactNode;
   className?: string;
+  leftIcon?: ReactNode;
   loading?: boolean;
+  rightIcon?: ReactNode;
   size?: ButtonSize;
   textClassName?: string;
   variant?: ButtonVariant;
@@ -21,7 +23,9 @@ export function Button({
   children,
   className,
   disabled,
+  leftIcon,
   loading = false,
+  rightIcon,
   size = "md",
   textClassName,
   variant = "primary",
@@ -42,7 +46,11 @@ export function Button({
       {loading ? (
         <ActivityIndicator />
       ) : (
-        <Text className={cn(mobileTheme.button.text[variant], textClassName)}>{children}</Text>
+        <>
+          {leftIcon}
+          <Text className={cn(mobileTheme.button.text[variant], textClassName)}>{children}</Text>
+          {rightIcon}
+        </>
       )}
     </Pressable>
   );

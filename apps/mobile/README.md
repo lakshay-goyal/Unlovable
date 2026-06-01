@@ -8,10 +8,13 @@ Run commands from the repository root.
 
 ```bash
 bun install
-bun run dev --filter=mobile
+bun run dev:mobile
 ```
 
-Expo will show options for iOS, Android, web, Expo Go, and development builds.
+The mobile dev command starts the backend with a device-reachable URL and passes
+that URL to Expo. For Google/GitHub OAuth on a physical device, do not use a
+`localhost` `BETTER_AUTH_URL`; the provider callback must point to the same
+public backend URL that the phone can reach.
 
 ## Scripts
 
