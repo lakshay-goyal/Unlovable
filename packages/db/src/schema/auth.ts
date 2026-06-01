@@ -71,9 +71,26 @@ export const verification = pgTable("verification", {
     .notNull(),
 });
 
+export const promptPlan = pgTable("prompt_plan", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  prompt: text("prompt").notNull(),
+  techStack: text("tech_stack").notNull(),
+  mode: text("mode").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
+  promptPlans: many(promptPlan),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -86,6 +103,13 @@ export const sessionRelations = relations(session, ({ one }) => ({
 export const accountRelations = relations(account, ({ one }) => ({
   user: one(user, {
     fields: [account.userId],
+    references: [user.id],
+  }),
+}));
+
+export const promptPlanRelations = relations(promptPlan, ({ one }) => ({
+  user: one(user, {
+    fields: [promptPlan.userId],
     references: [user.id],
   }),
 }));

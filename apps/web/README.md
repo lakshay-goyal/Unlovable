@@ -1,23 +1,47 @@
-## Getting Started
+# Web
 
-First, run the development server:
+Next.js app for the Unlovable web experience.
+
+## Commands
+
+Run the development server:
 
 ```bash
-yarn dev
+bun run dev
 ```
 
 Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
 
-You can start editing the page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-To create [API routes](https://nextjs.org/docs/app/building-your-application/routing/router-handlers) add an `api/` directory to the `app/` directory with a `route.ts` file. For individual endpoints, create a subfolder in the `api` directory, like `api/hello/route.ts` would map to [http://localhost:3001/api/hello](http://localhost:3001/api/hello).
+```text
+app/                    route segments and pages only
+features/
+  auth/                 auth UI and auth utilities
+    components/
+    utils/
+  landing/              landing page prompt workflow
+    components/
+    types/
+    utils/
+  plan/                 plan display workflow
+    components/
+    types/
+    utils/
+shared/
+  api/                  backend API helpers
+  components/           app-wide layout components
+```
 
-## Learn More
+The web app should call the backend service for persistence and must not import
+`@repo/db` directly.
 
-To learn more about Next.js, take a look at the following resources:
+## Checks
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn/foundations/about-nextjs) - an interactive Next.js tutorial.
+```bash
+bun run lint
+bun run check-types
+```
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
 

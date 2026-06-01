@@ -1,7 +1,7 @@
 "use client";
 
-import { LoginForm } from "@/components/login-form";
-import { Navbar } from "@/components/navbar";
+import { LoginForm } from "@/features/auth/components/login-form";
+import { Navbar } from "@/shared/components/layout/navbar";
 
 export default function LoginPage() {
   return (

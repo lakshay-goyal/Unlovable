@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 
 import { authClient } from "@repo/auth/client";
 import { Button } from "@repo/ui-web/components/button";
-import { getAuthCallbackURL } from "@/lib/auth-callback-url";
+import { getAuthCallbackURL } from "../utils/auth-callback-url";
 import {
   Card,
   CardContent,
@@ -22,7 +22,7 @@ import {
 import { Input } from "@repo/ui-web/components/input";
 import { cn } from "@repo/ui-web/lib/utils";
 
-export function SignupForm({
+export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
@@ -36,22 +36,13 @@ export function SignupForm({
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
-
-    const formData = new FormData(event.currentTarget);
-    const name = String(formData.get("name") ?? "");
-    const email = String(formData.get("email") ?? "");
-    const password = String(formData.get("password") ?? "");
-    const confirmPassword = String(formData.get("confirm-password") ?? "");
-
-    if (password !== confirmPassword) {
-      setErrorMessage("Passwords do not match.");
-      return;
-    }
-
     setIsPending(true);
 
-    const { error } = await authClient.signUp.email({
-      name,
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get("email") ?? "");
+    const password = String(formData.get("password") ?? "");
+
+    const { error } = await authClient.signIn.email({
       email,
       password,
     });
@@ -59,7 +50,7 @@ export function SignupForm({
     setIsPending(false);
 
     if (error) {
-      setErrorMessage(error.message ?? "Unable to create your account.");
+      setErrorMessage(error.message ?? "Unable to sign in.");
       return;
     }
 
@@ -81,7 +72,7 @@ export function SignupForm({
     if (error) {
       setErrorMessage(
         error.message ??
-          `${provider === "google" ? "Google" : "GitHub"} sign-up failed.`,
+          `${provider === "google" ? "Google" : "GitHub"} sign-in failed.`,
       );
     }
   }
@@ -90,10 +81,8 @@ export function SignupForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">Create your account</CardTitle>
-          <CardDescription>
-            Create an account with email, Google, or GitHub
-          </CardDescription>
+          <CardTitle className="text-xl">Welcome back</CardTitle>
+          <CardDescription>Login with email, Google, or GitHub</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit}>
@@ -113,7 +102,7 @@ export function SignupForm({
                   </svg>
                   {pendingProvider === "github"
                     ? "Connecting..."
-                    : "Sign up with GitHub"}
+                    : "Login with GitHub"}
                 </Button>
                 <Button
                   variant="outline"
@@ -129,23 +118,12 @@ export function SignupForm({
                   </svg>
                   {pendingProvider === "google"
                     ? "Connecting..."
-                    : "Sign up with Google"}
+                    : "Login with Google"}
                 </Button>
               </Field>
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
                 Or continue with
               </FieldSeparator>
-              <Field>
-                <FieldLabel htmlFor="name">Full Name</FieldLabel>
-                <Input
-                  id="name"
-                  name="name"
-                  type="text"
-                  placeholder="John Doe"
-                  autoComplete="name"
-                  required
-                />
-              </Field>
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
@@ -158,33 +136,22 @@ export function SignupForm({
                 />
               </Field>
               <Field>
-                <Field className="grid grid-cols-2 gap-4">
-                  <Field>
-                    <FieldLabel htmlFor="password">Password</FieldLabel>
-                    <Input
-                      id="password"
-                      name="password"
-                      type="password"
-                      autoComplete="new-password"
-                      required
-                    />
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="confirm-password">
-                      Confirm Password
-                    </FieldLabel>
-                    <Input
-                      id="confirm-password"
-                      name="confirm-password"
-                      type="password"
-                      autoComplete="new-password"
-                      required
-                    />
-                  </Field>
-                </Field>
-                <FieldDescription>
-                  Must be at least 8 characters long.
-                </FieldDescription>
+                <div className="flex items-center">
+                  <FieldLabel htmlFor="password">Password</FieldLabel>
+                  <Link
+                    href="#"
+                    className="ml-auto text-sm underline-offset-4 hover:underline"
+                  >
+                    Forgot your password?
+                  </Link>
+                </div>
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                />
               </Field>
               {errorMessage ? (
                 <FieldDescription
@@ -196,10 +163,11 @@ export function SignupForm({
               ) : null}
               <Field>
                 <Button type="submit" disabled={isPending}>
-                  {isPending ? "Creating..." : "Create Account"}
+                  {isPending ? "Logging in..." : "Login"}
                 </Button>
                 <FieldDescription className="text-center">
-                  Already have an account? <Link href="/login">Sign in</Link>
+                  Don&apos;t have an account?{" "}
+                  <Link href="/signup">Sign up</Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>
