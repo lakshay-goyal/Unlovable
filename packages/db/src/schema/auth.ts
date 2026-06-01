@@ -71,6 +71,16 @@ export const verification = pgTable("verification", {
     .notNull(),
 });
 
+export const jwks = pgTable("jwks", {
+  id: text("id").primaryKey(),
+  publicKey: text("public_key").notNull(),
+  privateKey: text("private_key").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+});
+
 export const promptPlan = pgTable("prompt_plan", {
   id: text("id").primaryKey(),
   userId: text("user_id")

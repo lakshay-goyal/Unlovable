@@ -17,6 +17,7 @@
   "dependencies": {
     "@better-auth/expo": "1.6.12",
     "@repo/db": "*",
+    "bcryptjs": "^3.0.3",
     "better-auth": "1.6.12"
   },
   "devDependencies": {

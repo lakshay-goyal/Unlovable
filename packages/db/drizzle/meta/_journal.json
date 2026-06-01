@@ -15,6 +15,13 @@
       "when": 1780309768794,
       "tag": "0001_bouncy_preak",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1780336544970,
+      "tag": "0002_wakeful_ezekiel",
+      "breakpoints": true
     }
   ]
 }

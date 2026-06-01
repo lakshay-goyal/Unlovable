@@ -8,13 +8,12 @@ Run commands from the repository root.
 
 ```bash
 bun install
-bun run dev:mobile
+bun run dev
 ```
 
-The mobile dev command starts the backend with a device-reachable URL and passes
-that URL to Expo. For Google/GitHub OAuth on a physical device, do not use a
-`localhost` `BETTER_AUTH_URL`; the provider callback must point to the same
-public backend URL that the phone can reach.
+The root dev command starts ngrok, backend, web, docs, and mobile. For
+Google/GitHub OAuth on a physical device, do not use a `localhost`
+`BETTER_AUTH_URL`; add the printed Google redirect URL in the provider console.
 
 ## Scripts
 

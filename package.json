@@ -3,7 +3,10 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
-    "dev": "MOBILE_START_BACKEND=0 MOBILE_USE_NGROK=0 MOBILE_CLEAR_BACKEND_PORT=0 turbo run dev --filter=backend --filter=web --filter=docs --filter=mobile",
+    "dev": "node scripts/dev-all.js",
+    "dev:local": "MOBILE_START_BACKEND=0 MOBILE_USE_NGROK=0 MOBILE_CLEAR_BACKEND_PORT=0 turbo run dev --filter=backend --filter=web --filter=docs --filter=mobile",
+    "dev:mobile": "MOBILE_START_BACKEND=1 MOBILE_USE_NGROK=0 bun --cwd apps/mobile run dev",
+    "dev:mobile:tunnel": "MOBILE_START_BACKEND=1 MOBILE_USE_NGROK=1 MOBILE_EXPO_TUNNEL=1 bun --cwd apps/mobile run dev",
     "lint": "turbo run lint",
     "check-types": "turbo run check-types",
     "format": "prettier --write \"**/*.{ts,tsx,md}\""

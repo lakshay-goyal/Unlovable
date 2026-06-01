@@ -27,15 +27,14 @@ export default function IndexScreen() {
   }, []);
 
   useEffect(() => {
-    if (!hasCheckedOnboarding) return;
+    if (!hasCheckedOnboarding || authStatus === 'pending') return;
 
-    const nextRoute = !hasCompletedOnboarding
-      ? routes.onboarding
-      : authStatus === 'authenticated'
+    const nextRoute =
+      authStatus === 'authenticated'
         ? routes.home
-        : authStatus === 'unauthenticated'
+        : hasCompletedOnboarding
           ? routes.auth
-          : null;
+          : routes.onboarding;
 
     if (!nextRoute) return;
 

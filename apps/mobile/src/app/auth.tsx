@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useAuthStatus } from '@repo/state-management';
 import {
   BrandBackground,
   Button,
@@ -30,6 +31,7 @@ const socialCallbackPath = '/home';
 
 export default function AuthScreen() {
   const router = useRouter();
+  const authStatus = useAuthStatus();
   const [mode, setMode] = useState<AuthMode>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -39,6 +41,12 @@ export default function AuthScreen() {
   const [isPending, setIsPending] = useState(false);
   const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+
+  useEffect(() => {
+    if (authStatus === 'authenticated') {
+      router.replace(routes.home);
+    }
+  }, [authStatus, router]);
 
   async function onEmailSubmit() {
     setErrorMessage(null);
