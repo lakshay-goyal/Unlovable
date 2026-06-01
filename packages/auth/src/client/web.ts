@@ -3,7 +3,11 @@
 import { createAuthClient } from "better-auth/react";
 
 function getBaseURL() {
-  return process.env.NEXT_PUBLIC_AUTH_URL || undefined;
+  return (
+    process.env.NEXT_PUBLIC_AUTH_URL ||
+    process.env.NEXT_PUBLIC_BETTER_AUTH_URL ||
+    "http://localhost:3002"
+  );
 }
 
 const baseURL = getBaseURL();

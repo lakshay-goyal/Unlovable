@@ -15,9 +15,9 @@
     "lint": "eslint src --max-warnings 0"
   },
   "dependencies": {
-    "@better-auth/expo": "^1.6.1",
+    "@better-auth/expo": "1.6.12",
     "@repo/db": "*",
-    "better-auth": "^1.6.1"
+    "better-auth": "1.6.12"
   },
   "devDependencies": {
     "@repo/eslint-config": "*",

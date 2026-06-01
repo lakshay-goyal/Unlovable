@@ -93,7 +93,7 @@ export const useAuthStore = create<AuthState>()(
         errorMessage: null,
       });
     },
-  }))
+  })),
 );
 
 export const useAuthStatus = () => useAuthStore((state) => state.status);
