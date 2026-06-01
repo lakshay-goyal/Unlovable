@@ -1,0 +1,56 @@
+export const unlovableLandingConfig = {
+  brand: {
+    name: "Unlovable",
+    githubStars: "127K",
+  },
+  colors: {
+    page: "#f7f7f6",
+    panel: "#ffffff",
+    ink: "#2b2b2b",
+    mutedInk: "#6f6f6f",
+    softInk: "#a4a4a4",
+    border: "#e6e6e4",
+    faintBorder: "#eeeeec",
+    orange: "#ff4b0a",
+    orangeDark: "#e64205",
+    chip: "#f1f1ef",
+    shadow: "0 22px 55px rgba(36, 36, 36, 0.12)",
+  },
+  type: {
+    fontFamily: "inherit",
+    heroDesktop: "61px",
+    heroMobile: "42px",
+  },
+  layout: {
+    maxWidth: "1110px",
+    announcementWidth: "1088px",
+    navbarHeight: "112px",
+  },
+  announcement: {
+    text: "Introducing /monitor. Notify your AI agent the moment pages or sites change.",
+    linkLabel: "Try it now ->",
+  },
+  navItems: [
+    { label: "Products", hasMenu: true },
+    { label: "Docs" },
+    { label: "Pricing" },
+    { label: "Blog" },
+    { label: "Resources", hasMenu: true },
+  ],
+  hero: {
+    badge: "2 Months Free - Annually",
+    titleLineOne: "Bring your",
+    titleLineTwo: "ideas to life",
+    descriptionLineOne: "Describe what you want to build and watch it come to life.",
+    descriptionLineTwo: "with the web at scale.",
+    descriptionHighlight: "It's also open source.",
+    inputPlaceholder: "https://example.com",
+  },
+  searchModes: ["Search", "Scrape", "Map", "Crawl"],
+  browserPreview: {
+    labelLeft: "Logo",
+    labelCenter: "Navigation",
+    labelRight: "Button",
+    jsonTitle: "[ .JSON ]",
+  },
+} as const;

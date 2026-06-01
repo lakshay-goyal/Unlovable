@@ -1,4 +1,3 @@
-import { expo } from "@better-auth/expo";
 import { db } from "@repo/db";
 import * as schema from "@repo/db/schema";
 import { betterAuth, type Auth, type BetterAuthOptions } from "better-auth";
@@ -48,7 +47,6 @@ const authOptions: BetterAuthOptions = {
     enabled: true,
   },
   socialProviders: getSocialProviders(),
-  plugins: [expo()],
 };
 
 export const auth: Auth = betterAuth(authOptions);

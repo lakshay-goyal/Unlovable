@@ -1,87 +1,88 @@
-import { useState } from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-import { authClient } from "@repo/auth/client"
-import { Button } from "@repo/ui-web/components/button"
+import { authClient } from "@repo/auth/client";
+import { Button } from "@repo/ui-web/components/button";
+import { getAuthCallbackURL } from "@/lib/auth-callback-url";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@repo/ui-web/components/card"
+} from "@repo/ui-web/components/card";
 import {
   Field,
   FieldDescription,
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "@repo/ui-web/components/field"
-import { Input } from "@repo/ui-web/components/input"
-import { cn } from "@repo/ui-web/lib/utils"
+} from "@repo/ui-web/components/field";
+import { Input } from "@repo/ui-web/components/input";
+import { cn } from "@repo/ui-web/lib/utils";
 
 export function SignupForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const router = useRouter()
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [isPending, setIsPending] = useState(false)
+  const router = useRouter();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isPending, setIsPending] = useState(false);
   const [pendingProvider, setPendingProvider] = useState<
     "google" | "github" | null
-  >(null)
+  >(null);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setErrorMessage(null)
+    event.preventDefault();
+    setErrorMessage(null);
 
-    const formData = new FormData(event.currentTarget)
-    const name = String(formData.get("name") ?? "")
-    const email = String(formData.get("email") ?? "")
-    const password = String(formData.get("password") ?? "")
-    const confirmPassword = String(formData.get("confirm-password") ?? "")
+    const formData = new FormData(event.currentTarget);
+    const name = String(formData.get("name") ?? "");
+    const email = String(formData.get("email") ?? "");
+    const password = String(formData.get("password") ?? "");
+    const confirmPassword = String(formData.get("confirm-password") ?? "");
 
     if (password !== confirmPassword) {
-      setErrorMessage("Passwords do not match.")
-      return
+      setErrorMessage("Passwords do not match.");
+      return;
     }
 
-    setIsPending(true)
+    setIsPending(true);
 
     const { error } = await authClient.signUp.email({
       name,
       email,
       password,
-    })
+    });
 
-    setIsPending(false)
+    setIsPending(false);
 
     if (error) {
-      setErrorMessage(error.message ?? "Unable to create your account.")
-      return
+      setErrorMessage(error.message ?? "Unable to create your account.");
+      return;
     }
 
-    router.push("/")
-    router.refresh()
+    router.push("/");
+    router.refresh();
   }
 
   async function onSocialSignIn(provider: "google" | "github") {
-    setErrorMessage(null)
-    setPendingProvider(provider)
+    setErrorMessage(null);
+    setPendingProvider(provider);
 
     const { error } = await authClient.signIn.social({
       provider,
-      callbackURL: "/",
-    })
+      callbackURL: getAuthCallbackURL("/"),
+    });
 
-    setPendingProvider(null)
+    setPendingProvider(null);
 
     if (error) {
       setErrorMessage(
         error.message ??
-          `${provider === "google" ? "Google" : "GitHub"} sign-up failed.`
-      )
+          `${provider === "google" ? "Google" : "GitHub"} sign-up failed.`,
+      );
     }
   }
 
@@ -206,9 +207,10 @@ export function SignupForm({
         </CardContent>
       </Card>
       <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <Link href="#">Terms of Service</Link>{" "}
-        and <Link href="#">Privacy Policy</Link>.
+        By clicking continue, you agree to our{" "}
+        <Link href="#">Terms of Service</Link> and{" "}
+        <Link href="#">Privacy Policy</Link>.
       </FieldDescription>
     </div>
-  )
+  );
 }

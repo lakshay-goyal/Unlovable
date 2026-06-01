@@ -1,13 +1,17 @@
-"use client"
+"use client";
 
-import { LoginForm } from "@/components/login-form"
+import { LoginForm } from "@/components/login-form";
+import { Navbar } from "@/components/navbar";
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-[calc(100svh-3.5rem)] flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
-      <div className="flex w-full max-w-sm flex-col gap-6">
-        <LoginForm />
+    <>
+      <Navbar />
+      <div className="flex min-h-[calc(100svh-7rem)] flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
+        <div className="flex w-full max-w-sm flex-col gap-6">
+          <LoginForm />
+        </div>
       </div>
-    </div>
-  )
+    </>
+  );
 }
