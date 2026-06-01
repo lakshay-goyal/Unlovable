@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
-    "dev": "turbo run dev",
+    "dev": "MOBILE_START_BACKEND=0 MOBILE_USE_NGROK=0 MOBILE_CLEAR_BACKEND_PORT=0 turbo run dev --filter=backend --filter=web --filter=docs --filter=mobile",
     "lint": "turbo run lint",
     "check-types": "turbo run check-types",
     "format": "prettier --write \"**/*.{ts,tsx,md}\""

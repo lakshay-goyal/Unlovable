@@ -1,45 +1,54 @@
-import { Button, Card, Screen, Text } from '@repo/ui-mobile';
-import * as Device from 'expo-device';
-import { Platform, View } from 'react-native';
+import { useAuthStatus } from '@repo/state-management';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { WebBadge } from '@/components/web-badge';
+import { readOnboardingComplete } from '@/shared/storage/onboarding-storage';
+import { routes } from '@/shared/navigation/routes';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return 'Use browser devtools';
-  }
+export default function IndexScreen() {
+  const router = useRouter();
+  const authStatus = useAuthStatus();
+  const [hasCheckedOnboarding, setHasCheckedOnboarding] = useState(false);
+  const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
 
-  if (Device.isDevice) {
-    return 'Shake the device or press m in the terminal';
-  }
+  useEffect(() => {
+    let mounted = true;
 
-  return Platform.OS === 'android' ? 'Press cmd+m or ctrl+m' : 'Press cmd+d';
-}
+    void readOnboardingComplete().then((complete) => {
+      if (!mounted) return;
+      setHasCompletedOnboarding(complete);
+      setHasCheckedOnboarding(true);
+    });
 
-export default function HomeScreen() {
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasCheckedOnboarding) return;
+
+    const nextRoute = !hasCompletedOnboarding
+      ? routes.onboarding
+      : authStatus === 'authenticated'
+        ? routes.home
+        : authStatus === 'unauthenticated'
+          ? routes.auth
+          : null;
+
+    if (!nextRoute) return;
+
+    const frame = requestAnimationFrame(() => {
+      router.replace(nextRoute);
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [authStatus, hasCheckedOnboarding, hasCompletedOnboarding, router]);
+
   return (
-    <Screen contentClassName="items-center justify-center gap-5 pb-24">
-      <View className="items-center gap-4">
-        <AnimatedIcon />
-        <Text className="text-center" variant="title">
-          Unlovable Mobile
-        </Text>
-        <Text className="max-w-sm text-center" variant="muted">
-          NativeWind is wired through Expo and shared mobile UI now lives in @repo/ui-mobile.
-        </Text>
-      </View>
-
-      <Card className="w-full max-w-sm gap-3">
-        <Text variant="label">Workspace ready</Text>
-        <Text variant="body">Edit shared mobile components in packages/ui-mobile/src.</Text>
-        <Button accessibilityLabel="NativeWind setup check" onPress={() => {}}>
-          NativeWind active
-        </Button>
-        <Text variant="muted">{getDevMenuHint()}</Text>
-      </Card>
-
-      {Platform.OS === 'web' && <WebBadge />}
-    </Screen>
+    <View className="flex-1 items-center justify-center bg-white">
+      <ActivityIndicator color="#ff4b0a" />
+    </View>
   );
 }

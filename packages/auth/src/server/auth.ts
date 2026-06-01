@@ -1,4 +1,5 @@
 import { db } from "@repo/db";
+import { expo } from "@better-auth/expo";
 import * as schema from "@repo/db/schema";
 import { betterAuth, type Auth, type BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -46,6 +47,7 @@ const authOptions: BetterAuthOptions = {
   emailAndPassword: {
     enabled: true,
   },
+  plugins: [expo()],
   socialProviders: getSocialProviders(),
 };
 
