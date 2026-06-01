@@ -6,8 +6,9 @@ import express, {
 
 import { env } from "./config/env";
 import ResponseWriter from "./http/response-writer";
-import { authRouter } from "./modules/auth/auth.routes";
-import { healthRouter } from "./modules/health/health.routes";
+import { authRouter } from "./modules/auth/routes/auth.routes";
+import { healthRouter } from "./modules/health/routes/health.routes";
+import { plansRouter } from "./modules/plans/routes/plans.routes";
 
 const corsMiddleware = cors({
   credentials: true,
@@ -44,6 +45,7 @@ export function createApp() {
   app.use(authRouter);
   app.use(express.json());
   app.use(healthRouter);
+  app.use(plansRouter);
   app.use(notFoundHandler);
   app.use(errorHandler);
 

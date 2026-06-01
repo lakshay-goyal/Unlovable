@@ -1,6 +1,6 @@
+import type { RequestHandler } from "express";
 import { auth } from "@repo/auth/server";
 import { toNodeHandler } from "better-auth/node";
-import type { RequestHandler } from "express";
 
 const authHandler = toNodeHandler(auth);
 

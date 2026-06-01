@@ -1,7 +1,6 @@
 export const unlovableLandingConfig = {
   brand: {
     name: "Unlovable",
-    githubStars: "127K",
   },
   colors: {
     page: "#f7f7f6",
@@ -27,8 +26,9 @@ export const unlovableLandingConfig = {
     navbarHeight: "112px",
   },
   announcement: {
-    text: "Introducing /monitor. Notify your AI agent the moment pages or sites change.",
-    linkLabel: "Try it now ->",
+    text: "Bring your ideas to life. and get early access to the Unlovable platform.",
+    linkLabel: "Try for free now ->",
+    linkHref: "/signup",
   },
   navItems: [
     { label: "Products", hasMenu: true },
@@ -38,15 +38,21 @@ export const unlovableLandingConfig = {
     { label: "Resources", hasMenu: true },
   ],
   hero: {
-    badge: "2 Months Free - Annually",
+    badge: "Build and Break Ideas with AI",
     titleLineOne: "Bring your",
     titleLineTwo: "ideas to life",
-    descriptionLineOne: "Describe what you want to build and watch it come to life.",
+    descriptionLineOne:
+      "Describe what you want to build and watch it come to life.",
     descriptionLineTwo: "with the web at scale.",
     descriptionHighlight: "It's also open source.",
-    inputPlaceholder: "https://example.com",
+    inputPlaceholder: "Ask Unlovable to create a landing page for your startup idea...",
   },
-  searchModes: ["Search", "Scrape", "Map", "Crawl"],
+  techStacks: [
+    { label: "Next.js", value: "nextjs" },
+    { label: "React.js", value: "reactjs" },
+    { label: "React Native", value: "react-native" },
+  ],
+  buildModes: ["Plan", "Build"],
   browserPreview: {
     labelLeft: "Logo",
     labelCenter: "Navigation",

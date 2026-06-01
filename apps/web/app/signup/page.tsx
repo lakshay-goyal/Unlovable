@@ -1,7 +1,7 @@
 "use client";
 
-import { SignupForm } from "@/components/signup-form";
-import { Navbar } from "@/components/navbar";
+import { SignupForm } from "@/features/auth/components/signup-form";
+import { Navbar } from "@/shared/components/layout/navbar";
 
 export default function SignupPage() {
   return (

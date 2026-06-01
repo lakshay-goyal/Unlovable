@@ -1,12 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 import {
   ArrowRightIcon,
+  BlocksIcon,
   ChevronDownIcon,
   FlameIcon,
   GlobeIcon,
-  Grid3X3Icon,
-  SearchIcon,
-  SparklesIcon,
+  HammerIcon,
+  ListChecksIcon,
 } from "lucide-react";
 
 import { unlovableLandingConfig } from "../config/unlovable-landing-config";
@@ -19,6 +19,7 @@ type UnlovableNavbarProps = {
 
 type UnlovableLandingPageProps = UnlovableNavbarProps & {
   announcementAction?: ReactNode;
+  heroSearchPanel?: ReactNode;
 };
 
 const { colors, hero } = unlovableLandingConfig;
@@ -26,6 +27,7 @@ const { colors, hero } = unlovableLandingConfig;
 export function UnlovableLandingPage({
   actions,
   announcementAction,
+  heroSearchPanel,
 }: UnlovableLandingPageProps) {
   return (
     <main
@@ -41,7 +43,7 @@ export function UnlovableLandingPage({
         <AnnouncementBar action={announcementAction} />
         <UnlovableNavbar actions={actions} />
       </div>
-      <HeroSection />
+      <HeroSection searchPanel={heroSearchPanel} />
     </main>
   );
 }
@@ -81,13 +83,7 @@ export function UnlovableNavbar({ actions, className }: UnlovableNavbarProps) {
         ))}
       </nav>
 
-      <div className="flex items-center gap-4 max-md:gap-2">
-        <div className="hidden items-center gap-1.5 text-sm text-[#222] sm:flex">
-          <GithubMark />
-          <span>{unlovableLandingConfig.brand.githubStars}</span>
-        </div>
-        {actions}
-      </div>
+      <div className="flex items-center gap-4 max-md:gap-2">{actions}</div>
     </header>
   );
 }
@@ -101,7 +97,10 @@ function AnnouncementBar({ action }: { action?: ReactNode }) {
       <span className="truncate">
         {unlovableLandingConfig.announcement.text}{" "}
         {action ?? (
-          <a href="#" className="underline underline-offset-2">
+          <a
+            href={unlovableLandingConfig.announcement.linkHref}
+            className="underline underline-offset-2"
+          >
             {unlovableLandingConfig.announcement.linkLabel}
           </a>
         )}
@@ -110,20 +109,7 @@ function AnnouncementBar({ action }: { action?: ReactNode }) {
   );
 }
 
-function GithubMark() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="size-4 text-[#9b9b9b]"
-      fill="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.93.58.1.79-.25.79-.56v-2.03c-3.2.7-3.88-1.36-3.88-1.36-.53-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18A10.9 10.9 0 0 1 12 6.17c.98 0 1.94.13 2.85.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-    </svg>
-  );
-}
-
-function HeroSection() {
+function HeroSection({ searchPanel }: { searchPanel?: ReactNode }) {
   return (
     <section className="relative z-10 mx-auto min-h-[calc(100svh-164px)] w-full max-w-[1110px] px-4 pt-[154px] text-center max-md:min-h-[720px] max-md:pt-24">
       <DecorativeLayer />
@@ -142,7 +128,7 @@ function HeroSection() {
             </span>
           </span>
         </p>
-        <SearchPanel />
+        {searchPanel ?? <SearchPanel />}
       </div>
       <BrowserPreview />
     </section>
@@ -163,35 +149,67 @@ function HeroBadge() {
 function SearchPanel() {
   return (
     <div
-      className="mt-10 w-[min(552px,calc(100vw-32px))] rounded-[19px] border border-[#e5e5e3] bg-white p-2 text-left shadow-[0_22px_55px_rgba(36,36,36,0.12)]"
+      className="mt-10 w-[min(680px,calc(100vw-32px))] rounded-[19px] border border-[#e5e5e3] bg-white p-2 text-left shadow-[0_22px_55px_rgba(36,36,36,0.12)]"
       style={{ boxShadow: colors.shadow }}
     >
-      <div className="flex h-[54px] items-center gap-3 border-b border-[#eeeeec] px-3">
+      <div className="flex h-[64px] items-center gap-3 border-b border-[#eeeeec] px-3">
         <GlobeIcon className="size-4 text-[#b8b8b8]" aria-hidden="true" />
         <span className="text-[16px] text-[#a0a0a0]">
           {hero.inputPlaceholder}
         </span>
       </div>
-      <div className="flex items-center justify-between gap-3 px-1 pt-2">
-        <div className="flex h-9 items-center rounded-[10px] bg-[#f1f1ef] p-0.5 text-sm text-[#898989]">
-          {unlovableLandingConfig.searchModes.map((mode) => (
-            <button
-              className={cn(
-                "flex h-8 items-center gap-2 rounded-lg px-3 transition-colors",
-                mode === "Scrape" && "bg-white text-[#252525] shadow-sm",
-              )}
-              key={mode}
-              type="button"
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <label className="sr-only" htmlFor="landing-tech-stack">
+            Tech stack
+          </label>
+          <div className="relative min-w-[142px] flex-1 sm:flex-none">
+            <select
+              className="h-9 w-full appearance-none rounded-[10px] border-0 bg-[#f1f1ef] py-0 pl-9 pr-8 text-sm font-medium text-[#252525] outline-none transition-colors hover:bg-[#ebebe8] focus-visible:ring-2 focus-visible:ring-[#ff4b0a]/25"
+              defaultValue="reactjs"
+              id="landing-tech-stack"
             >
-              {mode === "Search" ? <SearchIcon className="size-3.5" /> : null}
-              {mode === "Scrape" ? (
-                <Grid3X3Icon className="size-3.5 text-[#ff4b0a]" />
-              ) : null}
-              {mode === "Map" ? <Grid3X3Icon className="size-3.5" /> : null}
-              {mode === "Crawl" ? <SparklesIcon className="size-3.5" /> : null}
-              <span>{mode}</span>
-            </button>
-          ))}
+              {unlovableLandingConfig.techStacks.map((stack) => (
+                <option key={stack.value} value={stack.value}>
+                  {stack.label}
+                </option>
+              ))}
+            </select>
+            <BlocksIcon
+              className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#ff4b0a]"
+              aria-hidden="true"
+            />
+            <ChevronDownIcon
+              className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[#898989]"
+              aria-hidden="true"
+            />
+          </div>
+          <div className="flex h-9 items-center rounded-[10px] bg-[#f1f1ef] p-0.5 text-sm text-[#898989]">
+            {unlovableLandingConfig.buildModes.map((mode) => (
+              <label
+                className="group/build-mode cursor-pointer"
+                key={mode}
+                htmlFor={`landing-build-mode-${mode.toLowerCase()}`}
+              >
+                <input
+                  className="peer sr-only"
+                  defaultChecked={mode === "Plan"}
+                  id={`landing-build-mode-${mode.toLowerCase()}`}
+                  name="landing-build-mode"
+                  type="radio"
+                  value={mode.toLowerCase()}
+                />
+                <span className="flex h-8 items-center gap-2 rounded-lg px-3 font-medium transition-colors peer-checked:bg-white peer-checked:text-[#252525] peer-checked:shadow-sm">
+                  {mode === "Plan" ? (
+                    <ListChecksIcon className="size-3.5 text-[#ff4b0a]" />
+                  ) : (
+                    <HammerIcon className="size-3.5" />
+                  )}
+                  <span>{mode}</span>
+                </span>
+              </label>
+            ))}
+          </div>
         </div>
         <button
           aria-label="Submit URL"
@@ -280,7 +298,7 @@ function BrowserPreview() {
                 {`, "docs": "..." },
 6      "screenshot": `}
                 <span className="text-[#ff4b0a]">
-                  {`"https://example.com/hero.png"`}
+                  {`"https://example.com/"`}
                 </span>
                 {`
 7    }
@@ -354,10 +372,7 @@ function OrangeCompass({ className }: { className?: string }) {
 function PixelCluster({ className }: { className?: string }) {
   return (
     <span
-      className={cn(
-        "absolute grid grid-cols-4 gap-2 opacity-60",
-        className,
-      )}
+      className={cn("absolute grid grid-cols-4 gap-2 opacity-60", className)}
     >
       {Array.from({ length: 16 }).map((_, index) => (
         <span

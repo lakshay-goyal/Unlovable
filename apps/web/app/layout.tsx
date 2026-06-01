@@ -1,7 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
-import { AuthStateSync } from "@/components/auth-state-sync";
+import { AuthStateSync } from "@/features/auth/components/auth-state-sync";
 
 export const metadata: Metadata = {
   title: "Unlovable",
