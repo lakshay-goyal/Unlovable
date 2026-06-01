@@ -1,3 +1,4 @@
+import { useAuthStatus } from '@repo/state-management';
 import { mobileTheme } from '@repo/ui-mobile';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
@@ -23,6 +24,7 @@ import { routes } from '@/shared/navigation/routes';
 
 export default function OnboardingScreen() {
   const router = useRouter();
+  const authStatus = useAuthStatus();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const introProgress = useSharedValue(0);
@@ -34,6 +36,12 @@ export default function OnboardingScreen() {
       easing: Easing.out(Easing.cubic),
     });
   }, [introProgress]);
+
+  useEffect(() => {
+    if (authStatus === 'authenticated') {
+      router.replace(routes.home);
+    }
+  }, [authStatus, router]);
 
   const gradientStyle = useAnimatedStyle(() => ({
     opacity: introProgress.value,
@@ -47,7 +55,7 @@ export default function OnboardingScreen() {
 
   async function onContinue() {
     await writeOnboardingComplete();
-    router.replace(routes.auth);
+    router.replace(authStatus === 'authenticated' ? routes.home : routes.auth);
   }
 
   return (

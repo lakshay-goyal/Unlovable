@@ -18,6 +18,8 @@ DATABASE_URL="postgres://..."
 BETTER_AUTH_SECRET="replace-with-a-long-random-secret"
 BETTER_AUTH_URL="http://localhost:3001"
 BETTER_AUTH_TRUSTED_ORIGINS="http://localhost:3001,unlovable://"
+BETTER_AUTH_JWT_ISSUER="http://localhost:3001"
+BETTER_AUTH_JWT_AUDIENCE="unlovable"
 EXPO_PUBLIC_AUTH_SCHEME="unlovable"
 GOOGLE_CLIENT_ID="..."
 GOOGLE_CLIENT_SECRET="..."
@@ -32,4 +34,11 @@ OAuth callback URLs should point at the app hosting Better Auth:
 ```text
 http://localhost:3001/api/auth/callback/google
 http://localhost:3001/api/auth/callback/github
+```
+
+When testing Google OAuth from a physical phone, use the public backend URL from
+ngrok instead of localhost:
+
+```text
+https://your-ngrok-domain.ngrok-free.app/api/auth/callback/google
 ```

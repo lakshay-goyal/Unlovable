@@ -3,6 +3,8 @@ import { expo } from "@better-auth/expo";
 import * as schema from "@repo/db/schema";
 import { betterAuth, type Auth, type BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { bearer, jwt } from "better-auth/plugins";
+import bcrypt from "bcryptjs";
 
 import { getTrustedOrigins } from "./origins";
 
@@ -13,6 +15,8 @@ const googleClientId =
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 const githubClientId = process.env.GITHUB_CLIENT_ID;
 const githubClientSecret = process.env.GITHUB_CLIENT_SECRET;
+const jwtIssuer = process.env.BETTER_AUTH_JWT_ISSUER ?? baseURL;
+const jwtAudience = process.env.BETTER_AUTH_JWT_AUDIENCE ?? "unlovable";
 
 function getSocialProviders(): BetterAuthOptions["socialProviders"] {
   return {
@@ -21,6 +25,8 @@ function getSocialProviders(): BetterAuthOptions["socialProviders"] {
           google: {
             clientId: googleClientId,
             clientSecret: googleClientSecret,
+            accessType: "offline",
+            prompt: "consent",
           },
         }
       : {}),
@@ -46,8 +52,41 @@ const authOptions: BetterAuthOptions = {
   }),
   emailAndPassword: {
     enabled: true,
+    minPasswordLength: 8,
+    password: {
+      hash: (password) => bcrypt.hash(password, 12),
+      verify: ({ hash, password }) => bcrypt.compare(password, hash),
+    },
   },
-  plugins: [expo()],
+  session: {
+    expiresIn: 60 * 60 * 24 * 7,
+    updateAge: 60 * 60 * 24,
+    cookieCache: {
+      enabled: true,
+      maxAge: 60 * 5,
+      strategy: "jwt",
+    },
+  },
+  account: {
+    updateAccountOnSignIn: true,
+  },
+  plugins: [
+    expo(),
+    bearer(),
+    jwt({
+      jwt: {
+        ...(jwtIssuer ? { issuer: jwtIssuer } : {}),
+        audience: jwtAudience,
+        expirationTime: "15m",
+        definePayload: ({ user, session }) => ({
+          sub: user.id,
+          email: user.email,
+          name: user.name,
+          sid: session.id,
+        }),
+      },
+    }),
+  ],
   socialProviders: getSocialProviders(),
 };
 
