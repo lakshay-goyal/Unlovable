@@ -38,12 +38,19 @@ export function PromptComposer({
         className="min-h-[86px] text-[17px] leading-6 text-[#15130f]"
         multiline
         placeholderTextColor="#7d716b"
-        style={[{ fontFamily: mobileTheme.font.body.medium, fontWeight: "400" }, style]}
+        returnKeyType="done"
+        style={[
+          { fontFamily: mobileTheme.font.body.medium, fontWeight: "400" },
+          style,
+        ]}
+        submitBehavior="blurAndSubmit"
         textAlignVertical="top"
         {...props}
       />
       <View className="min-h-11 flex-row items-center justify-between gap-3">
-        <View className="min-w-10 flex-row items-center gap-2">{accessoryLeft}</View>
+        <View className="min-w-10 flex-row items-center gap-2">
+          {accessoryLeft}
+        </View>
         <View className="flex-1 items-center">{accessoryMiddle}</View>
         <View className="flex-row items-center gap-3">
           {accessoryRight}
@@ -62,7 +69,10 @@ export function PromptComposer({
         </View>
       </View>
       {errorMessage ? (
-        <Text className="pt-2 text-sm text-red-600" accessibilityLiveRegion="polite">
+        <Text
+          className="pt-2 text-sm text-red-600"
+          accessibilityLiveRegion="polite"
+        >
           {errorMessage}
         </Text>
       ) : null}
