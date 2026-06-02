@@ -153,11 +153,9 @@ export function HeroPromptForm() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <label className="sr-only" htmlFor="landing-tech-stack">
-            Tech stack
-          </label>
           <div className="relative min-w-[142px] flex-1 sm:flex-none">
             <select
+              aria-label="Tech stack"
               className="h-9 w-full appearance-none rounded-[10px] border-0 bg-[#f1f1ef] py-0 pl-9 pr-8 text-sm font-medium text-[#252525] outline-none transition-colors hover:bg-[#ebebe8] focus-visible:ring-2 focus-visible:ring-[#ff4b0a]/25"
               id="landing-tech-stack"
               name="techStack"
@@ -181,32 +179,40 @@ export function HeroPromptForm() {
               aria-hidden="true"
             />
           </div>
-          <div className="flex h-9 items-center rounded-[10px] bg-[#f1f1ef] p-0.5 text-sm text-[#898989]">
-            {Object.entries(buildModeLabels).map(([value, label]) => (
-              <label
-                className="cursor-pointer"
-                htmlFor={`landing-build-mode-${value}`}
-                key={value}
-              >
-                <input
-                  checked={draft.mode === value}
-                  className="peer sr-only"
-                  id={`landing-build-mode-${value}`}
-                  name="mode"
-                  onChange={() => updateDraft({ mode: value as BuildMode })}
-                  type="radio"
-                  value={value}
-                />
-                <span className="flex h-8 items-center gap-2 rounded-lg px-3 font-medium transition-colors peer-checked:bg-white peer-checked:text-[#252525] peer-checked:shadow-sm">
-                  {value === "plan" ? (
-                    <ListChecksIcon className="size-3.5 text-[#ff4b0a]" />
-                  ) : (
-                    <HammerIcon className="size-3.5" />
-                  )}
-                  <span>{label}</span>
-                </span>
-              </label>
-            ))}
+          <label className="sr-only" htmlFor="landing-build-mode">
+            Build mode
+          </label>
+          <div className="relative min-w-[118px]">
+            <select
+              className="h-9 w-full appearance-none rounded-[10px] border-0 bg-[#f1f1ef] py-0 pl-9 pr-8 text-sm font-medium text-[#252525] outline-none transition-colors hover:bg-[#ebebe8] focus-visible:ring-2 focus-visible:ring-[#ff4b0a]/25"
+              id="landing-build-mode"
+              name="mode"
+              onChange={(event) =>
+                updateDraft({ mode: event.target.value as BuildMode })
+              }
+              value={draft.mode}
+            >
+              {Object.entries(buildModeLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            {draft.mode === "plan" ? (
+              <ListChecksIcon
+                className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#ff4b0a]"
+                aria-hidden="true"
+              />
+            ) : (
+              <HammerIcon
+                className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#ff4b0a]"
+                aria-hidden="true"
+              />
+            )}
+            <ChevronDownIcon
+              className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[#898989]"
+              aria-hidden="true"
+            />
           </div>
         </div>
         <button

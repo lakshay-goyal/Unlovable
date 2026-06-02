@@ -160,11 +160,9 @@ function SearchPanel() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <label className="sr-only" htmlFor="landing-tech-stack">
-            Tech stack
-          </label>
           <div className="relative min-w-[142px] flex-1 sm:flex-none">
             <select
+              aria-label="Tech stack"
               className="h-9 w-full appearance-none rounded-[10px] border-0 bg-[#f1f1ef] py-0 pl-9 pr-8 text-sm font-medium text-[#252525] outline-none transition-colors hover:bg-[#ebebe8] focus-visible:ring-2 focus-visible:ring-[#ff4b0a]/25"
               defaultValue="reactjs"
               id="landing-tech-stack"
