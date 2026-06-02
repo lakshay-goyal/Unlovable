@@ -30,14 +30,14 @@ export function PromptComposer({
   return (
     <View
       className={cn(
-        "rounded-[26px] border border-white/80 bg-[#fffaf6] px-4 pb-3 pt-4 shadow-sm",
+        "rounded-[28px] border border-[#ead7ca] bg-white px-4 pb-3 pt-4 shadow-sm",
         className,
       )}
     >
       <TextInput
-        className="min-h-[86px] text-[17px] leading-6 text-[#15130f]"
+        className="min-h-[118px] text-[17px] leading-6 text-[#15130f]"
         multiline
-        placeholderTextColor="#7d716b"
+        placeholderTextColor="#8b817a"
         returnKeyType="done"
         style={[
           { fontFamily: mobileTheme.font.body.medium, fontWeight: "400" },
@@ -47,18 +47,20 @@ export function PromptComposer({
         textAlignVertical="top"
         {...props}
       />
-      <View className="min-h-11 flex-row items-center justify-between gap-3">
-        <View className="min-w-10 flex-row items-center gap-2">
+      <View className="mt-3 min-h-12 flex-row items-end justify-between gap-3 border-t border-[#f0e2d8] pt-3">
+        <View className="flex-1 flex-row flex-wrap items-center gap-2">
           {accessoryLeft}
         </View>
-        <View className="flex-1 items-center">{accessoryMiddle}</View>
-        <View className="flex-row items-center gap-3">
+        {accessoryMiddle ? (
+          <View className="flex-1 items-center">{accessoryMiddle}</View>
+        ) : null}
+        <View className="shrink-0 flex-row items-center gap-2">
           {accessoryRight}
           <Pressable
             accessibilityLabel={actionLabel}
             accessibilityRole="button"
             className={cn(
-              "size-12 items-center justify-center rounded-full bg-[#15130f] shadow-sm",
+              "size-12 items-center justify-center rounded-full bg-[#ff4b0a] shadow-sm",
               loading ? "opacity-50" : null,
             )}
             disabled={loading}

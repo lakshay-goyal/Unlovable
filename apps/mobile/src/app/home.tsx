@@ -12,7 +12,6 @@ import type { PromptPlan } from "@repo/api-client";
 import {
   BrandHeader,
   BrandBackground,
-  GlassSurface,
   NativePickerMenu,
   PromptComposer,
   Screen,
@@ -200,45 +199,6 @@ export default function HomeScreen() {
           >
             <View className="gap-7">
               <View className="items-center gap-5">
-                <View className="flex-row items-center gap-2 rounded-full border border-white/80 bg-white/75 py-2 pl-2 pr-4 shadow-sm">
-                  <View className="flex-row -space-x-1">
-                    <View className="size-8 items-center justify-center rounded-full bg-[#fff0e8]">
-                      <SymbolView
-                        name={{
-                          ios: "flame.fill",
-                          android: "local_fire_department",
-                          web: "local_fire_department",
-                        }}
-                        size={15}
-                        tintColor="#ff4b0a"
-                      />
-                    </View>
-                    <View className="size-8 items-center justify-center rounded-full bg-[#eef7ff]">
-                      <SymbolView
-                        name={{
-                          ios: "paperplane.fill",
-                          android: "send",
-                          web: "send",
-                        }}
-                        size={14}
-                        tintColor="#1683ff"
-                      />
-                    </View>
-                  </View>
-                  <Text className="text-sm font-semibold text-[#15130f]">
-                    Power your app with connectors
-                  </Text>
-                  <SymbolView
-                    name={{
-                      ios: "arrow.right",
-                      android: "arrow_forward",
-                      web: "arrow_forward",
-                    }}
-                    size={15}
-                    tintColor="#15130f"
-                  />
-                </View>
-
                 <View className="items-center gap-2">
                   <Text family="accent" variant="accent">
                     Mobile agent
@@ -249,29 +209,28 @@ export default function HomeScreen() {
                 </View>
               </View>
 
-              <GlassSurface className="gap-4 p-4" tone="light">
-                <NativePickerMenu
-                  label="Tech stack"
-                  options={techStackOptions}
-                  value={techStack}
-                  onValueChange={setTechStack}
-                />
-                <SegmentedControl
-                  className="bg-[#f3e6dc]"
-                  options={buildModeOptions}
-                  value={mode}
-                  onValueChange={setMode}
-                />
+              <View className="gap-3">
                 <PromptComposer
                   accessoryLeft={
-                    <SymbolView
-                      name={{ ios: "plus", android: "add", web: "add" }}
-                      size={24}
-                      tintColor="#15130f"
-                    />
+                    <>
+                      <NativePickerMenu
+                        className="min-w-[100px] flex-1"
+                        options={techStackOptions}
+                        size="compact"
+                        value={techStack}
+                        onValueChange={setTechStack}
+                      />
+                      <NativePickerMenu
+                        className="min-w-[100px]"
+                        options={buildModeOptions}
+                        size="compact"
+                        value={mode}
+                        onValueChange={setMode}
+                      />
+                    </>
                   }
                   accessoryRight={
-                    <View className="flex-row items-center gap-3">
+                    <View className="flex-row items-center gap-2">
                       {keyboardVisible ? (
                         <SmallIconButton
                           accessibilityLabel="Hide keyboard"
@@ -279,14 +238,20 @@ export default function HomeScreen() {
                           onPress={Keyboard.dismiss}
                         />
                       ) : null}
-                      <SymbolView
-                        name={{ ios: "mic.fill", android: "mic", web: "mic" }}
-                        size={22}
-                        tintColor="#15130f"
-                      />
+                      <View className="size-10 items-center justify-center rounded-full border border-[#ead7ca] bg-[#fffaf6]">
+                        <SymbolView
+                          name={{
+                            ios: "mic.fill",
+                            android: "mic",
+                            web: "mic",
+                          }}
+                          size={19}
+                          tintColor="#15130f"
+                        />
+                      </View>
                     </View>
                   }
-                  className="border-[#ead7ca] bg-white/95"
+                  className="bg-white/95 shadow-md"
                   errorMessage={errorMessage}
                   loading={isSubmitting}
                   onChangeText={setPrompt}
@@ -294,7 +259,7 @@ export default function HomeScreen() {
                   placeholder="Ask Unlovable to build a dashboard, auth flow, mobile app..."
                   value={prompt}
                 />
-              </GlassSurface>
+              </View>
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
