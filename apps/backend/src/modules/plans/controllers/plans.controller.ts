@@ -6,6 +6,7 @@ import {
   createPlan,
   getLatestPlan,
   getPlanById,
+  getPlans,
 } from "../services/plans.service";
 import { readCreatePlanBody } from "../validators/plans.validator";
 
@@ -53,6 +54,27 @@ export const getLatestPlanController: RequestHandler = async (
     const [plan] = await getLatestPlan(session.user.id);
 
     ResponseWriter.success(response, { plan: plan ?? null }, "Plan loaded.");
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getPlansController: RequestHandler = async (
+  request,
+  response,
+  next,
+) => {
+  try {
+    const session = await getAuthSession(request);
+
+    if (!session?.user) {
+      ResponseWriter.unauthorized(response);
+      return;
+    }
+
+    const plans = await getPlans(session.user.id);
+
+    ResponseWriter.success(response, { plans }, "Plans loaded.");
   } catch (error) {
     next(error);
   }

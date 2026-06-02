@@ -34,6 +34,14 @@ export function getLatestPlan(userId: string) {
     .limit(1);
 }
 
+export function getPlans(userId: string) {
+  return db
+    .select()
+    .from(promptPlan)
+    .where(eq(promptPlan.userId, userId))
+    .orderBy(desc(promptPlan.createdAt));
+}
+
 export function getPlanById(userId: string, planId: string) {
   return db
     .select()

@@ -33,9 +33,17 @@ export type PlanResponse = ApiResponse<{
   plan: PromptPlan | null;
 }>;
 
+export type PlansResponse = ApiResponse<{
+  plans: PromptPlan[];
+}>;
+
 export type BackendApiClientOptions = {
   baseURL?: string;
-  getAuthCookie?: () => string | null | undefined | Promise<string | null | undefined>;
+  getAuthCookie?: () =>
+    | string
+    | null
+    | undefined
+    | Promise<string | null | undefined>;
 };
 
 function getDefaultBaseURL() {
@@ -93,6 +101,15 @@ export class BackendApiClient {
   async getLatestPlan(): Promise<PlanResponse> {
     const response = await this.client.get<PlanResponse>(
       "/api/plans/latest",
+      await this.getRequestConfig(),
+    );
+
+    return response.data;
+  }
+
+  async getPlans(): Promise<PlansResponse> {
+    const response = await this.client.get<PlansResponse>(
+      "/api/plans",
       await this.getRequestConfig(),
     );
 
