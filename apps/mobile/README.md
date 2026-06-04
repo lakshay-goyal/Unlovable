@@ -11,9 +11,10 @@ bun install
 bun run dev
 ```
 
-The root dev command starts ngrok, backend, web, docs, and mobile. For
-Google/GitHub OAuth on a physical device, do not use a `localhost`
-`BETTER_AUTH_URL`; add the printed Google redirect URL in the provider console.
+The root dev command starts backend, web, docs, and mobile with the local
+backend URL. For Google/GitHub OAuth on a physical device, run
+`MOBILE_USE_NGROK=1 bun run dev` instead and add the printed Google redirect URL
+in the provider console.
 
 ## Scripts
 

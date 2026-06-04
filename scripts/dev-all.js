@@ -4,6 +4,7 @@ const path = require("node:path");
 
 const repoRoot = path.resolve(__dirname, "..");
 const backendPort = process.env.PORT ?? process.env.EXPO_PUBLIC_BACKEND_PORT ?? "3002";
+const shouldUseNgrok = process.env.MOBILE_USE_NGROK === "1";
 const childProcesses = new Set();
 
 function readRootEnv() {
@@ -141,7 +142,11 @@ process.once("SIGTERM", () => shutdown("SIGTERM", 143));
 
 async function main() {
   const rootEnv = readRootEnv();
-  const ngrokURL = await getNgrokURL();
+  const localBackendURL =
+    process.env.BETTER_AUTH_URL ??
+    rootEnv.BETTER_AUTH_URL ??
+    `http://localhost:${backendPort}`;
+  const backendURL = shouldUseNgrok ? await getNgrokURL() : localBackendURL;
   const authScheme =
     process.env.EXPO_PUBLIC_AUTH_SCHEME ??
     rootEnv.EXPO_PUBLIC_AUTH_SCHEME ??
@@ -150,15 +155,15 @@ async function main() {
   const env = {
     ...rootEnv,
     ...process.env,
-    BETTER_AUTH_URL: ngrokURL,
-    BETTER_AUTH_JWT_ISSUER: ngrokURL,
-    EXPO_PUBLIC_AUTH_URL: ngrokURL,
-    NEXT_PUBLIC_AUTH_URL: ngrokURL,
-    NEXT_PUBLIC_BETTER_AUTH_URL: ngrokURL,
+    BETTER_AUTH_URL: backendURL,
+    BETTER_AUTH_JWT_ISSUER: backendURL,
+    EXPO_PUBLIC_AUTH_URL: backendURL,
+    NEXT_PUBLIC_AUTH_URL: backendURL,
+    NEXT_PUBLIC_BETTER_AUTH_URL: backendURL,
     BETTER_AUTH_TRUSTED_ORIGINS: mergeList(
       rootEnv.BETTER_AUTH_TRUSTED_ORIGINS,
       process.env.BETTER_AUTH_TRUSTED_ORIGINS,
-      ngrokURL,
+      backendURL,
       rootEnv.NEXT_PUBLIC_WEB_URL,
       process.env.NEXT_PUBLIC_WEB_URL,
       `${authScheme}://`,
@@ -175,8 +180,11 @@ async function main() {
     ),
   };
 
-  console.log(`Backend auth URL: ${ngrokURL}`);
-  console.log(`Google redirect URL: ${ngrokURL}/api/auth/callback/google`);
+  console.log(`Backend auth URL: ${backendURL}`);
+  console.log(`Google redirect URL: ${backendURL}/api/auth/callback/google`);
+  if (!shouldUseNgrok) {
+    console.log("Ngrok disabled. Set MOBILE_USE_NGROK=1 to expose the backend.");
+  }
 
   spawnChild("backend", "bun", ["--hot", "src/index.ts"], {
     cwd: path.join(repoRoot, "apps/backend"),
