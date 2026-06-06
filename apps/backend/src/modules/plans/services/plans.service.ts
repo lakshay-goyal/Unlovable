@@ -44,6 +44,8 @@ export function createPlan(
       mode: promptPlan.mode,
       status: promptPlan.status,
       workerId: promptPlan.workerId,
+      queryValidation: promptPlan.queryValidation,
+      queryMeaning: promptPlan.queryMeaning,
       generatedPlan: promptPlan.generatedPlan,
       errorMessage: promptPlan.errorMessage,
       startedAt: promptPlan.startedAt,

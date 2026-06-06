@@ -21,6 +21,28 @@ export type GeneratedPlan = {
   sections: GeneratedPlanSection[];
 };
 
+export type QueryValidationStatus = "valid" | "invalid";
+
+export type QueryValidationResult = {
+  status: QueryValidationStatus;
+  isValid: boolean;
+  confidence: number;
+  reason: string;
+  normalizedQuery: string;
+  rejectedCategories: string[];
+};
+
+export type QueryMeaning = {
+  intent: string;
+  conciseSummary: string;
+  enhancedPrompt: string;
+  targetAudience: string;
+  requestedOutcome: string;
+  constraints: string[];
+  assumptions: string[];
+  missingContext: string[];
+};
+
 export type PlanRequestJob = {
   jobId: string;
   planId: string;
@@ -50,6 +72,30 @@ export type PlanStreamEvent =
       planId: string;
       workerId: string;
       message: string;
+      createdAt: string;
+    }
+  | {
+      type: "query_validation";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      validation: QueryValidationResult;
+      createdAt: string;
+    }
+  | {
+      type: "query_meaning";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      meaning: QueryMeaning;
+      createdAt: string;
+    }
+  | {
+      type: "query_meaning_delta";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      delta: string;
       createdAt: string;
     }
   | {
@@ -192,33 +238,24 @@ export function verifyPlanStreamToken(
   }
 }
 
-export function createDummyPlan(job: PlanRequestJob): GeneratedPlan {
+export function createEmptyGeneratedPlan(summary: string): GeneratedPlan {
   return {
-    title: "Static build plan",
-    summary: `A practical implementation outline for: ${job.prompt}`,
+    title: "Query processed",
+    summary,
+    sections: [],
+  };
+}
+
+export function createInvalidQueryPlan(): GeneratedPlan {
+  return {
+    title: "Query not valid",
+    summary:
+      "The query is not valid. We can't help generate code or a build plan from the provided query.",
     sections: [
       {
-        title: "Product framing",
+        title: "Unable to generate a plan",
         items: [
-          "Confirm the main user workflow and the expected output.",
-          `Target the ${job.techStack} stack selected with ${job.mode} mode.`,
-          "Keep the first version focused on the smallest useful workflow.",
-        ],
-      },
-      {
-        title: "Implementation steps",
-        items: [
-          "Create the core screen, API contract, and persistence layer.",
-          "Connect frontend state to backend actions with loading and error states.",
-          "Add guardrails for validation, empty states, and retryable failures.",
-        ],
-      },
-      {
-        title: "Verification",
-        items: [
-          "Run type checks and the relevant app build checks.",
-          "Test the happy path, unauthenticated path, and network failure path.",
-          "Review the final UI at desktop and mobile breakpoints.",
+          "Please provide a clear website, web app, landing page, screen, component, dashboard, form, layout, or UI generation request.",
         ],
       },
     ],

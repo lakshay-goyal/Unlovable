@@ -29,6 +29,13 @@
       "when": 1780337000000,
       "tag": "0003_async_plan_pipeline",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1780734552527,
+      "tag": "0004_query_intelligence",
+      "breakpoints": true
     }
   ]
 }

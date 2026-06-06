@@ -92,6 +92,8 @@ export const promptPlan = pgTable("prompt_plan", {
   mode: text("mode").notNull(),
   status: text("status").default("saved").notNull(),
   workerId: text("worker_id"),
+  queryValidation: jsonb("query_validation"),
+  queryMeaning: jsonb("query_meaning"),
   generatedPlan: jsonb("generated_plan"),
   errorMessage: text("error_message"),
   startedAt: timestamp("started_at", { withTimezone: true }),

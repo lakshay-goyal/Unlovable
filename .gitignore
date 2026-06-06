@@ -36,3 +36,4 @@ yarn-error.log*
 # ui
 dist/
 dump.rdb
+.mcp.json
