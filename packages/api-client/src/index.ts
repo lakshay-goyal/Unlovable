@@ -63,6 +63,37 @@ export type GeneratedPlan = {
   sections: GeneratedPlanSection[];
 };
 
+export type GeneratedCodeFile = {
+  path: string;
+  content: string;
+  language?: string;
+};
+
+export type GeneratedCodeAction = {
+  id: string;
+  type: "chatbot-header" | "chatbot-footer" | "shell" | "file";
+  filePath?: string;
+  content: string;
+};
+
+export type CodeGeneration = {
+  id: string;
+  jobId?: string | null;
+  planId: string;
+  userId?: string;
+  status: string;
+  workerId?: string | null;
+  artifactXml?: string | null;
+  files?: GeneratedCodeFile[] | null;
+  actions?: GeneratedCodeAction[] | null;
+  errorMessage?: string | null;
+  approvedAt?: string | null;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  createdAt: string;
+  updatedAt?: string;
+};
+
 export type CreatePlanInput = {
   prompt: string;
   techStack: TechStack;
@@ -82,6 +113,16 @@ export type PlanResponse = ApiResponse<{
 
 export type PlansResponse = ApiResponse<{
   plans: PromptPlan[];
+}>;
+
+export type CodeGenerationResponse = ApiResponse<{
+  codeGeneration: CodeGeneration | null;
+  jobId?: string;
+  stream?: {
+    url: string;
+    token: string;
+    expiresAt: string;
+  };
 }>;
 
 export type BackendApiClientOptions = {
@@ -166,6 +207,25 @@ export class BackendApiClient {
   async getPlanById(id: string): Promise<PlanResponse> {
     const response = await this.client.get<PlanResponse>(
       `/api/plans/${encodeURIComponent(id)}`,
+      await this.getRequestConfig(),
+    );
+
+    return response.data;
+  }
+
+  async approvePlan(id: string): Promise<CodeGenerationResponse> {
+    const response = await this.client.post<CodeGenerationResponse>(
+      `/api/plans/${encodeURIComponent(id)}/approve`,
+      undefined,
+      await this.getRequestConfig(),
+    );
+
+    return response.data;
+  }
+
+  async getCodeGenerationById(id: string): Promise<CodeGenerationResponse> {
+    const response = await this.client.get<CodeGenerationResponse>(
+      `/api/code-generations/${encodeURIComponent(id)}`,
       await this.getRequestConfig(),
     );
 

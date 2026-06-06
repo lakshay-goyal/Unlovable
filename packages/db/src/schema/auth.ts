@@ -106,10 +106,37 @@ export const promptPlan = pgTable("prompt_plan", {
     .notNull(),
 });
 
+export const codeGeneration = pgTable("code_generation", {
+  id: text("id").primaryKey(),
+  jobId: text("job_id"),
+  planId: text("plan_id")
+    .notNull()
+    .references(() => promptPlan.id, { onDelete: "cascade" }),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  status: text("status").default("queued").notNull(),
+  workerId: text("worker_id"),
+  artifactXml: text("artifact_xml"),
+  files: jsonb("files"),
+  actions: jsonb("actions"),
+  errorMessage: text("error_message"),
+  approvedAt: timestamp("approved_at", { withTimezone: true }),
+  startedAt: timestamp("started_at", { withTimezone: true }),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
   promptPlans: many(promptPlan),
+  codeGenerations: many(codeGeneration),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -126,9 +153,21 @@ export const accountRelations = relations(account, ({ one }) => ({
   }),
 }));
 
-export const promptPlanRelations = relations(promptPlan, ({ one }) => ({
+export const promptPlanRelations = relations(promptPlan, ({ one, many }) => ({
   user: one(user, {
     fields: [promptPlan.userId],
     references: [user.id],
+  }),
+  codeGenerations: many(codeGeneration),
+}));
+
+export const codeGenerationRelations = relations(codeGeneration, ({ one }) => ({
+  user: one(user, {
+    fields: [codeGeneration.userId],
+    references: [user.id],
+  }),
+  plan: one(promptPlan, {
+    fields: [codeGeneration.planId],
+    references: [promptPlan.id],
   }),
 }));

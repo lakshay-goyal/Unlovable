@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { HammerIcon } from "lucide-react";
 
+import { Button } from "@repo/ui-web/components/button";
 import {
   Card,
   CardContent,
@@ -16,6 +19,7 @@ import { fetchBackend } from "@/shared/api/backend-api";
 import type {
   GeneratedPlan,
   GeneratedPlanSection,
+  CodeGenerationResponse,
   PlanResponse,
   PromptPlan,
   QueryMeaning,
@@ -141,6 +145,7 @@ export function PlanStreamDetails({
   initialPlan: PromptPlan | null;
   jobId: string | null;
 }) {
+  const router = useRouter();
   const [plan, setPlan] = useState(initialPlan);
   const [status, setStatus] = useState(initialPlan?.status ?? "saved");
   const [workerId, setWorkerId] = useState(initialPlan?.workerId ?? null);
@@ -163,6 +168,8 @@ export function PlanStreamDetails({
   const [streamError, setStreamError] = useState<string | null>(
     initialPlan?.errorMessage ?? null,
   );
+  const [isApproving, setIsApproving] = useState(false);
+  const [approvalError, setApprovalError] = useState<string | null>(null);
 
   const effectiveJobId = jobId ?? plan?.jobId ?? null;
   const isLive = useMemo(
@@ -363,6 +370,64 @@ export function PlanStreamDetails({
     }
   }
 
+  async function approvePlan() {
+    if (!plan?.id) {
+      return;
+    }
+
+    setIsApproving(true);
+    setApprovalError(null);
+
+    const response = await fetchBackend(
+      `/api/plans/${encodeURIComponent(plan.id)}/approve`,
+      {
+        method: "POST",
+      },
+    );
+    const payload = (await response
+      .json()
+      .catch(() => null)) as CodeGenerationResponse | null;
+
+    setIsApproving(false);
+
+    if (response.status === 401) {
+      router.push("/signup");
+      return;
+    }
+
+    const codeGeneration = payload?.data?.codeGeneration;
+
+    if (!response.ok || !codeGeneration?.id) {
+      setApprovalError(
+        payload?.message ?? "Unable to start code generation.",
+      );
+      return;
+    }
+
+    const approvalJobId = payload?.data?.jobId ?? codeGeneration.jobId ?? null;
+    const stream = payload?.data?.stream;
+
+    if (approvalJobId && stream?.url) {
+      sessionStorage.setItem(
+        `codegen-stream:${approvalJobId}`,
+        JSON.stringify({
+          url: stream.url,
+          token: stream.token,
+          expiresAt: stream.expiresAt,
+        }),
+      );
+    }
+
+    const playgroundUrl = new URL("/playground", window.location.origin);
+    playgroundUrl.searchParams.set("id", codeGeneration.id);
+
+    if (approvalJobId) {
+      playgroundUrl.searchParams.set("jobId", approvalJobId);
+    }
+
+    router.push(`${playgroundUrl.pathname}${playgroundUrl.search}`);
+  }
+
   if (!plan) {
     return (
       <Card className="rounded-lg bg-white">
@@ -508,7 +573,7 @@ export function PlanStreamDetails({
         </Card>
       </div>
 
-      <Card className="h-fit rounded-lg bg-white">
+        <Card className="h-fit rounded-lg bg-white">
         <CardHeader>
           <CardTitle>Selections</CardTitle>
           <CardDescription>Stored with this request</CardDescription>
@@ -558,6 +623,24 @@ export function PlanStreamDetails({
               </div>
             ) : null}
           </dl>
+          {status === "completed" && queryValidation?.isValid !== false ? (
+            <div className="mt-6 grid gap-2">
+              <Button
+                className="bg-[#ff4b0a] text-white hover:bg-[#e64205]"
+                disabled={isApproving}
+                onClick={approvePlan}
+                type="button"
+              >
+                <HammerIcon className="size-4" aria-hidden="true" />
+                {isApproving ? "Starting..." : "Approve and build"}
+              </Button>
+              {approvalError ? (
+                <p className="text-sm font-medium text-red-600">
+                  {approvalError}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </CardContent>
       </Card>
     </div>
