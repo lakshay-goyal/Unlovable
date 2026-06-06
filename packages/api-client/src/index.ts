@@ -22,12 +22,34 @@ export type PromptPlan = {
   mode: PlanMode;
   status?: string;
   workerId?: string | null;
+  queryValidation?: QueryValidationResult | null;
+  queryMeaning?: QueryMeaning | null;
   generatedPlan?: GeneratedPlan | null;
   errorMessage?: string | null;
   startedAt?: string | null;
   completedAt?: string | null;
   createdAt: string;
   updatedAt?: string;
+};
+
+export type QueryValidationResult = {
+  status: "valid" | "invalid";
+  isValid: boolean;
+  confidence: number;
+  reason: string;
+  normalizedQuery: string;
+  rejectedCategories: string[];
+};
+
+export type QueryMeaning = {
+  intent: string;
+  conciseSummary: string;
+  enhancedPrompt: string;
+  targetAudience: string;
+  requestedOutcome: string;
+  constraints: string[];
+  assumptions: string[];
+  missingContext: string[];
 };
 
 export type GeneratedPlanSection = {

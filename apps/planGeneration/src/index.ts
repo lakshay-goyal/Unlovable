@@ -1,10 +1,13 @@
 import {
   PLAN_EVENTS_CHANNEL,
   PLAN_WORKER_QUEUE,
-  createDummyPlan,
+  createEmptyGeneratedPlan,
+  createInvalidQueryPlan,
   type GeneratedPlan,
   type PlanStreamEvent,
   type PlanWorkerJob,
+  type QueryMeaning,
+  type QueryValidationResult,
   logPlanProcess,
   redisJsonClient,
 } from "@repo/config";
@@ -12,11 +15,15 @@ import { db } from "@repo/db";
 import { promptPlan } from "@repo/db/schema";
 import { eq } from "drizzle-orm";
 
+import { analyzePlanQuery } from "./query-intelligence";
+
 const redisUrl = process.env.REDIS_URL ?? "redis://localhost:6379";
 let workerClient = redisJsonClient(redisUrl);
 let eventClient = redisJsonClient(redisUrl);
-const chunkDelayMs = Number(process.env.PLAN_WORKER_CHUNK_DELAY_MS ?? 450);
 const redisRetryMs = Number(process.env.REDIS_RETRY_MS ?? 2_000);
+const meaningStreamDelayMs = Number(
+  process.env.PLAN_MEANING_STREAM_DELAY_MS ?? 8,
+);
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -99,6 +106,82 @@ async function markCompleted(job: PlanWorkerJob, plan: GeneratedPlan) {
   });
 }
 
+async function markQueryValidation(
+  job: PlanWorkerJob,
+  validation: QueryValidationResult,
+) {
+  logPlanProcess("info", "worker.db.query_validation.start", {
+    jobId: job.jobId,
+    planId: job.planId,
+    workerId: job.workerId,
+    status: validation.status,
+  });
+  await db
+    .update(promptPlan)
+    .set({
+      queryValidation: validation,
+      updatedAt: new Date(),
+    })
+    .where(eq(promptPlan.id, job.planId));
+  logPlanProcess("info", "worker.db.query_validation.success", {
+    jobId: job.jobId,
+    planId: job.planId,
+    workerId: job.workerId,
+    status: validation.status,
+  });
+}
+
+async function markQueryMeaning(job: PlanWorkerJob, meaning: QueryMeaning) {
+  logPlanProcess("info", "worker.db.query_meaning.start", {
+    jobId: job.jobId,
+    planId: job.planId,
+    workerId: job.workerId,
+  });
+  await db
+    .update(promptPlan)
+    .set({
+      queryMeaning: meaning,
+      updatedAt: new Date(),
+    })
+    .where(eq(promptPlan.id, job.planId));
+  logPlanProcess("info", "worker.db.query_meaning.success", {
+    jobId: job.jobId,
+    planId: job.planId,
+    workerId: job.workerId,
+  });
+}
+
+async function streamEnhancedPrompt(job: PlanWorkerJob, enhancedPrompt: string) {
+  logPlanProcess("info", "worker.meaning.stream.start", {
+    jobId: job.jobId,
+    planId: job.planId,
+    workerId: job.workerId,
+    characters: enhancedPrompt.length,
+  });
+
+  for (const delta of Array.from(enhancedPrompt)) {
+    await publishSafely({
+      type: "query_meaning_delta",
+      jobId: job.jobId,
+      planId: job.planId,
+      workerId: job.workerId,
+      delta,
+      createdAt: new Date().toISOString(),
+    });
+
+    if (meaningStreamDelayMs > 0) {
+      await sleep(meaningStreamDelayMs);
+    }
+  }
+
+  logPlanProcess("info", "worker.meaning.stream.success", {
+    jobId: job.jobId,
+    planId: job.planId,
+    workerId: job.workerId,
+    characters: enhancedPrompt.length,
+  });
+}
+
 async function markFailed(job: PlanWorkerJob, message: string) {
   logPlanProcess("warn", "worker.db.mark_failed.start", {
     jobId: job.jobId,
@@ -141,33 +224,67 @@ async function processJob(job: PlanWorkerJob) {
     createdAt: new Date().toISOString(),
   });
 
-  const plan = createDummyPlan(job);
-  logPlanProcess("info", "worker.plan.created", {
+  const queryAnalysis = await analyzePlanQuery({
+    query: job.prompt,
+    techStack: job.techStack,
+    mode: job.mode,
+  });
+
+  if (!queryAnalysis.validation) {
+    throw new Error("Query validation did not return a result.");
+  }
+
+  await markQueryValidation(job, queryAnalysis.validation);
+  await publishSafely({
+    type: "query_validation",
     jobId: job.jobId,
     planId: job.planId,
     workerId: job.workerId,
-    sections: plan.sections.length,
+    validation: queryAnalysis.validation,
+    createdAt: new Date().toISOString(),
   });
 
-  for (const [index, section] of plan.sections.entries()) {
-    await sleep(chunkDelayMs);
-    logPlanProcess("info", "worker.chunk.ready", {
-      jobId: job.jobId,
-      planId: job.planId,
-      workerId: job.workerId,
-      chunkIndex: index,
-      sectionTitle: section.title,
-    });
+  if (!queryAnalysis.validation.isValid) {
+    const invalidPlan = createInvalidQueryPlan();
+
+    await markCompleted(job, invalidPlan);
     await publishSafely({
-      type: "chunk",
+      type: "completed",
       jobId: job.jobId,
       planId: job.planId,
       workerId: job.workerId,
-      chunkIndex: index,
-      content: section,
+      plan: invalidPlan,
       createdAt: new Date().toISOString(),
     });
+    logPlanProcess("info", "worker.job.completed.invalid_query", {
+      jobId: job.jobId,
+      planId: job.planId,
+      workerId: job.workerId,
+    });
+    return;
   }
+
+  if (!queryAnalysis.meaning) {
+    throw new Error("Query meaning extraction did not return a result.");
+  }
+
+  await markQueryMeaning(job, queryAnalysis.meaning);
+  await streamEnhancedPrompt(job, queryAnalysis.meaning.enhancedPrompt);
+  await publishSafely({
+    type: "query_meaning",
+    jobId: job.jobId,
+    planId: job.planId,
+    workerId: job.workerId,
+    meaning: queryAnalysis.meaning,
+    createdAt: new Date().toISOString(),
+  });
+
+  const plan = createEmptyGeneratedPlan(queryAnalysis.meaning.conciseSummary);
+  logPlanProcess("info", "worker.plan.empty_created", {
+    jobId: job.jobId,
+    planId: job.planId,
+    workerId: job.workerId,
+  });
 
   await markCompleted(job, plan);
   await publishSafely({

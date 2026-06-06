@@ -13,7 +13,14 @@ import {
 import { Badge } from "@repo/ui-web/components/badge";
 
 import { fetchBackend } from "@/shared/api/backend-api";
-import type { GeneratedPlan, GeneratedPlanSection, PlanResponse, PromptPlan } from "../types/plan";
+import type {
+  GeneratedPlan,
+  GeneratedPlanSection,
+  PlanResponse,
+  PromptPlan,
+  QueryMeaning,
+  QueryValidationResult,
+} from "../types/plan";
 import {
   formatPlanDate,
   getBuildModeLabel,
@@ -34,6 +41,30 @@ type PlanStreamEvent =
       planId: string;
       workerId: string;
       message: string;
+      createdAt: string;
+    }
+  | {
+      type: "query_validation";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      validation: QueryValidationResult;
+      createdAt: string;
+    }
+  | {
+      type: "query_meaning";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      meaning: QueryMeaning;
+      createdAt: string;
+    }
+  | {
+      type: "query_meaning_delta";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      delta: string;
       createdAt: string;
     }
   | {
@@ -113,6 +144,16 @@ export function PlanStreamDetails({
   const [plan, setPlan] = useState(initialPlan);
   const [status, setStatus] = useState(initialPlan?.status ?? "saved");
   const [workerId, setWorkerId] = useState(initialPlan?.workerId ?? null);
+  const [queryValidation, setQueryValidation] =
+    useState<QueryValidationResult | null>(
+      initialPlan?.queryValidation ?? null,
+    );
+  const [queryMeaning, setQueryMeaning] = useState<QueryMeaning | null>(
+    initialPlan?.queryMeaning ?? null,
+  );
+  const [streamedEnhancedPrompt, setStreamedEnhancedPrompt] = useState(
+    initialPlan?.queryMeaning?.enhancedPrompt ?? "",
+  );
   const [sections, setSections] = useState<GeneratedPlanSection[]>(
     initialPlan?.generatedPlan?.sections ?? [],
   );
@@ -185,6 +226,31 @@ export function PlanStreamDetails({
       if (event.type === "claimed") {
         setStatus("running");
         setWorkerId(event.workerId);
+        return;
+      }
+
+      if (event.type === "query_validation") {
+        setStatus("running");
+        setWorkerId(event.workerId);
+        setQueryValidation(event.validation);
+        setStreamedEnhancedPrompt("");
+        return;
+      }
+
+      if (event.type === "query_meaning_delta") {
+        setStatus("running");
+        setWorkerId(event.workerId);
+        setStreamedEnhancedPrompt((currentPrompt) => currentPrompt + event.delta);
+        return;
+      }
+
+      if (event.type === "query_meaning") {
+        setStatus("running");
+        setWorkerId(event.workerId);
+        setQueryMeaning(event.meaning);
+        setStreamedEnhancedPrompt((currentPrompt) =>
+          currentPrompt || event.meaning.enhancedPrompt,
+        );
         return;
       }
 
@@ -284,6 +350,11 @@ export function PlanStreamDetails({
       });
       setPlan(payload.data.plan);
       setStatus(payload.data.plan.status ?? "completed");
+      setQueryValidation(payload.data.plan.queryValidation ?? null);
+      setQueryMeaning(payload.data.plan.queryMeaning ?? null);
+      setStreamedEnhancedPrompt(
+        payload.data.plan.queryMeaning?.enhancedPrompt ?? "",
+      );
     } else {
       logPlanClient("web.plan.refresh.empty", {
         planId,
@@ -346,6 +417,69 @@ export function PlanStreamDetails({
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
+            {queryValidation ? (
+              <section className="rounded-lg border border-[#eeeeec] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-base font-semibold">Query validation</h2>
+                  <Badge variant="secondary">
+                    {queryValidation.isValid ? "Valid" : "Invalid"}
+                  </Badge>
+                </div>
+                <p className="mt-3 text-sm leading-6 text-[#5f5f5a]">
+                  {queryValidation.reason}
+                </p>
+                <p className="mt-2 text-xs text-[#898989]">
+                  Confidence {Math.round(queryValidation.confidence * 100)}%
+                </p>
+              </section>
+            ) : isLive ? (
+              <div className="rounded-lg border border-dashed border-[#d8d8d4] p-4 text-sm text-[#6f6f68]">
+                Validating the query...
+              </div>
+            ) : null}
+
+            {queryMeaning || streamedEnhancedPrompt ? (
+              <section className="rounded-lg border border-[#eeeeec] p-4">
+                <h2 className="text-base font-semibold">Query meaning</h2>
+                {queryMeaning ? (
+                  <p className="mt-3 text-sm leading-6 text-[#5f5f5a]">
+                    {queryMeaning.conciseSummary}
+                  </p>
+                ) : null}
+                <div className="mt-4 rounded-lg border border-[#eeeeec] bg-[#fafafa] p-3">
+                  <p className="text-sm font-medium text-[#272724]">
+                    Enhanced prompt
+                  </p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#5f5f5a]">
+                    {streamedEnhancedPrompt ||
+                      queryMeaning?.enhancedPrompt}
+                  </p>
+                </div>
+                {queryMeaning ? (
+                  <dl className="mt-4 grid gap-3 text-sm">
+                    <div>
+                      <dt className="font-medium text-[#272724]">Intent</dt>
+                      <dd className="mt-1 text-[#5f5f5a]">
+                        {queryMeaning.intent}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-medium text-[#272724]">
+                        Requested outcome
+                      </dt>
+                      <dd className="mt-1 text-[#5f5f5a]">
+                        {queryMeaning.requestedOutcome}
+                      </dd>
+                    </div>
+                  </dl>
+                ) : null}
+              </section>
+            ) : queryValidation?.isValid && isLive ? (
+              <div className="rounded-lg border border-dashed border-[#d8d8d4] p-4 text-sm text-[#6f6f68]">
+                Extracting query meaning...
+              </div>
+            ) : null}
+
             {sections.length > 0 ? (
               sections.map((section) => (
                 <section className="rounded-lg border border-[#eeeeec] p-4" key={section.title}>
@@ -360,10 +494,11 @@ export function PlanStreamDetails({
             ) : (
               <div className="rounded-lg border border-dashed border-[#d8d8d4] p-6 text-sm text-[#6f6f68]">
                 {isLive
-                  ? "Waiting for the first worker chunk..."
-                  : "No generated plan is saved for this request yet."}
+                  ? "Waiting for query processing to finish..."
+                  : "No generated plan sections were produced for this request."}
               </div>
             )}
+
             {streamError ? (
               <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
                 {streamError}
