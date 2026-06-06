@@ -15,12 +15,30 @@ export type TechStack = "nextjs" | "reactjs" | "react-native";
 
 export type PromptPlan = {
   id: string;
+  jobId?: string | null;
   userId?: string;
   prompt: string;
   techStack: TechStack;
   mode: PlanMode;
+  status?: string;
+  workerId?: string | null;
+  generatedPlan?: GeneratedPlan | null;
+  errorMessage?: string | null;
+  startedAt?: string | null;
+  completedAt?: string | null;
   createdAt: string;
   updatedAt?: string;
+};
+
+export type GeneratedPlanSection = {
+  title: string;
+  items: string[];
+};
+
+export type GeneratedPlan = {
+  title: string;
+  summary: string;
+  sections: GeneratedPlanSection[];
 };
 
 export type CreatePlanInput = {
@@ -31,6 +49,13 @@ export type CreatePlanInput = {
 
 export type PlanResponse = ApiResponse<{
   plan: PromptPlan | null;
+  jobId?: string;
+  planId?: string;
+  stream?: {
+    url: string;
+    token: string;
+    expiresAt: string;
+  };
 }>;
 
 export type PlansResponse = ApiResponse<{

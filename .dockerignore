@@ -1,0 +1,14 @@
+.git
+.turbo
+node_modules
+**/.turbo
+**/node_modules
+**/.next
+**/.expo
+**/ios
+**/android
+**/dist
+dist
+coverage
+*.log
+.DS_Store

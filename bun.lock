@@ -21,6 +21,7 @@
       "name": "backend",
       "dependencies": {
         "@repo/auth": "*",
+        "@repo/config": "*",
         "@repo/db": "*",
         "better-auth": "1.6.12",
         "cors": "^2.8.5",
@@ -109,6 +110,37 @@
         "typescript": "~6.0.3",
       },
     },
+    "apps/planGeneration": {
+      "name": "plangeneration",
+      "dependencies": {
+        "@repo/config": "*",
+        "@repo/db": "*",
+        "drizzle-orm": "^0.45.2",
+      },
+      "devDependencies": {
+        "@repo/typescript-config": "*",
+        "@types/bun": "latest",
+        "typescript": "5.9.2",
+      },
+      "peerDependencies": {
+        "typescript": "^5",
+      },
+    },
+    "apps/planOrchestrator": {
+      "name": "plan-orchestrator",
+      "version": "0.0.0",
+      "dependencies": {
+        "@repo/config": "*",
+      },
+      "devDependencies": {
+        "@repo/typescript-config": "*",
+        "@types/bun": "latest",
+        "typescript": "5.9.2",
+      },
+      "peerDependencies": {
+        "typescript": "^5",
+      },
+    },
     "apps/web": {
       "name": "web",
       "version": "1.0.0",
@@ -169,6 +201,19 @@
       },
       "peerDependencies": {
         "react": "^19",
+      },
+    },
+    "packages/config": {
+      "name": "@repo/config",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@repo/typescript-config": "*",
+        "@types/bun": "latest",
+        "@types/node": "^22.15.30",
+        "typescript": "5.9.2",
+      },
+      "peerDependencies": {
+        "typescript": "^5",
       },
     },
     "packages/db": {
@@ -943,6 +988,8 @@
     "@repo/api-client": ["@repo/api-client@workspace:packages/api-client"],
 
     "@repo/auth": ["@repo/auth@workspace:packages/auth"],
+
+    "@repo/config": ["@repo/config@workspace:packages/config"],
 
     "@repo/db": ["@repo/db@workspace:packages/db"],
 
@@ -2221,6 +2268,10 @@
     "pirates": ["pirates@4.0.7", "", {}, "sha512-TfySrs/5nm8fQJDcBDuUng3VOUKsd7S+zqvbOTiGXHfxX4wK31ard+hoNuvkicM/2YFzlpDgABOevKSsB4G/FA=="],
 
     "pkce-challenge": ["pkce-challenge@5.0.1", "", {}, "sha512-wQ0b/W4Fr01qtpHlqSqspcj3EhBvimsdh0KlHhH8HRZnMsEa0ea2fTULOXOS9ccQr3om+GcGRk4e+isrZWV8qQ=="],
+
+    "plan-orchestrator": ["plan-orchestrator@workspace:apps/planOrchestrator"],
+
+    "plangeneration": ["plangeneration@workspace:apps/planGeneration"],
 
     "plist": ["plist@3.1.1", "", { "dependencies": { "@xmldom/xmldom": "^0.9.10", "base64-js": "^1.5.1", "xmlbuilder": "^15.1.1" } }, "sha512-ZIfcLJC+7E7FBFnDxm9MPmt7D+DidyQ26lewieO75AdhA2ayMtsJSES0iWzqJQbcVRSrTufQoy0DR94xHue0oA=="],
 
