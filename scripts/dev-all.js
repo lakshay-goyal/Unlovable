@@ -190,6 +190,14 @@ async function main() {
     cwd: path.join(repoRoot, "apps/planGeneration"),
     env,
   });
+  spawnChild("codegen-orchestrator", "bun", ["run", "dev"], {
+    cwd: path.join(repoRoot, "apps/codegenOrchestrator"),
+    env,
+  });
+  spawnChild("code-generation", "bun", ["run", "dev"], {
+    cwd: path.join(repoRoot, "apps/codeGeneration"),
+    env,
+  });
   spawnChild("web", "bun", ["run", "dev"], {
     cwd: path.join(repoRoot, "apps/web"),
     env,

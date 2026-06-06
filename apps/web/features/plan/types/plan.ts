@@ -46,9 +46,52 @@ export type GeneratedPlan = {
   sections: GeneratedPlanSection[];
 };
 
+export type GeneratedCodeFile = {
+  path: string;
+  content: string;
+  language?: string;
+};
+
+export type GeneratedCodeAction = {
+  id: string;
+  type: "chatbot-header" | "chatbot-footer" | "shell" | "file";
+  filePath?: string;
+  content: string;
+};
+
+export type CodeGeneration = {
+  id: string;
+  jobId?: string | null;
+  planId: string;
+  status: string;
+  workerId?: string | null;
+  artifactXml?: string | null;
+  files?: GeneratedCodeFile[] | null;
+  actions?: GeneratedCodeAction[] | null;
+  errorMessage?: string | null;
+  approvedAt?: string | Date | null;
+  startedAt?: string | Date | null;
+  completedAt?: string | Date | null;
+  createdAt: string | Date;
+};
+
 export type PlanResponse = {
   success: boolean;
   data?: {
     plan?: PromptPlan | null;
   };
+};
+
+export type CodeGenerationResponse = {
+  success: boolean;
+  data?: {
+    codeGeneration?: CodeGeneration | null;
+    jobId?: string;
+    stream?: {
+      url?: string;
+      token?: string;
+      expiresAt?: string;
+    };
+  };
+  message?: string;
 };

@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 
 import {
+  createCodeGenerationStreamToken,
   createPlanStreamToken,
+  type CodeGenerationRequestJob,
+  type GeneratedPlan,
   logPlanProcess,
   type PlanRequestJob,
 } from "@repo/config";
@@ -11,11 +14,16 @@ import { env } from "../../../config/env";
 import ResponseWriter from "../../../http/response-writer";
 import { getAuthSession } from "../../../utils/auth-session";
 import {
+  createCodeGeneration,
   createPlan,
+  enqueueCodeGenerationRequest,
   enqueuePlanRequest,
+  getCodeGenerationById,
   getLatestPlan,
+  getLatestCodeGenerationForPlan,
   getPlanById,
   getPlans,
+  markCodeGenerationQueueFailed,
   markPlanQueueFailed,
 } from "../services/plans.service";
 import { readCreatePlanBody } from "../validators/plans.validator";
@@ -23,6 +31,22 @@ import { readCreatePlanBody } from "../validators/plans.validator";
 function getPlanStreamUrl(jobId: string, token: string) {
   const baseUrl = env.planOrchestratorWsUrl ?? env.planOrchestratorUrl;
   const url = new URL("/ws/plans", baseUrl);
+
+  if (url.protocol === "http:") {
+    url.protocol = "ws:";
+  } else if (url.protocol === "https:") {
+    url.protocol = "wss:";
+  }
+
+  url.searchParams.set("jobId", jobId);
+  url.searchParams.set("token", token);
+
+  return url.toString();
+}
+
+function getCodeGenerationStreamUrl(jobId: string, token: string) {
+  const baseUrl = env.codegenOrchestratorWsUrl ?? env.codegenOrchestratorUrl;
+  const url = new URL("/ws/codegen", baseUrl);
 
   if (url.protocol === "http:") {
     url.protocol = "ws:";
@@ -246,6 +270,202 @@ export const getPlanByIdController: RequestHandler = async (
     const [plan] = await getPlanById(session.user.id, planId);
 
     ResponseWriter.success(response, { plan: plan ?? null }, "Plan loaded.");
+  } catch (error) {
+    next(error);
+  }
+};
+
+function hasGeneratedPlan(value: unknown): value is GeneratedPlan {
+  return (
+    Boolean(value) &&
+    typeof value === "object" &&
+    typeof (value as { title?: unknown }).title === "string" &&
+    typeof (value as { summary?: unknown }).summary === "string" &&
+    Array.isArray((value as { sections?: unknown }).sections)
+  );
+}
+
+export const approvePlanController: RequestHandler = async (
+  request,
+  response,
+  next,
+) => {
+  try {
+    const session = await getAuthSession(request);
+
+    if (!session?.user) {
+      ResponseWriter.unauthorized(response);
+      return;
+    }
+
+    const planId = request.params.id;
+
+    if (typeof planId !== "string") {
+      ResponseWriter.badRequest(response, "Plan ID is required.");
+      return;
+    }
+
+    const [plan] = await getPlanById(session.user.id, planId);
+
+    if (!plan) {
+      ResponseWriter.notFound(response, "Plan not found.");
+      return;
+    }
+
+    if (plan.status !== "completed") {
+      ResponseWriter.badRequest(response, "Plan must be completed before approval.");
+      return;
+    }
+
+    if (!hasGeneratedPlan(plan.generatedPlan)) {
+      ResponseWriter.badRequest(response, "Plan does not have generated content.");
+      return;
+    }
+
+    if (plan.queryValidation && !(plan.queryValidation as { isValid?: boolean }).isValid) {
+      ResponseWriter.badRequest(response, "Invalid plans cannot be approved.");
+      return;
+    }
+
+    const [existingCodeGeneration] = await getLatestCodeGenerationForPlan(
+      session.user.id,
+      plan.id,
+    );
+
+    if (
+      existingCodeGeneration &&
+      ["queued", "assigned", "running", "completed"].includes(
+        existingCodeGeneration.status,
+      )
+    ) {
+      const existingJobId = existingCodeGeneration.jobId;
+
+      if (!existingJobId) {
+        ResponseWriter.success(
+          response,
+          { codeGeneration: existingCodeGeneration },
+          "Code generation already exists.",
+        );
+        return;
+      }
+
+      const { token, expiresAt } = createCodeGenerationStreamToken({
+        jobId: existingJobId,
+        codeGenerationId: existingCodeGeneration.id,
+        planId: plan.id,
+        userId: session.user.id,
+      });
+
+      ResponseWriter.success(
+        response,
+        {
+          codeGeneration: existingCodeGeneration,
+          jobId: existingJobId,
+          stream: {
+            url: getCodeGenerationStreamUrl(existingJobId, token),
+            token,
+            expiresAt,
+          },
+        },
+        "Code generation already exists.",
+      );
+      return;
+    }
+
+    const jobId = randomUUID();
+    const codeGenerationId = randomUUID();
+    const createdAt = new Date().toISOString();
+    const [createdCodeGeneration] = await createCodeGeneration(
+      session.user.id,
+      plan.id,
+      {
+        codeGenerationId,
+        jobId,
+      },
+    );
+
+    const { token, expiresAt } = createCodeGenerationStreamToken({
+      jobId,
+      codeGenerationId,
+      planId: plan.id,
+      userId: session.user.id,
+    });
+
+    const job: CodeGenerationRequestJob = {
+      jobId,
+      codeGenerationId,
+      planId: plan.id,
+      userId: session.user.id,
+      prompt: plan.prompt,
+      techStack: plan.techStack as CodeGenerationRequestJob["techStack"],
+      mode: plan.mode as CodeGenerationRequestJob["mode"],
+      generatedPlan: plan.generatedPlan,
+      queryMeaning: plan.queryMeaning as CodeGenerationRequestJob["queryMeaning"],
+      createdAt,
+    };
+
+    try {
+      await enqueueCodeGenerationRequest(job);
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : "Redis queue unavailable.";
+
+      await markCodeGenerationQueueFailed(codeGenerationId, errorMessage);
+      ResponseWriter.serviceUnavailable(
+        response,
+        "Code generation queue is unavailable. Start Redis and try again.",
+      );
+      return;
+    }
+
+    ResponseWriter.accepted(
+      response,
+      {
+        codeGeneration: createdCodeGeneration,
+        jobId,
+        stream: {
+          url: getCodeGenerationStreamUrl(jobId, token),
+          token,
+          expiresAt,
+        },
+      },
+      "Code generation queued.",
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getCodeGenerationByIdController: RequestHandler = async (
+  request,
+  response,
+  next,
+) => {
+  try {
+    const session = await getAuthSession(request);
+
+    if (!session?.user) {
+      ResponseWriter.unauthorized(response);
+      return;
+    }
+
+    const codeGenerationId = request.params.id;
+
+    if (typeof codeGenerationId !== "string") {
+      ResponseWriter.badRequest(response, "Code generation ID is required.");
+      return;
+    }
+
+    const [codeGeneration] = await getCodeGenerationById(
+      session.user.id,
+      codeGenerationId,
+    );
+
+    ResponseWriter.success(
+      response,
+      { codeGeneration: codeGeneration ?? null },
+      "Code generation loaded.",
+    );
   } catch (error) {
     next(error);
   }

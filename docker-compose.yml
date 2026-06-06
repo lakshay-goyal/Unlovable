@@ -18,6 +18,8 @@ x-app: &app
     NEXT_PUBLIC_BETTER_AUTH_URL: http://localhost:3002
     PLAN_ORCHESTRATOR_URL: http://plan-orchestrator:3003
     PLAN_ORCHESTRATOR_WS_URL: ws://localhost:3003
+    CODEGEN_ORCHESTRATOR_URL: http://codegen-orchestrator:3004
+    CODEGEN_ORCHESTRATOR_WS_URL: ws://localhost:3004
     REDIS_CONNECTION_TIMEOUT_MS: 10000
     REDIS_OPERATION_TIMEOUT_MS: 10000
   volumes:
@@ -78,6 +80,18 @@ services:
   plan-generation:
     <<: *app
     working_dir: /app/apps/planGeneration
+    command: bun --watch src/index.ts
+
+  codegen-orchestrator:
+    <<: *app
+    working_dir: /app/apps/codegenOrchestrator
+    command: bun --watch src/index.ts
+    ports:
+      - "3004:3004"
+
+  code-generation:
+    <<: *app
+    working_dir: /app/apps/codeGeneration
     command: bun --watch src/index.ts
 
   web:

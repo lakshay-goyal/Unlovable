@@ -24,4 +24,11 @@ export type PlanStatus =
   | "completed"
   | "failed";
 
+export type CodeGenerationStatus =
+  | "queued"
+  | "assigned"
+  | "running"
+  | "completed"
+  | "failed";
+
 export type ValidationResult<TValue> = TValue | { error: string };
