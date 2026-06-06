@@ -8,8 +8,11 @@ import type { OnMount } from "@monaco-editor/react";
 import {
   CheckCircle2Icon,
   CodeIcon,
+  ExternalLinkIcon,
   FileCodeIcon,
   Loader2Icon,
+  MonitorIcon,
+  RefreshCwIcon,
   SendIcon,
   TerminalIcon,
 } from "lucide-react";
@@ -24,11 +27,19 @@ import {
 } from "@repo/ui-web/components/resizable";
 import { ScrollArea } from "@repo/ui-web/components/scroll-area";
 import { Separator } from "@repo/ui-web/components/separator";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@repo/ui-web/components/tabs";
 import { Textarea } from "@repo/ui-web/components/textarea";
 import { cn } from "@repo/ui-web/lib/utils";
 
 import type {
   CodeGeneration,
+  CodeGenerationSandboxControl,
+  CodeGenerationSandboxStatus,
   GeneratedCodeAction,
   GeneratedCodeFile,
 } from "@/features/plan/types/plan";
@@ -38,131 +49,7 @@ const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
   ssr: false,
 });
 
-const BASIC_TEMPLATE_FILES: GeneratedCodeFile[] = [
-  {
-    path: "package.json",
-    language: "json",
-    content: `{
-  "name": "unlovable-generated-app",
-  "private": true,
-  "version": "1.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "@tailwindcss/vite": "^4.0.0",
-    "lucide-react": "^0.468.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "tailwindcss": "^4.0.0"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^5.0.0",
-    "vite": "^7.0.0"
-  }
-}`,
-  },
-  {
-    path: "vite.config.js",
-    language: "javascript",
-    content: `import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
-
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-});`,
-  },
-  {
-    path: "index.html",
-    language: "html",
-    content: `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Generated App</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
-</html>`,
-  },
-  {
-    path: "src/main.jsx",
-    language: "javascript",
-    content: `import React from "react";
-import ReactDOM from "react-dom/client";
-import App from "./App.jsx";
-import "./index.css";
-
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);`,
-  },
-  {
-    path: "src/App.jsx",
-    language: "javascript",
-    content: `export default function App() {
-  return (
-    <main className="min-h-screen bg-[#f7f7f6] px-6 py-10 text-[#252525]">
-      <section className="mx-auto max-w-5xl rounded-lg border border-[#e6e6e4] bg-white p-8 shadow-sm">
-        <p className="text-sm font-medium text-[#ff4b0a]">Generated project</p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-          Your app is being built
-        </h1>
-        <p className="mt-4 max-w-2xl text-[#6f6f68]">
-          This starter template appears immediately while the code generation
-          worker streams XML chunks that replace and extend these files.
-        </p>
-      </section>
-    </main>
-  );
-}`,
-  },
-  {
-    path: "src/index.css",
-    language: "css",
-    content: `@import "tailwindcss";
-
-@layer base {
-  body {
-    margin: 0;
-    background: #f7f7f6;
-    color: #252525;
-    font-family:
-      Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-      "Segoe UI", sans-serif;
-  }
-}`,
-  },
-  {
-    path: ".gitignore",
-    language: "plaintext",
-    content: `node_modules
-dist
-*.local
-.DS_Store`,
-  },
-  {
-    path: "README.md",
-    language: "markdown",
-    content: `# Generated App
-
-This starter codebase is shown immediately while the AI-generated XML stream
-updates files live in the playground.`,
-  },
-];
-
-const BASIC_TEMPLATE_PATHS = new Set(
-  BASIC_TEMPLATE_FILES.map((file) => file.path),
-);
+const DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS = 60_000;
 
 type StoredStream = {
   url?: string;
@@ -221,6 +108,43 @@ type CodeGenerationStreamEvent =
       createdAt: string;
     }
   | {
+      type: "sandbox_status";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId: string;
+      status: CodeGenerationSandboxStatus;
+      sandboxId?: string;
+      template?: string;
+      previewUrl?: string;
+      port?: number;
+      message: string;
+      createdAt: string;
+    }
+  | {
+      type: "sandbox_ready";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId: string;
+      sandboxId: string;
+      template: string;
+      previewUrl: string;
+      port: number;
+      createdAt: string;
+    }
+  | {
+      type: "sandbox_error";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId: string;
+      sandboxId?: string;
+      template?: string;
+      message: string;
+      createdAt: string;
+    }
+  | {
       type: "completed";
       jobId: string;
       codeGenerationId: string;
@@ -267,10 +191,48 @@ function getStatusLabel(status?: string) {
   }
 }
 
-function mergeTemplateAndGeneratedFiles(generatedFiles: GeneratedCodeFile[]) {
+function getSandboxStatusLabel(status?: CodeGenerationSandboxStatus | null) {
+  switch (status) {
+    case "unsupported":
+      return "Preview unavailable";
+    case "creating":
+      return "Creating sandbox";
+    case "syncing":
+      return "Syncing files";
+    case "installing":
+      return "Installing";
+    case "building":
+      return "Building preview";
+    case "starting":
+      return "Starting preview";
+    case "ready":
+      return "Preview ready";
+    case "stopped":
+      return "Preview stopped";
+    case "failed":
+      return "Preview failed";
+    default:
+      return "Preview pending";
+  }
+}
+
+function isSandboxWorking(status?: CodeGenerationSandboxStatus | null) {
+  return (
+    status === "creating" ||
+    status === "syncing" ||
+    status === "installing" ||
+    status === "building" ||
+    status === "starting"
+  );
+}
+
+function mergeTemplateAndGeneratedFiles(
+  starterFiles: GeneratedCodeFile[],
+  generatedFiles: GeneratedCodeFile[],
+) {
   const filesByPath = new Map<string, GeneratedCodeFile>();
 
-  BASIC_TEMPLATE_FILES.forEach((file) => filesByPath.set(file.path, file));
+  starterFiles.forEach((file) => filesByPath.set(file.path, file));
   generatedFiles.forEach((file) => filesByPath.set(file.path, file));
 
   return Array.from(filesByPath.values());
@@ -288,9 +250,12 @@ function formatActionLabel(action: GeneratedCodeAction) {
   return "Assistant";
 }
 
-function getActionStatement(action: GeneratedCodeAction) {
+function getActionStatement(
+  action: GeneratedCodeAction,
+  starterPaths: Set<string>,
+) {
   if (action.type === "file" && action.filePath) {
-    const verb = BASIC_TEMPLATE_PATHS.has(action.filePath)
+    const verb = starterPaths.has(action.filePath)
       ? "Updating"
       : "Creating";
     const status = action.content ? `${action.content.length} chars streamed` : "opening file";
@@ -458,16 +423,25 @@ function logCodegenClient(stage: string, fields: Record<string, unknown> = {}) {
 
 export function CodePlayground({
   initialCodeGeneration,
+  initialSandboxControl,
+  initialStarterFiles,
   jobId,
 }: {
   initialCodeGeneration: CodeGeneration | null;
+  initialSandboxControl: CodeGenerationSandboxControl | null;
+  initialStarterFiles: GeneratedCodeFile[];
   jobId: string | null;
 }) {
+  const starterFiles = useMemo(() => initialStarterFiles, [initialStarterFiles]);
+  const starterPaths = useMemo(
+    () => new Set(starterFiles.map((file) => file.path)),
+    [starterFiles],
+  );
   const [codeGeneration, setCodeGeneration] = useState(initialCodeGeneration);
   const [status, setStatus] = useState(initialCodeGeneration?.status ?? "saved");
   const [workerId, setWorkerId] = useState(initialCodeGeneration?.workerId ?? null);
   const [files, setFiles] = useState<GeneratedCodeFile[]>(
-    mergeTemplateAndGeneratedFiles(initialCodeGeneration?.files ?? []),
+    mergeTemplateAndGeneratedFiles(starterFiles, initialCodeGeneration?.files ?? []),
   );
   const [actions, setActions] = useState<GeneratedCodeAction[]>(
     initialCodeGeneration?.actions ?? [],
@@ -475,10 +449,33 @@ export function CodePlayground({
   const [artifactTitle, setArtifactTitle] = useState("Generated project");
   const [liveXml, setLiveXml] = useState(initialCodeGeneration?.artifactXml ?? "");
   const [selectedFilePath, setSelectedFilePath] = useState(
-    initialCodeGeneration?.files?.[0]?.path ?? BASIC_TEMPLATE_FILES[0]?.path ?? "",
+    initialCodeGeneration?.files?.[0]?.path ?? starterFiles[0]?.path ?? "",
   );
   const [streamError, setStreamError] = useState(
     initialCodeGeneration?.errorMessage ?? null,
+  );
+  const [sandboxStatus, setSandboxStatus] = useState<
+    CodeGenerationSandboxStatus | null
+  >(initialCodeGeneration?.sandboxStatus ?? null);
+  const [sandboxPreviewUrl, setSandboxPreviewUrl] = useState(
+    initialCodeGeneration?.sandboxPreviewUrl ?? null,
+  );
+  const [sandboxError, setSandboxError] = useState(
+    initialCodeGeneration?.sandboxErrorMessage ?? null,
+  );
+  const [sandboxTemplate, setSandboxTemplate] = useState(
+    initialCodeGeneration?.sandboxTemplate ?? null,
+  );
+  const [sandboxId, setSandboxId] = useState(
+    initialCodeGeneration?.sandboxId ?? null,
+  );
+  const [sandboxControl] = useState(initialSandboxControl);
+  const [previewFrameKey, setPreviewFrameKey] = useState(0);
+  const [activeWorkspaceTab, setActiveWorkspaceTab] = useState<"code" | "preview">(
+    initialCodeGeneration?.sandboxStatus === "ready" &&
+      initialCodeGeneration.sandboxPreviewUrl
+      ? "preview"
+      : "code",
   );
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
@@ -494,6 +491,9 @@ export function CodePlayground({
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const monacoEditorRef = useRef<Parameters<OnMount>[0] | null>(null);
   const liveXmlRef = useRef(initialCodeGeneration?.artifactXml ?? "");
+  const sandboxStatusRef = useRef<CodeGenerationSandboxStatus | null>(
+    initialCodeGeneration?.sandboxStatus ?? null,
+  );
   const receivedRawChunkIndexesRef = useRef(new Set<number>());
   const effectiveJobId = jobId ?? codeGeneration?.jobId ?? null;
 
@@ -514,13 +514,81 @@ export function CodePlayground({
     }
 
     const parsed = parseLiveBoltXml(initialCodeGeneration.artifactXml);
-    setFiles(mergeTemplateAndGeneratedFiles(parsed.files));
+    setFiles(mergeTemplateAndGeneratedFiles(starterFiles, parsed.files));
     setActions(parsed.actions);
 
     if (parsed.activeFilePath) {
       setSelectedFilePath(parsed.activeFilePath);
     }
-  }, [initialCodeGeneration]);
+  }, [initialCodeGeneration, starterFiles]);
+
+  useEffect(() => {
+    if (sandboxStatus === "ready" && sandboxPreviewUrl) {
+      setActiveWorkspaceTab("preview");
+    }
+    sandboxStatusRef.current = sandboxStatus;
+  }, [sandboxPreviewUrl, sandboxStatus]);
+
+  useEffect(() => {
+    if (!codeGeneration?.id || !sandboxId || !sandboxControl?.url) {
+      return;
+    }
+
+    const heartbeatUrl = new URL("/sandbox/heartbeat", sandboxControl.url);
+    heartbeatUrl.searchParams.set("codeGenerationId", codeGeneration.id);
+    const stopUrl = new URL("/sandbox/stop", sandboxControl.url);
+    stopUrl.searchParams.set("codeGenerationId", codeGeneration.id);
+    const heartbeatIntervalMs =
+      sandboxControl.heartbeatIntervalMs || DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS;
+
+    async function sendHeartbeat() {
+      if (sandboxStatusRef.current === "stopped") {
+        return;
+      }
+
+      await fetch(heartbeatUrl, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${sandboxControl?.token ?? ""}`,
+        },
+        keepalive: true,
+      }).catch(() => null);
+    }
+
+    function stopSandbox() {
+      if (sandboxStatusRef.current === "stopped") {
+        return;
+      }
+
+      const body = new Blob([sandboxControl?.token ?? ""], {
+        type: "text/plain",
+      });
+
+      if (!navigator.sendBeacon?.(stopUrl, body)) {
+        void fetch(stopUrl, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${sandboxControl?.token ?? ""}`,
+          },
+          keepalive: true,
+        }).catch(() => null);
+      }
+    }
+
+    void sendHeartbeat();
+    const interval = window.setInterval(
+      () => void sendHeartbeat(),
+      heartbeatIntervalMs,
+    );
+
+    window.addEventListener("pagehide", stopSandbox);
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("pagehide", stopSandbox);
+      stopSandbox();
+    };
+  }, [codeGeneration?.id, sandboxControl, sandboxId]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -622,7 +690,7 @@ export function CodePlayground({
 
         const parsed = parseLiveBoltXml(nextXml);
         setActions(parsed.actions);
-        setFiles(mergeTemplateAndGeneratedFiles(parsed.files));
+        setFiles(mergeTemplateAndGeneratedFiles(starterFiles, parsed.files));
 
         if (parsed.activeFilePath) {
           setSelectedFilePath(parsed.activeFilePath);
@@ -657,13 +725,91 @@ export function CodePlayground({
         return;
       }
 
+      if (event.type === "sandbox_status") {
+        setSandboxStatus(event.status);
+        setSandboxTemplate(event.template ?? null);
+        setSandboxId(event.sandboxId ?? null);
+        if (event.previewUrl) {
+          setSandboxPreviewUrl(event.previewUrl);
+        }
+        setSandboxError(event.status === "failed" ? event.message : null);
+        setDebugEvents((currentEvents) => [
+          ...currentEvents,
+          {
+            id: `sandbox.${event.status}-${event.createdAt}`,
+            level:
+              event.status === "failed"
+                ? "error"
+                : event.status === "unsupported"
+                  ? "warn"
+                  : "info",
+            stage: `sandbox.${event.status}`,
+            message: event.message,
+            metadata: {
+              template: event.template ?? null,
+              sandboxId: event.sandboxId ?? null,
+              port: event.port ?? null,
+            },
+            createdAt: event.createdAt,
+          },
+        ]);
+        return;
+      }
+
+      if (event.type === "sandbox_ready") {
+        setSandboxStatus("ready");
+        setSandboxTemplate(event.template);
+        setSandboxId(event.sandboxId);
+        setSandboxPreviewUrl(event.previewUrl);
+        setSandboxError(null);
+        setActiveWorkspaceTab("preview");
+        setDebugEvents((currentEvents) => [
+          ...currentEvents,
+          {
+            id: `sandbox.ready-${event.createdAt}`,
+            level: "info",
+            stage: "sandbox.ready",
+            message: "Generated app preview is ready.",
+            metadata: {
+              template: event.template,
+              sandboxId: event.sandboxId,
+              port: event.port,
+            },
+            createdAt: event.createdAt,
+          },
+        ]);
+        return;
+      }
+
+      if (event.type === "sandbox_error") {
+        setSandboxStatus("failed");
+        setSandboxTemplate(event.template ?? null);
+        setSandboxId(event.sandboxId ?? null);
+        setSandboxError(event.message);
+        setDebugEvents((currentEvents) => [
+          ...currentEvents,
+          {
+            id: `sandbox.error-${event.createdAt}`,
+            level: "error",
+            stage: "sandbox.error",
+            message: event.message,
+            metadata: {
+              template: event.template ?? null,
+              sandboxId: event.sandboxId ?? null,
+            },
+            createdAt: event.createdAt,
+          },
+        ]);
+        return;
+      }
+
       if (event.type === "completed") {
         intentionalClose = true;
         setStatus("completed");
         setWorkerId(event.workerId);
         {
           const parsed = parseLiveBoltXml(liveXmlRef.current);
-          setFiles(mergeTemplateAndGeneratedFiles(parsed.files));
+          setFiles(mergeTemplateAndGeneratedFiles(starterFiles, parsed.files));
           setActions(parsed.actions);
         }
         setCodeGeneration((currentCodeGeneration) =>
@@ -729,7 +875,7 @@ export function CodePlayground({
       intentionalClose = true;
       socket.close();
     };
-  }, [codeGeneration?.id, effectiveJobId, status]);
+  }, [codeGeneration?.id, effectiveJobId, starterFiles, status]);
 
   const editorPath = selectedFile?.path ?? "No file selected";
 
@@ -860,7 +1006,7 @@ export function CodePlayground({
                           </span>
                         </div>
                         <p className="text-sm leading-6 text-[#6f6f68]">
-                          {getActionStatement(action)}
+                          {getActionStatement(action, starterPaths)}
                         </p>
                       </div>
                     ))
@@ -935,60 +1081,165 @@ export function CodePlayground({
           <ResizableHandle withHandle />
 
           <ResizablePanel defaultSize={68} minSize={42}>
-            <div className="flex h-full min-w-0 flex-col">
-              <div className="flex h-12 items-center justify-between border-b border-[#eeeeec] px-4">
-                <div className="flex items-center gap-2 text-sm font-medium">
-                  <FileCodeIcon className="size-4 text-[#ff4b0a]" />
-                  Codebase
+            <Tabs
+              className="flex h-full min-w-0 flex-col gap-0"
+              onValueChange={(value) =>
+                setActiveWorkspaceTab(value === "preview" ? "preview" : "code")
+              }
+              value={activeWorkspaceTab}
+            >
+              <div className="flex h-12 items-center justify-between gap-3 border-b border-[#eeeeec] px-4">
+                <TabsList className="h-8 bg-[#f1f1ef]">
+                  <TabsTrigger value="code">
+                    <FileCodeIcon className="size-4" />
+                    Code
+                  </TabsTrigger>
+                  <TabsTrigger value="preview">
+                    <MonitorIcon className="size-4" />
+                    Preview
+                  </TabsTrigger>
+                </TabsList>
+                <div className="flex min-w-0 items-center gap-2">
+                  <Badge
+                    className={cn(
+                      sandboxStatus === "ready" && "bg-green-50 text-green-700",
+                      sandboxStatus === "failed" && "bg-red-50 text-red-700",
+                      sandboxStatus === "unsupported" &&
+                        "bg-amber-50 text-amber-700",
+                    )}
+                    variant="secondary"
+                  >
+                    {isSandboxWorking(sandboxStatus) ? (
+                      <Loader2Icon
+                        className="size-3 animate-spin"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                    {getSandboxStatusLabel(sandboxStatus)}
+                  </Badge>
+                  {activeWorkspaceTab === "code" ? (
+                    <span className="min-w-0 truncate font-mono text-xs text-[#898989]">
+                      {editorPath}
+                    </span>
+                  ) : sandboxTemplate ? (
+                    <span className="hidden min-w-0 truncate font-mono text-xs text-[#898989] md:block">
+                      {sandboxTemplate}
+                    </span>
+                  ) : null}
                 </div>
-                <span className="min-w-0 truncate font-mono text-xs text-[#898989]">
-                  {editorPath}
-                </span>
               </div>
-              <div className="grid min-h-0 flex-1 grid-cols-[260px_1fr]">
-                <div className="min-h-0 border-r border-[#eeeeec] bg-[#fbfbfa]">
-                  <FolderExplorer
-                    files={files}
-                    onFileSelect={(file) => setSelectedFilePath(file.path)}
-                    selectedFile={selectedFile?.path}
-                  />
-                </div>
-                <div className="min-w-0">
-                  {selectedFile ? (
-                    <MonacoEditor
-                      height="100%"
-                      language={selectedFile.language ?? "plaintext"}
-                      onMount={(editor) => {
-                        monacoEditorRef.current = editor;
-                      }}
-                      options={{
-                        minimap: { enabled: false },
-                        readOnly: true,
-                        scrollBeyondLastLine: false,
-                        fontSize: 13,
-                        lineHeight: 21,
-                        wordWrap: "on",
-                        automaticLayout: true,
-                      }}
-                      path={selectedFile.path}
-                      theme="vs-light"
-                      value={selectedFile.content}
+
+              <TabsContent className="min-h-0 flex-1" value="code">
+                <div className="grid h-full min-h-0 grid-cols-[260px_1fr]">
+                  <div className="min-h-0 border-r border-[#eeeeec] bg-[#fbfbfa]">
+                    <FolderExplorer
+                      files={files}
+                      onFileSelect={(file) => setSelectedFilePath(file.path)}
+                      selectedFile={selectedFile?.path}
                     />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-sm text-[#898989]">
-                      Files will appear as XML chunks stream in.
-                    </div>
-                  )}
+                  </div>
+                  <div className="min-w-0">
+                    {selectedFile ? (
+                      <MonacoEditor
+                        height="100%"
+                        language={selectedFile.language ?? "plaintext"}
+                        onMount={(editor) => {
+                          monacoEditorRef.current = editor;
+                        }}
+                        options={{
+                          minimap: { enabled: false },
+                          readOnly: true,
+                          scrollBeyondLastLine: false,
+                          fontSize: 13,
+                          lineHeight: 21,
+                          wordWrap: "on",
+                          automaticLayout: true,
+                        }}
+                        path={selectedFile.path}
+                        theme="vs-light"
+                        value={selectedFile.content}
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-sm text-[#898989]">
+                        Files will appear as XML chunks stream in.
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
+              </TabsContent>
+
+              <TabsContent className="min-h-0 flex-1 bg-[#f7f7f6]" value="preview">
+                {sandboxPreviewUrl && sandboxStatus === "ready" ? (
+                  <div className="flex h-full min-h-0 flex-col">
+                    <div className="flex h-11 items-center justify-between gap-3 border-b border-[#eeeeec] bg-white px-4">
+                      <span className="min-w-0 truncate font-mono text-xs text-[#6f6f68]">
+                        {sandboxPreviewUrl}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          aria-label="Refresh preview"
+                          onClick={() => setPreviewFrameKey((key) => key + 1)}
+                          size="icon"
+                          type="button"
+                          variant="outline"
+                        >
+                          <RefreshCwIcon className="size-4" />
+                        </Button>
+                        <Button asChild size="icon" variant="outline">
+                          <a
+                            aria-label="Open preview in new tab"
+                            href={sandboxPreviewUrl}
+                            rel="noreferrer"
+                            target="_blank"
+                          >
+                            <ExternalLinkIcon className="size-4" />
+                          </a>
+                        </Button>
+                      </div>
+                    </div>
+                    <iframe
+                      className="h-full w-full flex-1 border-0 bg-white"
+                      key={previewFrameKey}
+                      sandbox="allow-forms allow-modals allow-popups allow-scripts allow-same-origin"
+                      src={sandboxPreviewUrl}
+                      title="Generated app preview"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex h-full items-center justify-center p-6">
+                    <div className="w-full max-w-md rounded-lg border border-[#e6e6e4] bg-white p-5 text-center shadow-sm">
+                      <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-[#fff1ea] text-[#ff4b0a]">
+                        {isSandboxWorking(sandboxStatus) ? (
+                          <Loader2Icon className="size-5 animate-spin" />
+                        ) : (
+                          <MonitorIcon className="size-5" />
+                        )}
+                      </div>
+                      <h2 className="mt-4 text-base font-semibold tracking-normal text-[#252525]">
+                        {getSandboxStatusLabel(sandboxStatus)}
+                      </h2>
+                      <p className="mt-2 text-sm leading-6 text-[#6f6f68]">
+                        {sandboxError ??
+                          "The preview will appear after generation, E2B file sync, install, build, and app startup complete."}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </TabsContent>
+
               <Separator />
               <div className="flex h-9 items-center justify-between px-4 text-xs text-[#898989]">
                 <span>
-                  {files.length} files · {actions.filter((action) => action.type === "file").length} generated
+                  {files.length} files ·{" "}
+                  {actions.filter((action) => action.type === "file").length}{" "}
+                  generated
                 </span>
-                <span>{receivedRawChunkIndexesRef.current.size} chunks · {liveXml.length} chars</span>
+                <span>
+                  {receivedRawChunkIndexesRef.current.size} chunks ·{" "}
+                  {liveXml.length} chars
+                </span>
               </div>
-            </div>
+            </Tabs>
           </ResizablePanel>
         </ResizablePanelGroup>
       </Card>

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import {
+  createCodeGenerationSandboxControlToken,
   createCodeGenerationStreamToken,
   createPlanStreamToken,
   type CodeGenerationRequestJob,
@@ -8,6 +9,7 @@ import {
   logPlanProcess,
   type PlanRequestJob,
 } from "@repo/config";
+import { getCodegenPreviewTemplate } from "@repo/config/codegen-templates";
 import type { RequestHandler } from "express";
 
 import { env } from "../../../config/env";
@@ -58,6 +60,46 @@ function getCodeGenerationStreamUrl(jobId: string, token: string) {
   url.searchParams.set("token", token);
 
   return url.toString();
+}
+
+function enrichCodeGenerationForResponse<TCodeGeneration extends {
+  id: string;
+  jobId?: string | null;
+  planId: string;
+} | null | undefined>(
+  codeGeneration: TCodeGeneration,
+  plan: { id: string; techStack: string; userId: string } | null | undefined,
+) {
+  if (!codeGeneration || !plan || !codeGeneration.jobId) {
+    return {
+      codeGeneration,
+      sandboxControl: null,
+    };
+  }
+
+  const template = getCodegenPreviewTemplate(
+    plan.techStack as CodeGenerationRequestJob["techStack"],
+  );
+  const { token, expiresAt } = createCodeGenerationSandboxControlToken({
+    jobId: codeGeneration.jobId,
+    codeGenerationId: codeGeneration.id,
+    planId: plan.id,
+    userId: plan.userId,
+  });
+
+  return {
+    codeGeneration: {
+      ...codeGeneration,
+      techStack: plan.techStack,
+      templateKind: template?.kind ?? null,
+    },
+    sandboxControl: {
+      url: env.codegenerationControlUrl,
+      token,
+      expiresAt,
+      heartbeatIntervalMs: env.codegenerationSandboxHeartbeatIntervalMs,
+    },
+  };
 }
 
 export const createPlanController: RequestHandler = async (
@@ -341,9 +383,13 @@ export const approvePlanController: RequestHandler = async (
       const existingJobId = existingCodeGeneration.jobId;
 
       if (!existingJobId) {
+        const enriched = enrichCodeGenerationForResponse(
+          existingCodeGeneration,
+          plan,
+        );
         ResponseWriter.success(
           response,
-          { codeGeneration: existingCodeGeneration },
+          enriched,
           "Code generation already exists.",
         );
         return;
@@ -356,10 +402,14 @@ export const approvePlanController: RequestHandler = async (
         userId: session.user.id,
       });
 
+      const enriched = enrichCodeGenerationForResponse(
+        existingCodeGeneration,
+        plan,
+      );
       ResponseWriter.success(
         response,
         {
-          codeGeneration: existingCodeGeneration,
+          ...enriched,
           jobId: existingJobId,
           stream: {
             url: getCodeGenerationStreamUrl(existingJobId, token),
@@ -421,7 +471,7 @@ export const approvePlanController: RequestHandler = async (
     ResponseWriter.accepted(
       response,
       {
-        codeGeneration: createdCodeGeneration,
+        ...enrichCodeGenerationForResponse(createdCodeGeneration, plan),
         jobId,
         stream: {
           url: getCodeGenerationStreamUrl(jobId, token),
@@ -460,10 +510,13 @@ export const getCodeGenerationByIdController: RequestHandler = async (
       session.user.id,
       codeGenerationId,
     );
+    const [plan] = codeGeneration
+      ? await getPlanById(session.user.id, codeGeneration.planId)
+      : [null];
 
     ResponseWriter.success(
       response,
-      { codeGeneration: codeGeneration ?? null },
+      enrichCodeGenerationForResponse(codeGeneration ?? null, plan),
       "Code generation loaded.",
     );
   } catch (error) {

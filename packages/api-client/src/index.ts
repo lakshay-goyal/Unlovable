@@ -76,19 +76,47 @@ export type GeneratedCodeAction = {
   content: string;
 };
 
+export type CodeGenerationSandboxStatus =
+  | "unsupported"
+  | "creating"
+  | "syncing"
+  | "installing"
+  | "building"
+  | "starting"
+  | "ready"
+  | "stopped"
+  | "failed";
+
+export type CodeGenerationSandboxControl = {
+  url: string;
+  token: string;
+  expiresAt: string;
+  heartbeatIntervalMs: number;
+};
+
 export type CodeGeneration = {
   id: string;
   jobId?: string | null;
   planId: string;
   userId?: string;
+  techStack?: TechStack | null;
+  templateKind?: "vite" | "next" | null;
   status: string;
   workerId?: string | null;
   artifactXml?: string | null;
   files?: GeneratedCodeFile[] | null;
   actions?: GeneratedCodeAction[] | null;
+  sandboxStatus?: CodeGenerationSandboxStatus | null;
+  sandboxId?: string | null;
+  sandboxTemplate?: string | null;
+  sandboxPreviewUrl?: string | null;
+  sandboxPort?: number | null;
+  sandboxErrorMessage?: string | null;
   errorMessage?: string | null;
   approvedAt?: string | null;
   startedAt?: string | null;
+  sandboxStartedAt?: string | null;
+  sandboxReadyAt?: string | null;
   completedAt?: string | null;
   createdAt: string;
   updatedAt?: string;
@@ -117,6 +145,7 @@ export type PlansResponse = ApiResponse<{
 
 export type CodeGenerationResponse = ApiResponse<{
   codeGeneration: CodeGeneration | null;
+  sandboxControl?: CodeGenerationSandboxControl | null;
   jobId?: string;
   stream?: {
     url: string;

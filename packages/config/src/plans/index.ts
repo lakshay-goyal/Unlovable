@@ -10,6 +10,7 @@ export const CODEGEN_REQUEST_QUEUE = "codegen:requests";
 export const CODEGEN_WORKER_QUEUE = "codegen:workers";
 export const CODEGEN_EVENTS_CHANNEL = "codegen:events";
 export const CODEGEN_STREAM_TOKEN_TTL_MS = 30 * 60 * 1000;
+export const CODEGEN_SANDBOX_CONTROL_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
 export type PlanMode = "plan" | "build";
 export type TechStack = "nextjs" | "reactjs" | "react-native";
@@ -37,6 +38,17 @@ export type GeneratedCodeAction = {
   filePath?: string;
   content: string;
 };
+
+export type CodeGenerationSandboxStatus =
+  | "unsupported"
+  | "creating"
+  | "syncing"
+  | "installing"
+  | "building"
+  | "starting"
+  | "ready"
+  | "stopped"
+  | "failed";
 
 export type QueryValidationStatus = "valid" | "invalid";
 
@@ -224,6 +236,43 @@ export type CodeGenerationStreamEvent =
       createdAt: string;
     }
   | {
+      type: "sandbox_status";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId: string;
+      status: CodeGenerationSandboxStatus;
+      sandboxId?: string;
+      template?: string;
+      previewUrl?: string;
+      port?: number;
+      message: string;
+      createdAt: string;
+    }
+  | {
+      type: "sandbox_ready";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId: string;
+      sandboxId: string;
+      template: string;
+      previewUrl: string;
+      port: number;
+      createdAt: string;
+    }
+  | {
+      type: "sandbox_error";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId: string;
+      sandboxId?: string;
+      template?: string;
+      message: string;
+      createdAt: string;
+    }
+  | {
       type: "completed";
       jobId: string;
       codeGenerationId: string;
@@ -251,6 +300,15 @@ export type CodeGenerationStreamEvent =
     };
 
 export type CodeGenerationStreamTokenPayload = {
+  jobId: string;
+  codeGenerationId: string;
+  planId: string;
+  userId: string;
+  expiresAt: string;
+  nonce: string;
+};
+
+export type CodeGenerationSandboxControlTokenPayload = {
   jobId: string;
   codeGenerationId: string;
   planId: string;
@@ -430,6 +488,87 @@ export function verifyCodeGenerationStreamToken(
       | undefined;
 
     if (!payload || payload.jobId !== expected.jobId) {
+      return null;
+    }
+
+    const now = options.now ?? new Date();
+
+    if (Number.isNaN(Date.parse(payload.expiresAt))) {
+      return null;
+    }
+
+    if (new Date(payload.expiresAt).getTime() <= now.getTime()) {
+      return null;
+    }
+
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+export function createCodeGenerationSandboxControlToken(
+  input: Pick<
+    CodeGenerationSandboxControlTokenPayload,
+    "jobId" | "codeGenerationId" | "planId" | "userId"
+  >,
+  options: { now?: Date; ttlMs?: number; secret?: string } = {},
+) {
+  const now = options.now ?? new Date();
+  const expiresAt = new Date(
+    now.getTime() +
+      (options.ttlMs ?? CODEGEN_SANDBOX_CONTROL_TOKEN_TTL_MS),
+  ).toISOString();
+  const payload: CodeGenerationSandboxControlTokenPayload = {
+    ...input,
+    expiresAt,
+    nonce: randomBytes(12).toString("hex"),
+  };
+  const encodedPayload = base64UrlEncode(JSON.stringify(payload));
+  const signature = base64UrlEncode(
+    createHmac("sha256", getCodegenTokenSecret(options.secret))
+      .update(encodedPayload)
+      .digest(),
+  );
+
+  return {
+    token: `${encodedPayload}.${signature}`,
+    expiresAt,
+  };
+}
+
+export function verifyCodeGenerationSandboxControlToken(
+  token: string,
+  expected: Pick<CodeGenerationSandboxControlTokenPayload, "codeGenerationId">,
+  options: { now?: Date; secret?: string } = {},
+): CodeGenerationSandboxControlTokenPayload | null {
+  const [encodedPayload, signature] = token.split(".");
+
+  if (!encodedPayload || !signature) {
+    return null;
+  }
+
+  const expectedSignature = base64UrlEncode(
+    createHmac("sha256", getCodegenTokenSecret(options.secret))
+      .update(encodedPayload)
+      .digest(),
+  );
+  const signatureBuffer = Buffer.from(signature);
+  const expectedBuffer = Buffer.from(expectedSignature);
+
+  if (
+    signatureBuffer.length !== expectedBuffer.length ||
+    !timingSafeEqual(signatureBuffer, expectedBuffer)
+  ) {
+    return null;
+  }
+
+  try {
+    const payload = JSON.parse(base64UrlDecode(encodedPayload)) as
+      | CodeGenerationSandboxControlTokenPayload
+      | undefined;
+
+    if (!payload || payload.codeGenerationId !== expected.codeGenerationId) {
       return null;
     }
 

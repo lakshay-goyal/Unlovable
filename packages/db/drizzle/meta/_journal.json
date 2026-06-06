@@ -43,6 +43,13 @@
       "when": 1780740000000,
       "tag": "0005_code_generation_pipeline",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1780758846000,
+      "tag": "0006_e2b_code_preview",
+      "breakpoints": true
     }
   ]
 }

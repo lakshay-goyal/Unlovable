@@ -1,5 +1,12 @@
 import { relations } from "drizzle-orm";
-import { boolean, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -120,9 +127,17 @@ export const codeGeneration = pgTable("code_generation", {
   artifactXml: text("artifact_xml"),
   files: jsonb("files"),
   actions: jsonb("actions"),
+  sandboxStatus: text("sandbox_status"),
+  sandboxId: text("sandbox_id"),
+  sandboxTemplate: text("sandbox_template"),
+  sandboxPreviewUrl: text("sandbox_preview_url"),
+  sandboxPort: integer("sandbox_port"),
+  sandboxErrorMessage: text("sandbox_error_message"),
   errorMessage: text("error_message"),
   approvedAt: timestamp("approved_at", { withTimezone: true }),
   startedAt: timestamp("started_at", { withTimezone: true }),
+  sandboxStartedAt: timestamp("sandbox_started_at", { withTimezone: true }),
+  sandboxReadyAt: timestamp("sandbox_ready_at", { withTimezone: true }),
   completedAt: timestamp("completed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
