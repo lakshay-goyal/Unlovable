@@ -13,6 +13,18 @@ export default class ResponseWriter {
     });
   }
 
+  static accepted<T>(
+    response: Response,
+    data: T,
+    message = "Accepted",
+  ): Response {
+    return response.status(202).json({
+      success: true,
+      data,
+      message,
+    });
+  }
+
   static error(
     response: Response,
     statusCode: number,
@@ -46,5 +58,12 @@ export default class ResponseWriter {
     message = "Internal Server Error",
   ): Response {
     return ResponseWriter.error(response, 500, message);
+  }
+
+  static serviceUnavailable(
+    response: Response,
+    message = "Service Unavailable",
+  ): Response {
+    return ResponseWriter.error(response, 503, message);
   }
 }

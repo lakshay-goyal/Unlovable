@@ -16,4 +16,12 @@ export type CreatePlanPayload = {
   mode: BuildMode;
 };
 
+export type PlanStatus =
+  | "saved"
+  | "queued"
+  | "assigned"
+  | "running"
+  | "completed"
+  | "failed";
+
 export type ValidationResult<TValue> = TValue | { error: string };

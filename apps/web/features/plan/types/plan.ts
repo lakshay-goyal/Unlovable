@@ -1,9 +1,27 @@
 export type PromptPlan = {
   id: string;
+  jobId?: string | null;
   prompt: string;
   techStack: string;
   mode: string;
+  status?: string;
+  workerId?: string | null;
+  generatedPlan?: GeneratedPlan | null;
+  errorMessage?: string | null;
+  startedAt?: string | Date | null;
+  completedAt?: string | Date | null;
   createdAt: string | Date;
+};
+
+export type GeneratedPlanSection = {
+  title: string;
+  items: string[];
+};
+
+export type GeneratedPlan = {
+  title: string;
+  summary: string;
+  sections: GeneratedPlanSection[];
 };
 
 export type PlanResponse = {

@@ -37,10 +37,25 @@ type CreatePlanResponse = {
     plan?: {
       id?: string;
     };
+    jobId?: string;
+    planId?: string;
+    stream?: {
+      url?: string;
+      token?: string;
+      expiresAt?: string;
+    };
   };
   error?: string;
   message?: string;
 };
+
+function logPlanClient(stage: string, fields: Record<string, unknown> = {}) {
+  console.info("[plan-generation]", {
+    stage,
+    timestamp: new Date().toISOString(),
+    ...fields,
+  });
+}
 
 export function HeroPromptForm() {
   const router = useRouter();
@@ -73,6 +88,7 @@ export function HeroPromptForm() {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
+    logPlanClient("web.submit.start");
 
     const nextDraft = {
       ...draft,
@@ -80,6 +96,9 @@ export function HeroPromptForm() {
     };
 
     if (!nextDraft.prompt) {
+      logPlanClient("web.submit.validation_failed", {
+        reason: "empty_prompt",
+      });
       setErrorMessage("Enter what you want to build.");
       return;
     }
@@ -87,16 +106,22 @@ export function HeroPromptForm() {
     writeStoredLandingDraft(nextDraft);
 
     if (authStatus === "pending") {
+      logPlanClient("web.submit.auth_pending");
       setErrorMessage("Checking your session. Try again in a moment.");
       return;
     }
 
     if (authStatus !== "authenticated") {
+      logPlanClient("web.submit.unauthenticated");
       router.push("/signup");
       return;
     }
 
     setIsSubmitting(true);
+    logPlanClient("web.submit.request", {
+      techStack: nextDraft.techStack,
+      mode: nextDraft.mode,
+    });
 
     const response = await fetchBackend("/api/plans", {
       method: "POST",
@@ -110,21 +135,63 @@ export function HeroPromptForm() {
       .catch(() => ({}))) as CreatePlanResponse;
 
     setIsSubmitting(false);
+    logPlanClient("web.submit.response", {
+      status: response.status,
+      ok: response.ok,
+      jobId: payload.data?.jobId,
+      planId: payload.data?.plan?.id ?? payload.data?.planId,
+    });
 
     if (response.status === 401) {
+      logPlanClient("web.submit.unauthorized_response");
       router.push("/signup");
       return;
     }
 
-    if (!response.ok || !payload.data?.plan?.id) {
+    const planId = payload.data?.plan?.id;
+    const jobId = payload.data?.jobId;
+    const stream = payload.data?.stream;
+
+    if (!response.ok || !planId) {
+      logPlanClient("web.submit.failed", {
+        status: response.status,
+        error: payload.error ?? payload.message ?? "Missing plan id",
+      });
       setErrorMessage(
         payload.error ?? payload.message ?? "Unable to create your plan.",
       );
       return;
     }
 
+    if (jobId && stream?.url) {
+      logPlanClient("web.stream.store", {
+        jobId,
+        planId,
+        expiresAt: stream.expiresAt,
+      });
+      sessionStorage.setItem(
+        `plan-stream:${jobId}`,
+        JSON.stringify({
+          url: stream.url,
+          token: stream.token,
+          expiresAt: stream.expiresAt,
+        }),
+      );
+    }
+
     clearStoredLandingDraft();
-    router.push(`/plan?id=${encodeURIComponent(payload.data.plan.id)}`);
+    logPlanClient("web.submit.navigate", {
+      jobId,
+      planId,
+    });
+    const planUrl = new URL("/plan", window.location.origin);
+    planUrl.searchParams.set("id", planId);
+
+    if (jobId) {
+      planUrl.searchParams.set("jobId", jobId);
+    }
+
+    router.push(`${planUrl.pathname}${planUrl.search}`);
   }
 
   return (

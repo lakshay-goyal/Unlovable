@@ -1,0 +1,430 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@repo/ui-web/components/card";
+import { Badge } from "@repo/ui-web/components/badge";
+
+import { fetchBackend } from "@/shared/api/backend-api";
+import type { GeneratedPlan, GeneratedPlanSection, PlanResponse, PromptPlan } from "../types/plan";
+import {
+  formatPlanDate,
+  getBuildModeLabel,
+  getTechStackLabel,
+} from "../utils/plan-formatters";
+
+type PlanStreamEvent =
+  | {
+      type: "queued" | "heartbeat";
+      jobId: string;
+      planId: string;
+      message?: string;
+      createdAt: string;
+    }
+  | {
+      type: "claimed";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      message: string;
+      createdAt: string;
+    }
+  | {
+      type: "chunk";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      chunkIndex: number;
+      content: GeneratedPlanSection;
+      createdAt: string;
+    }
+  | {
+      type: "completed";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      plan: GeneratedPlan;
+      createdAt: string;
+    }
+  | {
+      type: "error";
+      jobId: string;
+      planId: string;
+      workerId?: string;
+      message: string;
+      createdAt: string;
+    };
+
+type StoredStream = {
+  url?: string;
+  token?: string;
+  expiresAt?: string;
+};
+
+function logPlanClient(stage: string, fields: Record<string, unknown> = {}) {
+  console.info("[plan-generation]", {
+    stage,
+    timestamp: new Date().toISOString(),
+    ...fields,
+  });
+}
+
+function getStoredStream(jobId: string) {
+  try {
+    const value = sessionStorage.getItem(`plan-stream:${jobId}`);
+
+    return value ? (JSON.parse(value) as StoredStream) : null;
+  } catch {
+    return null;
+  }
+}
+
+function getStatusLabel(status?: string) {
+  switch (status) {
+    case "queued":
+      return "Queued";
+    case "running":
+      return "Generating";
+    case "completed":
+      return "Completed";
+    case "failed":
+      return "Failed";
+    case "assigned":
+      return "Assigned";
+    default:
+      return "Saved";
+  }
+}
+
+export function PlanStreamDetails({
+  initialPlan,
+  jobId,
+}: {
+  initialPlan: PromptPlan | null;
+  jobId: string | null;
+}) {
+  const [plan, setPlan] = useState(initialPlan);
+  const [status, setStatus] = useState(initialPlan?.status ?? "saved");
+  const [workerId, setWorkerId] = useState(initialPlan?.workerId ?? null);
+  const [sections, setSections] = useState<GeneratedPlanSection[]>(
+    initialPlan?.generatedPlan?.sections ?? [],
+  );
+  const [generatedPlan, setGeneratedPlan] = useState<GeneratedPlan | null>(
+    initialPlan?.generatedPlan ?? null,
+  );
+  const [streamError, setStreamError] = useState<string | null>(
+    initialPlan?.errorMessage ?? null,
+  );
+
+  const effectiveJobId = jobId ?? plan?.jobId ?? null;
+  const isLive = useMemo(
+    () => Boolean(effectiveJobId && !["completed", "failed"].includes(status)),
+    [effectiveJobId, status],
+  );
+
+  useEffect(() => {
+    if (!effectiveJobId || !plan?.id || status === "completed" || status === "failed") {
+      logPlanClient("web.stream.skip", {
+        jobId: effectiveJobId,
+        planId: plan?.id,
+        status,
+      });
+      return;
+    }
+
+    const storedStream = getStoredStream(effectiveJobId);
+
+    if (!storedStream?.url) {
+      logPlanClient("web.stream.missing_session", {
+        jobId: effectiveJobId,
+        planId: plan.id,
+      });
+      return;
+    }
+
+    logPlanClient("web.stream.connect", {
+      jobId: effectiveJobId,
+      planId: plan.id,
+      expiresAt: storedStream.expiresAt,
+    });
+    const socket = new WebSocket(storedStream.url);
+    let intentionalClose = false;
+
+    socket.onopen = () => {
+      logPlanClient("web.stream.open", {
+        jobId: effectiveJobId,
+        planId: plan.id,
+      });
+      setStreamError(null);
+    };
+
+    socket.onmessage = (message) => {
+      const event = JSON.parse(message.data as string) as PlanStreamEvent;
+      logPlanClient("web.stream.event", {
+        jobId: event.jobId,
+        planId: event.planId,
+        eventType: event.type,
+      });
+
+      if (event.type === "heartbeat") {
+        return;
+      }
+
+      if (event.type === "queued") {
+        setStatus("queued");
+        return;
+      }
+
+      if (event.type === "claimed") {
+        setStatus("running");
+        setWorkerId(event.workerId);
+        return;
+      }
+
+      if (event.type === "chunk") {
+        setStreamError(null);
+        setStatus("running");
+        setWorkerId(event.workerId);
+        setSections((currentSections) => {
+          const nextSections = [...currentSections];
+          nextSections[event.chunkIndex] = event.content;
+
+          return nextSections.filter(Boolean);
+        });
+        return;
+      }
+
+      if (event.type === "completed") {
+        intentionalClose = true;
+        setStatus("completed");
+        setWorkerId(event.workerId);
+        setGeneratedPlan(event.plan);
+        setSections(event.plan.sections);
+        setStreamError(null);
+        sessionStorage.removeItem(`plan-stream:${effectiveJobId}`);
+        logPlanClient("web.stream.completed", {
+          jobId: event.jobId,
+          planId: event.planId,
+          workerId: event.workerId,
+        });
+        void refreshPlan(plan.id);
+        socket.close();
+        return;
+      }
+
+      if (event.type === "error") {
+        intentionalClose = true;
+        setStatus("failed");
+        setStreamError(event.message);
+        sessionStorage.removeItem(`plan-stream:${effectiveJobId}`);
+        logPlanClient("web.stream.error_event", {
+          jobId: event.jobId,
+          planId: event.planId,
+          workerId: event.workerId,
+          error: event.message,
+        });
+        socket.close();
+      }
+    };
+
+    socket.onerror = () => {
+      if (intentionalClose) {
+        logPlanClient("web.stream.socket_error.ignored", {
+          jobId: effectiveJobId,
+          planId: plan.id,
+        });
+        return;
+      }
+
+      logPlanClient("web.stream.socket_error", {
+        jobId: effectiveJobId,
+        planId: plan.id,
+      });
+      setStreamError("Live stream disconnected. Refresh to load saved progress.");
+    };
+
+    socket.onclose = (event) => {
+      logPlanClient("web.stream.close", {
+        jobId: effectiveJobId,
+        planId: plan.id,
+        code: event.code,
+        reason: event.reason,
+        intentionalClose,
+      });
+    };
+
+    return () => {
+      intentionalClose = true;
+      logPlanClient("web.stream.cleanup", {
+        jobId: effectiveJobId,
+        planId: plan.id,
+      });
+      socket.close();
+    };
+  }, [effectiveJobId, plan?.id, status]);
+
+  async function refreshPlan(planId: string) {
+    logPlanClient("web.plan.refresh.start", {
+      planId,
+    });
+    const response = await fetchBackend(`/api/plans/${encodeURIComponent(planId)}`);
+    const payload = (await response.json().catch(() => null)) as PlanResponse | null;
+
+    if (payload?.data?.plan) {
+      logPlanClient("web.plan.refresh.success", {
+        planId,
+        status: payload.data.plan.status,
+      });
+      setPlan(payload.data.plan);
+      setStatus(payload.data.plan.status ?? "completed");
+    } else {
+      logPlanClient("web.plan.refresh.empty", {
+        planId,
+        status: response.status,
+      });
+    }
+  }
+
+  if (!plan) {
+    return (
+      <Card className="rounded-lg bg-white">
+        <CardHeader>
+          <CardTitle>No saved request found</CardTitle>
+          <CardDescription>
+            Start from the landing page to create a plan.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link
+            className="inline-flex h-9 items-center rounded-lg bg-[#ff4b0a] px-4 text-sm font-medium text-white hover:bg-[#e64205]"
+            href="/"
+          >
+            Go to landing page
+          </Link>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
+      <div className="grid gap-4">
+        <Card className="rounded-lg bg-white">
+          <CardHeader className="flex-row items-start justify-between gap-4">
+            <div>
+              <CardTitle>Prompt</CardTitle>
+              <CardDescription>
+                Saved {formatPlanDate(plan.createdAt)}
+              </CardDescription>
+            </div>
+            <Badge variant={status === "failed" ? "destructive" : "secondary"}>
+              {getStatusLabel(status)}
+            </Badge>
+          </CardHeader>
+          <CardContent>
+            <p className="whitespace-pre-wrap text-base leading-7">
+              {plan.prompt}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-lg bg-white">
+          <CardHeader>
+            <CardTitle>{generatedPlan?.title ?? "Generated plan"}</CardTitle>
+            <CardDescription>
+              {generatedPlan?.summary ??
+                (isLive
+                  ? "Streaming the plan as the worker generates it."
+                  : "The generated plan will appear here.")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            {sections.length > 0 ? (
+              sections.map((section) => (
+                <section className="rounded-lg border border-[#eeeeec] p-4" key={section.title}>
+                  <h2 className="text-base font-semibold">{section.title}</h2>
+                  <ul className="mt-3 grid list-disc gap-2 pl-5 text-sm leading-6 text-[#5f5f5a]">
+                    {section.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </section>
+              ))
+            ) : (
+              <div className="rounded-lg border border-dashed border-[#d8d8d4] p-6 text-sm text-[#6f6f68]">
+                {isLive
+                  ? "Waiting for the first worker chunk..."
+                  : "No generated plan is saved for this request yet."}
+              </div>
+            )}
+            {streamError ? (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                {streamError}
+              </p>
+            ) : null}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card className="h-fit rounded-lg bg-white">
+        <CardHeader>
+          <CardTitle>Selections</CardTitle>
+          <CardDescription>Stored with this request</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid gap-4">
+            <div>
+              <dt className="text-xs font-medium uppercase text-[#898989]">
+                Tech stack
+              </dt>
+              <dd className="mt-1 text-base font-medium">
+                {getTechStackLabel(plan.techStack)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase text-[#898989]">
+                Mode
+              </dt>
+              <dd className="mt-1 text-base font-medium">
+                {getBuildModeLabel(plan.mode)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase text-[#898989]">
+                Request ID
+              </dt>
+              <dd className="mt-1 break-all font-mono text-xs">{plan.id}</dd>
+            </div>
+            {effectiveJobId ? (
+              <div>
+                <dt className="text-xs font-medium uppercase text-[#898989]">
+                  Job ID
+                </dt>
+                <dd className="mt-1 break-all font-mono text-xs">
+                  {effectiveJobId}
+                </dd>
+              </div>
+            ) : null}
+            {workerId ? (
+              <div>
+                <dt className="text-xs font-medium uppercase text-[#898989]">
+                  Worker
+                </dt>
+                <dd className="mt-1 break-all font-mono text-xs">
+                  {workerId}
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

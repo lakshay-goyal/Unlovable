@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { Navbar } from "@/shared/components/layout/navbar";
-import { PlanDetails } from "@/features/plan/components/plan-details";
+import { PlanStreamDetails } from "@/features/plan/components/plan-stream-details";
 import { fetchPlanByPath } from "@/features/plan/utils/fetch-plan";
 
 export const dynamic = "force-dynamic";
@@ -10,12 +10,13 @@ export const dynamic = "force-dynamic";
 type PlanPageProps = {
   searchParams: Promise<{
     id?: string;
+    jobId?: string;
   }>;
 };
 
 export default async function PlanPage({ searchParams }: PlanPageProps) {
   const requestHeaders = await headers();
-  const { id } = await searchParams;
+  const { id, jobId } = await searchParams;
   const path = id
     ? `/api/plans/${encodeURIComponent(id)}`
     : "/api/plans/latest";
@@ -40,7 +41,7 @@ export default async function PlanPage({ searchParams }: PlanPageProps) {
             </h1>
           </div>
 
-          <PlanDetails plan={plan} />
+          <PlanStreamDetails initialPlan={plan} jobId={jobId ?? null} />
         </div>
       </main>
     </>

@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { boolean, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -83,12 +83,19 @@ export const jwks = pgTable("jwks", {
 
 export const promptPlan = pgTable("prompt_plan", {
   id: text("id").primaryKey(),
+  jobId: text("job_id"),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
   prompt: text("prompt").notNull(),
   techStack: text("tech_stack").notNull(),
   mode: text("mode").notNull(),
+  status: text("status").default("saved").notNull(),
+  workerId: text("worker_id"),
+  generatedPlan: jsonb("generated_plan"),
+  errorMessage: text("error_message"),
+  startedAt: timestamp("started_at", { withTimezone: true }),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
