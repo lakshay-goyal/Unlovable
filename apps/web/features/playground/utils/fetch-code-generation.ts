@@ -16,5 +16,6 @@ export async function fetchCodeGenerationById(id: string, cookie: string) {
   return {
     response,
     codeGeneration: payload?.data?.codeGeneration ?? null,
+    sandboxControl: payload?.data?.sandboxControl ?? null,
   };
 }

@@ -9,7 +9,13 @@
     "dev:mobile:tunnel": "MOBILE_START_BACKEND=1 MOBILE_USE_NGROK=1 MOBILE_EXPO_TUNNEL=1 bun --cwd apps/mobile run dev",
     "lint": "turbo run lint",
     "check-types": "turbo run check-types",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\""
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "e2b:build:dev": "cd unlovable && bunx tsx build.dev.ts",
+    "e2b:build:prod": "cd unlovable && bunx tsx build.prod.ts",
+    "e2b:build:vite:dev": "cd unlovable && bunx tsx build.one.ts dev vite",
+    "e2b:build:vite:prod": "cd unlovable && bunx tsx build.one.ts prod vite",
+    "e2b:build:next:dev": "cd unlovable && bunx tsx build.one.ts dev next",
+    "e2b:build:next:prod": "cd unlovable && bunx tsx build.one.ts prod next"
   },
   "devDependencies": {
     "@types/pg": "^8.20.0",
@@ -35,6 +41,7 @@
   "dependencies": {
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
+    "e2b": "^2.28.0",
     "pg": "^8.21.0"
   }
 }
