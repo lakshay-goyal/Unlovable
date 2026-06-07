@@ -40,9 +40,15 @@ import type {
   CodeGeneration,
   CodeGenerationSandboxControl,
   CodeGenerationSandboxStatus,
+  CodeGenerationStreamEvent,
   GeneratedCodeAction,
   GeneratedCodeFile,
 } from "@/features/plan/types/plan";
+import {
+  getCodeGenerationStatusLabel as getStatusLabel,
+  getSandboxStatusLabel,
+  isSandboxWorking,
+} from "@repo/product-formatters";
 import { FolderExplorer, getLanguageFromPath } from "./folder-explorer";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
@@ -57,113 +63,6 @@ type StoredStream = {
   expiresAt?: string;
 };
 
-type CodeGenerationStreamEvent =
-  | {
-      type: "queued" | "heartbeat";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      message?: string;
-      createdAt: string;
-    }
-  | {
-      type: "claimed";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId: string;
-      message: string;
-      createdAt: string;
-    }
-  | {
-      type: "artifact_metadata";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId: string;
-      artifactId: string;
-      title: string;
-      createdAt: string;
-    }
-  | {
-      type: "xml_chunk";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId: string;
-      chunkIndex: number;
-      delta: string;
-      createdAt: string;
-    }
-  | {
-      type: "stage_log";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId?: string;
-      stage: string;
-      level: "debug" | "info" | "warn" | "error";
-      message: string;
-      metadata?: Record<string, string | number | boolean | null>;
-      createdAt: string;
-    }
-  | {
-      type: "sandbox_status";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId: string;
-      status: CodeGenerationSandboxStatus;
-      sandboxId?: string;
-      template?: string;
-      previewUrl?: string;
-      port?: number;
-      message: string;
-      createdAt: string;
-    }
-  | {
-      type: "sandbox_ready";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId: string;
-      sandboxId: string;
-      template: string;
-      previewUrl: string;
-      port: number;
-      createdAt: string;
-    }
-  | {
-      type: "sandbox_error";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId: string;
-      sandboxId?: string;
-      template?: string;
-      message: string;
-      createdAt: string;
-    }
-  | {
-      type: "completed";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId: string;
-      filesCount: number;
-      actionsCount: number;
-      createdAt: string;
-    }
-  | {
-      type: "error";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId?: string;
-      message: string;
-      createdAt: string;
-    };
-
 function getStoredStream(jobId: string) {
   try {
     const value = sessionStorage.getItem(`codegen-stream:${jobId}`);
@@ -172,58 +71,6 @@ function getStoredStream(jobId: string) {
   } catch {
     return null;
   }
-}
-
-function getStatusLabel(status?: string) {
-  switch (status) {
-    case "queued":
-      return "Queued";
-    case "assigned":
-      return "Assigned";
-    case "running":
-      return "Building";
-    case "completed":
-      return "Completed";
-    case "failed":
-      return "Failed";
-    default:
-      return "Saved";
-  }
-}
-
-function getSandboxStatusLabel(status?: CodeGenerationSandboxStatus | null) {
-  switch (status) {
-    case "unsupported":
-      return "Preview unavailable";
-    case "creating":
-      return "Creating sandbox";
-    case "syncing":
-      return "Syncing files";
-    case "installing":
-      return "Installing";
-    case "building":
-      return "Building preview";
-    case "starting":
-      return "Starting preview";
-    case "ready":
-      return "Preview ready";
-    case "stopped":
-      return "Preview stopped";
-    case "failed":
-      return "Preview failed";
-    default:
-      return "Preview pending";
-  }
-}
-
-function isSandboxWorking(status?: CodeGenerationSandboxStatus | null) {
-  return (
-    status === "creating" ||
-    status === "syncing" ||
-    status === "installing" ||
-    status === "building" ||
-    status === "starting"
-  );
 }
 
 function mergeTemplateAndGeneratedFiles(
@@ -1115,7 +962,7 @@ export function CodePlayground({
                         aria-hidden="true"
                       />
                     ) : null}
-                    {getSandboxStatusLabel(sandboxStatus)}
+                    {getSandboxStatusLabel(sandboxStatus, "Preview pending")}
                   </Badge>
                   {activeWorkspaceTab === "code" ? (
                     <span className="min-w-0 truncate font-mono text-xs text-[#898989]">
@@ -1216,7 +1063,7 @@ export function CodePlayground({
                         )}
                       </div>
                       <h2 className="mt-4 text-base font-semibold tracking-normal text-[#252525]">
-                        {getSandboxStatusLabel(sandboxStatus)}
+                        {getSandboxStatusLabel(sandboxStatus, "Preview pending")}
                       </h2>
                       <p className="mt-2 text-sm leading-6 text-[#6f6f68]">
                         {sandboxError ??

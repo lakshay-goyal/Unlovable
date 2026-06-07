@@ -203,12 +203,6 @@ async function main() {
     ),
   };
 
-  console.log(`Backend auth URL: ${ngrokURL}`);
-  console.log(`Google redirect URL: ${ngrokURL}/api/auth/callback/google`);
-  console.log(`Plan stream URL: ${env.PLAN_ORCHESTRATOR_WS_URL}`);
-  console.log(`Codegen stream URL: ${env.CODEGEN_ORCHESTRATOR_WS_URL}`);
-  console.log(`Sandbox control URL: ${env.CODEGENERATION_CONTROL_URL}`);
-
   spawnChild("backend", "bun", ["--hot", "src/index.ts"], {
     cwd: path.join(repoRoot, "apps/backend"),
     env,

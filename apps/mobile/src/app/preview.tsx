@@ -16,6 +16,7 @@ import {
 
 import { mobileApiClient } from "@/shared/api/mobile-api";
 import { MobileLogo } from "@/shared/brand/mobile-logo";
+import { getParam } from "@/shared/navigation/params";
 import { routes } from "@/shared/navigation/routes";
 
 const DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS = 60_000;
@@ -34,10 +35,6 @@ function loadWebView() {
   } catch {
     return null;
   }
-}
-
-function getParam(value?: string | string[]) {
-  return Array.isArray(value) ? value[0] : value;
 }
 
 export default function PreviewScreen() {

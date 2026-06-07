@@ -10,6 +10,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@repo/contracts": "*",
     "axios": "^1.13.2"
   },
   "devDependencies": {

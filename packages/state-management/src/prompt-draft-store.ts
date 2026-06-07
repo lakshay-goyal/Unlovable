@@ -1,30 +1,17 @@
 import { create } from "zustand";
 
-export const techStackLabels = {
-  nextjs: "Next.js",
-  reactjs: "React.js",
-  "react-native": "React Native",
-} as const;
-
-export const buildModeLabels = {
-  plan: "Plan",
-  build: "Build",
-} as const;
-
-export type TechStack = keyof typeof techStackLabels;
-export type BuildMode = keyof typeof buildModeLabels;
-
-export type PromptDraft = {
-  prompt: string;
-  techStack: TechStack;
-  mode: BuildMode;
-};
-
-export const defaultPromptDraft: PromptDraft = {
-  prompt: "",
-  techStack: "reactjs",
-  mode: "plan",
-};
+export {
+  buildModeLabels,
+  defaultPromptDraft,
+  techStackLabels,
+} from "@repo/contracts";
+export type { BuildMode, PromptDraft, TechStack } from "@repo/contracts";
+import {
+  defaultPromptDraft,
+  type BuildMode,
+  type PromptDraft,
+  type TechStack,
+} from "@repo/contracts";
 
 type PromptDraftState = PromptDraft & {
   isSubmitting: boolean;

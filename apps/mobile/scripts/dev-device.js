@@ -155,8 +155,6 @@ async function main() {
       `${env.EXPO_PUBLIC_AUTH_SCHEME ?? env.EXPO_AUTH_SCHEME ?? "unlovable"}://`,
     );
 
-    console.log(`Backend auth URL: ${ngrokURL}`);
-    console.log(`Google redirect URL: ${ngrokURL}/api/auth/callback/google`);
   }
 
   if (shouldStartBackend) {

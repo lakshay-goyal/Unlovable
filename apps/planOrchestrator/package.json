@@ -11,7 +11,8 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@repo/config": "*"
+    "@repo/config": "*",
+    "@repo/pipeline-runtime": "*"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",

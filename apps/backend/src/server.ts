@@ -55,7 +55,5 @@ export function createApp() {
 export function startServer() {
   const app = createApp();
 
-  return app.listen(env.port, () => {
-    console.log(`Backend listening on http://localhost:${env.port}`);
-  });
+  return app.listen(env.port);
 }
