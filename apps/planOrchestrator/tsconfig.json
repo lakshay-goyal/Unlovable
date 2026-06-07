@@ -1,7 +1,4 @@
 {
-  "extends": "@repo/typescript-config/base.json",
-  "compilerOptions": {
-    "noEmit": true
-  },
+  "extends": "@repo/typescript-config/bun-app.json",
   "include": ["src"]
 }

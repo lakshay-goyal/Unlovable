@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 
 import {
-  createCodeGenerationSandboxControlToken,
   createCodeGenerationStreamToken,
   createPlanStreamToken,
   type CodeGenerationRequestJob,
@@ -9,12 +8,11 @@ import {
   logPlanProcess,
   type PlanRequestJob,
 } from "@repo/config";
-import { getCodegenPreviewTemplate } from "@repo/config/codegen-templates";
 import type { RequestHandler } from "express";
 
-import { env } from "../../../config/env";
 import ResponseWriter from "../../../http/response-writer";
 import { getAuthSession } from "../../../utils/auth-session";
+import { codeGenerationResponseService } from "../services/code-generation-response.service";
 import {
   createCodeGeneration,
   createPlan,
@@ -28,79 +26,8 @@ import {
   markCodeGenerationQueueFailed,
   markPlanQueueFailed,
 } from "../services/plans.service";
+import { planStreamUrlService } from "../services/stream-url.service";
 import { readCreatePlanBody } from "../validators/plans.validator";
-
-function getPlanStreamUrl(jobId: string, token: string) {
-  const baseUrl = env.planOrchestratorWsUrl ?? env.planOrchestratorUrl;
-  const url = new URL("/ws/plans", baseUrl);
-
-  if (url.protocol === "http:") {
-    url.protocol = "ws:";
-  } else if (url.protocol === "https:") {
-    url.protocol = "wss:";
-  }
-
-  url.searchParams.set("jobId", jobId);
-  url.searchParams.set("token", token);
-
-  return url.toString();
-}
-
-function getCodeGenerationStreamUrl(jobId: string, token: string) {
-  const baseUrl = env.codegenOrchestratorWsUrl ?? env.codegenOrchestratorUrl;
-  const url = new URL("/ws/codegen", baseUrl);
-
-  if (url.protocol === "http:") {
-    url.protocol = "ws:";
-  } else if (url.protocol === "https:") {
-    url.protocol = "wss:";
-  }
-
-  url.searchParams.set("jobId", jobId);
-  url.searchParams.set("token", token);
-
-  return url.toString();
-}
-
-function enrichCodeGenerationForResponse<TCodeGeneration extends {
-  id: string;
-  jobId?: string | null;
-  planId: string;
-} | null | undefined>(
-  codeGeneration: TCodeGeneration,
-  plan: { id: string; techStack: string; userId: string } | null | undefined,
-) {
-  if (!codeGeneration || !plan || !codeGeneration.jobId) {
-    return {
-      codeGeneration,
-      sandboxControl: null,
-    };
-  }
-
-  const template = getCodegenPreviewTemplate(
-    plan.techStack as CodeGenerationRequestJob["techStack"],
-  );
-  const { token, expiresAt } = createCodeGenerationSandboxControlToken({
-    jobId: codeGeneration.jobId,
-    codeGenerationId: codeGeneration.id,
-    planId: plan.id,
-    userId: plan.userId,
-  });
-
-  return {
-    codeGeneration: {
-      ...codeGeneration,
-      techStack: plan.techStack,
-      templateKind: template?.kind ?? null,
-    },
-    sandboxControl: {
-      url: env.codegenerationControlUrl,
-      token,
-      expiresAt,
-      heartbeatIntervalMs: env.codegenerationSandboxHeartbeatIntervalMs,
-    },
-  };
-}
 
 export const createPlanController: RequestHandler = async (
   request,
@@ -225,7 +152,7 @@ export const createPlanController: RequestHandler = async (
         jobId,
         planId,
         stream: {
-          url: getPlanStreamUrl(jobId, token),
+          url: planStreamUrlService.getPlanStreamUrl(jobId, token),
           token,
           expiresAt,
         },
@@ -383,7 +310,7 @@ export const approvePlanController: RequestHandler = async (
       const existingJobId = existingCodeGeneration.jobId;
 
       if (!existingJobId) {
-        const enriched = enrichCodeGenerationForResponse(
+        const enriched = codeGenerationResponseService.enrichForResponse(
           existingCodeGeneration,
           plan,
         );
@@ -402,7 +329,7 @@ export const approvePlanController: RequestHandler = async (
         userId: session.user.id,
       });
 
-      const enriched = enrichCodeGenerationForResponse(
+      const enriched = codeGenerationResponseService.enrichForResponse(
         existingCodeGeneration,
         plan,
       );
@@ -412,7 +339,7 @@ export const approvePlanController: RequestHandler = async (
           ...enriched,
           jobId: existingJobId,
           stream: {
-            url: getCodeGenerationStreamUrl(existingJobId, token),
+            url: planStreamUrlService.getCodeGenerationStreamUrl(existingJobId, token),
             token,
             expiresAt,
           },
@@ -471,10 +398,10 @@ export const approvePlanController: RequestHandler = async (
     ResponseWriter.accepted(
       response,
       {
-        ...enrichCodeGenerationForResponse(createdCodeGeneration, plan),
+        ...codeGenerationResponseService.enrichForResponse(createdCodeGeneration, plan),
         jobId,
         stream: {
-          url: getCodeGenerationStreamUrl(jobId, token),
+          url: planStreamUrlService.getCodeGenerationStreamUrl(jobId, token),
           token,
           expiresAt,
         },
@@ -516,7 +443,7 @@ export const getCodeGenerationByIdController: RequestHandler = async (
 
     ResponseWriter.success(
       response,
-      enrichCodeGenerationForResponse(codeGeneration ?? null, plan),
+      codeGenerationResponseService.enrichForResponse(codeGeneration ?? null, plan),
       "Code generation loaded.",
     );
   } catch (error) {

@@ -11,6 +11,10 @@
     "./redis": "./src/redis/index.ts",
     "./websocket": "./src/websocket/index.ts"
   },
+  "dependencies": {
+    "@repo/contracts": "*",
+    "@repo/pipeline-runtime": "*"
+  },
   "scripts": {
     "check-types": "tsc --noEmit"
   },

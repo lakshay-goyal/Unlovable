@@ -5,7 +5,13 @@ config({ path: "../../.env", quiet: true });
 config({ path: ".env.local", override: true, quiet: true });
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@repo/auth", "@repo/state-management", "@repo/ui-web"],
+  transpilePackages: [
+    "@repo/auth",
+    "@repo/contracts",
+    "@repo/product-formatters",
+    "@repo/state-management",
+    "@repo/ui-web",
+  ],
   typescript: {
     ignoreBuildErrors: true,
   },

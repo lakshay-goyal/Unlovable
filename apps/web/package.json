@@ -13,6 +13,8 @@
   "dependencies": {
     "@repo/api-client": "*",
     "@repo/auth": "*",
+    "@repo/contracts": "*",
+    "@repo/product-formatters": "*",
     "@repo/state-management": "*",
     "@repo/ui-web": "*",
     "dotenv": "^17.4.2",

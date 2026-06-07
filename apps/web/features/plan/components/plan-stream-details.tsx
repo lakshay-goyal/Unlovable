@@ -20,6 +20,7 @@ import type {
   GeneratedPlan,
   GeneratedPlanSection,
   CodeGenerationResponse,
+  PlanStreamEvent,
   PlanResponse,
   PromptPlan,
   QueryMeaning,
@@ -30,72 +31,6 @@ import {
   getBuildModeLabel,
   getTechStackLabel,
 } from "../utils/plan-formatters";
-
-type PlanStreamEvent =
-  | {
-      type: "queued" | "heartbeat";
-      jobId: string;
-      planId: string;
-      message?: string;
-      createdAt: string;
-    }
-  | {
-      type: "claimed";
-      jobId: string;
-      planId: string;
-      workerId: string;
-      message: string;
-      createdAt: string;
-    }
-  | {
-      type: "query_validation";
-      jobId: string;
-      planId: string;
-      workerId: string;
-      validation: QueryValidationResult;
-      createdAt: string;
-    }
-  | {
-      type: "query_meaning";
-      jobId: string;
-      planId: string;
-      workerId: string;
-      meaning: QueryMeaning;
-      createdAt: string;
-    }
-  | {
-      type: "query_meaning_delta";
-      jobId: string;
-      planId: string;
-      workerId: string;
-      delta: string;
-      createdAt: string;
-    }
-  | {
-      type: "chunk";
-      jobId: string;
-      planId: string;
-      workerId: string;
-      chunkIndex: number;
-      content: GeneratedPlanSection;
-      createdAt: string;
-    }
-  | {
-      type: "completed";
-      jobId: string;
-      planId: string;
-      workerId: string;
-      plan: GeneratedPlan;
-      createdAt: string;
-    }
-  | {
-      type: "error";
-      jobId: string;
-      planId: string;
-      workerId?: string;
-      message: string;
-      createdAt: string;
-    };
 
 type StoredStream = {
   url?: string;

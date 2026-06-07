@@ -1,6 +1,33 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export * from "./logger.js";
+export type {
+  CodeGenerationRequestJob,
+  CodeGenerationSandboxControlTokenPayload,
+  CodeGenerationSandboxStatus,
+  CodeGenerationStreamEvent,
+  CodeGenerationStreamTokenPayload,
+  CodeGenerationWorkerJob,
+  GeneratedCodeAction,
+  GeneratedCodeFile,
+  GeneratedPlan,
+  GeneratedPlanSection,
+  PlanMode,
+  PlanRequestJob,
+  PlanStreamEvent,
+  PlanStreamTokenPayload,
+  PlanWorkerJob,
+  QueryMeaning,
+  QueryValidationResult,
+  QueryValidationStatus,
+  TechStack,
+} from "@repo/contracts";
+import type {
+  CodeGenerationSandboxControlTokenPayload,
+  CodeGenerationStreamTokenPayload,
+  GeneratedPlan,
+  PlanStreamTokenPayload,
+} from "@repo/contracts";
 
 export const PLAN_REQUEST_QUEUE = "plans:requests";
 export const PLAN_WORKER_QUEUE = "plans:workers";
@@ -11,311 +38,6 @@ export const CODEGEN_WORKER_QUEUE = "codegen:workers";
 export const CODEGEN_EVENTS_CHANNEL = "codegen:events";
 export const CODEGEN_STREAM_TOKEN_TTL_MS = 30 * 60 * 1000;
 export const CODEGEN_SANDBOX_CONTROL_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
-
-export type PlanMode = "plan" | "build";
-export type TechStack = "nextjs" | "reactjs" | "react-native";
-
-export type GeneratedPlanSection = {
-  title: string;
-  items: string[];
-};
-
-export type GeneratedPlan = {
-  title: string;
-  summary: string;
-  sections: GeneratedPlanSection[];
-};
-
-export type GeneratedCodeFile = {
-  path: string;
-  content: string;
-  language?: string;
-};
-
-export type GeneratedCodeAction = {
-  id: string;
-  type: "chatbot-header" | "chatbot-footer" | "shell" | "file";
-  filePath?: string;
-  content: string;
-};
-
-export type CodeGenerationSandboxStatus =
-  | "unsupported"
-  | "creating"
-  | "syncing"
-  | "installing"
-  | "building"
-  | "starting"
-  | "ready"
-  | "stopped"
-  | "failed";
-
-export type QueryValidationStatus = "valid" | "invalid";
-
-export type QueryValidationResult = {
-  status: QueryValidationStatus;
-  isValid: boolean;
-  confidence: number;
-  reason: string;
-  normalizedQuery: string;
-  rejectedCategories: string[];
-};
-
-export type QueryMeaning = {
-  intent: string;
-  conciseSummary: string;
-  enhancedPrompt: string;
-  targetAudience: string;
-  requestedOutcome: string;
-  constraints: string[];
-  assumptions: string[];
-  missingContext: string[];
-};
-
-export type PlanRequestJob = {
-  jobId: string;
-  planId: string;
-  userId: string;
-  prompt: string;
-  techStack: TechStack;
-  mode: PlanMode;
-  createdAt: string;
-};
-
-export type PlanWorkerJob = PlanRequestJob & {
-  workerId: string;
-  assignedAt: string;
-};
-
-export type PlanStreamEvent =
-  | {
-      type: "queued";
-      jobId: string;
-      planId: string;
-      message: string;
-      createdAt: string;
-    }
-  | {
-      type: "claimed";
-      jobId: string;
-      planId: string;
-      workerId: string;
-      message: string;
-      createdAt: string;
-    }
-  | {
-      type: "query_validation";
-      jobId: string;
-      planId: string;
-      workerId: string;
-      validation: QueryValidationResult;
-      createdAt: string;
-    }
-  | {
-      type: "query_meaning";
-      jobId: string;
-      planId: string;
-      workerId: string;
-      meaning: QueryMeaning;
-      createdAt: string;
-    }
-  | {
-      type: "query_meaning_delta";
-      jobId: string;
-      planId: string;
-      workerId: string;
-      delta: string;
-      createdAt: string;
-    }
-  | {
-      type: "chunk";
-      jobId: string;
-      planId: string;
-      workerId: string;
-      chunkIndex: number;
-      content: GeneratedPlanSection;
-      createdAt: string;
-    }
-  | {
-      type: "completed";
-      jobId: string;
-      planId: string;
-      workerId: string;
-      plan: GeneratedPlan;
-      createdAt: string;
-    }
-  | {
-      type: "error";
-      jobId: string;
-      planId: string;
-      workerId?: string;
-      message: string;
-      createdAt: string;
-    }
-  | {
-      type: "heartbeat";
-      jobId: string;
-      planId: string;
-      createdAt: string;
-    };
-
-export type PlanStreamTokenPayload = {
-  jobId: string;
-  planId: string;
-  userId: string;
-  expiresAt: string;
-  nonce: string;
-};
-
-export type CodeGenerationRequestJob = {
-  jobId: string;
-  codeGenerationId: string;
-  planId: string;
-  userId: string;
-  prompt: string;
-  techStack: TechStack;
-  mode: PlanMode;
-  generatedPlan: GeneratedPlan;
-  queryMeaning?: QueryMeaning | null;
-  createdAt: string;
-};
-
-export type CodeGenerationWorkerJob = CodeGenerationRequestJob & {
-  workerId: string;
-  assignedAt: string;
-};
-
-export type CodeGenerationStreamEvent =
-  | {
-      type: "queued";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      message: string;
-      createdAt: string;
-    }
-  | {
-      type: "claimed";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId: string;
-      message: string;
-      createdAt: string;
-    }
-  | {
-      type: "artifact_metadata";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId: string;
-      artifactId: string;
-      title: string;
-      createdAt: string;
-    }
-  | {
-      type: "xml_chunk";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId: string;
-      chunkIndex: number;
-      delta: string;
-      createdAt: string;
-    }
-  | {
-      type: "stage_log";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId?: string;
-      stage: string;
-      level: "debug" | "info" | "warn" | "error";
-      message: string;
-      metadata?: Record<string, string | number | boolean | null>;
-      createdAt: string;
-    }
-  | {
-      type: "sandbox_status";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId: string;
-      status: CodeGenerationSandboxStatus;
-      sandboxId?: string;
-      template?: string;
-      previewUrl?: string;
-      port?: number;
-      message: string;
-      createdAt: string;
-    }
-  | {
-      type: "sandbox_ready";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId: string;
-      sandboxId: string;
-      template: string;
-      previewUrl: string;
-      port: number;
-      createdAt: string;
-    }
-  | {
-      type: "sandbox_error";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId: string;
-      sandboxId?: string;
-      template?: string;
-      message: string;
-      createdAt: string;
-    }
-  | {
-      type: "completed";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId: string;
-      filesCount: number;
-      actionsCount: number;
-      createdAt: string;
-    }
-  | {
-      type: "error";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      workerId?: string;
-      message: string;
-      createdAt: string;
-    }
-  | {
-      type: "heartbeat";
-      jobId: string;
-      codeGenerationId: string;
-      planId: string;
-      createdAt: string;
-    };
-
-export type CodeGenerationStreamTokenPayload = {
-  jobId: string;
-  codeGenerationId: string;
-  planId: string;
-  userId: string;
-  expiresAt: string;
-  nonce: string;
-};
-
-export type CodeGenerationSandboxControlTokenPayload = {
-  jobId: string;
-  codeGenerationId: string;
-  planId: string;
-  userId: string;
-  expiresAt: string;
-  nonce: string;
-};
 
 function getTokenSecret(secret?: string) {
   return (
