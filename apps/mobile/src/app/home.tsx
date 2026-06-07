@@ -5,7 +5,6 @@ import {
   useAuthStatus,
   useAuthUser,
   usePromptDraftStore,
-  type BuildMode,
   type TechStack,
 } from "@repo/state-management";
 import type { PromptPlan } from "@repo/api-client";
@@ -36,18 +35,12 @@ import { authClient } from "@/features/auth/auth-client";
 import { mobileApiClient } from "@/shared/api/mobile-api";
 import { MobileLogo } from "@/shared/brand/mobile-logo";
 import { routes } from "@/shared/navigation/routes";
+import { writeStoredStream } from "@/shared/storage/stream-storage";
 
 const techStackOptions = Object.entries(techStackLabels).map(
   ([value, label]) => ({
     label,
     value: value as TechStack,
-  }),
-);
-
-const buildModeOptions = Object.entries(buildModeLabels).map(
-  ([value, label]) => ({
-    label,
-    value: value as BuildMode,
   }),
 );
 
@@ -65,12 +58,10 @@ export default function HomeScreen() {
   const clearAuthState = useAuthStore((state) => state.clearAuthState);
   const prompt = usePromptDraftStore((state) => state.prompt);
   const techStack = usePromptDraftStore((state) => state.techStack);
-  const mode = usePromptDraftStore((state) => state.mode);
   const isSubmitting = usePromptDraftStore((state) => state.isSubmitting);
   const errorMessage = usePromptDraftStore((state) => state.errorMessage);
   const setPrompt = usePromptDraftStore((state) => state.setPrompt);
   const setTechStack = usePromptDraftStore((state) => state.setTechStack);
-  const setMode = usePromptDraftStore((state) => state.setMode);
   const setSubmitting = usePromptDraftStore((state) => state.setSubmitting);
   const setErrorMessage = usePromptDraftStore((state) => state.setErrorMessage);
   const resetDraft = usePromptDraftStore((state) => state.resetDraft);
@@ -154,18 +145,24 @@ export default function HomeScreen() {
       const response = await mobileApiClient.createPlan({
         prompt: trimmedPrompt,
         techStack,
-        mode,
+        mode: "build",
       });
 
       const planId = response.data.plan?.id;
+      const jobId = response.data.jobId;
+      const stream = response.data.stream;
 
       if (!planId) {
         setErrorMessage(response.message ?? "Unable to create your plan.");
         return;
       }
 
+      if (jobId && stream?.url) {
+        await writeStoredStream("plan", jobId, stream);
+      }
+
       resetDraft();
-      router.push(routes.plan(planId));
+      router.push(routes.execution(planId, jobId));
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Unable to create your plan.",
@@ -220,13 +217,6 @@ export default function HomeScreen() {
                         value={techStack}
                         onValueChange={setTechStack}
                       />
-                      <NativePickerMenu
-                        className="min-w-[100px]"
-                        options={buildModeOptions}
-                        size="compact"
-                        value={mode}
-                        onValueChange={setMode}
-                      />
                     </>
                   }
                   accessoryRight={
@@ -270,7 +260,7 @@ export default function HomeScreen() {
           onClose={() => setSidebarOpen(false)}
           onProjectPress={(project) => {
             setSidebarOpen(false);
-            router.push(routes.plan(project.id));
+            router.push(routes.execution(project.id, project.jobId));
           }}
           onRefreshProjects={loadProjects}
           onSignOut={onSignOut}
