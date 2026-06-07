@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { GeneratedCodeFile } from "@/features/plan/types/plan";
+import type { GeneratedCodeFile } from "@repo/types";
 
 const STARTERS_ROOT = path.resolve(process.cwd(), "../../unlovable/starters");
 const SKIPPED_DIRECTORIES = new Set([

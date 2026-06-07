@@ -4,14 +4,14 @@ export {
   buildModeLabels,
   defaultPromptDraft,
   techStackLabels,
-} from "@repo/contracts";
-export type { BuildMode, PromptDraft, TechStack } from "@repo/contracts";
+} from "@repo/types";
+export type { BuildMode, PromptDraft, TechStack } from "@repo/types";
 import {
   defaultPromptDraft,
   type BuildMode,
   type PromptDraft,
   type TechStack,
-} from "@repo/contracts";
+} from "@repo/types";
 
 type PromptDraftState = PromptDraft & {
   isSubmitting: boolean;

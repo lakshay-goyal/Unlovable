@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from "@repo/ui-web/components/card";
 
-import type { PromptPlan } from "../types/plan";
+import type { PromptPlan } from "@repo/types";
 import {
   formatPlanDate,
   getBuildModeLabel,

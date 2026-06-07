@@ -21,7 +21,7 @@ import {
   type BuildMode,
   type LandingDraft,
   type TechStack,
-} from "../types/landing-draft";
+} from "@repo/types";
 import {
   clearStoredLandingDraft,
   readStoredLandingDraft,

@@ -43,7 +43,7 @@ import type {
   CodeGenerationStreamEvent,
   GeneratedCodeAction,
   GeneratedCodeFile,
-} from "@/features/plan/types/plan";
+} from "@repo/types";
 import {
   getCodeGenerationStatusLabel as getStatusLabel,
   getSandboxStatusLabel,

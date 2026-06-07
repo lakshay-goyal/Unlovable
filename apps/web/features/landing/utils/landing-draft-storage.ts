@@ -3,7 +3,7 @@ import {
   landingDraftStorageKey,
   normalizeLandingDraft,
   type LandingDraft,
-} from "../types/landing-draft";
+} from "@repo/types";
 
 export function readStoredLandingDraft(): LandingDraft {
   const rawDraft = window.localStorage.getItem(landingDraftStorageKey);

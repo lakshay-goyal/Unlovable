@@ -12,7 +12,7 @@
     "./websocket": "./src/websocket/index.ts"
   },
   "dependencies": {
-    "@repo/contracts": "*",
+    "@repo/types": "*",
     "@repo/pipeline-runtime": "*"
   },
   "scripts": {

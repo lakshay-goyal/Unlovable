@@ -12,7 +12,7 @@
   "dependencies": {
     "@repo/auth": "*",
     "@repo/config": "*",
-    "@repo/contracts": "*",
+    "@repo/types": "*",
     "@repo/db": "*",
     "better-auth": "1.6.12",
     "cors": "^2.8.5",

@@ -1,6 +1,6 @@
 import { fetchBackend } from "@/shared/api/backend-api";
 
-import type { PlanResponse } from "../types/plan";
+import type { PlanResponse } from "@repo/types";
 
 export async function fetchPlanByPath(path: string, cookie: string) {
   const response = await fetchBackend(path, {
