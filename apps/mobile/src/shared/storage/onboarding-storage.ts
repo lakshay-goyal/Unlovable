@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-const onboardingKey = 'unlovable:onboarding-complete';
+const onboardingKey = 'unlovable.onboarding-complete';
 
 export async function readOnboardingComplete() {
   try {

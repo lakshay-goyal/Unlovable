@@ -63,6 +63,78 @@ export type GeneratedPlan = {
   sections: GeneratedPlanSection[];
 };
 
+export type StreamMetadata = {
+  url: string;
+  token: string;
+  expiresAt: string;
+};
+
+export type PlanStreamEvent =
+  | {
+      type: "queued" | "heartbeat";
+      jobId: string;
+      planId: string;
+      message?: string;
+      createdAt: string;
+    }
+  | {
+      type: "claimed";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      message: string;
+      createdAt: string;
+    }
+  | {
+      type: "query_validation";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      validation: QueryValidationResult;
+      createdAt: string;
+    }
+  | {
+      type: "query_meaning";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      meaning: QueryMeaning;
+      createdAt: string;
+    }
+  | {
+      type: "query_meaning_delta";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      delta: string;
+      createdAt: string;
+    }
+  | {
+      type: "chunk";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      chunkIndex: number;
+      content: GeneratedPlanSection;
+      createdAt: string;
+    }
+  | {
+      type: "completed";
+      jobId: string;
+      planId: string;
+      workerId: string;
+      plan: GeneratedPlan;
+      createdAt: string;
+    }
+  | {
+      type: "error";
+      jobId: string;
+      planId: string;
+      workerId?: string;
+      message: string;
+      createdAt: string;
+    };
+
 export type GeneratedCodeFile = {
   path: string;
   content: string;
@@ -86,6 +158,113 @@ export type CodeGenerationSandboxStatus =
   | "ready"
   | "stopped"
   | "failed";
+
+export type CodeGenerationStreamEvent =
+  | {
+      type: "queued" | "heartbeat";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      message?: string;
+      createdAt: string;
+    }
+  | {
+      type: "claimed";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId: string;
+      message: string;
+      createdAt: string;
+    }
+  | {
+      type: "artifact_metadata";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId: string;
+      artifactId: string;
+      title: string;
+      createdAt: string;
+    }
+  | {
+      type: "xml_chunk";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId: string;
+      chunkIndex: number;
+      delta: string;
+      createdAt: string;
+    }
+  | {
+      type: "stage_log";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId?: string;
+      stage: string;
+      level: "debug" | "info" | "warn" | "error";
+      message: string;
+      metadata?: Record<string, string | number | boolean | null>;
+      createdAt: string;
+    }
+  | {
+      type: "sandbox_status";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId: string;
+      status: CodeGenerationSandboxStatus;
+      sandboxId?: string;
+      template?: string;
+      previewUrl?: string;
+      port?: number;
+      message: string;
+      createdAt: string;
+    }
+  | {
+      type: "sandbox_ready";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId: string;
+      sandboxId: string;
+      template: string;
+      previewUrl: string;
+      port: number;
+      createdAt: string;
+    }
+  | {
+      type: "sandbox_error";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId: string;
+      sandboxId?: string;
+      template?: string;
+      message: string;
+      createdAt: string;
+    }
+  | {
+      type: "completed";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId: string;
+      filesCount: number;
+      actionsCount: number;
+      createdAt: string;
+    }
+  | {
+      type: "error";
+      jobId: string;
+      codeGenerationId: string;
+      planId: string;
+      workerId?: string;
+      message: string;
+      createdAt: string;
+    };
 
 export type CodeGenerationSandboxControl = {
   url: string;

@@ -1,5 +1,6 @@
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 
 const repoRoot = path.resolve(__dirname, "..");
@@ -47,6 +48,20 @@ function mergeList(...values) {
         .filter(Boolean),
     ),
   ].join(",");
+}
+
+function getLanHost() {
+  const interfaces = os.networkInterfaces();
+
+  for (const entries of Object.values(interfaces)) {
+    for (const entry of entries ?? []) {
+      if (entry.family === "IPv4" && !entry.internal) {
+        return entry.address;
+      }
+    }
+  }
+
+  return "localhost";
 }
 
 function spawnChild(name, command, args, options = {}) {
@@ -142,6 +157,7 @@ process.once("SIGTERM", () => shutdown("SIGTERM", 143));
 async function main() {
   const rootEnv = readRootEnv();
   const ngrokURL = await getNgrokURL();
+  const lanHost = getLanHost();
   const authScheme =
     process.env.EXPO_PUBLIC_AUTH_SCHEME ??
     rootEnv.EXPO_PUBLIC_AUTH_SCHEME ??
@@ -155,6 +171,18 @@ async function main() {
     EXPO_PUBLIC_AUTH_URL: ngrokURL,
     NEXT_PUBLIC_AUTH_URL: ngrokURL,
     NEXT_PUBLIC_BETTER_AUTH_URL: ngrokURL,
+    PLAN_ORCHESTRATOR_WS_URL:
+      process.env.PLAN_ORCHESTRATOR_WS_URL ??
+      rootEnv.PLAN_ORCHESTRATOR_WS_URL ??
+      `ws://${lanHost}:3003`,
+    CODEGEN_ORCHESTRATOR_WS_URL:
+      process.env.CODEGEN_ORCHESTRATOR_WS_URL ??
+      rootEnv.CODEGEN_ORCHESTRATOR_WS_URL ??
+      `ws://${lanHost}:3004`,
+    CODEGENERATION_CONTROL_URL:
+      process.env.CODEGENERATION_CONTROL_URL ??
+      rootEnv.CODEGENERATION_CONTROL_URL ??
+      `http://${lanHost}:3005`,
     BETTER_AUTH_TRUSTED_ORIGINS: mergeList(
       rootEnv.BETTER_AUTH_TRUSTED_ORIGINS,
       process.env.BETTER_AUTH_TRUSTED_ORIGINS,
@@ -177,6 +205,9 @@ async function main() {
 
   console.log(`Backend auth URL: ${ngrokURL}`);
   console.log(`Google redirect URL: ${ngrokURL}/api/auth/callback/google`);
+  console.log(`Plan stream URL: ${env.PLAN_ORCHESTRATOR_WS_URL}`);
+  console.log(`Codegen stream URL: ${env.CODEGEN_ORCHESTRATOR_WS_URL}`);
+  console.log(`Sandbox control URL: ${env.CODEGENERATION_CONTROL_URL}`);
 
   spawnChild("backend", "bun", ["--hot", "src/index.ts"], {
     cwd: path.join(repoRoot, "apps/backend"),

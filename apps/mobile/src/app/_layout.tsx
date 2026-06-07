@@ -73,6 +73,9 @@ export default function RootLayout() {
             <Stack.Screen name="auth" />
             <Stack.Screen name="home" />
             <Stack.Screen name="plan" />
+            <Stack.Screen name="execution" />
+            <Stack.Screen name="project-status" />
+            <Stack.Screen name="preview" />
           </Stack>
         </BottomSheetModalProvider>
         <StatusBar style="dark" />

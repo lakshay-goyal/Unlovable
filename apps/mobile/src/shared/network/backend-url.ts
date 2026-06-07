@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 
 const DEFAULT_BACKEND_PORT = '3002';
 
-function getHostFromExpo() {
+export function getHostFromExpo() {
   const hostUri =
     Constants.expoConfig?.hostUri ??
     Constants.manifest2?.extra?.expoClient?.hostUri ??
