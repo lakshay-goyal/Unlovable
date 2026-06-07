@@ -23,7 +23,7 @@
       "dependencies": {
         "@repo/auth": "*",
         "@repo/config": "*",
-        "@repo/contracts": "*",
+        "@repo/types": "*",
         "@repo/db": "*",
         "better-auth": "1.6.12",
         "cors": "^2.8.5",
@@ -191,7 +191,7 @@
         "@monaco-editor/react": "^4.7.0",
         "@repo/api-client": "*",
         "@repo/auth": "*",
-        "@repo/contracts": "*",
+        "@repo/types": "*",
         "@repo/product-formatters": "*",
         "@repo/state-management": "*",
         "@repo/ui-web": "*",
@@ -223,7 +223,7 @@
       "name": "@repo/api-client",
       "version": "0.0.0",
       "dependencies": {
-        "@repo/contracts": "*",
+        "@repo/types": "*",
         "axios": "^1.13.2",
       },
       "devDependencies": {
@@ -255,7 +255,7 @@
       "name": "@repo/config",
       "version": "0.0.0",
       "dependencies": {
-        "@repo/contracts": "*",
+        "@repo/types": "*",
         "@repo/pipeline-runtime": "*",
       },
       "devDependencies": {
@@ -268,8 +268,8 @@
         "typescript": "^5",
       },
     },
-    "packages/contracts": {
-      "name": "@repo/contracts",
+    "packages/types": {
+      "name": "@repo/types",
       "version": "0.0.0",
       "devDependencies": {
         "@repo/typescript-config": "*",
@@ -321,7 +321,7 @@
       "name": "@repo/product-formatters",
       "version": "0.0.0",
       "dependencies": {
-        "@repo/contracts": "*",
+        "@repo/types": "*",
       },
       "devDependencies": {
         "@repo/typescript-config": "*",
@@ -332,7 +332,7 @@
       "name": "@repo/state-management",
       "version": "0.0.0",
       "dependencies": {
-        "@repo/contracts": "*",
+        "@repo/types": "*",
         "zustand": "^5.0.9",
       },
       "devDependencies": {
@@ -1102,7 +1102,7 @@
 
     "@repo/config": ["@repo/config@workspace:packages/config"],
 
-    "@repo/contracts": ["@repo/contracts@workspace:packages/contracts"],
+    "@repo/types": ["@repo/types@workspace:packages/types"],
 
     "@repo/db": ["@repo/db@workspace:packages/db"],
 

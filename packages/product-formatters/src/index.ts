@@ -5,7 +5,7 @@ import {
   type CodeGenerationSandboxStatus,
   type PlanMode,
   type TechStack,
-} from "@repo/contracts";
+} from "@repo/types";
 
 export type PipelineStatus = "queued" | "assigned" | "running" | "completed" | "failed";
 

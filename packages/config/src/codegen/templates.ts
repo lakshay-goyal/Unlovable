@@ -1,4 +1,4 @@
-import type { TechStack } from "@repo/contracts";
+import type { TechStack } from "@repo/types";
 
 export type CodegenPreviewTemplateKind = "vite" | "next";
 

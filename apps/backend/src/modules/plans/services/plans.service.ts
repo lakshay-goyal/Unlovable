@@ -12,7 +12,7 @@ import { db } from "@repo/db";
 import { codeGeneration, promptPlan } from "@repo/db/schema";
 import { and, desc, eq } from "drizzle-orm";
 
-import type { CreatePlanPayload } from "../types/plans.types";
+import type { CreatePlanPayload } from "@repo/types";
 import { env } from "../../../config/env";
 
 export type CreateQueuedPlanOptions = {

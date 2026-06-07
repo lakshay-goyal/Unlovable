@@ -13,7 +13,7 @@
   "dependencies": {
     "@repo/api-client": "*",
     "@repo/auth": "*",
-    "@repo/contracts": "*",
+    "@repo/types": "*",
     "@repo/product-formatters": "*",
     "@repo/state-management": "*",
     "@repo/ui-web": "*",

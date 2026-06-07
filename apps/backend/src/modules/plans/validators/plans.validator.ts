@@ -9,7 +9,7 @@ import {
   type CreatePlanPayload,
   type TechStack,
   type ValidationResult,
-} from "../types/plans.types";
+} from "@repo/types";
 
 function isTechStack(value: unknown): value is TechStack {
   return typeof value === "string" && techStacks.includes(value as TechStack);

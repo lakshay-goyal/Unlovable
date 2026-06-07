@@ -25,7 +25,7 @@ import type {
   PromptPlan,
   QueryMeaning,
   QueryValidationResult,
-} from "../types/plan";
+} from "@repo/types";
 import {
   formatPlanDate,
   getBuildModeLabel,

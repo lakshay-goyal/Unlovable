@@ -21,13 +21,13 @@ export type {
   QueryValidationResult,
   QueryValidationStatus,
   TechStack,
-} from "@repo/contracts";
+} from "@repo/types";
 import type {
   CodeGenerationSandboxControlTokenPayload,
   CodeGenerationStreamTokenPayload,
   GeneratedPlan,
   PlanStreamTokenPayload,
-} from "@repo/contracts";
+} from "@repo/types";
 
 export const PLAN_REQUEST_QUEUE = "plans:requests";
 export const PLAN_WORKER_QUEUE = "plans:workers";

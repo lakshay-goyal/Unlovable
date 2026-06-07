@@ -10,7 +10,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@repo/contracts": "*"
+    "@repo/types": "*"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",

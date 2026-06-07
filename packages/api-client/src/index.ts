@@ -21,14 +21,14 @@ export type {
   QueryValidationResult,
   StreamMetadata,
   TechStack,
-} from "@repo/contracts";
+} from "@repo/types";
 import type {
   CodeGenerationResponse,
   CreatePlanInput,
   HealthResponse,
   PlanResponse,
   PlansResponse,
-} from "@repo/contracts";
+} from "@repo/types";
 
 export type BackendApiClientOptions = {
   baseURL?: string;
