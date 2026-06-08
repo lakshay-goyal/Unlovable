@@ -1,4 +1,4 @@
-function getBackendBaseURL() {
+function getBackendBaseURL(): string {
   return (
     process.env.NEXT_PUBLIC_AUTH_URL ??
     process.env.NEXT_PUBLIC_BETTER_AUTH_URL ??
@@ -6,10 +6,10 @@ function getBackendBaseURL() {
   );
 }
 
-export async function fetchBackend(path: string, init: RequestInit = {}) {
+export async function fetchBackend(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
 
-  return fetch(new URL(path, getBackendBaseURL()), {
+  return await fetch(new URL(path, getBackendBaseURL()), {
     ...init,
     credentials: 'include',
     cache: 'no-store',

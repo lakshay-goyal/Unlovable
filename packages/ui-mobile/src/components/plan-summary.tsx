@@ -1,13 +1,14 @@
 import { View, type ViewProps } from 'react-native';
 
 import { cn } from '../lib/cn';
+
 import { Card } from './card';
 import { Text } from './text';
 
-export type PlanSummaryItem = {
+export interface PlanSummaryItem {
   label: string;
   value: string;
-};
+}
 
 export type PlanSummaryProps = ViewProps & {
   createdAt?: string;
@@ -15,8 +16,7 @@ export type PlanSummaryProps = ViewProps & {
   prompt: string;
 };
 
-export function PlanSummary({ className, createdAt, items, prompt, ...props }: PlanSummaryProps) {
-  return (
+export const PlanSummary = ({ className, createdAt, items, prompt, ...props }: PlanSummaryProps) => (
     <View className={cn('gap-4', className)} {...props}>
       <Card className="gap-3">
         <View className="gap-1">
@@ -43,5 +43,4 @@ export function PlanSummary({ className, createdAt, items, prompt, ...props }: P
         ))}
       </Card>
     </View>
-  );
-}
+  )

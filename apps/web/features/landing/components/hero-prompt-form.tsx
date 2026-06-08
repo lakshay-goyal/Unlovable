@@ -1,7 +1,8 @@
 'use client';
 
-import { type FormEvent, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { buildModeLabels, defaultPromptDraft, techStackLabels } from '@repo/config';
+import { useAuthStatus } from '@repo/state-management';
+import { unlovableLandingConfig } from '@repo/ui-web/config/unlovable-landing-config';
 import {
   ArrowRightIcon,
   BlocksIcon,
@@ -10,22 +11,22 @@ import {
   HammerIcon,
   ListChecksIcon,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
 
-import { unlovableLandingConfig } from '@repo/ui-web/config/unlovable-landing-config';
-import { useAuthStatus } from '@repo/state-management';
-
-import { buildModeLabels, defaultPromptDraft, techStackLabels } from '@repo/config';
 import type { BuildMode, LandingDraft, TechStack } from '@repo/types';
+
 import {
   clearStoredLandingDraft,
   readStoredLandingDraft,
   writeStoredLandingDraft,
 } from '../utils/landing-draft-storage';
+
 import { fetchBackend } from '@/shared/api/backend-api';
 
 const { colors, hero } = unlovableLandingConfig;
 
-type CreatePlanResponse = {
+interface CreatePlanResponse {
   success?: boolean;
   data?: {
     plan?: {
@@ -41,7 +42,7 @@ type CreatePlanResponse = {
   };
   error?: string;
   message?: string;
-};
+}
 
 function logPlanClient(stage: string, fields: Record<string, unknown> = {}) {
   console.info('[plan-generation]', {
@@ -51,7 +52,7 @@ function logPlanClient(stage: string, fields: Record<string, unknown> = {}) {
   });
 }
 
-export function HeroPromptForm() {
+export const HeroPromptForm = () => {
   const router = useRouter();
   const authStatus = useAuthStatus();
   const [draft, setDraft] = useState<LandingDraft>(defaultPromptDraft);
@@ -72,14 +73,28 @@ export function HeroPromptForm() {
     writeStoredLandingDraft(draft);
   }, [draft, hasRestoredDraft]);
 
-  function updateDraft(nextDraft: Partial<LandingDraft>) {
-    setDraft((currentDraft) => ({
-      ...currentDraft,
-      ...nextDraft,
-    }));
-  }
+  const updateDraft = useCallback((nextDraft: Partial<LandingDraft>) => {
+    setDraft((currentDraft) => {
+      return {
+        ...currentDraft,
+        ...nextDraft,
+      };
+    });
+  }, []);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  const handlePromptChange = useCallback((event: React.ChangeEvent<HTMLTextAreaElement>) => {
+    updateDraft({ prompt: event.target.value });
+  }, [updateDraft]);
+
+  const handleTechStackChange = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {
+    updateDraft({ techStack: event.target.value as TechStack });
+  }, [updateDraft]);
+
+  const handleModeChange = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {
+    updateDraft({ mode: event.target.value as BuildMode });
+  }, [updateDraft]);
+
+  const handleSubmit = useCallback(async (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     setErrorMessage(null);
     logPlanClient('web.submit.start');
@@ -124,7 +139,9 @@ export function HeroPromptForm() {
       },
       body: JSON.stringify(nextDraft),
     });
-    const payload = (await response.json().catch(() => ({}))) as CreatePlanResponse;
+    const payload = (await response.json().catch(() => {
+      return {};
+    })) as CreatePlanResponse;
 
     setIsSubmitting(false);
     logPlanClient('web.submit.response', {
@@ -182,12 +199,16 @@ export function HeroPromptForm() {
     }
 
     router.push(`${planUrl.pathname}${planUrl.search}`);
-  }
+  }, [authStatus, draft, router]);
+
+  const handleFormSubmit = useCallback((event: React.SyntheticEvent<HTMLFormElement>): void => {
+    void handleSubmit(event);
+  }, [handleSubmit]);
 
   return (
     <form
       className="mt-10 w-[min(680px,calc(100vw-32px))] rounded-[19px] border border-[#e5e5e3] bg-white p-2 text-left shadow-[0_22px_55px_rgba(36,36,36,0.12)]"
-      onSubmit={onSubmit}
+      onSubmit={handleFormSubmit}
       style={{ boxShadow: colors.shadow }}
     >
       <div className="flex min-h-[74px] items-start gap-3 border-b border-[#eeeeec] px-3 py-3">
@@ -199,7 +220,7 @@ export function HeroPromptForm() {
           className="min-h-12 flex-1 resize-none bg-transparent text-[16px] leading-6 text-[#252525] outline-none placeholder:text-[#a0a0a0]"
           id="landing-prompt"
           name="prompt"
-          onChange={(event) => updateDraft({ prompt: event.target.value })}
+          onChange={handlePromptChange}
           placeholder={hero.inputPlaceholder}
           rows={2}
           value={draft.prompt}
@@ -213,7 +234,7 @@ export function HeroPromptForm() {
               className="h-9 w-full appearance-none rounded-[10px] border-0 bg-[#f1f1ef] py-0 pr-8 pl-9 text-sm font-medium text-[#252525] transition-colors outline-none hover:bg-[#ebebe8] focus-visible:ring-2 focus-visible:ring-[#ff4b0a]/25"
               id="landing-tech-stack"
               name="techStack"
-              onChange={(event) => updateDraft({ techStack: event.target.value as TechStack })}
+              onChange={handleTechStackChange}
               value={draft.techStack}
             >
               {Object.entries(techStackLabels).map(([value, label]) => (
@@ -239,7 +260,7 @@ export function HeroPromptForm() {
               className="h-9 w-full appearance-none rounded-[10px] border-0 bg-[#f1f1ef] py-0 pr-8 pl-9 text-sm font-medium text-[#252525] transition-colors outline-none hover:bg-[#ebebe8] focus-visible:ring-2 focus-visible:ring-[#ff4b0a]/25"
               id="landing-build-mode"
               name="mode"
-              onChange={(event) => updateDraft({ mode: event.target.value as BuildMode })}
+              onChange={handleModeChange}
               value={draft.mode}
             >
               {Object.entries(buildModeLabels).map(([value, label]) => (

@@ -1,13 +1,12 @@
 'use client';
 
-import * as React from 'react';
-import { Checkbox as CheckboxPrimitive } from 'radix-ui';
 
 import { cn } from '@repo/ui-web/lib/utils';
 import { CheckIcon } from 'lucide-react';
+import { Checkbox as CheckboxPrimitive } from 'radix-ui';
+import * as React from 'react';
 
-function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
-  return (
+const Checkbox = ({ className, ...props }: React.ComponentProps<typeof CheckboxPrimitive.Root>) => (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
@@ -23,7 +22,6 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
         <CheckIcon />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
-  );
-}
+  )
 
 export { Checkbox };

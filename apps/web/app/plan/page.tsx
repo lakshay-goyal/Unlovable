@@ -1,20 +1,20 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { Navbar } from '@/shared/components/layout/navbar';
 import { PlanStreamDetails } from '@/features/plan/components/plan-stream-details';
 import { fetchPlanByPath } from '@/features/plan/utils/fetch-plan';
+import { Navbar } from '@/shared/components/layout/navbar';
 
 export const dynamic = 'force-dynamic';
 
-type PlanPageProps = {
+interface PlanPageProps {
   searchParams: Promise<{
     id?: string;
     jobId?: string;
   }>;
-};
+}
 
-export default async function PlanPage({ searchParams }: PlanPageProps) {
+const PlanPage = async ({ searchParams }: PlanPageProps) => {
   const requestHeaders = await headers();
   const { id, jobId } = await searchParams;
   const path = id ? `/api/plans/${encodeURIComponent(id)}` : '/api/plans/latest';
@@ -31,9 +31,7 @@ export default async function PlanPage({ searchParams }: PlanPageProps) {
         <div className="mx-auto flex w-full max-w-[960px] flex-col gap-6">
           <div>
             <p className="text-sm font-medium text-[#ff4b0a]">Plan</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-normal">
-              Your saved build request
-            </h1>
+            <h1 className="mt-2 text-3xl font-semibold tracking-normal">Your saved build request</h1>
           </div>
 
           <PlanStreamDetails initialPlan={plan} jobId={jobId ?? null} />
@@ -41,4 +39,6 @@ export default async function PlanPage({ searchParams }: PlanPageProps) {
       </main>
     </>
   );
-}
+};
+
+export default PlanPage;

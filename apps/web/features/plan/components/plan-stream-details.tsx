@@ -1,10 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
-import { HammerIcon } from 'lucide-react';
-
+import { Badge } from '@repo/ui-web/components/badge';
 import { Button } from '@repo/ui-web/components/button';
 import {
   Card,
@@ -13,9 +9,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@repo/ui-web/components/card';
-import { Badge } from '@repo/ui-web/components/badge';
+import { HammerIcon } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { fetchBackend } from '@/shared/api/backend-api';
+
 import type {
   GeneratedPlan,
   GeneratedPlanSection,
@@ -26,13 +25,16 @@ import type {
   QueryMeaning,
   QueryValidationResult,
 } from '@repo/types';
+
 import { formatPlanDate, getBuildModeLabel, getTechStackLabel } from '../utils/plan-formatters';
 
-type StoredStream = {
+import { fetchBackend } from '@/shared/api/backend-api';
+
+interface StoredStream {
   url?: string;
   token?: string;
   expiresAt?: string;
-};
+}
 
 function logPlanClient(stage: string, fields: Record<string, unknown> = {}) {
   console.info('[plan-generation]', {
@@ -52,7 +54,7 @@ function getStoredStream(jobId: string) {
   }
 }
 
-function getStatusLabel(status?: string) {
+function getStatusLabel(status?: string): string {
   switch (status) {
     case 'queued':
       return 'Queued';
@@ -64,18 +66,19 @@ function getStatusLabel(status?: string) {
       return 'Failed';
     case 'assigned':
       return 'Assigned';
+    case undefined:
     default:
       return 'Saved';
   }
 }
 
-export function PlanStreamDetails({
+export const PlanStreamDetails = ({
   initialPlan,
   jobId,
 }: {
   initialPlan: PromptPlan | null;
   jobId: string | null;
-}) {
+}) => {
   const router = useRouter();
   const [plan, setPlan] = useState(initialPlan);
   const [status, setStatus] = useState(initialPlan?.status ?? 'saved');
@@ -104,6 +107,35 @@ export function PlanStreamDetails({
     () => Boolean(effectiveJobId && !['completed', 'failed'].includes(status)),
     [effectiveJobId, status]
   );
+
+  const refreshPlan = useCallback(async (planId: string) => {
+    logPlanClient('web.plan.refresh.start', {
+      planId,
+    });
+    const response = await fetchBackend(`/api/plans/${encodeURIComponent(planId)}`);
+    const payload = (await response.json().catch(() => null)) as PlanResponse | null;
+
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    const responsePlan = payload?.data?.plan;
+    if (responsePlan === null || responsePlan === undefined) {
+      logPlanClient('web.plan.refresh.empty', {
+        planId,
+        status: response.status,
+      });
+      return;
+    }
+
+    const planData = responsePlan;
+    logPlanClient('web.plan.refresh.success', {
+      planId,
+      status: planData.status,
+    });
+    setPlan(planData);
+    setStatus(planData.status ?? 'completed');
+    setQueryValidation(planData.queryValidation ?? null);
+    setQueryMeaning(planData.queryMeaning ?? null);
+    setStreamedEnhancedPrompt(planData.queryMeaning?.enhancedPrompt ?? '');
+  }, []);
 
   useEffect(() => {
     if (!effectiveJobId || !plan?.id || status === 'completed' || status === 'failed') {
@@ -218,19 +250,18 @@ export function PlanStreamDetails({
         return;
       }
 
-      if (event.type === 'error') {
-        intentionalClose = true;
-        setStatus('failed');
-        setStreamError(event.message);
-        sessionStorage.removeItem(`plan-stream:${effectiveJobId}`);
-        logPlanClient('web.stream.error_event', {
-          jobId: event.jobId,
-          planId: event.planId,
-          workerId: event.workerId,
-          error: event.message,
-        });
-        socket.close();
-      }
+      // Handle error event
+      intentionalClose = true;
+      setStatus('failed');
+      setStreamError(event.message);
+      sessionStorage.removeItem(`plan-stream:${effectiveJobId}`);
+      logPlanClient('web.stream.error_event', {
+        jobId: event.jobId,
+        planId: event.planId,
+        workerId: event.workerId,
+        error: event.message,
+      });
+      socket.close();
     };
 
     socket.onerror = () => {
@@ -267,35 +298,10 @@ export function PlanStreamDetails({
       });
       socket.close();
     };
-  }, [effectiveJobId, plan?.id, status]);
+  }, [effectiveJobId, plan?.id, refreshPlan, status]);
 
-  async function refreshPlan(planId: string) {
-    logPlanClient('web.plan.refresh.start', {
-      planId,
-    });
-    const response = await fetchBackend(`/api/plans/${encodeURIComponent(planId)}`);
-    const payload = (await response.json().catch(() => null)) as PlanResponse | null;
-
-    if (payload?.data?.plan) {
-      logPlanClient('web.plan.refresh.success', {
-        planId,
-        status: payload.data.plan.status,
-      });
-      setPlan(payload.data.plan);
-      setStatus(payload.data.plan.status ?? 'completed');
-      setQueryValidation(payload.data.plan.queryValidation ?? null);
-      setQueryMeaning(payload.data.plan.queryMeaning ?? null);
-      setStreamedEnhancedPrompt(payload.data.plan.queryMeaning?.enhancedPrompt ?? '');
-    } else {
-      logPlanClient('web.plan.refresh.empty', {
-        planId,
-        status: response.status,
-      });
-    }
-  }
-
-  async function approvePlan() {
-    if (!plan?.id) {
+  const approvePlan = useCallback(async () => {
+    if (plan?.id === undefined) {
       return;
     }
 
@@ -314,17 +320,27 @@ export function PlanStreamDetails({
       return;
     }
 
-    const codeGeneration = payload?.data?.codeGeneration;
-
-    if (!response.ok || !codeGeneration?.id) {
-      setApprovalError(payload?.message ?? 'Unable to start code generation.');
+    if (payload === null) {
+      setApprovalError('Unable to start code generation.');
       return;
     }
 
-    const approvalJobId = payload?.data?.jobId ?? codeGeneration.jobId ?? null;
-    const stream = payload?.data?.stream;
+    const payloadData = payload.data;
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    const codeGeneration = payloadData?.codeGeneration;
+    const codeGenId = codeGeneration?.id;
 
-    if (approvalJobId && stream?.url) {
+    if (!response.ok || codeGenId === undefined) {
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      setApprovalError(payload.message ?? 'Unable to start code generation.');
+      return;
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    const approvalJobId = payloadData?.jobId ?? codeGeneration?.jobId ?? null;
+    const stream = payloadData?.stream;
+
+    if (approvalJobId !== null && stream?.url !== undefined) {
       sessionStorage.setItem(
         `codegen-stream:${approvalJobId}`,
         JSON.stringify({
@@ -336,14 +352,18 @@ export function PlanStreamDetails({
     }
 
     const playgroundUrl = new URL('/playground', window.location.origin);
-    playgroundUrl.searchParams.set('id', codeGeneration.id);
+    playgroundUrl.searchParams.set('id', codeGenId);
 
-    if (approvalJobId) {
+    if (approvalJobId !== null) {
       playgroundUrl.searchParams.set('jobId', approvalJobId);
     }
 
     router.push(`${playgroundUrl.pathname}${playgroundUrl.search}`);
-  }
+  }, [plan?.id, router]);
+
+  const handleApprove = useCallback(() => {
+    void approvePlan();
+  }, [approvePlan]);
 
   if (!plan) {
     return (
@@ -508,7 +528,7 @@ export function PlanStreamDetails({
               <Button
                 className="bg-[#ff4b0a] text-white hover:bg-[#e64205]"
                 disabled={isApproving}
-                onClick={approvePlan}
+                onClick={handleApprove}
                 type="button"
               >
                 <HammerIcon className="size-4" aria-hidden="true" />

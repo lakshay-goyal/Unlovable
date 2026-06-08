@@ -1,8 +1,8 @@
+import { Separator } from '@repo/ui-web/components/separator';
+import { cn } from '@repo/ui-web/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Slot } from 'radix-ui';
 
-import { cn } from '@repo/ui-web/lib/utils';
-import { Separator } from '@repo/ui-web/components/separator';
 
 const buttonGroupVariants = cva(
   "group/button-group flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-lg [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
@@ -21,12 +21,11 @@ const buttonGroupVariants = cva(
   }
 );
 
-function ButtonGroup({
+const ButtonGroup = ({
   className,
   orientation,
   ...props
-}: React.ComponentProps<'div'> & VariantProps<typeof buttonGroupVariants>) {
-  return (
+}: React.ComponentProps<'div'> & VariantProps<typeof buttonGroupVariants>) => (
     <div
       role="group"
       data-slot="button-group"
@@ -34,16 +33,15 @@ function ButtonGroup({
       className={cn(buttonGroupVariants({ orientation }), className)}
       {...props}
     />
-  );
-}
+  )
 
-function ButtonGroupText({
+const ButtonGroupText = ({
   className,
   asChild = false,
   ...props
 }: React.ComponentProps<'div'> & {
   asChild?: boolean;
-}) {
+}) => {
   const Comp = asChild ? Slot.Root : 'div';
 
   return (
@@ -57,12 +55,11 @@ function ButtonGroupText({
   );
 }
 
-function ButtonGroupSeparator({
+const ButtonGroupSeparator = ({
   className,
   orientation = 'vertical',
   ...props
-}: React.ComponentProps<typeof Separator>) {
-  return (
+}: React.ComponentProps<typeof Separator>) => (
     <Separator
       data-slot="button-group-separator"
       orientation={orientation}
@@ -72,7 +69,6 @@ function ButtonGroupSeparator({
       )}
       {...props}
     />
-  );
-}
+  )
 
 export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText, buttonGroupVariants };

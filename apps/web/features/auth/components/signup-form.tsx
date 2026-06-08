@@ -1,10 +1,6 @@
-import { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 import { authClient } from '@repo/auth/client';
 import { Button } from '@repo/ui-web/components/button';
-import { getAuthCallbackURL } from '../utils/auth-callback-url';
 import {
   Card,
   CardContent,
@@ -21,22 +17,31 @@ import {
 } from '@repo/ui-web/components/field';
 import { Input } from '@repo/ui-web/components/input';
 import { cn } from '@repo/ui-web/lib/utils';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useState } from 'react';
 
-export function SignupForm({ className, ...props }: React.ComponentProps<'div'>) {
+import { getAuthCallbackURL } from '../utils/auth-callback-url';
+
+export const SignupForm = ({ className, ...props }: React.ComponentProps<'div'>) => {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [pendingProvider, setPendingProvider] = useState<'google' | 'github' | null>(null);
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  const handleSubmit = useCallback(async (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     setErrorMessage(null);
 
     const formData = new FormData(event.currentTarget);
-    const name = String(formData.get('name') ?? '');
-    const email = String(formData.get('email') ?? '');
-    const password = String(formData.get('password') ?? '');
-    const confirmPassword = String(formData.get('confirm-password') ?? '');
+    const nameValue = formData.get('name');
+    const name = typeof nameValue === 'string' ? nameValue : '';
+    const emailValue = formData.get('email');
+    const email = typeof emailValue === 'string' ? emailValue : '';
+    const passwordValue = formData.get('password');
+    const password = typeof passwordValue === 'string' ? passwordValue : '';
+    const confirmPasswordValue = formData.get('confirm-password');
+    const confirmPassword = typeof confirmPasswordValue === 'string' ? confirmPasswordValue : '';
 
     if (password !== confirmPassword) {
       setErrorMessage('Passwords do not match.');
@@ -60,9 +65,9 @@ export function SignupForm({ className, ...props }: React.ComponentProps<'div'>)
 
     router.push('/');
     router.refresh();
-  }
+  }, [router]);
 
-  async function onSocialSignIn(provider: 'google' | 'github') {
+  const handleSocialSignIn = useCallback(async (provider: 'google' | 'github') => {
     setErrorMessage(null);
     setPendingProvider(provider);
 
@@ -78,7 +83,19 @@ export function SignupForm({ className, ...props }: React.ComponentProps<'div'>)
         error.message ?? `${provider === 'google' ? 'Google' : 'GitHub'} sign-up failed.`
       );
     }
-  }
+  }, []);
+
+  const handleGitHubClick = useCallback(() => {
+    void handleSocialSignIn('github');
+  }, [handleSocialSignIn]);
+
+  const handleGoogleClick = useCallback(() => {
+    void handleSocialSignIn('google');
+  }, [handleSocialSignIn]);
+
+  const handleSubmitForm = useCallback((event: React.SyntheticEvent<HTMLFormElement>) => {
+    void handleSubmit(event);
+  }, [handleSubmit]);
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
@@ -88,14 +105,14 @@ export function SignupForm({ className, ...props }: React.ComponentProps<'div'>)
           <CardDescription>Create an account with email, Google, or GitHub</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={onSubmit}>
+          <form onSubmit={handleSubmitForm}>
             <FieldGroup>
               <Field>
                 <Button
                   variant="outline"
                   type="button"
                   disabled={isPending || pendingProvider !== null}
-                  onClick={() => onSocialSignIn('github')}
+                  onClick={handleGitHubClick}
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path
@@ -109,7 +126,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<'div'>)
                   variant="outline"
                   type="button"
                   disabled={isPending || pendingProvider !== null}
-                  onClick={() => onSocialSignIn('google')}
+                  onClick={handleGoogleClick}
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                     <path
@@ -193,4 +210,4 @@ export function SignupForm({ className, ...props }: React.ComponentProps<'div'>)
       </FieldDescription>
     </div>
   );
-}
+};

@@ -6,8 +6,7 @@ export type GlassSurfaceProps = ViewProps & {
   tone?: 'light' | 'warm' | 'dark';
 };
 
-export function GlassSurface({ children, className, tone = 'light', ...props }: GlassSurfaceProps) {
-  return (
+export const GlassSurface = ({ children, className, tone = 'light', ...props }: GlassSurfaceProps) => (
     <View
       className={cn(
         'rounded-[26px] border p-5 shadow-sm',
@@ -20,5 +19,4 @@ export function GlassSurface({ children, className, tone = 'light', ...props }: 
     >
       {children}
     </View>
-  );
-}
+  )

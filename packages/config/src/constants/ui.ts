@@ -11,6 +11,12 @@ export const LANDING_MAX_WIDTH = '1110px';
 export const LANDING_ANNOUNCEMENT_WIDTH = '1088px';
 export const LANDING_NAVBAR_HEIGHT = '112px';
 
+// Nav item type definition
+export interface NavItem {
+  label: string;
+  hasMenu?: boolean;
+}
+
 // Landing page configuration
 export const unlovableLandingConfig = {
   brand: {
@@ -50,7 +56,7 @@ export const unlovableLandingConfig = {
     { label: 'Pricing' },
     { label: 'Blog' },
     { label: 'Resources', hasMenu: true },
-  ],
+  ] as NavItem[],
   hero: {
     badge: 'Build and Break Ideas with AI',
     titleLineOne: 'Bring your',

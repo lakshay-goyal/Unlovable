@@ -1,16 +1,15 @@
 'use client';
 
-import * as React from 'react';
-import { Progress as ProgressPrimitive } from 'radix-ui';
-
 import { cn } from '@repo/ui-web/lib/utils';
+import { Progress as ProgressPrimitive } from 'radix-ui';
+import * as React from 'react';
 
-function Progress({
+
+const Progress = ({
   className,
   value,
   ...props
-}: React.ComponentProps<typeof ProgressPrimitive.Root>) {
-  return (
+}: React.ComponentProps<typeof ProgressPrimitive.Root>) => (
     <ProgressPrimitive.Root
       data-slot="progress"
       className={cn(
@@ -25,7 +24,6 @@ function Progress({
         style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
       />
     </ProgressPrimitive.Root>
-  );
-}
+  )
 
 export { Progress };

@@ -203,12 +203,10 @@ export const config = [
   // ==========================================================================
   // 4. TYPESCRIPT STRICT RULES
   // ==========================================================================
+  ...tseslint.configs.strictTypeChecked,
+  ...tseslint.configs.stylisticTypeChecked,
   {
     files: ['**/*.ts', '**/*.tsx'],
-    extends: [
-      ...tseslint.configs.strictTypeChecked,
-      ...tseslint.configs.stylisticTypeChecked,
-    ],
     languageOptions: {
       parserOptions: {
         projectService: true,
@@ -336,7 +334,7 @@ export const config = [
         },
         {
           selector: 'variable',
-          format: ['camelCase', 'UPPER_CASE'],
+          format: ['camelCase', 'UPPER_CASE', 'PascalCase'],
           leadingUnderscore: 'allow',
           trailingUnderscore: 'allow',
         },
@@ -362,7 +360,7 @@ export const config = [
       // ---------------------------------------------------------------------
       '@typescript-eslint/prefer-enum-initializers': 'error',
       '@typescript-eslint/prefer-find': 'error',
-      '@typescript-eslint/prefer-nullish-coalescing': ['error', { allowPrimitive: true }],
+      '@typescript-eslint/prefer-nullish-coalescing': ['error', { ignorePrimitives: true }],
       '@typescript-eslint/prefer-optional-chain': 'error',
       '@typescript-eslint/prefer-promise-reject-errors': 'error',
       '@typescript-eslint/prefer-string-starts-ends-with': 'error',
@@ -420,89 +418,25 @@ export const config = [
       }],
 
       // ---------------------------------------------------------------------
-      // FORMATTING & STYLE
+      // FORMATTING & STYLE (Note: Many formatting rules are handled by Prettier)
       // ---------------------------------------------------------------------
-      '@typescript-eslint/brace-style': ['error', '1tbs', { allowSingleLine: false }],
-      '@typescript-eslint/comma-spacing': ['error', { before: false, after: true }],
       '@typescript-eslint/default-param-last': 'error',
       '@typescript-eslint/dot-notation': ['error', {
         allowKeywords: true,
         allowPattern: '',
       }],
-      '@typescript-eslint/func-call-spacing': ['error', 'never'],
-      '@typescript-eslint/indent': ['error', 2, {
-        SwitchCase: 1,
-        VariableDeclarator: 1,
-        outerIIFEBody: 1,
-        MemberExpression: 1,
-        FunctionDeclaration: { parameters: 1, body: 1 },
-        FunctionExpression: { parameters: 1, body: 1 },
-        CallExpression: { arguments: 1 },
-        ArrayExpression: 1,
-        ObjectExpression: 1,
-        ImportDeclaration: 1,
-        flatTernaryExpressions: false,
-        ignoreComments: false,
-        offsetTernaryExpressions: true,
-      }],
-      '@typescript-eslint/lines-between-class-members': ['error', 'always', {
-        exceptAfterSingleLine: true,
-      }],
-      '@typescript-eslint/no-extra-parens': ['error', 'functions'],
-      '@typescript-eslint/no-extra-semi': 'error',
-      '@typescript-eslint/member-delimiter-style': ['error', {
-        multiline: { delimiter: 'semi', requireLast: true },
-        singleline: { delimiter: 'semi', requireLast: false },
-        multilineDetection: 'brackets',
-      }],
-      '@typescript-eslint/member-ordering': ['error', {
-        default: [
-          'public-static-field',
-          'protected-static-field',
-          'private-static-field',
-          'public-decorated-field',
-          'protected-decorated-field',
-          'private-decorated-field',
-          'public-instance-field',
-          'protected-instance-field',
-          'private-instance-field',
-          'public-abstract-field',
-          'protected-abstract-field',
-          'private-abstract-field',
-          'public-constructor',
-          'protected-constructor',
-          'private-constructor',
-          'public-static-method',
-          'protected-static-method',
-          'private-static-method',
-          'public-decorated-method',
-          'protected-decorated-method',
-          'private-decorated-method',
-          'public-instance-method',
-          'protected-instance-method',
-          'private-instance-method',
-          'public-abstract-method',
-          'protected-abstract-method',
-          'private-abstract-method',
-        ],
-      }],
+      '@typescript-eslint/member-ordering': 'error',
       '@typescript-eslint/method-signature-style': ['error', 'property'],
-      '@typescript-eslint/type-annotation-spacing': ['error', {
-        before: false,
-        after: true,
-        overrides: { arrow: { before: true, after: true } },
-      }],
       '@typescript-eslint/unbound-method': ['error', { ignoreStatic: true }],
       '@typescript-eslint/no-confusing-void-expression': ['error', {
         ignoreArrowShorthand: true,
         ignoreVoidOperator: true,
       }],
-      '@typescript-eslint/no-duplicate-class-members': 'error',
       '@typescript-eslint/no-duplicate-enum-values': 'error',
       '@typescript-eslint/no-duplicate-type-constituents': 'error',
       '@typescript-eslint/no-dynamic-delete': 'error',
       '@typescript-eslint/no-empty-object-type': 'error',
-      '@typescript-eslint/no-misused-in-literal-check': 'error',
+      // Note: no-misused-in-literal-check was removed in typescript-eslint v8
       '@typescript-eslint/no-misused-spread': 'error',
       '@typescript-eslint/no-mixed-enums': 'error',
       '@typescript-eslint/no-namespace': 'error',

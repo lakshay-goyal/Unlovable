@@ -1,28 +1,25 @@
 'use client';
 
-import * as React from 'react';
-import { RadioGroup as RadioGroupPrimitive } from 'radix-ui';
-
 import { cn } from '@repo/ui-web/lib/utils';
+import { RadioGroup as RadioGroupPrimitive } from 'radix-ui';
+import * as React from 'react';
 
-function RadioGroup({
+
+const RadioGroup = ({
   className,
   ...props
-}: React.ComponentProps<typeof RadioGroupPrimitive.Root>) {
-  return (
+}: React.ComponentProps<typeof RadioGroupPrimitive.Root>) => (
     <RadioGroupPrimitive.Root
       data-slot="radio-group"
       className={cn('grid w-full gap-2', className)}
       {...props}
     />
-  );
-}
+  )
 
-function RadioGroupItem({
+const RadioGroupItem = ({
   className,
   ...props
-}: React.ComponentProps<typeof RadioGroupPrimitive.Item>) {
-  return (
+}: React.ComponentProps<typeof RadioGroupPrimitive.Item>) => (
     <RadioGroupPrimitive.Item
       data-slot="radio-group-item"
       className={cn(
@@ -38,7 +35,6 @@ function RadioGroupItem({
         <span className="bg-primary-foreground absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
-  );
-}
+  )
 
 export { RadioGroup, RadioGroupItem };

@@ -1,9 +1,8 @@
+import { cn } from '@repo/ui-web/lib/utils';
 import * as React from 'react';
 
-import { cn } from '@repo/ui-web/lib/utils';
 
-function Textarea({ className, ...props }: React.ComponentProps<'textarea'>) {
-  return (
+const Textarea = ({ className, ...props }: React.ComponentProps<'textarea'>) => (
     <textarea
       data-slot="textarea"
       className={cn(
@@ -12,7 +11,6 @@ function Textarea({ className, ...props }: React.ComponentProps<'textarea'>) {
       )}
       {...props}
     />
-  );
-}
+  )
 
 export { Textarea };

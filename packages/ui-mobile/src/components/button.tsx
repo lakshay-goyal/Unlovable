@@ -1,9 +1,12 @@
 import { ActivityIndicator, Pressable, type PressableProps } from 'react-native';
-import type { ReactNode } from 'react';
+
 
 import { cn } from '../lib/cn';
 import { mobileTheme } from '../theme';
+
 import { Text } from './text';
+
+import type { ReactNode } from 'react';
 
 export type ButtonVariant = keyof typeof mobileTheme.button.variant;
 export type ButtonSize = keyof typeof mobileTheme.button.size;
@@ -19,7 +22,7 @@ export type ButtonProps = PressableProps & {
   variant?: ButtonVariant;
 };
 
-export function Button({
+export const Button = ({
   children,
   className,
   disabled,
@@ -30,8 +33,7 @@ export function Button({
   textClassName,
   variant = 'primary',
   ...props
-}: ButtonProps) {
-  return (
+}: ButtonProps) => (
     <Pressable
       accessibilityRole="button"
       className={cn(
@@ -53,5 +55,4 @@ export function Button({
         </>
       )}
     </Pressable>
-  );
-}
+  )

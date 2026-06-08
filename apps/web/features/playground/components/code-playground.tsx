@@ -1,22 +1,10 @@
 'use client';
 
-import dynamic from 'next/dynamic';
-import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
-import type { OnMount } from '@monaco-editor/react';
 import {
-  CheckCircle2Icon,
-  CodeIcon,
-  ExternalLinkIcon,
-  FileCodeIcon,
-  Loader2Icon,
-  MonitorIcon,
-  RefreshCwIcon,
-  SendIcon,
-  TerminalIcon,
-} from 'lucide-react';
-
+  getCodeGenerationStatusLabel as getStatusLabel,
+  getSandboxStatusLabel,
+  isSandboxWorking,
+} from '@repo/product-formatters';
 import { Badge } from '@repo/ui-web/components/badge';
 import { Button } from '@repo/ui-web/components/button';
 import { Card } from '@repo/ui-web/components/card';
@@ -30,6 +18,20 @@ import { Separator } from '@repo/ui-web/components/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui-web/components/tabs';
 import { Textarea } from '@repo/ui-web/components/textarea';
 import { cn } from '@repo/ui-web/lib/utils';
+import {
+  CheckCircle2Icon,
+  CodeIcon,
+  ExternalLinkIcon,
+  FileCodeIcon,
+  Loader2Icon,
+  MonitorIcon,
+  RefreshCwIcon,
+  SendIcon,
+  TerminalIcon,
+} from 'lucide-react';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type {
   CodeGeneration,
@@ -39,24 +41,23 @@ import type {
   GeneratedCodeAction,
   GeneratedCodeFile,
 } from '@repo/types';
-import {
-  getCodeGenerationStatusLabel as getStatusLabel,
-  getSandboxStatusLabel,
-  isSandboxWorking,
-} from '@repo/product-formatters';
+
+
 import { FolderExplorer, getLanguageFromPath } from './folder-explorer';
 
-const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
+import type { OnMount } from '@monaco-editor/react';
+
+const MonacoEditor = dynamic(async () => await import('@monaco-editor/react'), {
   ssr: false,
 });
 
 const DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS = 60_000;
 
-type StoredStream = {
+interface StoredStream {
   url?: string;
   token?: string;
   expiresAt?: string;
-};
+}
 
 function getStoredStream(jobId: string) {
   try {
@@ -115,31 +116,32 @@ function getActionStatement(action: GeneratedCodeAction, starterPaths: Set<strin
   return 'Processing build step';
 }
 
-type ChatMessage = {
+interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   createdAt: string;
-};
+}
 
-type CodegenDebugEvent = {
+interface CodegenDebugEvent {
   id: string;
   level: 'debug' | 'info' | 'warn' | 'error';
   stage: string;
   message: string;
   metadata?: Record<string, string | number | boolean | null>;
   createdAt: string;
-};
+}
 
-type ParsedXmlState = {
+interface ParsedXmlState {
   actions: GeneratedCodeAction[];
   files: GeneratedCodeFile[];
   activeFilePath: string | null;
   errors: CodegenDebugEvent[];
-};
+}
 
 function parseAttributes(value: string) {
   const attrs: Record<string, string> = {};
+  // eslint-disable-next-line prefer-named-capture-group
   const regex = /([A-Za-z_:][-A-Za-z0-9_:.]*)="([^"]*)"/g;
   let match: RegExpExecArray | null;
 
@@ -172,6 +174,7 @@ function parseLiveBoltXml(xml: string): ParsedXmlState {
   const actions: GeneratedCodeAction[] = [];
   const files = new Map<string, GeneratedCodeFile>();
   const errors: CodegenDebugEvent[] = [];
+  // eslint-disable-next-line prefer-named-capture-group
   const actionRegex = /<boltAction\b([^>]*)>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*<\/boltAction>/g;
   let actionIndex = 0;
   let lastCompleteActionEnd = 0;
@@ -203,7 +206,8 @@ function parseLiveBoltXml(xml: string): ParsedXmlState {
     }
 
     const tail = xml.slice(lastCompleteActionEnd);
-    const activeMatch = tail.match(/<boltAction\b([^>]*)>\s*<!\[CDATA\[([\s\S]*)$/);
+    // eslint-disable-next-line prefer-named-capture-group
+    const activeMatch = /<boltAction\b([^>]*)>\s*<!\[CDATA\[([\s\S]*)$/.exec(tail);
 
     if (activeMatch) {
       const attrs = parseAttributes(activeMatch[1] ?? '');
@@ -256,7 +260,7 @@ function logCodegenClient(stage: string, fields: Record<string, unknown> = {}) {
   });
 }
 
-export function CodePlayground({
+export const CodePlayground = ({
   initialCodeGeneration,
   initialSandboxControl,
   initialStarterFiles,
@@ -266,7 +270,7 @@ export function CodePlayground({
   initialSandboxControl: CodeGenerationSandboxControl | null;
   initialStarterFiles: GeneratedCodeFile[];
   jobId: string | null;
-}) {
+}) => {
   const starterFiles = useMemo(() => initialStarterFiles, [initialStarterFiles]);
   const starterPaths = useMemo(
     () => new Set(starterFiles.map((file) => file.path)),
@@ -394,7 +398,8 @@ export function CodePlayground({
         type: 'text/plain',
       });
 
-      if (!navigator.sendBeacon?.(stopUrl, body)) {
+      const canSendBeacon = typeof navigator.sendBeacon === 'function';
+      if (!canSendBeacon || !navigator.sendBeacon(stopUrl, body)) {
         void fetch(stopUrl, {
           method: 'POST',
           headers: {
@@ -646,13 +651,12 @@ export function CodePlayground({
         return;
       }
 
-      if (event.type === 'error') {
-        intentionalClose = true;
-        setStatus('failed');
-        setStreamError(event.message);
-        sessionStorage.removeItem(`codegen-stream:${effectiveJobId}`);
-        socket.close();
-      }
+      // Handle error event
+      intentionalClose = true;
+      setStatus('failed');
+      setStreamError(event.message);
+      sessionStorage.removeItem(`codegen-stream:${effectiveJobId}`);
+      socket.close();
     };
 
     socket.onerror = () => {
@@ -698,7 +702,18 @@ export function CodePlayground({
 
   const editorPath = selectedFile?.path ?? 'No file selected';
 
-  function submitChatMessage(event: FormEvent<HTMLFormElement>) {
+  const handleComposerChange = useCallback((event: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setComposerValue(event.target.value);
+  }, []);
+
+  const handleComposerKeyDown = useCallback((event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
+    }
+  }, []);
+
+  const handleSubmitChatMessage = useCallback((event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     const value = composerValue.trim();
 
@@ -723,7 +738,23 @@ export function CodePlayground({
       },
     ]);
     setComposerValue('');
-  }
+  }, [composerValue]);
+
+  const handleTabChange = useCallback((value: string) => {
+    setActiveWorkspaceTab(value === 'preview' ? 'preview' : 'code');
+  }, []);
+
+  const handleFileSelect = useCallback((file: GeneratedCodeFile) => {
+    setSelectedFilePath(file.path);
+  }, []);
+
+  const handleEditorMount: OnMount = useCallback((editor) => {
+    monacoEditorRef.current = editor;
+  }, []);
+
+  const handleRefreshClick = useCallback(() => {
+    setPreviewFrameKey((key) => key + 1);
+  }, []);
 
   return (
     <div className="mx-auto flex h-full w-full max-w-[1440px] flex-col gap-3">
@@ -860,17 +891,12 @@ export function CodePlayground({
                   <div ref={chatEndRef} />
                 </div>
               </ScrollArea>
-              <form className="border-t border-[#eeeeec] bg-white p-3" onSubmit={submitChatMessage}>
+              <form className="border-t border-[#eeeeec] bg-white p-3" onSubmit={handleSubmitChatMessage}>
                 <div className="flex items-end gap-2 rounded-lg border border-[#e6e6e4] bg-[#fbfbfa] p-2">
                   <Textarea
                     className="max-h-28 min-h-10 resize-none border-0 bg-transparent p-2 shadow-none focus-visible:ring-0"
-                    onChange={(event) => setComposerValue(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' && !event.shiftKey) {
-                        event.preventDefault();
-                        event.currentTarget.form?.requestSubmit();
-                      }
-                    }}
+                    onChange={handleComposerChange}
+                    onKeyDown={handleComposerKeyDown}
                     placeholder="Ask for a change..."
                     rows={1}
                     value={composerValue}
@@ -893,9 +919,7 @@ export function CodePlayground({
           <ResizablePanel defaultSize={68} minSize={42}>
             <Tabs
               className="flex h-full min-w-0 flex-col gap-0"
-              onValueChange={(value) =>
-                setActiveWorkspaceTab(value === 'preview' ? 'preview' : 'code')
-              }
+              onValueChange={handleTabChange}
               value={activeWorkspaceTab}
             >
               <div className="flex h-12 items-center justify-between gap-3 border-b border-[#eeeeec] px-4">
@@ -940,7 +964,7 @@ export function CodePlayground({
                   <div className="min-h-0 border-r border-[#eeeeec] bg-[#fbfbfa]">
                     <FolderExplorer
                       files={files}
-                      onFileSelect={(file) => setSelectedFilePath(file.path)}
+                      onFileSelect={handleFileSelect}
                       selectedFile={selectedFile?.path}
                     />
                   </div>
@@ -949,9 +973,7 @@ export function CodePlayground({
                       <MonacoEditor
                         height="100%"
                         language={selectedFile.language ?? 'plaintext'}
-                        onMount={(editor) => {
-                          monacoEditorRef.current = editor;
-                        }}
+                        onMount={handleEditorMount}
                         options={{
                           minimap: { enabled: false },
                           readOnly: true,
@@ -984,7 +1006,7 @@ export function CodePlayground({
                       <div className="flex items-center gap-2">
                         <Button
                           aria-label="Refresh preview"
-                          onClick={() => setPreviewFrameKey((key) => key + 1)}
+                          onClick={handleRefreshClick}
                           size="icon"
                           type="button"
                           variant="outline"

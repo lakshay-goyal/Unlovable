@@ -1,28 +1,37 @@
 import { Pressable, ScrollView, type ScrollViewProps } from 'react-native';
 
 import { cn } from '../lib/cn';
+
 import { Text } from './text';
 
-export type OptionPill<TValue extends string> = {
+export interface OptionPill<TValue extends string> {
   label: string;
   value: TValue;
-};
+}
 
 export type OptionPillGroupProps<TValue extends string> = ScrollViewProps & {
-  options: OptionPill<TValue>[];
+  options: Array<OptionPill<TValue>>;
   value: TValue;
   onValueChange: (value: TValue) => void;
 };
 
-export function OptionPillGroup<TValue extends string>({
+function handlePressFactory<TValue extends string>(
+  onValueChange: (value: TValue) => void,
+  optionValue: TValue
+): () => void {
+  return function handlePress(): void {
+    onValueChange(optionValue);
+  };
+}
+
+export const OptionPillGroup = <TValue extends string>({
   className,
   contentContainerClassName,
   onValueChange,
   options,
   value,
   ...props
-}: OptionPillGroupProps<TValue>) {
-  return (
+}: OptionPillGroupProps<TValue>) => (
     <ScrollView
       horizontal
       className={className}
@@ -42,7 +51,7 @@ export function OptionPillGroup<TValue extends string>({
               selected ? 'border-[#ff4b0a] bg-[#fff0eb]' : 'border-zinc-200 bg-white'
             )}
             key={option.value}
-            onPress={() => onValueChange(option.value)}
+            onPress={handlePressFactory(onValueChange, option.value)}
           >
             <Text
               className={cn('text-sm font-semibold', selected ? 'text-[#ff4b0a]' : 'text-zinc-700')}
@@ -54,4 +63,3 @@ export function OptionPillGroup<TValue extends string>({
       })}
     </ScrollView>
   );
-}

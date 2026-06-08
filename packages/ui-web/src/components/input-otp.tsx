@@ -1,19 +1,17 @@
 'use client';
 
-import * as React from 'react';
-import { OTPInput, OTPInputContext } from 'input-otp';
-
 import { cn } from '@repo/ui-web/lib/utils';
+import { OTPInput, OTPInputContext } from 'input-otp';
 import { MinusIcon } from 'lucide-react';
+import * as React from 'react';
 
-function InputOTP({
+const InputOTP = ({
   className,
   containerClassName,
   ...props
 }: React.ComponentProps<typeof OTPInput> & {
   containerClassName?: string;
-}) {
-  return (
+}) => (
     <OTPInput
       data-slot="input-otp"
       containerClassName={cn(
@@ -24,11 +22,9 @@ function InputOTP({
       className={cn('disabled:cursor-not-allowed', className)}
       {...props}
     />
-  );
-}
+  )
 
-function InputOTPGroup({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
+const InputOTPGroup = ({ className, ...props }: React.ComponentProps<'div'>) => (
     <div
       data-slot="input-otp-group"
       className={cn(
@@ -37,18 +33,18 @@ function InputOTPGroup({ className, ...props }: React.ComponentProps<'div'>) {
       )}
       {...props}
     />
-  );
-}
+  )
 
-function InputOTPSlot({
+const InputOTPSlot = ({
   index,
   className,
   ...props
 }: React.ComponentProps<'div'> & {
   index: number;
-}) {
+}) => {
   const inputOTPContext = React.useContext(OTPInputContext);
-  const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {};
+  const { char, hasFakeCaret, isActive } =
+    inputOTPContext.slots[index] ?? {};
 
   return (
     <div
@@ -70,8 +66,7 @@ function InputOTPSlot({
   );
 }
 
-function InputOTPSeparator({ ...props }: React.ComponentProps<'div'>) {
-  return (
+const InputOTPSeparator = ({ ...props }: React.ComponentProps<'div'>) => (
     <div
       data-slot="input-otp-separator"
       className="flex items-center [&_svg:not([class*='size-'])]:size-4"
@@ -80,7 +75,6 @@ function InputOTPSeparator({ ...props }: React.ComponentProps<'div'>) {
     >
       <MinusIcon />
     </div>
-  );
-}
+  )
 
 export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator };

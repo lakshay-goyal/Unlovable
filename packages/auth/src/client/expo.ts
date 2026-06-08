@@ -3,19 +3,19 @@ import { createAuthClient } from 'better-auth/react';
 
 type ExpoClientOptions = Parameters<typeof expoClient>[0];
 
-export type CreateExpoAuthClientOptions = {
+export interface CreateExpoAuthClientOptions {
   baseURL: string;
   scheme: string;
   storagePrefix?: string;
   storage: ExpoClientOptions['storage'];
-};
+}
 
 export function createExpoAuthClient({
   baseURL,
   scheme,
   storage,
   storagePrefix = scheme,
-}: CreateExpoAuthClientOptions) {
+}: CreateExpoAuthClientOptions): ReturnType<typeof createAuthClient> {
   return createAuthClient({
     baseURL,
     disableDefaultFetchPlugins: true,

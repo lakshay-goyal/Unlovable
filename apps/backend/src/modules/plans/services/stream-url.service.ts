@@ -3,10 +3,12 @@ import { env } from '../../../config/env';
 function createStreamUrl(baseUrl: string, path: string, jobId: string, token: string) {
   const url = new URL(path, baseUrl);
 
+  // Type assertion needed because URL.protocol is read-only in TypeScript lib
+  // but works at runtime
   if (url.protocol === 'http:') {
-    url.protocol = 'ws:';
+    (url as unknown as { protocol: string }).protocol = 'ws:';
   } else if (url.protocol === 'https:') {
-    url.protocol = 'wss:';
+    (url as unknown as { protocol: string }).protocol = 'wss:';
   }
 
   url.searchParams.set('jobId', jobId);

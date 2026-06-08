@@ -1,34 +1,120 @@
 'use client';
 
-import { FileIcon, FolderIcon, FolderOpenIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
-
 import { cn } from '@repo/ui-web/lib/utils';
+import { FileIcon, FolderIcon, FolderOpenIcon } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
 
-export type ExplorerFile = {
+import type { ReactNode } from 'react';
+
+
+export interface ExplorerFile {
   path: string;
   content: string;
   language?: string;
-};
+}
 
-type FolderExplorerProps = {
+interface FolderExplorerProps {
   files?: ExplorerFile[];
   onFileSelect?: (file: ExplorerFile) => void;
   selectedFile?: string;
-};
+}
 
-type ExplorerItem = {
+interface ExplorerItem {
   name: string;
   path: string;
   language?: string;
   content?: string;
   children?: string[];
-};
+}
 
 const ROOT_ITEM_ID = 'root';
 
-export function FolderExplorer({ files = [], onFileSelect, selectedFile }: FolderExplorerProps) {
+interface TreeItemProps {
+  item: ExplorerItem;
+  items: Record<string, ExplorerItem>;
+  level: number;
+  selectedFile: string | undefined;
+  visibleExpandedItems: Set<string>;
+  onToggleExpanded: (itemId: string) => void;
+  onFileSelect: ((file: ExplorerFile) => void) | undefined;
+}
+
+const TreeItem = ({
+  item,
+  items,
+  level,
+  selectedFile,
+  visibleExpandedItems,
+  onToggleExpanded,
+  onFileSelect,
+}: TreeItemProps): ReactNode => {
+  const isFolder = Boolean(item.children?.length);
+  const isSelected = selectedFile === item.path;
+  const isExpanded = visibleExpandedItems.has(item.path);
+
+  const handleFileSelect = onFileSelect;
+  const handleToggleExpanded = onToggleExpanded;
+
+  const handleClick = useCallback(() => {
+    if (isFolder) {
+      handleToggleExpanded(item.path);
+      return;
+    }
+
+    if (item.content !== undefined) {
+      handleFileSelect?.({
+        path: item.path,
+        content: item.content,
+        language: item.language ?? getLanguageFromPath(item.path),
+      });
+    }
+  }, [isFolder, item, handleFileSelect, handleToggleExpanded]);
+
+  return (
+    <div>
+      <div style={{ paddingLeft: `${level * 14}px` }}>
+        <button
+          className={cn(
+            'flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm transition-colors hover:bg-[#f4f4f2]',
+            isSelected ? 'bg-[#fff2ed] text-[#ff4b0a] ring-1 ring-[#ff4b0a]/15' : 'text-[#5f5f5a]'
+          )}
+          onClick={handleClick}
+          type="button"
+        >
+          {isFolder ? (
+            isExpanded ? (
+              <FolderOpenIcon className="size-4 shrink-0 text-[#898989]" />
+            ) : (
+              <FolderIcon className="size-4 shrink-0 text-[#898989]" />
+            )
+          ) : (
+            <FileIcon className="size-4 shrink-0 text-[#a4a4a0]" />
+          )}
+          <span className="truncate">{item.name}</span>
+        </button>
+      </div>
+      {isFolder && isExpanded && item.children ? (
+        <div>
+          {item.children.map((childId) => (
+            <TreeItem
+              key={childId}
+              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+              item={items[childId]!}
+              items={items}
+              level={level + 1}
+              onFileSelect={handleFileSelect}
+              onToggleExpanded={handleToggleExpanded}
+              selectedFile={selectedFile}
+              visibleExpandedItems={visibleExpandedItems}
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+export const FolderExplorer = ({ files = [], onFileSelect, selectedFile }: FolderExplorerProps) => {
   const [expandedItems, setExpandedItems] = useState<Set<string>>(() => new Set([ROOT_ITEM_ID]));
   const { isReady, items, rootChildrenIds } = useMemo(() => buildExplorerTree(files), [files]);
   const visibleExpandedItems = useMemo(() => {
@@ -44,7 +130,7 @@ export function FolderExplorer({ files = [], onFileSelect, selectedFile }: Folde
     return next;
   }, [expandedItems, selectedFile]);
 
-  function toggleExpanded(itemId: string) {
+  const handleToggleExpanded = useCallback((itemId: string) => {
     setExpandedItems((current) => {
       const next = new Set(current);
 
@@ -56,61 +142,7 @@ export function FolderExplorer({ files = [], onFileSelect, selectedFile }: Folde
 
       return next;
     });
-  }
-
-  function renderTreeItem(itemId: string, level = 0): ReactNode {
-    const item = items[itemId];
-
-    if (!item) {
-      return null;
-    }
-
-    const isFolder = Boolean(item.children?.length);
-    const isSelected = selectedFile === item.path;
-    const isExpanded = visibleExpandedItems.has(itemId);
-
-    return (
-      <div key={itemId}>
-        <div style={{ paddingLeft: `${level * 14}px` }}>
-          <button
-            className={cn(
-              'flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm transition-colors hover:bg-[#f4f4f2]',
-              isSelected ? 'bg-[#fff2ed] text-[#ff4b0a] ring-1 ring-[#ff4b0a]/15' : 'text-[#5f5f5a]'
-            )}
-            onClick={() => {
-              if (isFolder) {
-                toggleExpanded(itemId);
-                return;
-              }
-
-              if (item.content !== undefined) {
-                onFileSelect?.({
-                  path: item.path,
-                  content: item.content,
-                  language: item.language ?? getLanguageFromPath(item.path),
-                });
-              }
-            }}
-            type="button"
-          >
-            {isFolder ? (
-              isExpanded ? (
-                <FolderOpenIcon className="size-4 shrink-0 text-[#898989]" />
-              ) : (
-                <FolderIcon className="size-4 shrink-0 text-[#898989]" />
-              )
-            ) : (
-              <FileIcon className="size-4 shrink-0 text-[#a4a4a0]" />
-            )}
-            <span className="truncate">{item.name}</span>
-          </button>
-        </div>
-        {isFolder && isExpanded && item.children ? (
-          <div>{item.children.map((childId) => renderTreeItem(childId, level + 1))}</div>
-        ) : null}
-      </div>
-    );
-  }
+  }, []);
 
   if (!files.length) {
     return (
@@ -128,10 +160,24 @@ export function FolderExplorer({ files = [], onFileSelect, selectedFile }: Folde
     );
   }
 
+  const handleFileSelect = onFileSelect;
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex-1 overflow-auto p-2">
-        {rootChildrenIds.map((childId) => renderTreeItem(childId))}
+        {rootChildrenIds.map((childId) => (
+          <TreeItem
+            key={childId}
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            item={items[childId]!}
+            items={items}
+            level={0}
+            onFileSelect={handleFileSelect}
+            onToggleExpanded={handleToggleExpanded}
+            selectedFile={selectedFile}
+            visibleExpandedItems={visibleExpandedItems}
+          />
+        ))}
       </div>
     </div>
   );
@@ -155,6 +201,7 @@ function buildExplorerTree(files: ExplorerFile[]) {
       children: [],
     },
   };
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   const rootItem = items[ROOT_ITEM_ID]!;
   const rootChildrenIds = rootItem.children ?? [];
 
@@ -176,12 +223,14 @@ function buildExplorerTree(files: ExplorerFile[]) {
           content: isLast ? file.content : undefined,
         };
       } else if (isLast) {
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         const currentItem = items[currentPath]!;
         currentItem.content = file.content;
         currentItem.language = file.language ?? getLanguageFromPath(file.path);
       }
 
       if (parentPath) {
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         const parentItem = items[parentPath]!;
         parentItem.children ??= [];
         if (!parentItem.children.includes(currentPath)) {

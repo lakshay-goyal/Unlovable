@@ -76,6 +76,21 @@ export const nextJsConfig = [
   },
 
   // ==========================================================================
+  // 5. REACT FILE OVERRIDES - Relax some TypeScript rules for React components
+  // ==========================================================================
+  {
+    files: ['**/*.tsx', '**/*.jsx'],
+    rules: {
+      /**
+       * Relax explicit return type requirement for React components.
+       * React components as arrow functions with typed props don't need explicit return types.
+       */
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      '@typescript-eslint/explicit-module-boundary-types': 'off',
+    },
+  },
+
+  // ==========================================================================
   // 5. NEXT.JS PLUGIN CONFIGURATION
   // ==========================================================================
   {
