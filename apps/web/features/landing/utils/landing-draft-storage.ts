@@ -1,5 +1,5 @@
 import {
-  defaultLandingDraft,
+  defaultPromptDraft,
   landingDraftStorageKey,
   normalizeLandingDraft,
   type LandingDraft,
@@ -9,13 +9,13 @@ export function readStoredLandingDraft(): LandingDraft {
   const rawDraft = window.localStorage.getItem(landingDraftStorageKey);
 
   if (!rawDraft) {
-    return defaultLandingDraft;
+    return defaultPromptDraft;
   }
 
   try {
     return normalizeLandingDraft(JSON.parse(rawDraft));
   } catch {
-    return defaultLandingDraft;
+    return defaultPromptDraft;
   }
 }
 

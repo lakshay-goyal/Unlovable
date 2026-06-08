@@ -20,7 +20,7 @@ export type CreateQueuedPlanOptions = {
   jobId?: string;
 };
 
-export class PlanRepository {
+class PlanRepository {
   constructor(private readonly database = db) {}
 
   createPlan(
@@ -155,7 +155,7 @@ export class PlanRepository {
   }
 }
 
-export class PlanQueueService {
+class PlanQueueService {
   constructor(private readonly queueClient = redisJsonClient(env.redisUrl)) {}
 
   async enqueuePlanRequest(job: PlanRequestJob) {
@@ -215,8 +215,8 @@ export class PlanQueueService {
   }
 }
 
-export const planRepository = new PlanRepository();
-export const planQueueService = new PlanQueueService();
+const planRepository = new PlanRepository();
+const planQueueService = new PlanQueueService();
 
 export function createPlan(
   userId: string,

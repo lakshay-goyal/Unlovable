@@ -19,7 +19,6 @@
     "check-types": "tsc --noEmit"
   },
   "devDependencies": {
-    "@repo/typescript-config": "*",
     "@types/bun": "latest",
     "@types/node": "^22.15.30",
     "typescript": "5.9.2"

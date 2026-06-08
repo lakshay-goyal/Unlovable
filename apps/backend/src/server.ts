@@ -38,7 +38,7 @@ const errorHandler: ErrorRequestHandler = (
   ResponseWriter.internalServerError(response, message);
 };
 
-export function createApp() {
+function createApp() {
   const app = express();
 
   app.use(corsMiddleware);

@@ -20,7 +20,7 @@ function createStreamUrl(
   return url.toString();
 }
 
-export class PlanStreamUrlService {
+class PlanStreamUrlService {
   getPlanStreamUrl(jobId: string, token: string) {
     return createStreamUrl(
       env.planOrchestratorWsUrl ?? env.planOrchestratorUrl,

@@ -1,4 +1,4 @@
-export function getBackendBaseURL() {
+function getBackendBaseURL() {
   return (
     process.env.NEXT_PUBLIC_AUTH_URL ??
     process.env.NEXT_PUBLIC_BETTER_AUTH_URL ??
