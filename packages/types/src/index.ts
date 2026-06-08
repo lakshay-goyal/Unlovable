@@ -46,6 +46,12 @@ export function isBuildMode(value: unknown): value is BuildMode {
   return typeof value === 'string' && buildModes.includes(value as BuildMode);
 }
 
+export const defaultLandingDraft: LandingDraft = {
+  prompt: '',
+  techStack: 'reactjs',
+  mode: 'plan',
+};
+
 export function normalizeLandingDraft(value: unknown): LandingDraft {
   if (!value || typeof value !== 'object') {
     return defaultLandingDraft;

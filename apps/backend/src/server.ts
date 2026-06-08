@@ -5,6 +5,7 @@ import express, {
 } from 'express';
 
 import { env } from './config/env';
+import { ApiError } from './errors/api-error';
 import ResponseWriter from './http/response-writer';
 import { authRouter } from './modules/auth/routes/auth.routes';
 import { healthRouter } from './modules/health/routes/health.routes';
@@ -32,6 +33,48 @@ const errorHandler: ErrorRequestHandler = (
   response,
   _next
 ) => {
+  if (error instanceof ApiError) {
+    if (error.statusCode === 400) {
+      if ('errors' in error && Array.isArray(error.errors)) {
+        ResponseWriter.badRequest(
+          response,
+          `${error.message}: ${error.errors.map((e) => `${e.field} - ${e.message}`).join(', ')}`
+        );
+      } else {
+        ResponseWriter.badRequest(response, error.message);
+      }
+      return;
+    }
+
+    if (error.statusCode === 401) {
+      ResponseWriter.unauthorized(response, error.message);
+      return;
+    }
+
+    if (error.statusCode === 403) {
+      ResponseWriter.forbidden(response, error.message);
+      return;
+    }
+
+    if (error.statusCode === 404) {
+      ResponseWriter.notFound(response, error.message);
+      return;
+    }
+
+    if (error.statusCode === 409) {
+      ResponseWriter.error(response, 409, error.message);
+      return;
+    }
+
+    if (error.statusCode === 503) {
+      ResponseWriter.serviceUnavailable(response, error.message);
+      return;
+    }
+
+    ResponseWriter.error(response, error.statusCode, error.message);
+    return;
+  }
+
   const message =
     error instanceof Error ? error.message : 'Backend request failed.';
 
