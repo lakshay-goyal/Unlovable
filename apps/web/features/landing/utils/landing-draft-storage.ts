@@ -2,8 +2,8 @@ import {
   defaultPromptDraft,
   landingDraftStorageKey,
   normalizeLandingDraft,
-  type LandingDraft,
-} from '@repo/types';
+} from '@repo/config';
+import type { LandingDraft } from '@repo/types';
 
 export function readStoredLandingDraft(): LandingDraft {
   const rawDraft = window.localStorage.getItem(landingDraftStorageKey);

@@ -4,26 +4,18 @@
  */
 
 import { Platform } from 'react-native';
+import {
+  MobileColors,
+  MobileSpacing,
+  MAX_CONTENT_WIDTH,
+  BottomTabInset as ConfigBottomTabInset,
+} from '@repo/config';
 
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
-} as const;
+// Re-export from config for centralized management
+export { MobileColors as Colors, MobileSpacing as Spacing };
+export type ThemeColor = keyof typeof MobileColors.light & keyof typeof MobileColors.dark;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
-
+// Platform-specific fonts (cannot be moved to config due to Platform API)
 export const Fonts = Platform.select({
   ios: {
     /** iOS `UIFontDescriptorSystemDesignDefault` */
@@ -49,15 +41,6 @@ export const Fonts = Platform.select({
   },
 });
 
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
-} as const;
-
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+// Re-export from config with Platform integration
+export const BottomTabInset = Platform.select({ ios: ConfigBottomTabInset.ios, android: ConfigBottomTabInset.android }) ?? 0;
+export const MaxContentWidth = MAX_CONTENT_WIDTH;

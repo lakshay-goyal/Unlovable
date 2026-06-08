@@ -29,22 +29,40 @@ import type {
   PlanStreamTokenPayload,
 } from '@repo/types';
 
-export const PLAN_REQUEST_QUEUE = 'plans:requests';
-export const PLAN_WORKER_QUEUE = 'plans:workers';
-export const PLAN_EVENTS_CHANNEL = 'plans:events';
-export const PLAN_STREAM_TOKEN_TTL_MS = 15 * 60 * 1000;
-export const CODEGEN_REQUEST_QUEUE = 'codegen:requests';
-export const CODEGEN_WORKER_QUEUE = 'codegen:workers';
-export const CODEGEN_EVENTS_CHANNEL = 'codegen:events';
-export const CODEGEN_STREAM_TOKEN_TTL_MS = 30 * 60 * 1000;
-export const CODEGEN_SANDBOX_CONTROL_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+// Import constants from the centralized constants folder
+import {
+  CODEGEN_EVENTS_CHANNEL,
+  CODEGEN_REQUEST_QUEUE,
+  CODEGEN_SANDBOX_CONTROL_TOKEN_TTL_MS,
+  CODEGEN_STREAM_TOKEN_TTL_MS,
+  CODEGEN_WORKER_QUEUE,
+  DEFAULT_STREAM_TOKEN_SECRET,
+  DEFAULT_CODEGEN_STREAM_SECRET,
+  PLAN_EVENTS_CHANNEL,
+  PLAN_REQUEST_QUEUE,
+  PLAN_STREAM_TOKEN_TTL_MS,
+  PLAN_WORKER_QUEUE,
+} from '../constants/index.js';
+
+// Re-export for backward compatibility
+export {
+  CODEGEN_EVENTS_CHANNEL,
+  CODEGEN_REQUEST_QUEUE,
+  CODEGEN_SANDBOX_CONTROL_TOKEN_TTL_MS,
+  CODEGEN_STREAM_TOKEN_TTL_MS,
+  CODEGEN_WORKER_QUEUE,
+  PLAN_EVENTS_CHANNEL,
+  PLAN_REQUEST_QUEUE,
+  PLAN_STREAM_TOKEN_TTL_MS,
+  PLAN_WORKER_QUEUE,
+};
 
 function getTokenSecret(secret?: string) {
   return (
     secret ??
     process.env.PLAN_STREAM_TOKEN_SECRET ??
     process.env.BETTER_AUTH_SECRET ??
-    'unlovable-dev-stream-secret'
+    DEFAULT_STREAM_TOKEN_SECRET
   );
 }
 
@@ -54,7 +72,7 @@ function getCodegenTokenSecret(secret?: string) {
     process.env.CODEGEN_STREAM_TOKEN_SECRET ??
     process.env.PLAN_STREAM_TOKEN_SECRET ??
     process.env.BETTER_AUTH_SECRET ??
-    'unlovable-dev-codegen-stream-secret'
+    DEFAULT_CODEGEN_STREAM_SECRET
   );
 }
 
