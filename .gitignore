@@ -30,6 +30,10 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 
+# Docker service env files (contains secrets)
+apps/docker/env/.env.*
+!apps/docker/env/.env.*.example
+
 # turbo
 .turbo
 

@@ -1,0 +1,176 @@
+# Docker Setup for Unlovable Application
+
+This directory contains Docker configurations for all services in the Unlovable monorepo.
+
+## Services Overview
+
+| Service | Dockerfile | Port | Description |
+|---------|------------|------|-------------|
+| `web` | Web.Dockerfile | 3001 | Next.js frontend application |
+| `docs` | Docs.Dockerfile | 3000 | Next.js documentation site |
+| `backend` | Backend.Dockerfile | 3002 | Express API server with auth |
+| `plan-orchestrator` | PlanOrchestrator.Dockerfile | 3003 | WebSocket/Queue router for plans |
+| `plan-generation` | PlanGeneration.Dockerfile | - | AI worker for plan generation |
+| `codegen-orchestrator` | CodegenOrchestrator.Dockerfile | 3004 | WebSocket/Queue router for code |
+| `codegeneration` | CodeGeneration.Dockerfile | 3005 | AI worker with E2B sandboxes |
+| `mobile` | Mobile.Dockerfile | 8081 | Expo/React Native web |
+| `redis` | (official image) | 6379 | Redis for queues and caching |
+
+## Quick Start
+
+### Prerequisites
+
+1. Docker and Docker Compose installed
+2. Environment files set up in `apps/docker/env/` (see [Environment Setup](#environment-setup))
+
+### Environment Setup
+
+Each service has its own environment file in `apps/docker/env/`:
+
+```bash
+# Navigate to the env directory
+cd apps/docker/env
+
+# Create env files from templates
+for file in *.example; do cp "$file" "${file%.example}"; done
+
+# Edit each .env.* file with your actual credentials
+# DO NOT commit the .env.* files - they contain secrets!
+```
+
+See [env/README.md](./env/README.md) for detailed environment configuration.
+
+### Build and Start All Services
+
+```bash
+# From the project root
+cd ../..
+
+# Build and start all services in detached mode
+docker-compose up -d --build
+
+# Or start specific services
+docker-compose up -d --build web backend redis
+
+# View logs from all services
+docker-compose logs -f
+
+# View logs from a specific service
+docker-compose logs -f web
+```
+
+### Development Mode
+
+All Dockerfiles include a `development` target that enables:
+- Hot reload for code changes
+- Volume mounting for live editing
+- Debug-friendly settings
+
+To switch to production mode, change the `target` in docker-compose.yml from `development` to `production`.
+
+### Stopping Services
+
+```bash
+# Stop all services
+docker-compose down
+
+# Stop and remove volumes (clears Redis data)
+docker-compose down -v
+
+# Stop specific services
+docker-compose stop web backend
+```
+
+## Service Dependencies
+
+```
+redis
+  ├── plan-orchestrator
+  │     └── plan-generation (worker)
+  ├── codegen-orchestrator
+  │     └── codegeneration (worker)
+  └── backend
+        ├── web
+        ├── docs
+        └── mobile
+```
+
+## Individual Service Usage
+
+You can build and run individual services if needed:
+
+```bash
+# Build a specific service
+docker build -f apps/docker/Backend.Dockerfile --target development -t unlovable-backend .
+
+# Run a specific service with custom env
+docker run -p 3002:3002 --env-file .env unlovable-backend
+```
+
+## Troubleshooting
+
+### Port Conflicts
+
+If you see "port already in use" errors, make sure no local services are running on these ports:
+- 3000 (docs)
+- 3001 (web)
+- 3002 (backend)
+- 3003 (plan-orchestrator)
+- 3004 (codegen-orchestrator)
+- 3005 (codegeneration)
+- 6379 (redis)
+- 8081 (mobile)
+
+### Environment Variables
+
+Each service has its own environment file in `apps/docker/env/`:
+
+| Service | Env File | Key Variables |
+|---------|----------|---------------|
+| Backend | `.env.Backend` | `DATABASE_URL`, `BETTER_AUTH_SECRET`, OAuth credentials |
+| Web | `.env.Web` | `NEXT_PUBLIC_*` URLs |
+| Docs | `.env.Docs` | `NEXT_PUBLIC_DOCS_URL` |
+| Mobile | `.env.Mobile` | `EXPO_PUBLIC_AUTH_URL` |
+| Plan Orchestrator | `.env.PlanOrchestrator` | `PLAN_STREAM_TOKEN_SECRET` |
+| Plan Generation | `.env.PlanGeneration` | `OPENROUTER_API_KEY`, `DATABASE_URL` |
+| Codegen Orchestrator | `.env.CodegenOrchestrator` | `CODEGEN_STREAM_TOKEN_SECRET` |
+| Code Generation | `.env.CodeGeneration` | `E2B_API_KEY`, `DATABASE_URL` |
+
+Required credentials from external services:
+- **OpenRouter**: `OPENROUTER_API_KEY` (get from [openrouter.ai](https://openrouter.ai))
+- **E2B**: `E2B_API_KEY` (get from [e2b.dev](https://e2b.dev))
+- **Google OAuth**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (Google Cloud Console)
+- **GitHub OAuth**: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (GitHub Developer Settings)
+- **PostgreSQL**: `DATABASE_URL` connection string
+
+### Health Checks
+
+All services include health checks. Check status with:
+
+```bash
+docker-compose ps
+```
+
+## Architecture Notes
+
+### Multi-Stage Builds
+
+Each Dockerfile uses multi-stage builds:
+1. **Base stage**: Install all dependencies
+2. **Builder stage**: Build shared packages and the app
+3. **Production stage**: Optimized runtime image
+4. **Development stage**: Development with hot reload
+
+### Monorepo Considerations
+
+Since this is a Bun/Turbo monorepo:
+- The entire project is copied during build
+- Shared packages (`@repo/*`) are built before apps
+- Turborepo pipeline ensures correct build order
+
+### Network
+
+All services communicate through a custom Docker bridge network (`unlovable-network`). Services can reach each other by their service names:
+- Backend: `http://backend:3002`
+- Redis: `redis://redis:6379`
+- Plan Orchestrator: `http://plan-orchestrator:3003`
