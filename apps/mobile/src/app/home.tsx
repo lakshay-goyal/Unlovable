@@ -6,8 +6,8 @@ import {
   useAuthUser,
   usePromptDraftStore,
   type TechStack,
-} from "@repo/state-management";
-import type { PromptPlan } from "@repo/api-client";
+} from '@repo/state-management';
+import type { PromptPlan } from '@repo/api-client';
 import {
   BrandHeader,
   BrandBackground,
@@ -16,10 +16,10 @@ import {
   Screen,
   SegmentedControl,
   Text,
-} from "@repo/ui-mobile";
-import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
-import { useEffect, useState } from "react";
+} from '@repo/ui-mobile';
+import { useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -29,26 +29,26 @@ import {
   Pressable,
   ScrollView,
   View,
-} from "react-native";
+} from 'react-native';
 
-import { authClient } from "@/features/auth/auth-client";
-import { mobileApiClient } from "@/shared/api/mobile-api";
-import { MobileLogo } from "@/shared/brand/mobile-logo";
-import { routes } from "@/shared/navigation/routes";
-import { writeStoredStream } from "@/shared/storage/stream-storage";
+import { authClient } from '@/features/auth/auth-client';
+import { mobileApiClient } from '@/shared/api/mobile-api';
+import { MobileLogo } from '@/shared/brand/mobile-logo';
+import { routes } from '@/shared/navigation/routes';
+import { writeStoredStream } from '@/shared/storage/stream-storage';
 
 const techStackOptions = Object.entries(techStackLabels).map(
   ([value, label]) => ({
     label,
     value: value as TechStack,
-  }),
+  })
 );
 
-type SidebarTab = "profile" | "projects";
+type SidebarTab = 'profile' | 'projects';
 
 const sidebarTabs = [
-  { label: "Profile", value: "profile" },
-  { label: "Projects", value: "projects" },
+  { label: 'Profile', value: 'profile' },
+  { label: 'Projects', value: 'projects' },
 ] satisfies { label: string; value: SidebarTab }[];
 
 export default function HomeScreen() {
@@ -67,23 +67,23 @@ export default function HomeScreen() {
   const resetDraft = usePromptDraftStore((state) => state.resetDraft);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarTab, setSidebarTab] = useState<SidebarTab>("projects");
+  const [sidebarTab, setSidebarTab] = useState<SidebarTab>('projects');
   const [projects, setProjects] = useState<PromptPlan[]>([]);
   const [projectsLoading, setProjectsLoading] = useState(false);
   const [projectsError, setProjectsError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (authStatus === "unauthenticated") {
+    if (authStatus === 'unauthenticated') {
       router.replace(routes.auth);
     }
   }, [authStatus, router]);
 
   useEffect(() => {
-    const showSubscription = Keyboard.addListener("keyboardDidShow", () =>
-      setKeyboardVisible(true),
+    const showSubscription = Keyboard.addListener('keyboardDidShow', () =>
+      setKeyboardVisible(true)
     );
-    const hideSubscription = Keyboard.addListener("keyboardDidHide", () =>
-      setKeyboardVisible(false),
+    const hideSubscription = Keyboard.addListener('keyboardDidHide', () =>
+      setKeyboardVisible(false)
     );
 
     return () => {
@@ -93,7 +93,7 @@ export default function HomeScreen() {
   }, []);
 
   useEffect(() => {
-    if (sidebarOpen && sidebarTab === "projects") {
+    if (sidebarOpen && sidebarTab === 'projects') {
       void loadProjects();
     }
   }, [sidebarOpen, sidebarTab]);
@@ -107,7 +107,7 @@ export default function HomeScreen() {
       setProjects(response.data.plans);
     } catch (error) {
       setProjectsError(
-        error instanceof Error ? error.message : "Unable to load projects.",
+        error instanceof Error ? error.message : 'Unable to load projects.'
       );
     } finally {
       setProjectsLoading(false);
@@ -129,11 +129,11 @@ export default function HomeScreen() {
     setErrorMessage(null);
 
     if (!trimmedPrompt) {
-      setErrorMessage("Enter what you want to build.");
+      setErrorMessage('Enter what you want to build.');
       return;
     }
 
-    if (authStatus !== "authenticated") {
+    if (authStatus !== 'authenticated') {
       router.replace(routes.auth);
       return;
     }
@@ -145,7 +145,7 @@ export default function HomeScreen() {
       const response = await mobileApiClient.createPlan({
         prompt: trimmedPrompt,
         techStack,
-        mode: "build",
+        mode: 'build',
       });
 
       const planId = response.data.plan?.id;
@@ -153,19 +153,19 @@ export default function HomeScreen() {
       const stream = response.data.stream;
 
       if (!planId) {
-        setErrorMessage(response.message ?? "Unable to create your plan.");
+        setErrorMessage(response.message ?? 'Unable to create your plan.');
         return;
       }
 
       if (jobId && stream?.url) {
-        await writeStoredStream("plan", jobId, stream);
+        await writeStoredStream('plan', jobId, stream);
       }
 
       resetDraft();
       router.push(routes.execution(planId, jobId));
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : "Unable to create your plan.",
+        error instanceof Error ? error.message : 'Unable to create your plan.'
       );
     } finally {
       setSubmitting(false);
@@ -186,7 +186,7 @@ export default function HomeScreen() {
         />
 
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           className="flex-1"
         >
           <ScrollView
@@ -200,7 +200,7 @@ export default function HomeScreen() {
                   <Text family="accent" variant="accent">
                     Mobile agent
                   </Text>
-                  <Text className="text-center text-[31px] font-bold leading-[37px] text-[#15130f]">
+                  <Text className="text-center text-[31px] leading-[37px] font-bold text-[#15130f]">
                     What are we building today?
                   </Text>
                 </View>
@@ -231,9 +231,9 @@ export default function HomeScreen() {
                       <View className="size-10 items-center justify-center rounded-full border border-[#ead7ca] bg-[#fffaf6]">
                         <SymbolView
                           name={{
-                            ios: "mic.fill",
-                            android: "mic",
-                            web: "mic",
+                            ios: 'mic.fill',
+                            android: 'mic',
+                            web: 'mic',
                           }}
                           size={19}
                           tintColor="#15130f"
@@ -279,7 +279,7 @@ function HeaderIconButton({
   icon,
   onPress,
 }: {
-  icon: "line.3.horizontal";
+  icon: 'line.3.horizontal';
   onPress: () => void;
 }) {
   return (
@@ -289,7 +289,7 @@ function HeaderIconButton({
       onPress={onPress}
     >
       <SymbolView
-        name={{ ios: icon, android: "menu", web: "menu" }}
+        name={{ ios: icon, android: 'menu', web: 'menu' }}
         size={22}
         tintColor="#15130f"
       />
@@ -303,7 +303,7 @@ function SmallIconButton({
   onPress,
 }: {
   accessibilityLabel: string;
-  icon: "keyboard.chevron.compact.down" | "xmark";
+  icon: 'keyboard.chevron.compact.down' | 'xmark';
   onPress: () => void;
 }) {
   return (
@@ -316,8 +316,8 @@ function SmallIconButton({
       <SymbolView
         name={{
           ios: icon,
-          android: icon === "xmark" ? "close" : "keyboard_hide",
-          web: icon === "xmark" ? "close" : "keyboard_hide",
+          android: icon === 'xmark' ? 'close' : 'keyboard_hide',
+          web: icon === 'xmark' ? 'close' : 'keyboard_hide',
         }}
         size={19}
         tintColor="#15130f"
@@ -359,7 +359,7 @@ function Sidebar({
       visible={open}
     >
       <View className="flex-1 flex-row bg-black/35">
-        <View className="w-[84%] max-w-[360px] border-r border-[#ead7ca] bg-[#fffaf6] px-5 pb-6 pt-14 shadow-lg">
+        <View className="w-[84%] max-w-[360px] border-r border-[#ead7ca] bg-[#fffaf6] px-5 pt-14 pb-6 shadow-lg">
           <View className="mb-5 flex-row items-center justify-between">
             <View className="flex-row items-center gap-3">
               <MobileLogo size={27} />
@@ -381,7 +381,7 @@ function Sidebar({
           />
 
           <View className="mt-5 flex-1">
-            {activeTab === "profile" ? (
+            {activeTab === 'profile' ? (
               <ProfileTab onSignOut={onSignOut} user={user} />
             ) : (
               <ProjectsTab
@@ -413,12 +413,12 @@ function ProfileTab({
 }) {
   const initials = user?.name
     ? user.name
-        .split(" ")
+        .split(' ')
         .map((part) => part[0])
-        .join("")
+        .join('')
         .slice(0, 2)
         .toUpperCase()
-    : "U";
+    : 'U';
 
   return (
     <View className="flex-1 justify-between">
@@ -429,10 +429,10 @@ function ProfileTab({
           </View>
           <View className="items-center gap-1">
             <Text className="text-center text-[22px] font-bold text-[#15130f]">
-              {user?.name ?? "Signed in user"}
+              {user?.name ?? 'Signed in user'}
             </Text>
             <Text className="text-center text-[15px] font-medium text-[#6b625c]">
-              {user?.email ?? "No email available"}
+              {user?.email ?? 'No email available'}
             </Text>
           </View>
         </View>
@@ -445,9 +445,9 @@ function ProfileTab({
       >
         <SymbolView
           name={{
-            ios: "rectangle.portrait.and.arrow.right",
-            android: "logout",
-            web: "logout",
+            ios: 'rectangle.portrait.and.arrow.right',
+            android: 'logout',
+            web: 'logout',
           }}
           size={18}
           tintColor="#ffffff"
@@ -546,9 +546,9 @@ function ProjectRow({
         </Text>
         <SymbolView
           name={{
-            ios: "chevron.right",
-            android: "chevron_right",
-            web: "chevron_right",
+            ios: 'chevron.right',
+            android: 'chevron_right',
+            web: 'chevron_right',
           }}
           size={16}
           tintColor="#8a7c73"

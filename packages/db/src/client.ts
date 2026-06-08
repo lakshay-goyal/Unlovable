@@ -1,16 +1,16 @@
-import { config } from "dotenv";
-import { drizzle } from "drizzle-orm/node-postgres";
-import pg from "pg";
+import { config } from 'dotenv';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import pg from 'pg';
 
-import * as schema from "./schema";
+import * as schema from './schema';
 
-config({ path: "../../.env", quiet: true });
-config({ path: ".env", override: true, quiet: true });
+config({ path: '../../.env', quiet: true });
+config({ path: '.env', override: true, quiet: true });
 
 const connectionString = process.env.DATABASE_URL;
 
 if (!connectionString) {
-  throw new Error("DATABASE_URL is required to initialize @repo/db.");
+  throw new Error('DATABASE_URL is required to initialize @repo/db.');
 }
 
 const globalForDb = globalThis as typeof globalThis & {
@@ -23,7 +23,7 @@ export const pool =
     connectionString,
   });
 
-if (process.env.NODE_ENV !== "production") {
+if (process.env.NODE_ENV !== 'production') {
   globalForDb.__unlovableDbPool = pool;
 }
 

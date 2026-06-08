@@ -1,19 +1,24 @@
 import {
   createCodeGenerationSandboxControlToken,
   type CodeGenerationRequestJob,
-} from "@repo/config";
-import { getCodegenPreviewTemplate } from "@repo/config/codegen-templates";
+} from '@repo/config';
+import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
 
-import { env } from "../../../config/env";
+import { env } from '../../../config/env';
 
 export class CodeGenerationResponseService {
-  enrichForResponse<TCodeGeneration extends {
-    id: string;
-    jobId?: string | null;
-    planId: string;
-  } | null | undefined>(
+  enrichForResponse<
+    TCodeGeneration extends
+      | {
+          id: string;
+          jobId?: string | null;
+          planId: string;
+        }
+      | null
+      | undefined,
+  >(
     codeGeneration: TCodeGeneration,
-    plan: { id: string; techStack: string; userId: string } | null | undefined,
+    plan: { id: string; techStack: string; userId: string } | null | undefined
   ) {
     if (!codeGeneration || !plan || !codeGeneration.jobId) {
       return {
@@ -23,7 +28,7 @@ export class CodeGenerationResponseService {
     }
 
     const template = getCodegenPreviewTemplate(
-      plan.techStack as CodeGenerationRequestJob["techStack"],
+      plan.techStack as CodeGenerationRequestJob['techStack']
     );
     const { token, expiresAt } = createCodeGenerationSandboxControlToken({
       jobId: codeGeneration.jobId,
@@ -48,4 +53,5 @@ export class CodeGenerationResponseService {
   }
 }
 
-export const codeGenerationResponseService = new CodeGenerationResponseService();
+export const codeGenerationResponseService =
+  new CodeGenerationResponseService();

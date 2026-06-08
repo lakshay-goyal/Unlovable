@@ -1,4 +1,4 @@
-import type { Request } from "express";
+import type { Request } from 'express';
 
 export default class RequestReader {
   static body<TBody>(request: Request): Partial<TBody> {
@@ -7,7 +7,7 @@ export default class RequestReader {
 
   static bodyValue<TBody, TKey extends keyof TBody>(
     request: Request,
-    key: TKey,
+    key: TKey
   ): TBody[TKey] | undefined {
     return RequestReader.body<TBody>(request)[key];
   }

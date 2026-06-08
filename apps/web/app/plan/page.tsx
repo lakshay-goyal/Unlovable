@@ -1,11 +1,11 @@
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 
-import { Navbar } from "@/shared/components/layout/navbar";
-import { PlanStreamDetails } from "@/features/plan/components/plan-stream-details";
-import { fetchPlanByPath } from "@/features/plan/utils/fetch-plan";
+import { Navbar } from '@/shared/components/layout/navbar';
+import { PlanStreamDetails } from '@/features/plan/components/plan-stream-details';
+import { fetchPlanByPath } from '@/features/plan/utils/fetch-plan';
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
 type PlanPageProps = {
   searchParams: Promise<{
@@ -19,14 +19,14 @@ export default async function PlanPage({ searchParams }: PlanPageProps) {
   const { id, jobId } = await searchParams;
   const path = id
     ? `/api/plans/${encodeURIComponent(id)}`
-    : "/api/plans/latest";
+    : '/api/plans/latest';
   const { response, plan } = await fetchPlanByPath(
     path,
-    requestHeaders.get("cookie") ?? "",
+    requestHeaders.get('cookie') ?? ''
   );
 
   if (response.status === 401) {
-    redirect("/signup");
+    redirect('/signup');
   }
 
   return (

@@ -2,4 +2,4 @@ export {
   formatPlanDate,
   getBuildModeLabel,
   getTechStackLabel,
-} from "@repo/product-formatters";
+} from '@repo/product-formatters';

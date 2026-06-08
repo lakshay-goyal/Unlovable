@@ -68,7 +68,10 @@ export default function RootLayout() {
             <Stack.Screen name="index" />
             <Stack.Screen
               name="onboarding"
-              options={{ animation: 'slide_from_bottom', animationDuration: 650 }}
+              options={{
+                animation: 'slide_from_bottom',
+                animationDuration: 650,
+              }}
             />
             <Stack.Screen name="auth" />
             <Stack.Screen name="home" />

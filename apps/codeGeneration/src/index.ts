@@ -1,1 +1,1 @@
-import "./features/codegen/worker";
+import './features/codegen/worker';

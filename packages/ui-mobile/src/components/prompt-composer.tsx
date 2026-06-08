@@ -1,8 +1,8 @@
-import { Pressable, TextInput, View, type TextInputProps } from "react-native";
+import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
-import { cn } from "../lib/cn";
-import { mobileTheme } from "../theme";
-import { Text } from "./text";
+import { cn } from '../lib/cn';
+import { mobileTheme } from '../theme';
+import { Text } from './text';
 
 export type PromptComposerProps = TextInputProps & {
   actionLabel?: string;
@@ -19,7 +19,7 @@ export function PromptComposer({
   accessoryLeft,
   accessoryMiddle,
   accessoryRight,
-  actionLabel = "Submit prompt",
+  actionLabel = 'Submit prompt',
   className,
   errorMessage,
   loading,
@@ -30,8 +30,8 @@ export function PromptComposer({
   return (
     <View
       className={cn(
-        "rounded-[28px] border border-[#ead7ca] bg-white px-4 pb-3 pt-4 shadow-sm",
-        className,
+        'rounded-[28px] border border-[#ead7ca] bg-white px-4 pt-4 pb-3 shadow-sm',
+        className
       )}
     >
       <TextInput
@@ -40,7 +40,7 @@ export function PromptComposer({
         placeholderTextColor="#8b817a"
         returnKeyType="done"
         style={[
-          { fontFamily: mobileTheme.font.body.medium, fontWeight: "400" },
+          { fontFamily: mobileTheme.font.body.medium, fontWeight: '400' },
           style,
         ]}
         submitBehavior="blurAndSubmit"
@@ -60,8 +60,8 @@ export function PromptComposer({
             accessibilityLabel={actionLabel}
             accessibilityRole="button"
             className={cn(
-              "size-12 items-center justify-center rounded-full bg-[#ff4b0a] shadow-sm",
-              loading ? "opacity-50" : null,
+              'size-12 items-center justify-center rounded-full bg-[#ff4b0a] shadow-sm',
+              loading ? 'opacity-50' : null
             )}
             disabled={loading}
             onPress={onSubmit}

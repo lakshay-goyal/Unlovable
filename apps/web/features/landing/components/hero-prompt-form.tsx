@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { type FormEvent, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { type FormEvent, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRightIcon,
   BlocksIcon,
@@ -9,10 +9,10 @@ import {
   GlobeIcon,
   HammerIcon,
   ListChecksIcon,
-} from "lucide-react";
+} from 'lucide-react';
 
-import { unlovableLandingConfig } from "@repo/ui-web/config/unlovable-landing-config";
-import { useAuthStatus } from "@repo/state-management";
+import { unlovableLandingConfig } from '@repo/ui-web/config/unlovable-landing-config';
+import { useAuthStatus } from '@repo/state-management';
 
 import {
   buildModeLabels,
@@ -21,13 +21,13 @@ import {
   type BuildMode,
   type LandingDraft,
   type TechStack,
-} from "@repo/types";
+} from '@repo/types';
 import {
   clearStoredLandingDraft,
   readStoredLandingDraft,
   writeStoredLandingDraft,
-} from "../utils/landing-draft-storage";
-import { fetchBackend } from "@/shared/api/backend-api";
+} from '../utils/landing-draft-storage';
+import { fetchBackend } from '@/shared/api/backend-api';
 
 const { colors, hero } = unlovableLandingConfig;
 
@@ -50,7 +50,7 @@ type CreatePlanResponse = {
 };
 
 function logPlanClient(stage: string, fields: Record<string, unknown> = {}) {
-  console.info("[plan-generation]", {
+  console.info('[plan-generation]', {
     stage,
     timestamp: new Date().toISOString(),
     ...fields,
@@ -88,7 +88,7 @@ export function HeroPromptForm() {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
-    logPlanClient("web.submit.start");
+    logPlanClient('web.submit.start');
 
     const nextDraft = {
       ...draft,
@@ -96,37 +96,37 @@ export function HeroPromptForm() {
     };
 
     if (!nextDraft.prompt) {
-      logPlanClient("web.submit.validation_failed", {
-        reason: "empty_prompt",
+      logPlanClient('web.submit.validation_failed', {
+        reason: 'empty_prompt',
       });
-      setErrorMessage("Enter what you want to build.");
+      setErrorMessage('Enter what you want to build.');
       return;
     }
 
     writeStoredLandingDraft(nextDraft);
 
-    if (authStatus === "pending") {
-      logPlanClient("web.submit.auth_pending");
-      setErrorMessage("Checking your session. Try again in a moment.");
+    if (authStatus === 'pending') {
+      logPlanClient('web.submit.auth_pending');
+      setErrorMessage('Checking your session. Try again in a moment.');
       return;
     }
 
-    if (authStatus !== "authenticated") {
-      logPlanClient("web.submit.unauthenticated");
-      router.push("/signup");
+    if (authStatus !== 'authenticated') {
+      logPlanClient('web.submit.unauthenticated');
+      router.push('/signup');
       return;
     }
 
     setIsSubmitting(true);
-    logPlanClient("web.submit.request", {
+    logPlanClient('web.submit.request', {
       techStack: nextDraft.techStack,
       mode: nextDraft.mode,
     });
 
-    const response = await fetchBackend("/api/plans", {
-      method: "POST",
+    const response = await fetchBackend('/api/plans', {
+      method: 'POST',
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify(nextDraft),
     });
@@ -135,7 +135,7 @@ export function HeroPromptForm() {
       .catch(() => ({}))) as CreatePlanResponse;
 
     setIsSubmitting(false);
-    logPlanClient("web.submit.response", {
+    logPlanClient('web.submit.response', {
       status: response.status,
       ok: response.ok,
       jobId: payload.data?.jobId,
@@ -143,8 +143,8 @@ export function HeroPromptForm() {
     });
 
     if (response.status === 401) {
-      logPlanClient("web.submit.unauthorized_response");
-      router.push("/signup");
+      logPlanClient('web.submit.unauthorized_response');
+      router.push('/signup');
       return;
     }
 
@@ -153,18 +153,18 @@ export function HeroPromptForm() {
     const stream = payload.data?.stream;
 
     if (!response.ok || !planId) {
-      logPlanClient("web.submit.failed", {
+      logPlanClient('web.submit.failed', {
         status: response.status,
-        error: payload.error ?? payload.message ?? "Missing plan id",
+        error: payload.error ?? payload.message ?? 'Missing plan id',
       });
       setErrorMessage(
-        payload.error ?? payload.message ?? "Unable to create your plan.",
+        payload.error ?? payload.message ?? 'Unable to create your plan.'
       );
       return;
     }
 
     if (jobId && stream?.url) {
-      logPlanClient("web.stream.store", {
+      logPlanClient('web.stream.store', {
         jobId,
         planId,
         expiresAt: stream.expiresAt,
@@ -175,20 +175,20 @@ export function HeroPromptForm() {
           url: stream.url,
           token: stream.token,
           expiresAt: stream.expiresAt,
-        }),
+        })
       );
     }
 
     clearStoredLandingDraft();
-    logPlanClient("web.submit.navigate", {
+    logPlanClient('web.submit.navigate', {
       jobId,
       planId,
     });
-    const planUrl = new URL("/plan", window.location.origin);
-    planUrl.searchParams.set("id", planId);
+    const planUrl = new URL('/plan', window.location.origin);
+    planUrl.searchParams.set('id', planId);
 
     if (jobId) {
-      planUrl.searchParams.set("jobId", jobId);
+      planUrl.searchParams.set('jobId', jobId);
     }
 
     router.push(`${planUrl.pathname}${planUrl.search}`);
@@ -223,7 +223,7 @@ export function HeroPromptForm() {
           <div className="relative min-w-[142px] flex-1 sm:flex-none">
             <select
               aria-label="Tech stack"
-              className="h-9 w-full appearance-none rounded-[10px] border-0 bg-[#f1f1ef] py-0 pl-9 pr-8 text-sm font-medium text-[#252525] outline-none transition-colors hover:bg-[#ebebe8] focus-visible:ring-2 focus-visible:ring-[#ff4b0a]/25"
+              className="h-9 w-full appearance-none rounded-[10px] border-0 bg-[#f1f1ef] py-0 pr-8 pl-9 text-sm font-medium text-[#252525] transition-colors outline-none hover:bg-[#ebebe8] focus-visible:ring-2 focus-visible:ring-[#ff4b0a]/25"
               id="landing-tech-stack"
               name="techStack"
               onChange={(event) =>
@@ -238,11 +238,11 @@ export function HeroPromptForm() {
               ))}
             </select>
             <BlocksIcon
-              className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#ff4b0a]"
+              className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#ff4b0a]"
               aria-hidden="true"
             />
             <ChevronDownIcon
-              className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[#898989]"
+              className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-[#898989]"
               aria-hidden="true"
             />
           </div>
@@ -251,7 +251,7 @@ export function HeroPromptForm() {
           </label>
           <div className="relative min-w-[118px]">
             <select
-              className="h-9 w-full appearance-none rounded-[10px] border-0 bg-[#f1f1ef] py-0 pl-9 pr-8 text-sm font-medium text-[#252525] outline-none transition-colors hover:bg-[#ebebe8] focus-visible:ring-2 focus-visible:ring-[#ff4b0a]/25"
+              className="h-9 w-full appearance-none rounded-[10px] border-0 bg-[#f1f1ef] py-0 pr-8 pl-9 text-sm font-medium text-[#252525] transition-colors outline-none hover:bg-[#ebebe8] focus-visible:ring-2 focus-visible:ring-[#ff4b0a]/25"
               id="landing-build-mode"
               name="mode"
               onChange={(event) =>
@@ -265,19 +265,19 @@ export function HeroPromptForm() {
                 </option>
               ))}
             </select>
-            {draft.mode === "plan" ? (
+            {draft.mode === 'plan' ? (
               <ListChecksIcon
-                className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#ff4b0a]"
+                className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#ff4b0a]"
                 aria-hidden="true"
               />
             ) : (
               <HammerIcon
-                className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#ff4b0a]"
+                className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#ff4b0a]"
                 aria-hidden="true"
               />
             )}
             <ChevronDownIcon
-              className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[#898989]"
+              className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-[#898989]"
               aria-hidden="true"
             />
           </div>
@@ -292,7 +292,7 @@ export function HeroPromptForm() {
         </button>
       </div>
       {errorMessage ? (
-        <p className="px-3 pb-1 pt-2 text-sm text-red-600" aria-live="polite">
+        <p className="px-3 pt-2 pb-1 text-sm text-red-600" aria-live="polite">
           {errorMessage}
         </p>
       ) : null}

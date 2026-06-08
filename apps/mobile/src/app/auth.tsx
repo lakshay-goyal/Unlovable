@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
@@ -39,7 +45,9 @@ export default function AuthScreen() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
-  const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(null);
+  const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(
+    null
+  );
   const [sheetOpen, setSheetOpen] = useState(false);
 
   useEffect(() => {
@@ -72,7 +80,9 @@ export default function AuthScreen() {
       await refreshAuthSnapshot();
       router.replace(routes.home);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Authentication failed.');
+      setErrorMessage(
+        error instanceof Error ? error.message : 'Authentication failed.'
+      );
     } finally {
       setIsPending(false);
     }
@@ -85,7 +95,9 @@ export default function AuthScreen() {
     try {
       const result = await authClient.signIn.social({
         provider,
-        callbackURL: Linking.createURL(socialCallbackPath, { scheme: authScheme }),
+        callbackURL: Linking.createURL(socialCallbackPath, {
+          scheme: authScheme,
+        }),
       });
 
       if (result.error) {
@@ -97,7 +109,9 @@ export default function AuthScreen() {
       setSheetOpen(false);
       router.replace(routes.home);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Social login failed.');
+      setErrorMessage(
+        error instanceof Error ? error.message : 'Social login failed.'
+      );
     } finally {
       setPendingProvider(null);
     }
@@ -110,24 +124,31 @@ export default function AuthScreen() {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           className="flex-1"
         >
-          <ScrollView contentContainerClassName="flex-grow justify-center py-8" showsVerticalScrollIndicator={false}>
+          <ScrollView
+            contentContainerClassName="flex-grow justify-center py-8"
+            showsVerticalScrollIndicator={false}
+          >
             <View className="gap-6">
               <View className="items-center gap-4">
                 <View className="size-[86px] items-center justify-center rounded-[28px] bg-white shadow-sm">
                   <MobileLogo size={52} />
                 </View>
                 <View className="items-center gap-2">
-                  <Text className="text-center text-[38px] font-bold leading-[42px] text-[#15130f]">
+                  <Text className="text-center text-[38px] leading-[42px] font-bold text-[#15130f]">
                     {mode === 'login' ? 'Welcome back' : 'Create account'}
                   </Text>
-                  <Text className="max-w-[300px] text-center text-[18px] font-medium leading-6 text-[#6b625c]">
+                  <Text className="max-w-[300px] text-center text-[18px] leading-6 font-medium text-[#6b625c]">
                     Sign in to continue building with Unlovable.
                   </Text>
                 </View>
               </View>
 
               <GlassSurface className="gap-5 p-5" tone="warm">
-                <SegmentedControl options={authModes} value={mode} onValueChange={setMode} />
+                <SegmentedControl
+                  options={authModes}
+                  value={mode}
+                  onValueChange={setMode}
+                />
                 {mode === 'signup' ? (
                   <FormInput
                     autoComplete="name"
@@ -152,7 +173,9 @@ export default function AuthScreen() {
                   onChangeText={setPassword}
                   placeholder="At least 8 characters"
                   secureTextEntry
-                  textContentType={mode === 'login' ? 'password' : 'newPassword'}
+                  textContentType={
+                    mode === 'login' ? 'password' : 'newPassword'
+                  }
                   value={password}
                 />
                 {mode === 'signup' ? (
@@ -168,7 +191,10 @@ export default function AuthScreen() {
 
                 {errorMessage ? (
                   <View className="rounded-[16px] border border-red-200 bg-red-50 px-4 py-3">
-                    <Text className="text-sm font-medium text-red-700" accessibilityLiveRegion="polite">
+                    <Text
+                      className="text-sm font-medium text-red-700"
+                      accessibilityLiveRegion="polite"
+                    >
                       {errorMessage}
                     </Text>
                   </View>
@@ -178,7 +204,15 @@ export default function AuthScreen() {
                   loading={isPending}
                   onPress={onEmailSubmit}
                   rightIcon={
-                    <SymbolView name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }} size={17} tintColor="#ffffff" />
+                    <SymbolView
+                      name={{
+                        ios: 'arrow.right',
+                        android: 'arrow_forward',
+                        web: 'arrow_forward',
+                      }}
+                      size={17}
+                      tintColor="#ffffff"
+                    />
                   }
                   size="lg"
                 >
@@ -188,7 +222,15 @@ export default function AuthScreen() {
                   className="border-[#ead7ca] bg-white/80"
                   disabled={isPending || pendingProvider !== null}
                   leftIcon={
-                    <SymbolView name={{ ios: 'person.crop.circle.badge.plus', android: 'person_add', web: 'person_add' }} size={18} tintColor="#15130f" />
+                    <SymbolView
+                      name={{
+                        ios: 'person.crop.circle.badge.plus',
+                        android: 'person_add',
+                        web: 'person_add',
+                      }}
+                      size={18}
+                      tintColor="#15130f"
+                    />
                   }
                   onPress={() => setSheetOpen(true)}
                   size="lg"
@@ -201,25 +243,39 @@ export default function AuthScreen() {
           </ScrollView>
         </KeyboardAvoidingView>
 
-        <NativeBottomSheet open={sheetOpen} onOpenChange={setSheetOpen} snapPoints={['42%']}>
+        <NativeBottomSheet
+          open={sheetOpen}
+          onOpenChange={setSheetOpen}
+          snapPoints={['42%']}
+        >
           <View className="gap-4">
             <View className="items-center gap-2 pb-1">
               <View className="h-1 w-10 rounded-full bg-[#d7c4b8]" />
-              <Text className="text-[28px] font-bold text-[#15130f]">Continue with</Text>
-              <Text className="text-center text-[16px] font-medium leading-5 text-[#6b625c]">
+              <Text className="text-[28px] font-bold text-[#15130f]">
+                Continue with
+              </Text>
+              <Text className="text-center text-[16px] leading-5 font-medium text-[#6b625c]">
                 Choose Google or GitHub to sign in.
               </Text>
             </View>
             <SocialButton
               disabled={pendingProvider !== null}
               iosIcon="person.crop.circle.fill"
-              label={pendingProvider === 'github' ? 'Connecting GitHub...' : 'Continue with GitHub'}
+              label={
+                pendingProvider === 'github'
+                  ? 'Connecting GitHub...'
+                  : 'Continue with GitHub'
+              }
               onPress={() => onSocialSignIn('github')}
             />
             <SocialButton
               disabled={pendingProvider !== null}
               iosIcon="globe"
-              label={pendingProvider === 'google' ? 'Connecting Google...' : 'Continue with Google'}
+              label={
+                pendingProvider === 'google'
+                  ? 'Connecting Google...'
+                  : 'Continue with Google'
+              }
               onPress={() => onSocialSignIn('google')}
             />
           </View>
@@ -248,10 +304,24 @@ function SocialButton({
       onPress={onPress}
     >
       <View className="size-10 items-center justify-center rounded-[14px] bg-[#fff0e8]">
-        <SymbolView name={{ ios: iosIcon, android: 'public', web: 'globe' }} size={21} tintColor="#ff4b0a" />
+        <SymbolView
+          name={{ ios: iosIcon, android: 'public', web: 'globe' }}
+          size={21}
+          tintColor="#ff4b0a"
+        />
       </View>
-      <Text className="flex-1 text-base font-semibold text-[#15130f]">{label}</Text>
-      <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={17} tintColor="#8a7c73" />
+      <Text className="flex-1 text-base font-semibold text-[#15130f]">
+        {label}
+      </Text>
+      <SymbolView
+        name={{
+          ios: 'chevron.right',
+          android: 'chevron_right',
+          web: 'chevron_right',
+        }}
+        size={17}
+        tintColor="#8a7c73"
+      />
     </Pressable>
   );
 }

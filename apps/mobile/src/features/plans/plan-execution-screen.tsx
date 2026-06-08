@@ -4,43 +4,43 @@ import type {
   PlanStreamEvent,
   PromptPlan,
   QueryValidationResult,
-} from "@repo/api-client";
+} from '@repo/api-client';
 import {
   BrandBackground,
   Button,
   GlassSurface,
   Screen,
   Text,
-} from "@repo/ui-mobile";
+} from '@repo/ui-mobile';
 import {
   getPlanStatusLabel,
   isActiveStatus,
   isTerminalStatus,
-} from "@repo/product-formatters";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
-import Animated, { FadeInDown, Layout } from "react-native-reanimated";
+} from '@repo/product-formatters';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
 
-import { mobileApiClient } from "@/shared/api/mobile-api";
-import { MobileLogo } from "@/shared/brand/mobile-logo";
+import { mobileApiClient } from '@/shared/api/mobile-api';
+import { MobileLogo } from '@/shared/brand/mobile-logo';
 import {
   formatPlanDate,
   getTechStackLabel,
-} from "@/shared/formatters/plan-formatters";
-import { getParam } from "@/shared/navigation/params";
-import { routes } from "@/shared/navigation/routes";
+} from '@/shared/formatters/plan-formatters';
+import { getParam } from '@/shared/navigation/params';
+import { routes } from '@/shared/navigation/routes';
 import {
   ProgressCard,
   StatusPill,
   type StageCard,
-} from "@/shared/progress/progress-card";
+} from '@/shared/progress/progress-card';
 import {
   readStoredStream,
   removeStoredStream,
   writeStoredStream,
-} from "@/shared/storage/stream-storage";
+} from '@/shared/storage/stream-storage';
 
 const POLL_INTERVAL_MS = 2_500;
 
@@ -53,9 +53,9 @@ export default function ExecutionScreen() {
   const planId = getParam(params.id);
   const routeJobId = getParam(params.jobId);
   const [plan, setPlan] = useState<PromptPlan | null>(null);
-  const [planStatus, setPlanStatus] = useState<string>("saved");
+  const [planStatus, setPlanStatus] = useState<string>('saved');
   const [generatedPlan, setGeneratedPlan] = useState<GeneratedPlan | null>(
-    null,
+    null
   );
   const [planSections, setPlanSections] = useState<GeneratedPlanSection[]>([]);
   const [queryValidation, setQueryValidation] =
@@ -67,11 +67,11 @@ export default function ExecutionScreen() {
   const [planNeedsPolling, setPlanNeedsPolling] = useState(false);
   const [cards, setCards] = useState<StageCard[]>([
     {
-      id: "submit",
-      title: "Request received",
-      description: "Sending your prompt to the planning worker.",
-      state: "running",
-      icon: { ios: "paperplane.fill", android: "send", web: "send" },
+      id: 'submit',
+      title: 'Request received',
+      description: 'Sending your prompt to the planning worker.',
+      state: 'running',
+      icon: { ios: 'paperplane.fill', android: 'send', web: 'send' },
     },
   ]);
   const planSocketRef = useRef<WebSocket | null>(null);
@@ -80,7 +80,7 @@ export default function ExecutionScreen() {
 
   const headline = useMemo(() => {
     if (isApproving) {
-      return "Starting build";
+      return 'Starting build';
     }
 
     return getPlanStatusLabel(planStatus);
@@ -89,7 +89,7 @@ export default function ExecutionScreen() {
   const addCard = useCallback((card: StageCard) => {
     setCards((currentCards) => {
       const existingIndex = currentCards.findIndex(
-        (currentCard) => currentCard.id === card.id,
+        (currentCard) => currentCard.id === card.id
       );
 
       if (existingIndex === -1) {
@@ -108,7 +108,7 @@ export default function ExecutionScreen() {
     }
 
     setPlan(nextPlan);
-    setPlanStatus(nextPlan.status ?? "saved");
+    setPlanStatus(nextPlan.status ?? 'saved');
     setGeneratedPlan(nextPlan.generatedPlan ?? null);
     setPlanSections(nextPlan.generatedPlan?.sections ?? []);
     setQueryValidation(nextPlan.queryValidation ?? null);
@@ -127,7 +127,7 @@ export default function ExecutionScreen() {
   }, [hydratePlan, planId]);
 
   const planIsReady =
-    planStatus === "completed" && Boolean(generatedPlan ?? plan?.generatedPlan);
+    planStatus === 'completed' && Boolean(generatedPlan ?? plan?.generatedPlan);
   const canApprovePlan =
     Boolean(currentPlanId) && planIsReady && queryValidation?.isValid !== false;
 
@@ -140,11 +140,15 @@ export default function ExecutionScreen() {
     setApprovalError(null);
     setErrorMessage(null);
     addCard({
-      id: "approval",
-      title: "Starting project generation",
-      description: "Approved plan sent to the code generation queue.",
-      state: "running",
-      icon: { ios: "hammer.fill", android: "construction", web: "construction" },
+      id: 'approval',
+      title: 'Starting project generation',
+      description: 'Approved plan sent to the code generation queue.',
+      state: 'running',
+      icon: {
+        ios: 'hammer.fill',
+        android: 'construction',
+        web: 'construction',
+      },
     });
 
     try {
@@ -154,27 +158,27 @@ export default function ExecutionScreen() {
         response.data.jobId ?? nextCodeGeneration?.jobId ?? null;
 
       if (approvalJobId && response.data.stream?.url) {
-        await writeStoredStream("codegen", approvalJobId, response.data.stream);
+        await writeStoredStream('codegen', approvalJobId, response.data.stream);
       }
 
       if (!nextCodeGeneration?.id) {
-        throw new Error("Unable to start code generation.");
+        throw new Error('Unable to start code generation.');
       }
 
       router.replace(
-        routes.projectStatus(nextCodeGeneration.id, approvalJobId),
+        routes.projectStatus(nextCodeGeneration.id, approvalJobId)
       );
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Unable to start execution.";
+        error instanceof Error ? error.message : 'Unable to start execution.';
       setApprovalError(message);
       setErrorMessage(message);
       addCard({
-        id: "approval-error",
-        title: "Generation could not start",
+        id: 'approval-error',
+        title: 'Generation could not start',
         description: message,
-        state: "error",
-        icon: { ios: "xmark.octagon.fill", android: "error", web: "error" },
+        state: 'error',
+        icon: { ios: 'xmark.octagon.fill', android: 'error', web: 'error' },
       });
     } finally {
       setIsApproving(false);
@@ -186,7 +190,7 @@ export default function ExecutionScreen() {
 
     async function load() {
       if (!planId) {
-        setErrorMessage("Missing plan id.");
+        setErrorMessage('Missing plan id.');
         setIsLoading(false);
         return;
       }
@@ -199,12 +203,12 @@ export default function ExecutionScreen() {
         }
 
         if (!nextPlan) {
-          setErrorMessage("Plan not found.");
+          setErrorMessage('Plan not found.');
         }
       } catch (error) {
         if (mounted) {
           setErrorMessage(
-            error instanceof Error ? error.message : "Unable to load plan.",
+            error instanceof Error ? error.message : 'Unable to load plan.'
           );
         }
       } finally {
@@ -223,64 +227,85 @@ export default function ExecutionScreen() {
 
   const handlePlanEvent = useCallback(
     (event: PlanStreamEvent) => {
-      if (event.type === "heartbeat") {
+      if (event.type === 'heartbeat') {
         return;
       }
 
-      if (event.type === "queued") {
-        setPlanStatus("queued");
+      if (event.type === 'queued') {
+        setPlanStatus('queued');
         addCard({
-          id: "plan-queued",
-          title: "Queued for planning",
-          description: event.message ?? "Waiting for a planning worker.",
-          state: "running",
-          icon: { ios: "tray.full.fill", android: "inventory_2", web: "inventory_2" },
+          id: 'plan-queued',
+          title: 'Queued for planning',
+          description: event.message ?? 'Waiting for a planning worker.',
+          state: 'running',
+          icon: {
+            ios: 'tray.full.fill',
+            android: 'inventory_2',
+            web: 'inventory_2',
+          },
         });
         return;
       }
 
-      if (event.type === "claimed") {
-        setPlanStatus("running");
+      if (event.type === 'claimed') {
+        setPlanStatus('running');
         addCard({
-          id: "plan-claimed",
-          title: "Planner assigned",
+          id: 'plan-claimed',
+          title: 'Planner assigned',
           description: event.message,
-          state: "running",
-          icon: { ios: "person.crop.circle.badge.checkmark", android: "person_check", web: "person_check" },
+          state: 'running',
+          icon: {
+            ios: 'person.crop.circle.badge.checkmark',
+            android: 'person_check',
+            web: 'person_check',
+          },
         });
         return;
       }
 
-      if (event.type === "query_validation") {
-        setPlanStatus("running");
+      if (event.type === 'query_validation') {
+        setPlanStatus('running');
         setQueryValidation(event.validation);
         addCard({
-          id: "query-validation",
-          title: event.validation.isValid ? "Prompt validated" : "Prompt blocked",
+          id: 'query-validation',
+          title: event.validation.isValid
+            ? 'Prompt validated'
+            : 'Prompt blocked',
           description: event.validation.reason,
-          state: event.validation.isValid ? "done" : "error",
-          icon: { ios: "checkmark.shield.fill", android: "verified", web: "verified" },
+          state: event.validation.isValid ? 'done' : 'error',
+          icon: {
+            ios: 'checkmark.shield.fill',
+            android: 'verified',
+            web: 'verified',
+          },
         });
         return;
       }
 
-      if (event.type === "query_meaning" || event.type === "query_meaning_delta") {
-        setPlanStatus("running");
+      if (
+        event.type === 'query_meaning' ||
+        event.type === 'query_meaning_delta'
+      ) {
+        setPlanStatus('running');
         addCard({
-          id: "query-meaning",
-          title: "Intent clarified",
+          id: 'query-meaning',
+          title: 'Intent clarified',
           description:
-            event.type === "query_meaning"
+            event.type === 'query_meaning'
               ? event.meaning.conciseSummary
-              : "Refining the build request before planning.",
-          state: "done",
-          icon: { ios: "text.magnifyingglass", android: "manage_search", web: "manage_search" },
+              : 'Refining the build request before planning.',
+          state: 'done',
+          icon: {
+            ios: 'text.magnifyingglass',
+            android: 'manage_search',
+            web: 'manage_search',
+          },
         });
         return;
       }
 
-      if (event.type === "chunk") {
-        setPlanStatus("running");
+      if (event.type === 'chunk') {
+        setPlanStatus('running');
         setPlanSections((currentSections) => {
           const nextSections = [...currentSections];
           nextSections[event.chunkIndex] = event.content;
@@ -290,44 +315,52 @@ export default function ExecutionScreen() {
           id: `plan-section-${event.chunkIndex}`,
           title: event.content.title,
           description: `${event.content.items.length} plan notes prepared.`,
-          state: "done",
-          icon: { ios: "list.bullet.clipboard.fill", android: "checklist", web: "checklist" },
+          state: 'done',
+          icon: {
+            ios: 'list.bullet.clipboard.fill',
+            android: 'checklist',
+            web: 'checklist',
+          },
         });
         return;
       }
 
-      if (event.type === "completed") {
-        setPlanStatus("completed");
+      if (event.type === 'completed') {
+        setPlanStatus('completed');
         setGeneratedPlan(event.plan);
         setPlanSections(event.plan.sections);
         addCard({
-          id: "plan-completed",
-          title: "Plan ready",
+          id: 'plan-completed',
+          title: 'Plan ready',
           description: event.plan.summary,
-          state: "done",
-          icon: { ios: "checkmark.seal.fill", android: "task_alt", web: "task_alt" },
+          state: 'done',
+          icon: {
+            ios: 'checkmark.seal.fill',
+            android: 'task_alt',
+            web: 'task_alt',
+          },
         });
-        void removeStoredStream("plan", event.jobId);
+        void removeStoredStream('plan', event.jobId);
         void refreshPlan();
         planSocketRef.current?.close();
         return;
       }
 
-      if (event.type === "error") {
-        setPlanStatus("failed");
+      if (event.type === 'error') {
+        setPlanStatus('failed');
         setErrorMessage(event.message);
         addCard({
-          id: "plan-error",
-          title: "Planning failed",
+          id: 'plan-error',
+          title: 'Planning failed',
           description: event.message,
-          state: "error",
-          icon: { ios: "xmark.octagon.fill", android: "error", web: "error" },
+          state: 'error',
+          icon: { ios: 'xmark.octagon.fill', android: 'error', web: 'error' },
         });
-        void removeStoredStream("plan", event.jobId);
+        void removeStoredStream('plan', event.jobId);
         planSocketRef.current?.close();
       }
     },
-    [addCard, refreshPlan],
+    [addCard, refreshPlan]
   );
 
   useEffect(() => {
@@ -339,7 +372,7 @@ export default function ExecutionScreen() {
     const planJobId = effectivePlanJobId;
 
     async function connectPlanStream() {
-      const storedStream = await readStoredStream("plan", planJobId);
+      const storedStream = await readStoredStream('plan', planJobId);
 
       if (disposed) {
         return;
@@ -348,11 +381,16 @@ export default function ExecutionScreen() {
       if (!storedStream?.url) {
         setPlanNeedsPolling(true);
         addCard({
-          id: "restore-plan",
-          title: "Restoring plan progress",
-          description: "Live stream metadata is unavailable, so mobile is reading saved backend status.",
-          state: "running",
-          icon: { ios: "arrow.triangle.2.circlepath", android: "sync", web: "sync" },
+          id: 'restore-plan',
+          title: 'Restoring plan progress',
+          description:
+            'Live stream metadata is unavailable, so mobile is reading saved backend status.',
+          state: 'running',
+          icon: {
+            ios: 'arrow.triangle.2.circlepath',
+            android: 'sync',
+            web: 'sync',
+          },
         });
         return;
       }
@@ -363,11 +401,15 @@ export default function ExecutionScreen() {
 
       socket.onopen = () => {
         addCard({
-          id: "plan-stream",
-          title: "Planning stream connected",
-          description: "Watching the agent generate and validate the plan.",
-          state: "running",
-          icon: { ios: "dot.radiowaves.left.and.right", android: "wifi", web: "wifi" },
+          id: 'plan-stream',
+          title: 'Planning stream connected',
+          description: 'Watching the agent generate and validate the plan.',
+          state: 'running',
+          icon: {
+            ios: 'dot.radiowaves.left.and.right',
+            android: 'wifi',
+            web: 'wifi',
+          },
         });
       };
 
@@ -376,18 +418,22 @@ export default function ExecutionScreen() {
           const event = JSON.parse(message.data as string) as PlanStreamEvent;
           handlePlanEvent(event);
         } catch {
-          setErrorMessage("Unable to read plan stream event.");
+          setErrorMessage('Unable to read plan stream event.');
         }
       };
 
       socket.onerror = () => {
         setPlanNeedsPolling(true);
         addCard({
-          id: "plan-stream-error",
-          title: "Plan stream interrupted",
-          description: "Continuing from saved backend progress.",
-          state: "running",
-          icon: { ios: "exclamationmark.arrow.triangle.2.circlepath", android: "sync_problem", web: "sync_problem" },
+          id: 'plan-stream-error',
+          title: 'Plan stream interrupted',
+          description: 'Continuing from saved backend progress.',
+          state: 'running',
+          icon: {
+            ios: 'exclamationmark.arrow.triangle.2.circlepath',
+            android: 'sync_problem',
+            web: 'sync_problem',
+          },
         });
       };
     }
@@ -416,7 +462,10 @@ export default function ExecutionScreen() {
   if (isLoading) {
     return (
       <BrandBackground intensity="soft">
-        <Screen className="bg-transparent" contentClassName="items-center justify-center px-6">
+        <Screen
+          className="bg-transparent"
+          contentClassName="items-center justify-center px-6"
+        >
           <ActivityIndicator color="#ff4b0a" />
           <Text className="mt-3 font-medium text-[#6b625c]">Loading plan</Text>
         </Screen>
@@ -435,26 +484,38 @@ export default function ExecutionScreen() {
             onPress={() => router.replace(routes.home)}
           >
             <SymbolView
-              name={{ ios: "chevron.left", android: "chevron_left", web: "chevron_left" }}
+              name={{
+                ios: 'chevron.left',
+                android: 'chevron_left',
+                web: 'chevron_left',
+              }}
               size={20}
               tintColor="#15130f"
             />
           </Pressable>
           <View className="flex-row items-center gap-2">
             <MobileLogo size={25} />
-            <Text className="text-[21px] font-bold text-[#15130f]">Unlovable</Text>
+            <Text className="text-[21px] font-bold text-[#15130f]">
+              Unlovable
+            </Text>
           </View>
           <View className="w-11" />
         </View>
 
-        <ScrollView contentContainerClassName="gap-5 pb-8 pt-4" showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerClassName="gap-5 pb-8 pt-4"
+          showsVerticalScrollIndicator={false}
+        >
           <View className="gap-3">
-            <Text family="accent" variant="accent">Plan generation</Text>
-            <Text className="text-[34px] font-bold leading-[39px] text-[#15130f]">
+            <Text family="accent" variant="accent">
+              Plan generation
+            </Text>
+            <Text className="text-[34px] leading-[39px] font-bold text-[#15130f]">
               {headline}
             </Text>
             <Text className="text-[16px] leading-6 text-[#6b625c]">
-              Review the generated plan here. Project generation starts on a separate status screen after approval.
+              Review the generated plan here. Project generation starts on a
+              separate status screen after approval.
             </Text>
           </View>
 
@@ -462,22 +523,34 @@ export default function ExecutionScreen() {
             <GlassSurface className="gap-3" tone="light">
               <View className="flex-row items-start justify-between gap-3">
                 <View className="flex-1 gap-1">
-                  <Text className="text-[17px] font-bold text-[#15130f]" numberOfLines={2}>
+                  <Text
+                    className="text-[17px] font-bold text-[#15130f]"
+                    numberOfLines={2}
+                  >
                     {plan.prompt}
                   </Text>
                   <Text className="text-sm font-medium text-[#6b625c]">
-                    {getTechStackLabel(plan.techStack)} · saved {formatPlanDate(plan.createdAt)}
+                    {getTechStackLabel(plan.techStack)} · saved{' '}
+                    {formatPlanDate(plan.createdAt)}
                   </Text>
                 </View>
-                <StatusPill state={errorMessage ? "error" : planIsReady ? "done" : "running"} />
+                <StatusPill
+                  state={
+                    errorMessage ? 'error' : planIsReady ? 'done' : 'running'
+                  }
+                />
               </View>
             </GlassSurface>
           ) : null}
 
           {generatedPlan ? (
             <GlassSurface className="gap-2" tone="warm">
-              <Text className="text-[18px] font-bold text-[#15130f]">{generatedPlan.title}</Text>
-              <Text className="text-[15px] leading-5 text-[#6b625c]">{generatedPlan.summary}</Text>
+              <Text className="text-[18px] font-bold text-[#15130f]">
+                {generatedPlan.title}
+              </Text>
+              <Text className="text-[15px] leading-5 text-[#6b625c]">
+                {generatedPlan.summary}
+              </Text>
               {planSections.length > 0 ? (
                 <View className="gap-3 pt-2">
                   {planSections.map((section, sectionIndex) => (
@@ -500,7 +573,10 @@ export default function ExecutionScreen() {
                   ))}
                 </View>
               ) : null}
-              <Text family="accent" className="text-[10px] font-semibold uppercase text-[#ff4b0a]">
+              <Text
+                family="accent"
+                className="text-[10px] font-semibold text-[#ff4b0a] uppercase"
+              >
                 {planSections.length} plan sections prepared
               </Text>
             </GlassSurface>
@@ -519,7 +595,11 @@ export default function ExecutionScreen() {
               <View className="flex-row items-start gap-3">
                 <View className="size-11 items-center justify-center rounded-[16px] bg-[#15130f]">
                   <SymbolView
-                    name={{ ios: "checkmark.seal.fill", android: "task_alt", web: "task_alt" }}
+                    name={{
+                      ios: 'checkmark.seal.fill',
+                      android: 'task_alt',
+                      web: 'task_alt',
+                    }}
                     size={20}
                     tintColor="#ffffff"
                   />
@@ -529,7 +609,8 @@ export default function ExecutionScreen() {
                     Approve this plan
                   </Text>
                   <Text className="text-[15px] leading-5 text-[#6b625c]">
-                    The next screen will show project generation status and preview setup.
+                    The next screen will show project generation status and
+                    preview setup.
                   </Text>
                 </View>
               </View>
@@ -539,7 +620,11 @@ export default function ExecutionScreen() {
                 rightIcon={
                   isApproving ? undefined : (
                     <SymbolView
-                      name={{ ios: "arrow.right", android: "arrow_forward", web: "arrow_forward" }}
+                      name={{
+                        ios: 'arrow.right',
+                        android: 'arrow_forward',
+                        web: 'arrow_forward',
+                      }}
                       size={17}
                       tintColor="#ffffff"
                     />
@@ -548,7 +633,7 @@ export default function ExecutionScreen() {
                 size="lg"
                 variant="brand"
               >
-                {isApproving ? "Starting..." : "Approve and build"}
+                {isApproving ? 'Starting...' : 'Approve and build'}
               </Button>
               {approvalError ? (
                 <Text className="text-sm font-semibold text-red-700">
@@ -572,7 +657,10 @@ export default function ExecutionScreen() {
 
           {errorMessage ? (
             <View className="rounded-[18px] border border-red-200 bg-red-50 px-4 py-3">
-              <Text className="text-sm font-semibold text-red-700" accessibilityLiveRegion="polite">
+              <Text
+                className="text-sm font-semibold text-red-700"
+                accessibilityLiveRegion="polite"
+              >
                 {errorMessage}
               </Text>
             </View>

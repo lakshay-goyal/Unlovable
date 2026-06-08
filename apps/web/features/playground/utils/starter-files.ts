@@ -1,57 +1,61 @@
-import { readdir, readFile } from "node:fs/promises";
-import path from "node:path";
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
 
-import type { GeneratedCodeFile } from "@repo/types";
+import type { GeneratedCodeFile } from '@repo/types';
 
-const STARTERS_ROOT = path.resolve(process.cwd(), "../../unlovable/starters");
+const STARTERS_ROOT = path.resolve(process.cwd(), '../../unlovable/starters');
 const SKIPPED_DIRECTORIES = new Set([
-  ".git",
-  ".next",
-  "dist",
-  "node_modules",
-  "out",
+  '.git',
+  '.next',
+  'dist',
+  'node_modules',
+  'out',
 ]);
 const BINARY_EXTENSIONS = new Set([
-  ".avif",
-  ".gif",
-  ".ico",
-  ".jpeg",
-  ".jpg",
-  ".png",
-  ".webp",
+  '.avif',
+  '.gif',
+  '.ico',
+  '.jpeg',
+  '.jpg',
+  '.png',
+  '.webp',
 ]);
 
 function getStarterName(techStack?: string | null) {
-  return techStack === "nextjs" ? "next" : "vite";
+  return techStack === 'nextjs' ? 'next' : 'vite';
 }
 
 function getLanguageFromPath(filePath: string) {
-  const ext = filePath.split(".").pop()?.toLowerCase() || "";
+  const ext = filePath.split('.').pop()?.toLowerCase() || '';
   const langMap: Record<string, string> = {
-    css: "css",
-    html: "html",
-    js: "javascript",
-    jsx: "javascript",
-    json: "json",
-    md: "markdown",
-    py: "python",
-    sh: "shell",
-    ts: "typescript",
-    tsx: "typescript",
+    css: 'css',
+    html: 'html',
+    js: 'javascript',
+    jsx: 'javascript',
+    json: 'json',
+    md: 'markdown',
+    py: 'python',
+    sh: 'shell',
+    ts: 'typescript',
+    tsx: 'typescript',
   };
 
-  return langMap[ext] || "plaintext";
+  return langMap[ext] || 'plaintext';
 }
 
 async function readStarterDirectory(
   root: string,
-  current: string,
+  current: string
 ): Promise<GeneratedCodeFile[]> {
   const entries = await readdir(current, { withFileTypes: true });
   const files = await Promise.all(
     entries
-      .filter((entry) => !entry.name.startsWith(".") || entry.name === ".gitignore")
-      .filter((entry) => !entry.isDirectory() || !SKIPPED_DIRECTORIES.has(entry.name))
+      .filter(
+        (entry) => !entry.name.startsWith('.') || entry.name === '.gitignore'
+      )
+      .filter(
+        (entry) => !entry.isDirectory() || !SKIPPED_DIRECTORIES.has(entry.name)
+      )
       .sort((a, b) => a.name.localeCompare(b.name))
       .map(async (entry) => {
         const absolutePath = path.join(current, entry.name);
@@ -63,11 +67,11 @@ async function readStarterDirectory(
         const relativePath = path
           .relative(root, absolutePath)
           .split(path.sep)
-          .join("/");
+          .join('/');
         const ext = path.extname(entry.name).toLowerCase();
         const content = BINARY_EXTENSIONS.has(ext)
           ? `[binary asset: ${relativePath}]`
-          : await readFile(absolutePath, "utf8");
+          : await readFile(absolutePath, 'utf8');
 
         return [
           {
@@ -76,14 +80,14 @@ async function readStarterDirectory(
             language: getLanguageFromPath(relativePath),
           },
         ];
-      }),
+      })
   );
 
   return files.flat();
 }
 
 export async function readStarterFilesForTechStack(
-  techStack?: string | null,
+  techStack?: string | null
 ): Promise<GeneratedCodeFile[]> {
   const starterName = getStarterName(techStack);
   const starterRoot = path.join(STARTERS_ROOT, starterName);

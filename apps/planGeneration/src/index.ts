@@ -1,1 +1,1 @@
-import "./features/plans/worker";
+import './features/plans/worker';

@@ -1,4 +1,4 @@
-import axios, { type AxiosInstance, type AxiosRequestConfig } from "axios";
+import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
 export type {
   ApiResponse,
   CodeGeneration,
@@ -21,14 +21,14 @@ export type {
   QueryValidationResult,
   StreamMetadata,
   TechStack,
-} from "@repo/types";
+} from '@repo/types';
 import type {
   CodeGenerationResponse,
   CreatePlanInput,
   HealthResponse,
   PlanResponse,
   PlansResponse,
-} from "@repo/types";
+} from '@repo/types';
 
 export type BackendApiClientOptions = {
   baseURL?: string;
@@ -44,13 +44,13 @@ function getDefaultBaseURL() {
     process.env.NEXT_PUBLIC_AUTH_URL ??
     process.env.NEXT_PUBLIC_BETTER_AUTH_URL ??
     process.env.EXPO_PUBLIC_AUTH_URL ??
-    "http://localhost:3002"
+    'http://localhost:3002'
   );
 }
 
 export class BackendApiClient {
   private readonly client: AxiosInstance;
-  private readonly getAuthCookie?: BackendApiClientOptions["getAuthCookie"];
+  private readonly getAuthCookie?: BackendApiClientOptions['getAuthCookie'];
 
   constructor(options: BackendApiClientOptions = {}) {
     this.getAuthCookie = options.getAuthCookie;
@@ -76,16 +76,16 @@ export class BackendApiClient {
   }
 
   async getHealth(): Promise<HealthResponse> {
-    const response = await this.client.get<HealthResponse>("/health");
+    const response = await this.client.get<HealthResponse>('/health');
 
     return response.data;
   }
 
   async createPlan(input: CreatePlanInput): Promise<PlanResponse> {
     const response = await this.client.post<PlanResponse>(
-      "/api/plans",
+      '/api/plans',
       input,
-      await this.getRequestConfig(),
+      await this.getRequestConfig()
     );
 
     return response.data;
@@ -93,8 +93,8 @@ export class BackendApiClient {
 
   async getLatestPlan(): Promise<PlanResponse> {
     const response = await this.client.get<PlanResponse>(
-      "/api/plans/latest",
-      await this.getRequestConfig(),
+      '/api/plans/latest',
+      await this.getRequestConfig()
     );
 
     return response.data;
@@ -102,8 +102,8 @@ export class BackendApiClient {
 
   async getPlans(): Promise<PlansResponse> {
     const response = await this.client.get<PlansResponse>(
-      "/api/plans",
-      await this.getRequestConfig(),
+      '/api/plans',
+      await this.getRequestConfig()
     );
 
     return response.data;
@@ -112,7 +112,7 @@ export class BackendApiClient {
   async getPlanById(id: string): Promise<PlanResponse> {
     const response = await this.client.get<PlanResponse>(
       `/api/plans/${encodeURIComponent(id)}`,
-      await this.getRequestConfig(),
+      await this.getRequestConfig()
     );
 
     return response.data;
@@ -122,7 +122,7 @@ export class BackendApiClient {
     const response = await this.client.post<CodeGenerationResponse>(
       `/api/plans/${encodeURIComponent(id)}/approve`,
       undefined,
-      await this.getRequestConfig(),
+      await this.getRequestConfig()
     );
 
     return response.data;
@@ -131,7 +131,7 @@ export class BackendApiClient {
   async getCodeGenerationById(id: string): Promise<CodeGenerationResponse> {
     const response = await this.client.get<CodeGenerationResponse>(
       `/api/code-generations/${encodeURIComponent(id)}`,
-      await this.getRequestConfig(),
+      await this.getRequestConfig()
     );
 
     return response.data;

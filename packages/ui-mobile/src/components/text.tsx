@@ -1,10 +1,13 @@
-import { Text as NativeText, type TextProps as NativeTextProps } from "react-native";
+import {
+  Text as NativeText,
+  type TextProps as NativeTextProps,
+} from 'react-native';
 
-import { cn } from "../lib/cn";
-import { mobileTheme } from "../theme";
+import { cn } from '../lib/cn';
+import { mobileTheme } from '../theme';
 
 export type TextVariant = keyof typeof mobileTheme.text;
-export type TextFamily = "body" | "accent";
+export type TextFamily = 'body' | 'accent';
 
 export type TextProps = NativeTextProps & {
   className?: string;
@@ -12,18 +15,26 @@ export type TextProps = NativeTextProps & {
   variant?: TextVariant;
 };
 
-function resolveFont(className: string | undefined, variant: TextVariant, family: TextFamily) {
+function resolveFont(
+  className: string | undefined,
+  variant: TextVariant,
+  family: TextFamily
+) {
   const weights = mobileTheme.font[family];
 
-  if (className?.includes("font-bold") || variant === "title") {
+  if (className?.includes('font-bold') || variant === 'title') {
     return weights.bold;
   }
 
-  if (className?.includes("font-semibold") || variant === "subtitle" || variant === "accent") {
+  if (
+    className?.includes('font-semibold') ||
+    variant === 'subtitle' ||
+    variant === 'accent'
+  ) {
     return weights.semibold;
   }
 
-  if (className?.includes("font-medium") || variant === "label") {
+  if (className?.includes('font-medium') || variant === 'label') {
     return weights.medium;
   }
 
@@ -32,17 +43,23 @@ function resolveFont(className: string | undefined, variant: TextVariant, family
 
 export function Text({
   className,
-  family = "body",
+  family = 'body',
   style,
-  variant = "body",
+  variant = 'body',
   ...props
 }: TextProps) {
-  const resolvedFamily = variant === "accent" ? "accent" : family;
+  const resolvedFamily = variant === 'accent' ? 'accent' : family;
 
   return (
     <NativeText
       className={cn(mobileTheme.text[variant], className)}
-      style={[{ fontFamily: resolveFont(className, variant, resolvedFamily), fontWeight: "400" }, style]}
+      style={[
+        {
+          fontFamily: resolveFont(className, variant, resolvedFamily),
+          fontWeight: '400',
+        },
+        style,
+      ]}
       {...props}
     />
   );

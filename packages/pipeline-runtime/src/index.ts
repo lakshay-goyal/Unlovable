@@ -1,19 +1,22 @@
-import type { ServerWebSocket } from "bun";
+import type { ServerWebSocket } from 'bun';
 
-export type PipelineLogLevel = "debug" | "info" | "warn" | "error";
+export type PipelineLogLevel = 'debug' | 'info' | 'warn' | 'error';
 export type PipelineLogger = (
   level: PipelineLogLevel,
   stage: string,
-  fields?: Record<string, string | number | boolean | null | undefined>,
+  fields?: Record<string, string | number | boolean | null | undefined>
 ) => void;
 
 export type JsonQueueClient = {
-  blockingPopJson<TValue>(queue: string, timeoutSeconds?: number): Promise<TValue | null>;
+  blockingPopJson<TValue>(
+    queue: string,
+    timeoutSeconds?: number
+  ): Promise<TValue | null>;
   pushJson<TValue>(queue: string, value: TValue): Promise<unknown>;
   publishJson<TValue>(channel: string, value: TValue): Promise<unknown>;
   subscribeJson<TValue>(
     channel: string,
-    listener: (value: TValue, channel: string) => void | Promise<void>,
+    listener: (value: TValue, channel: string) => void | Promise<void>
   ): Promise<unknown>;
   disconnect(): unknown;
 };
@@ -28,7 +31,7 @@ export function createWorkerId(prefix: string, jobId: string) {
 
 export function sendWebSocketJson<TValue>(
   socket: ServerWebSocket<unknown>,
-  value: TValue,
+  value: TValue
 ) {
   socket.send(JSON.stringify(value));
 }
@@ -37,7 +40,10 @@ export class SocketRegistry<
   TData extends { jobId: string },
   TEvent extends { jobId: string; type: string },
 > {
-  private readonly socketsByJobId = new Map<string, Set<ServerWebSocket<TData>>>();
+  private readonly socketsByJobId = new Map<
+    string,
+    Set<ServerWebSocket<TData>>
+  >();
 
   constructor(
     private readonly options: {
@@ -46,16 +52,20 @@ export class SocketRegistry<
       closeStage: string;
       noClientsStage: string;
       broadcastStage?: string;
-      getFields?: (data: TData) => Record<string, string | number | boolean | null>;
-      getEventFields?: (event: TEvent) => Record<string, string | number | boolean | null>;
-    },
+      getFields?: (
+        data: TData
+      ) => Record<string, string | number | boolean | null>;
+      getEventFields?: (
+        event: TEvent
+      ) => Record<string, string | number | boolean | null>;
+    }
   ) {}
 
   add(socket: ServerWebSocket<TData>) {
     const sockets = this.socketsByJobId.get(socket.data.jobId) ?? new Set();
     sockets.add(socket);
     this.socketsByJobId.set(socket.data.jobId, sockets);
-    this.options.log("info", this.options.openStage, {
+    this.options.log('info', this.options.openStage, {
       ...this.options.getFields?.(socket.data),
       connectedClients: sockets.size,
     });
@@ -74,7 +84,7 @@ export class SocketRegistry<
       this.socketsByJobId.delete(socket.data.jobId);
     }
 
-    this.options.log("info", this.options.closeStage, {
+    this.options.log('info', this.options.closeStage, {
       ...this.options.getFields?.(socket.data),
       connectedClients: sockets.size,
     });
@@ -84,7 +94,7 @@ export class SocketRegistry<
     const sockets = this.socketsByJobId.get(event.jobId);
 
     if (!sockets) {
-      this.options.log("debug", this.options.noClientsStage, {
+      this.options.log('debug', this.options.noClientsStage, {
         ...this.options.getEventFields?.(event),
         eventType: event.type,
       });
@@ -92,7 +102,7 @@ export class SocketRegistry<
     }
 
     if (this.options.broadcastStage) {
-      this.options.log("debug", this.options.broadcastStage, {
+      this.options.log('debug', this.options.broadcastStage, {
         ...this.options.getEventFields?.(event),
         eventType: event.type,
         connectedClients: sockets.size,
@@ -118,7 +128,7 @@ export class EventSubscriber<TEvent extends { type: string }> {
       subscribeStartStage?: string;
       subscribeSuccessStage?: string;
       subscribeFailedStage: string;
-    },
+    }
   ) {
     this.eventClient = options.createClient();
   }
@@ -127,7 +137,7 @@ export class EventSubscriber<TEvent extends { type: string }> {
     for (;;) {
       try {
         if (this.options.subscribeStartStage) {
-          this.options.log("info", this.options.subscribeStartStage, {
+          this.options.log('info', this.options.subscribeStartStage, {
             channel: this.options.channel,
           });
         }
@@ -136,20 +146,20 @@ export class EventSubscriber<TEvent extends { type: string }> {
           this.options.channel,
           (event) => {
             this.options.onEvent(event);
-          },
+          }
         );
 
         if (this.options.subscribeSuccessStage) {
-          this.options.log("info", this.options.subscribeSuccessStage, {
+          this.options.log('info', this.options.subscribeSuccessStage, {
             channel: this.options.channel,
           });
         }
         return;
       } catch (error) {
-        this.options.log("error", this.options.subscribeFailedStage, {
+        this.options.log('error', this.options.subscribeFailedStage, {
           channel: this.options.channel,
           retryMs: this.options.redisRetryMs,
-          error: error instanceof Error ? error.message : "Unknown Redis error",
+          error: error instanceof Error ? error.message : 'Unknown Redis error',
         });
         this.eventClient.disconnect();
         this.eventClient = this.options.createClient();
@@ -170,7 +180,10 @@ export class QueueRouter<TRequestJob extends { jobId: string }, TWorkerJob> {
       redisRetryMs: number;
       createClient: () => JsonQueueClient;
       createWorkerJob: (job: TRequestJob) => TWorkerJob;
-      publishQueuedEvent: (eventClient: JsonQueueClient, job: TRequestJob) => Promise<void>;
+      publishQueuedEvent: (
+        eventClient: JsonQueueClient,
+        job: TRequestJob
+      ) => Promise<void>;
       log: PipelineLogger;
       routerStartStage: string;
       queueUnavailableStage: string;
@@ -178,16 +191,20 @@ export class QueueRouter<TRequestJob extends { jobId: string }, TWorkerJob> {
       workerEnqueueStartStage?: string;
       workerEnqueueSuccessStage?: string;
       workerEnqueueFailedStage: string;
-      getJobFields: (job: TRequestJob) => Record<string, string | number | boolean | null>;
-      getWorkerJobFields?: (job: TWorkerJob) => Record<string, string | number | boolean | null>;
-    },
+      getJobFields: (
+        job: TRequestJob
+      ) => Record<string, string | number | boolean | null>;
+      getWorkerJobFields?: (
+        job: TWorkerJob
+      ) => Record<string, string | number | boolean | null>;
+    }
   ) {
     this.queueClient = options.createClient();
     this.eventClient = options.createClient();
   }
 
   async start() {
-    this.options.log("info", this.options.routerStartStage, {
+    this.options.log('info', this.options.routerStartStage, {
       requestQueue: this.options.requestQueue,
       workerQueue: this.options.workerQueue,
     });
@@ -207,12 +224,12 @@ export class QueueRouter<TRequestJob extends { jobId: string }, TWorkerJob> {
     try {
       return await this.queueClient.blockingPopJson<TRequestJob>(
         this.options.requestQueue,
-        0,
+        0
       );
     } catch (error) {
-      this.options.log("error", this.options.queueUnavailableStage, {
+      this.options.log('error', this.options.queueUnavailableStage, {
         retryMs: this.options.redisRetryMs,
-        error: error instanceof Error ? error.message : "Unknown Redis error",
+        error: error instanceof Error ? error.message : 'Unknown Redis error',
       });
       this.queueClient.disconnect();
       this.queueClient = this.options.createClient();
@@ -223,7 +240,7 @@ export class QueueRouter<TRequestJob extends { jobId: string }, TWorkerJob> {
 
   private async routeJob(job: TRequestJob) {
     if (this.options.jobReceivedStage) {
-      this.options.log("info", this.options.jobReceivedStage, {
+      this.options.log('info', this.options.jobReceivedStage, {
         ...this.options.getJobFields(job),
       });
     }
@@ -234,7 +251,7 @@ export class QueueRouter<TRequestJob extends { jobId: string }, TWorkerJob> {
       await this.options.publishQueuedEvent(this.eventClient, job);
 
       if (this.options.workerEnqueueStartStage) {
-        this.options.log("info", this.options.workerEnqueueStartStage, {
+        this.options.log('info', this.options.workerEnqueueStartStage, {
           ...this.options.getWorkerJobFields?.(workerJob),
           queue: this.options.workerQueue,
         });
@@ -243,16 +260,16 @@ export class QueueRouter<TRequestJob extends { jobId: string }, TWorkerJob> {
       await this.queueClient.pushJson(this.options.workerQueue, workerJob);
 
       if (this.options.workerEnqueueSuccessStage) {
-        this.options.log("info", this.options.workerEnqueueSuccessStage, {
+        this.options.log('info', this.options.workerEnqueueSuccessStage, {
           ...this.options.getWorkerJobFields?.(workerJob),
           queue: this.options.workerQueue,
         });
       }
     } catch (error) {
-      this.options.log("error", this.options.workerEnqueueFailedStage, {
+      this.options.log('error', this.options.workerEnqueueFailedStage, {
         ...this.options.getJobFields(job),
         retryMs: this.options.redisRetryMs,
-        error: error instanceof Error ? error.message : "Unknown Redis error",
+        error: error instanceof Error ? error.message : 'Unknown Redis error',
       });
       this.queueClient.disconnect();
       this.eventClient.disconnect();

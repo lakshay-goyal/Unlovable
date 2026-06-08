@@ -1,5 +1,5 @@
-import { create } from "zustand";
-import { subscribeWithSelector } from "zustand/middleware";
+import { create } from 'zustand';
+import { subscribeWithSelector } from 'zustand/middleware';
 
 export type AuthUser = {
   id: string;
@@ -21,7 +21,7 @@ export type AuthSessionData = {
   session: AuthSession;
 } | null;
 
-export type AuthStatus = "pending" | "authenticated" | "unauthenticated";
+export type AuthStatus = 'pending' | 'authenticated' | 'unauthenticated';
 
 type AuthSnapshot = {
   data: AuthSessionData;
@@ -40,15 +40,15 @@ type AuthState = {
 
 function getStatus(data: AuthSessionData, isPending: boolean): AuthStatus {
   if (isPending) {
-    return "pending";
+    return 'pending';
   }
 
-  return data ? "authenticated" : "unauthenticated";
+  return data ? 'authenticated' : 'unauthenticated';
 }
 
 export const useAuthStore = create<AuthState>()(
   subscribeWithSelector((set, get) => ({
-    status: "pending",
+    status: 'pending',
     user: null,
     session: null,
     errorMessage: null,
@@ -78,7 +78,7 @@ export const useAuthStore = create<AuthState>()(
       const current = get();
 
       if (
-        current.status === "unauthenticated" &&
+        current.status === 'unauthenticated' &&
         current.user === null &&
         current.session === null &&
         current.errorMessage === null
@@ -87,13 +87,13 @@ export const useAuthStore = create<AuthState>()(
       }
 
       set({
-        status: "unauthenticated",
+        status: 'unauthenticated',
         user: null,
         session: null,
         errorMessage: null,
       });
     },
-  })),
+  }))
 );
 
 export const useAuthStatus = () => useAuthStore((state) => state.status);

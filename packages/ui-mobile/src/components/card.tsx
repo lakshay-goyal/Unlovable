@@ -1,7 +1,7 @@
-import { View, type ViewProps } from "react-native";
+import { View, type ViewProps } from 'react-native';
 
-import { cn } from "../lib/cn";
-import { mobileTheme } from "../theme";
+import { cn } from '../lib/cn';
+import { mobileTheme } from '../theme';
 
 export type CardProps = ViewProps & {
   className?: string;

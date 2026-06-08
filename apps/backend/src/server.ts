@@ -1,14 +1,14 @@
-import cors from "cors";
+import cors from 'cors';
 import express, {
   type ErrorRequestHandler,
   type RequestHandler,
-} from "express";
+} from 'express';
 
-import { env } from "./config/env";
-import ResponseWriter from "./http/response-writer";
-import { authRouter } from "./modules/auth/routes/auth.routes";
-import { healthRouter } from "./modules/health/routes/health.routes";
-import { plansRouter } from "./modules/plans/routes/plans.routes";
+import { env } from './config/env';
+import ResponseWriter from './http/response-writer';
+import { authRouter } from './modules/auth/routes/auth.routes';
+import { healthRouter } from './modules/health/routes/health.routes';
+import { plansRouter } from './modules/plans/routes/plans.routes';
 
 const corsMiddleware = cors({
   credentials: true,
@@ -23,17 +23,17 @@ const corsMiddleware = cors({
 });
 
 const notFoundHandler: RequestHandler = (_request, response) => {
-  ResponseWriter.notFound(response, "Route not found.");
+  ResponseWriter.notFound(response, 'Route not found.');
 };
 
 const errorHandler: ErrorRequestHandler = (
   error,
   _request,
   response,
-  _next,
+  _next
 ) => {
   const message =
-    error instanceof Error ? error.message : "Backend request failed.";
+    error instanceof Error ? error.message : 'Backend request failed.';
 
   ResponseWriter.internalServerError(response, message);
 };

@@ -1,6 +1,6 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
-export * from "./logger.js";
+export * from './logger.js';
 export type {
   CodeGenerationRequestJob,
   CodeGenerationSandboxControlTokenPayload,
@@ -21,21 +21,21 @@ export type {
   QueryValidationResult,
   QueryValidationStatus,
   TechStack,
-} from "@repo/types";
+} from '@repo/types';
 import type {
   CodeGenerationSandboxControlTokenPayload,
   CodeGenerationStreamTokenPayload,
   GeneratedPlan,
   PlanStreamTokenPayload,
-} from "@repo/types";
+} from '@repo/types';
 
-export const PLAN_REQUEST_QUEUE = "plans:requests";
-export const PLAN_WORKER_QUEUE = "plans:workers";
-export const PLAN_EVENTS_CHANNEL = "plans:events";
+export const PLAN_REQUEST_QUEUE = 'plans:requests';
+export const PLAN_WORKER_QUEUE = 'plans:workers';
+export const PLAN_EVENTS_CHANNEL = 'plans:events';
 export const PLAN_STREAM_TOKEN_TTL_MS = 15 * 60 * 1000;
-export const CODEGEN_REQUEST_QUEUE = "codegen:requests";
-export const CODEGEN_WORKER_QUEUE = "codegen:workers";
-export const CODEGEN_EVENTS_CHANNEL = "codegen:events";
+export const CODEGEN_REQUEST_QUEUE = 'codegen:requests';
+export const CODEGEN_WORKER_QUEUE = 'codegen:workers';
+export const CODEGEN_EVENTS_CHANNEL = 'codegen:events';
 export const CODEGEN_STREAM_TOKEN_TTL_MS = 30 * 60 * 1000;
 export const CODEGEN_SANDBOX_CONTROL_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -44,7 +44,7 @@ function getTokenSecret(secret?: string) {
     secret ??
     process.env.PLAN_STREAM_TOKEN_SECRET ??
     process.env.BETTER_AUTH_SECRET ??
-    "unlovable-dev-stream-secret"
+    'unlovable-dev-stream-secret'
   );
 }
 
@@ -54,44 +54,47 @@ function getCodegenTokenSecret(secret?: string) {
     process.env.CODEGEN_STREAM_TOKEN_SECRET ??
     process.env.PLAN_STREAM_TOKEN_SECRET ??
     process.env.BETTER_AUTH_SECRET ??
-    "unlovable-dev-codegen-stream-secret"
+    'unlovable-dev-codegen-stream-secret'
   );
 }
 
 function base64UrlEncode(value: string | Buffer) {
   return Buffer.from(value)
-    .toString("base64")
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replaceAll("=", "");
+    .toString('base64')
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replaceAll('=', '');
 }
 
 function base64UrlDecode(value: string) {
-  const padded = value.padEnd(value.length + ((4 - (value.length % 4)) % 4), "=");
+  const padded = value.padEnd(
+    value.length + ((4 - (value.length % 4)) % 4),
+    '='
+  );
   return Buffer.from(
-    padded.replaceAll("-", "+").replaceAll("_", "/"),
-    "base64",
-  ).toString("utf8");
+    padded.replaceAll('-', '+').replaceAll('_', '/'),
+    'base64'
+  ).toString('utf8');
 }
 
 function signPayload(encodedPayload: string, secret?: string) {
   return base64UrlEncode(
-    createHmac("sha256", getTokenSecret(secret)).update(encodedPayload).digest(),
+    createHmac('sha256', getTokenSecret(secret)).update(encodedPayload).digest()
   );
 }
 
 export function createPlanStreamToken(
-  input: Pick<PlanStreamTokenPayload, "jobId" | "planId" | "userId">,
-  options: { now?: Date; ttlMs?: number; secret?: string } = {},
+  input: Pick<PlanStreamTokenPayload, 'jobId' | 'planId' | 'userId'>,
+  options: { now?: Date; ttlMs?: number; secret?: string } = {}
 ) {
   const now = options.now ?? new Date();
   const expiresAt = new Date(
-    now.getTime() + (options.ttlMs ?? PLAN_STREAM_TOKEN_TTL_MS),
+    now.getTime() + (options.ttlMs ?? PLAN_STREAM_TOKEN_TTL_MS)
   ).toISOString();
   const payload: PlanStreamTokenPayload = {
     ...input,
     expiresAt,
-    nonce: randomBytes(12).toString("hex"),
+    nonce: randomBytes(12).toString('hex'),
   };
   const encodedPayload = base64UrlEncode(JSON.stringify(payload));
   const signature = signPayload(encodedPayload, options.secret);
@@ -104,10 +107,10 @@ export function createPlanStreamToken(
 
 export function verifyPlanStreamToken(
   token: string,
-  expected: Pick<PlanStreamTokenPayload, "jobId">,
-  options: { now?: Date; secret?: string } = {},
+  expected: Pick<PlanStreamTokenPayload, 'jobId'>,
+  options: { now?: Date; secret?: string } = {}
 ): PlanStreamTokenPayload | null {
-  const [encodedPayload, signature] = token.split(".");
+  const [encodedPayload, signature] = token.split('.');
 
   if (!encodedPayload || !signature) {
     return null;
@@ -152,24 +155,24 @@ export function verifyPlanStreamToken(
 export function createCodeGenerationStreamToken(
   input: Pick<
     CodeGenerationStreamTokenPayload,
-    "jobId" | "codeGenerationId" | "planId" | "userId"
+    'jobId' | 'codeGenerationId' | 'planId' | 'userId'
   >,
-  options: { now?: Date; ttlMs?: number; secret?: string } = {},
+  options: { now?: Date; ttlMs?: number; secret?: string } = {}
 ) {
   const now = options.now ?? new Date();
   const expiresAt = new Date(
-    now.getTime() + (options.ttlMs ?? CODEGEN_STREAM_TOKEN_TTL_MS),
+    now.getTime() + (options.ttlMs ?? CODEGEN_STREAM_TOKEN_TTL_MS)
   ).toISOString();
   const payload: CodeGenerationStreamTokenPayload = {
     ...input,
     expiresAt,
-    nonce: randomBytes(12).toString("hex"),
+    nonce: randomBytes(12).toString('hex'),
   };
   const encodedPayload = base64UrlEncode(JSON.stringify(payload));
   const signature = base64UrlEncode(
-    createHmac("sha256", getCodegenTokenSecret(options.secret))
+    createHmac('sha256', getCodegenTokenSecret(options.secret))
       .update(encodedPayload)
-      .digest(),
+      .digest()
   );
 
   return {
@@ -180,19 +183,19 @@ export function createCodeGenerationStreamToken(
 
 export function verifyCodeGenerationStreamToken(
   token: string,
-  expected: Pick<CodeGenerationStreamTokenPayload, "jobId">,
-  options: { now?: Date; secret?: string } = {},
+  expected: Pick<CodeGenerationStreamTokenPayload, 'jobId'>,
+  options: { now?: Date; secret?: string } = {}
 ): CodeGenerationStreamTokenPayload | null {
-  const [encodedPayload, signature] = token.split(".");
+  const [encodedPayload, signature] = token.split('.');
 
   if (!encodedPayload || !signature) {
     return null;
   }
 
   const expectedSignature = base64UrlEncode(
-    createHmac("sha256", getCodegenTokenSecret(options.secret))
+    createHmac('sha256', getCodegenTokenSecret(options.secret))
       .update(encodedPayload)
-      .digest(),
+      .digest()
   );
   const signatureBuffer = Buffer.from(signature);
   const expectedBuffer = Buffer.from(expectedSignature);
@@ -232,25 +235,24 @@ export function verifyCodeGenerationStreamToken(
 export function createCodeGenerationSandboxControlToken(
   input: Pick<
     CodeGenerationSandboxControlTokenPayload,
-    "jobId" | "codeGenerationId" | "planId" | "userId"
+    'jobId' | 'codeGenerationId' | 'planId' | 'userId'
   >,
-  options: { now?: Date; ttlMs?: number; secret?: string } = {},
+  options: { now?: Date; ttlMs?: number; secret?: string } = {}
 ) {
   const now = options.now ?? new Date();
   const expiresAt = new Date(
-    now.getTime() +
-      (options.ttlMs ?? CODEGEN_SANDBOX_CONTROL_TOKEN_TTL_MS),
+    now.getTime() + (options.ttlMs ?? CODEGEN_SANDBOX_CONTROL_TOKEN_TTL_MS)
   ).toISOString();
   const payload: CodeGenerationSandboxControlTokenPayload = {
     ...input,
     expiresAt,
-    nonce: randomBytes(12).toString("hex"),
+    nonce: randomBytes(12).toString('hex'),
   };
   const encodedPayload = base64UrlEncode(JSON.stringify(payload));
   const signature = base64UrlEncode(
-    createHmac("sha256", getCodegenTokenSecret(options.secret))
+    createHmac('sha256', getCodegenTokenSecret(options.secret))
       .update(encodedPayload)
-      .digest(),
+      .digest()
   );
 
   return {
@@ -261,19 +263,19 @@ export function createCodeGenerationSandboxControlToken(
 
 export function verifyCodeGenerationSandboxControlToken(
   token: string,
-  expected: Pick<CodeGenerationSandboxControlTokenPayload, "codeGenerationId">,
-  options: { now?: Date; secret?: string } = {},
+  expected: Pick<CodeGenerationSandboxControlTokenPayload, 'codeGenerationId'>,
+  options: { now?: Date; secret?: string } = {}
 ): CodeGenerationSandboxControlTokenPayload | null {
-  const [encodedPayload, signature] = token.split(".");
+  const [encodedPayload, signature] = token.split('.');
 
   if (!encodedPayload || !signature) {
     return null;
   }
 
   const expectedSignature = base64UrlEncode(
-    createHmac("sha256", getCodegenTokenSecret(options.secret))
+    createHmac('sha256', getCodegenTokenSecret(options.secret))
       .update(encodedPayload)
-      .digest(),
+      .digest()
   );
   const signatureBuffer = Buffer.from(signature);
   const expectedBuffer = Buffer.from(expectedSignature);
@@ -312,7 +314,7 @@ export function verifyCodeGenerationSandboxControlToken(
 
 export function createEmptyGeneratedPlan(summary: string): GeneratedPlan {
   return {
-    title: "Query processed",
+    title: 'Query processed',
     summary,
     sections: [],
   };
@@ -320,14 +322,14 @@ export function createEmptyGeneratedPlan(summary: string): GeneratedPlan {
 
 export function createInvalidQueryPlan(): GeneratedPlan {
   return {
-    title: "Query not valid",
+    title: 'Query not valid',
     summary:
       "The query is not valid. We can't help generate code or a build plan from the provided query.",
     sections: [
       {
-        title: "Unable to generate a plan",
+        title: 'Unable to generate a plan',
         items: [
-          "Please provide a clear website, web app, landing page, screen, component, dashboard, form, layout, or UI generation request.",
+          'Please provide a clear website, web app, landing page, screen, component, dashboard, form, layout, or UI generation request.',
         ],
       },
     ],

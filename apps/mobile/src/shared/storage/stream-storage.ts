@@ -1,16 +1,18 @@
-import type { StreamMetadata } from "@repo/api-client";
-import * as SecureStore from "expo-secure-store";
+import type { StreamMetadata } from '@repo/api-client';
+import * as SecureStore from 'expo-secure-store';
 
-import { getHostFromExpo } from "@/shared/network/backend-url";
+import { getHostFromExpo } from '@/shared/network/backend-url';
 
-type StreamKind = "plan" | "codegen";
+type StreamKind = 'plan' | 'codegen';
 
 function getStreamKey(kind: StreamKind, jobId: string) {
   return `unlovable.${kind}.stream.${jobId}`;
 }
 
 function isLocalhost(hostname: string) {
-  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+  return (
+    hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1'
+  );
 }
 
 function normalizeStreamUrl(url: string) {
@@ -39,13 +41,13 @@ function normalizeStream(stream: StreamMetadata): StreamMetadata {
 export async function writeStoredStream(
   kind: StreamKind,
   jobId: string,
-  stream: StreamMetadata,
+  stream: StreamMetadata
 ) {
   const normalizedStream = normalizeStream(stream);
 
   await SecureStore.setItemAsync(
     getStreamKey(kind, jobId),
-    JSON.stringify(normalizedStream),
+    JSON.stringify(normalizedStream)
   );
 }
 
@@ -58,7 +60,10 @@ export async function readStoredStream(kind: StreamKind, jobId: string) {
 
   try {
     const stream = normalizeStream(JSON.parse(value) as StreamMetadata);
-    await SecureStore.setItemAsync(getStreamKey(kind, jobId), JSON.stringify(stream));
+    await SecureStore.setItemAsync(
+      getStreamKey(kind, jobId),
+      JSON.stringify(stream)
+    );
     return stream;
   } catch {
     await removeStoredStream(kind, jobId);

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from 'next/link';
 
 import {
   Card,
@@ -6,14 +6,14 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@repo/ui-web/components/card";
+} from '@repo/ui-web/components/card';
 
-import type { PromptPlan } from "@repo/types";
+import type { PromptPlan } from '@repo/types';
 import {
   formatPlanDate,
   getBuildModeLabel,
   getTechStackLabel,
-} from "../utils/plan-formatters";
+} from '../utils/plan-formatters';
 
 export function PlanDetails({ plan }: { plan: PromptPlan | null }) {
   if (!plan) {
@@ -47,7 +47,7 @@ export function PlanDetails({ plan }: { plan: PromptPlan | null }) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="whitespace-pre-wrap text-base leading-7">
+          <p className="text-base leading-7 whitespace-pre-wrap">
             {plan.prompt}
           </p>
         </CardContent>
@@ -61,7 +61,7 @@ export function PlanDetails({ plan }: { plan: PromptPlan | null }) {
         <CardContent>
           <dl className="grid gap-4">
             <div>
-              <dt className="text-xs font-medium uppercase text-[#898989]">
+              <dt className="text-xs font-medium text-[#898989] uppercase">
                 Tech stack
               </dt>
               <dd className="mt-1 text-base font-medium">
@@ -69,7 +69,7 @@ export function PlanDetails({ plan }: { plan: PromptPlan | null }) {
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium uppercase text-[#898989]">
+              <dt className="text-xs font-medium text-[#898989] uppercase">
                 Mode
               </dt>
               <dd className="mt-1 text-base font-medium">
@@ -77,10 +77,10 @@ export function PlanDetails({ plan }: { plan: PromptPlan | null }) {
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium uppercase text-[#898989]">
+              <dt className="text-xs font-medium text-[#898989] uppercase">
                 Request ID
               </dt>
-              <dd className="mt-1 break-all font-mono text-xs">{plan.id}</dd>
+              <dd className="mt-1 font-mono text-xs break-all">{plan.id}</dd>
             </div>
           </dl>
         </CardContent>

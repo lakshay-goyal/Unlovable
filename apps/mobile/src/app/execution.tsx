@@ -1,1 +1,1 @@
-export { default } from "@/features/plans/plan-execution-screen";
+export { default } from '@/features/plans/plan-execution-screen';

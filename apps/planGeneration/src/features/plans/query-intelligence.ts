@@ -1,22 +1,24 @@
-import { ChatOpenRouter } from "@langchain/openrouter";
-import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
+import { ChatOpenRouter } from '@langchain/openrouter';
+import { Annotation, END, START, StateGraph } from '@langchain/langgraph';
 import type {
   QueryMeaning,
   QueryValidationResult,
   TechStack,
   PlanMode,
-} from "@repo/config";
-import { z } from "zod";
+} from '@repo/config';
+import { z } from 'zod';
 
-const defaultModel = "google/gemini-2.5-flash-lite";
-const maxQueryCharacters = Number(process.env.PLAN_QUERY_MAX_CHARACTERS ?? 2_000);
+const defaultModel = 'google/gemini-2.5-flash-lite';
+const maxQueryCharacters = Number(
+  process.env.PLAN_QUERY_MAX_CHARACTERS ?? 2_000
+);
 
 const invalidQueryMessage =
   "The query is not valid. We can't help generate code or a build plan from the provided query.";
 
 const validationSchema = z
   .object({
-    status: z.enum(["valid", "invalid", "rejected"]).optional(),
+    status: z.enum(['valid', 'invalid', 'rejected']).optional(),
     isValid: z.boolean().optional(),
     confidence: z.number().min(0).max(1).optional(),
     reason: z.string().min(1).max(400).optional(),
@@ -50,38 +52,38 @@ function createQueryModel() {
     apiKey: process.env.OPENROUTER_API_KEY,
     temperature: 0,
     maxTokens: 600,
-    siteName: process.env.OPENROUTER_SITE_NAME ?? "Unlovable",
-    siteUrl: process.env.OPENROUTER_SITE_URL ?? "https://unlovable.local",
-    appCategories: ["programming-app"],
+    siteName: process.env.OPENROUTER_SITE_NAME ?? 'Unlovable',
+    siteUrl: process.env.OPENROUTER_SITE_URL ?? 'https://unlovable.local',
+    appCategories: ['programming-app'],
     streamUsage: false,
   });
 }
 
 function assertOpenRouterConfigured() {
   if (!process.env.OPENROUTER_API_KEY) {
-    throw new Error("OPENROUTER_API_KEY is required for query validation.");
+    throw new Error('OPENROUTER_API_KEY is required for query validation.');
   }
 }
 
 function assertQuerySize(query: string) {
   if (query.length > maxQueryCharacters) {
     throw new Error(
-      `Prompt is too long for query validation. Limit it to ${maxQueryCharacters} characters.`,
+      `Prompt is too long for query validation. Limit it to ${maxQueryCharacters} characters.`
     );
   }
 }
 
 function createInvalidValidation(
   query: string,
-  reason = invalidQueryMessage,
+  reason = invalidQueryMessage
 ): QueryValidationResult {
   return {
-    status: "invalid",
+    status: 'invalid',
     isValid: false,
     confidence: 0.8,
     reason,
-    normalizedQuery: query.slice(0, 1_000) || "Invalid query",
-    rejectedCategories: ["invalid-query"],
+    normalizedQuery: query.slice(0, 1_000) || 'Invalid query',
+    rejectedCategories: ['invalid-query'],
   };
 }
 
@@ -92,15 +94,17 @@ function isClearlyWebUiGenerationQuery(query: string) {
   const webUiPattern =
     /\b(website|web\s*site|web\s*app|landing\s*page|homepage|frontend|front-end|ui|user\s*interface|screen|page|component|dashboard|form|layout|ecommerce|e-commerce|storefront|portfolio|saas|admin\s*panel|design\s*system)\b/;
 
-  return actionPattern.test(normalizedQuery) && webUiPattern.test(normalizedQuery);
+  return (
+    actionPattern.test(normalizedQuery) && webUiPattern.test(normalizedQuery)
+  );
 }
 
 function createValidValidation(query: string): QueryValidationResult {
   return {
-    status: "valid",
+    status: 'valid',
     isValid: true,
     confidence: 0.8,
-    reason: "The query is valid for website, web app, or UI generation.",
+    reason: 'The query is valid for website, web app, or UI generation.',
     normalizedQuery: query.slice(0, 1_000),
     rejectedCategories: [],
   };
@@ -108,35 +112,35 @@ function createValidValidation(query: string): QueryValidationResult {
 
 function normalizeValidationResult(
   query: string,
-  raw: z.infer<typeof validationSchema>,
+  raw: z.infer<typeof validationSchema>
 ): QueryValidationResult {
   const isValid =
     raw.isValid === true ||
-    raw.status === "valid" ||
+    raw.status === 'valid' ||
     (!raw.status && isClearlyWebUiGenerationQuery(query));
 
-  if (!isValid || raw.status === "rejected") {
+  if (!isValid || raw.status === 'rejected') {
     return createInvalidValidation(query);
   }
 
   return {
-    status: "valid",
+    status: 'valid',
     isValid: true,
     confidence: raw.confidence ?? 0.8,
-    reason: raw.reason ?? "The query is valid for plan generation.",
+    reason: raw.reason ?? 'The query is valid for plan generation.',
     normalizedQuery: raw.normalizedQuery ?? query.slice(0, 1_000),
     rejectedCategories: raw.rejectedCategories ?? [],
   };
 }
 
 async function validateQueryNode(
-  state: typeof StateAnnotation.State,
+  state: typeof StateAnnotation.State
 ): Promise<typeof StateAnnotation.Update> {
   assertOpenRouterConfigured();
   assertQuerySize(state.query);
 
   const model = createQueryModel().withStructuredOutput(validationSchema, {
-    method: "jsonMode",
+    method: 'jsonMode',
   });
 
   let rawValidation: z.infer<typeof validationSchema>;
@@ -144,12 +148,12 @@ async function validateQueryNode(
   try {
     rawValidation = await model.invoke([
       {
-        role: "system",
+        role: 'system',
         content:
           'You validate user prompts for a website, web app, and UI generation service. Return strict JSON only. Use status "valid" or "invalid"; never use "rejected". A valid query asks to create, plan, design, build, clone, improve, or implement a website, landing page, web app, frontend UI, screen, page, component, dashboard, form, layout, design system, or user-facing web workflow. Accept short prompts when they clearly imply a website or UI, for example "portfolio website", "SaaS dashboard", or "login page". Reject empty, nonsensical, purely conversational, abusive, unsafe, illegal, credential-seeking, backend-only, infrastructure-only, mobile-only, or unrelated prompts. Include isValid, confidence, reason, normalizedQuery, and rejectedCategories.',
       },
       {
-        role: "user",
+        role: 'user',
         content: JSON.stringify({
           query: state.query,
           techStack: state.techStack,
@@ -159,11 +163,11 @@ async function validateQueryNode(
     ]);
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Query validation failed.";
+      error instanceof Error ? error.message : 'Query validation failed.';
 
     if (
-      message.includes("Failed to parse") ||
-      message.includes("OUTPUT_PARSING_FAILURE")
+      message.includes('Failed to parse') ||
+      message.includes('OUTPUT_PARSING_FAILURE')
     ) {
       if (isClearlyWebUiGenerationQuery(state.query)) {
         return { validation: createValidValidation(state.query) };
@@ -181,40 +185,36 @@ async function validateQueryNode(
 }
 
 function getMessageText(message: unknown) {
-  if (
-    message &&
-    typeof message === "object" &&
-    "content" in message
-  ) {
+  if (message && typeof message === 'object' && 'content' in message) {
     const content = (message as { content: unknown }).content;
 
-    if (typeof content === "string") {
+    if (typeof content === 'string') {
       return content;
     }
 
     if (Array.isArray(content)) {
       return content
         .map((part) => {
-          if (typeof part === "string") {
+          if (typeof part === 'string') {
             return part;
           }
 
           if (
             part &&
-            typeof part === "object" &&
-            "text" in part &&
-            typeof (part as { text: unknown }).text === "string"
+            typeof part === 'object' &&
+            'text' in part &&
+            typeof (part as { text: unknown }).text === 'string'
           ) {
             return (part as { text: string }).text;
           }
 
-          return "";
+          return '';
         })
-        .join("");
+        .join('');
     }
   }
 
-  return "";
+  return '';
 }
 
 function parseJsonObject(text: string) {
@@ -222,7 +222,7 @@ function parseJsonObject(text: string) {
   const jsonMatch = trimmed.match(/\{[\s\S]*\}/);
 
   if (!jsonMatch) {
-    throw new Error("LLM did not return a JSON object.");
+    throw new Error('LLM did not return a JSON object.');
   }
 
   return JSON.parse(jsonMatch[0]) as unknown;
@@ -231,12 +231,12 @@ function parseJsonObject(text: string) {
 function createMeaningMessages(state: typeof StateAnnotation.State) {
   return [
     {
-      role: "system" as const,
+      role: 'system' as const,
       content:
         "You extract and enhance user prompts for a website, web app, and UI generation service. Return strict JSON only. Do not return a plan, steps, tasks, markdown, or prose. The JSON must contain exactly these keys: intent, conciseSummary, enhancedPrompt, targetAudience, requestedOutcome, constraints, assumptions, missingContext. enhancedPrompt must rewrite the user's short prompt into a richer generation brief for a frontend/web UI builder, preserving the user's intent and adding only reasonable context from the selected tech stack and mode. Stay within the provided context; do not invent brand names, pricing, product catalog data, images, or business claims.",
     },
     {
-      role: "user" as const,
+      role: 'user' as const,
       content: JSON.stringify({
         query: state.query,
         normalizedQuery: state.validation?.normalizedQuery ?? state.query,
@@ -249,24 +249,24 @@ function createMeaningMessages(state: typeof StateAnnotation.State) {
 
 async function extractMeaningWithJsonRepair(
   state: typeof StateAnnotation.State,
-  failedOutputMessage: string,
+  failedOutputMessage: string
 ) {
   const model = createQueryModel();
   const message = await model.invoke(
     [
       ...createMeaningMessages(state),
       {
-        role: "user",
+        role: 'user',
         content: JSON.stringify({
           correction:
-            "The previous response did not match the required schema. Return only the required meaning/enhancedPrompt JSON object now.",
+            'The previous response did not match the required schema. Return only the required meaning/enhancedPrompt JSON object now.',
           previousFailure: failedOutputMessage.slice(0, 2_000),
         }),
       },
     ],
     {
-      response_format: { type: "json_object" },
-    },
+      response_format: { type: 'json_object' },
+    }
   );
   const parsed = parseJsonObject(getMessageText(message));
 
@@ -274,27 +274,27 @@ async function extractMeaningWithJsonRepair(
 }
 
 async function extractMeaningNode(
-  state: typeof StateAnnotation.State,
+  state: typeof StateAnnotation.State
 ): Promise<typeof StateAnnotation.Update> {
   assertOpenRouterConfigured();
 
   const model = createQueryModel().withStructuredOutput(meaningSchema, {
-    method: "jsonMode",
+    method: 'jsonMode',
   });
 
   let meaning: QueryMeaning;
 
   try {
-    meaning = await model.invoke([
-      ...createMeaningMessages(state),
-    ]);
+    meaning = await model.invoke([...createMeaningMessages(state)]);
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Query meaning extraction failed.";
+      error instanceof Error
+        ? error.message
+        : 'Query meaning extraction failed.';
 
     if (
-      message.includes("Failed to parse") ||
-      message.includes("OUTPUT_PARSING_FAILURE")
+      message.includes('Failed to parse') ||
+      message.includes('OUTPUT_PARSING_FAILURE')
     ) {
       return {
         meaning: await extractMeaningWithJsonRepair(state, message),
@@ -308,19 +308,19 @@ async function extractMeaningNode(
 }
 
 function routeAfterValidation(state: typeof StateAnnotation.State) {
-  return state.validation?.isValid ? "extract_meaning" : END;
+  return state.validation?.isValid ? 'extract_meaning' : END;
 }
 
 const queryIntelligenceGraph = new StateGraph(StateAnnotation)
-  .addNode("validate_query", validateQueryNode, {
+  .addNode('validate_query', validateQueryNode, {
     retryPolicy: { maxAttempts: 2 },
   })
-  .addNode("extract_meaning", extractMeaningNode, {
+  .addNode('extract_meaning', extractMeaningNode, {
     retryPolicy: { maxAttempts: 2 },
   })
-  .addEdge(START, "validate_query")
-  .addConditionalEdges("validate_query", routeAfterValidation)
-  .addEdge("extract_meaning", END)
+  .addEdge(START, 'validate_query')
+  .addConditionalEdges('validate_query', routeAfterValidation)
+  .addEdge('extract_meaning', END)
   .compile();
 
 export async function analyzePlanQuery(input: {

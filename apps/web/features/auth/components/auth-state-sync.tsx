@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
+import { useEffect } from 'react';
 
-import { authClient } from "@repo/auth/client";
-import { useAuthStore } from "@repo/state-management";
+import { authClient } from '@repo/auth/client';
+import { useAuthStore } from '@repo/state-management';
 
 export function AuthStateSync() {
   const { data, error, isPending } = authClient.useSession();

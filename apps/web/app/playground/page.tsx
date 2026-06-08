@@ -1,12 +1,12 @@
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 
-import { Navbar } from "@/shared/components/layout/navbar";
-import { CodePlayground } from "@/features/playground/components/code-playground";
-import { fetchCodeGenerationById } from "@/features/playground/utils/fetch-code-generation";
-import { readStarterFilesForTechStack } from "@/features/playground/utils/starter-files";
+import { Navbar } from '@/shared/components/layout/navbar';
+import { CodePlayground } from '@/features/playground/components/code-playground';
+import { fetchCodeGenerationById } from '@/features/playground/utils/fetch-code-generation';
+import { readStarterFilesForTechStack } from '@/features/playground/utils/starter-files';
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
 type PlaygroundPageProps = {
   searchParams: Promise<{
@@ -22,20 +22,18 @@ export default async function PlaygroundPage({
   const requestHeaders = await headers();
 
   if (!id) {
-    redirect("/plan");
+    redirect('/plan');
   }
 
-  const { response, codeGeneration, sandboxControl } = await fetchCodeGenerationById(
-    id,
-    requestHeaders.get("cookie") ?? "",
-  );
+  const { response, codeGeneration, sandboxControl } =
+    await fetchCodeGenerationById(id, requestHeaders.get('cookie') ?? '');
 
   if (response.status === 401) {
-    redirect("/signup");
+    redirect('/signup');
   }
 
   const starterFiles = await readStarterFilesForTechStack(
-    codeGeneration?.techStack,
+    codeGeneration?.techStack
   );
 
   return (

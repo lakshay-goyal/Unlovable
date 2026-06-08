@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID } from 'node:crypto';
 
 import {
   createCodeGenerationStreamToken,
@@ -7,12 +7,12 @@ import {
   type GeneratedPlan,
   logPlanProcess,
   type PlanRequestJob,
-} from "@repo/config";
-import type { RequestHandler } from "express";
+} from '@repo/config';
+import type { RequestHandler } from 'express';
 
-import ResponseWriter from "../../../http/response-writer";
-import { getAuthSession } from "../../../utils/auth-session";
-import { codeGenerationResponseService } from "../services/code-generation-response.service";
+import ResponseWriter from '../../../http/response-writer';
+import { getAuthSession } from '../../../utils/auth-session';
+import { codeGenerationResponseService } from '../services/code-generation-response.service';
 import {
   createCodeGeneration,
   createPlan,
@@ -25,17 +25,17 @@ import {
   getPlans,
   markCodeGenerationQueueFailed,
   markPlanQueueFailed,
-} from "../services/plans.service";
-import { planStreamUrlService } from "../services/stream-url.service";
-import { readCreatePlanBody } from "../validators/plans.validator";
+} from '../services/plans.service';
+import { planStreamUrlService } from '../services/stream-url.service';
+import { readCreatePlanBody } from '../validators/plans.validator';
 
 export const createPlanController: RequestHandler = async (
   request,
   response,
-  next,
+  next
 ) => {
   try {
-    logPlanProcess("info", "backend.submit.received", {
+    logPlanProcess('info', 'backend.submit.received', {
       path: request.path,
       method: request.method,
     });
@@ -43,21 +43,21 @@ export const createPlanController: RequestHandler = async (
     const session = await getAuthSession(request);
 
     if (!session?.user) {
-      logPlanProcess("warn", "backend.submit.unauthorized", {
+      logPlanProcess('warn', 'backend.submit.unauthorized', {
         path: request.path,
       });
       ResponseWriter.unauthorized(response);
       return;
     }
 
-    logPlanProcess("info", "backend.submit.authenticated", {
+    logPlanProcess('info', 'backend.submit.authenticated', {
       userId: session.user.id,
     });
 
     const payload = readCreatePlanBody(request);
 
-    if ("error" in payload) {
-      logPlanProcess("warn", "backend.submit.validation_failed", {
+    if ('error' in payload) {
+      logPlanProcess('warn', 'backend.submit.validation_failed', {
         userId: session.user.id,
         error: payload.error,
       });
@@ -69,7 +69,7 @@ export const createPlanController: RequestHandler = async (
     const planId = randomUUID();
     const createdAt = new Date().toISOString();
 
-    logPlanProcess("info", "backend.plan.create.start", {
+    logPlanProcess('info', 'backend.plan.create.start', {
       userId: session.user.id,
       jobId,
       planId,
@@ -82,7 +82,7 @@ export const createPlanController: RequestHandler = async (
       jobId,
     });
 
-    logPlanProcess("info", "backend.plan.create.success", {
+    logPlanProcess('info', 'backend.plan.create.success', {
       userId: session.user.id,
       jobId,
       planId,
@@ -95,7 +95,7 @@ export const createPlanController: RequestHandler = async (
       userId: session.user.id,
     });
 
-    logPlanProcess("info", "backend.stream.token.created", {
+    logPlanProcess('info', 'backend.stream.token.created', {
       userId: session.user.id,
       jobId,
       planId,
@@ -112,7 +112,7 @@ export const createPlanController: RequestHandler = async (
       createdAt,
     };
 
-    logPlanProcess("info", "backend.queue.enqueue.start", {
+    logPlanProcess('info', 'backend.queue.enqueue.start', {
       userId: session.user.id,
       jobId,
       planId,
@@ -122,9 +122,9 @@ export const createPlanController: RequestHandler = async (
       await enqueuePlanRequest(job);
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : "Redis queue unavailable.";
+        error instanceof Error ? error.message : 'Redis queue unavailable.';
 
-      logPlanProcess("error", "backend.queue.enqueue.failed", {
+      logPlanProcess('error', 'backend.queue.enqueue.failed', {
         userId: session.user.id,
         jobId,
         planId,
@@ -134,12 +134,12 @@ export const createPlanController: RequestHandler = async (
       await markPlanQueueFailed(planId, errorMessage);
       ResponseWriter.serviceUnavailable(
         response,
-        "Plan queue is unavailable. Start Redis and try again.",
+        'Plan queue is unavailable. Start Redis and try again.'
       );
       return;
     }
 
-    logPlanProcess("info", "backend.queue.enqueue.success", {
+    logPlanProcess('info', 'backend.queue.enqueue.success', {
       userId: session.user.id,
       jobId,
       planId,
@@ -157,18 +157,18 @@ export const createPlanController: RequestHandler = async (
           expiresAt,
         },
       },
-      "Plan generation queued.",
+      'Plan generation queued.'
     );
 
-    logPlanProcess("info", "backend.submit.accepted", {
+    logPlanProcess('info', 'backend.submit.accepted', {
       userId: session.user.id,
       jobId,
       planId,
       statusCode: 202,
     });
   } catch (error) {
-    logPlanProcess("error", "backend.submit.failed", {
-      error: error instanceof Error ? error.message : "Unknown error",
+    logPlanProcess('error', 'backend.submit.failed', {
+      error: error instanceof Error ? error.message : 'Unknown error',
     });
     next(error);
   }
@@ -177,7 +177,7 @@ export const createPlanController: RequestHandler = async (
 export const getLatestPlanController: RequestHandler = async (
   request,
   response,
-  next,
+  next
 ) => {
   try {
     const session = await getAuthSession(request);
@@ -189,7 +189,7 @@ export const getLatestPlanController: RequestHandler = async (
 
     const [plan] = await getLatestPlan(session.user.id);
 
-    ResponseWriter.success(response, { plan: plan ?? null }, "Plan loaded.");
+    ResponseWriter.success(response, { plan: plan ?? null }, 'Plan loaded.');
   } catch (error) {
     next(error);
   }
@@ -198,7 +198,7 @@ export const getLatestPlanController: RequestHandler = async (
 export const getPlansController: RequestHandler = async (
   request,
   response,
-  next,
+  next
 ) => {
   try {
     const session = await getAuthSession(request);
@@ -210,7 +210,7 @@ export const getPlansController: RequestHandler = async (
 
     const plans = await getPlans(session.user.id);
 
-    ResponseWriter.success(response, { plans }, "Plans loaded.");
+    ResponseWriter.success(response, { plans }, 'Plans loaded.');
   } catch (error) {
     next(error);
   }
@@ -219,7 +219,7 @@ export const getPlansController: RequestHandler = async (
 export const getPlanByIdController: RequestHandler = async (
   request,
   response,
-  next,
+  next
 ) => {
   try {
     const session = await getAuthSession(request);
@@ -231,14 +231,14 @@ export const getPlanByIdController: RequestHandler = async (
 
     const planId = request.params.id;
 
-    if (typeof planId !== "string") {
-      ResponseWriter.badRequest(response, "Plan ID is required.");
+    if (typeof planId !== 'string') {
+      ResponseWriter.badRequest(response, 'Plan ID is required.');
       return;
     }
 
     const [plan] = await getPlanById(session.user.id, planId);
 
-    ResponseWriter.success(response, { plan: plan ?? null }, "Plan loaded.");
+    ResponseWriter.success(response, { plan: plan ?? null }, 'Plan loaded.');
   } catch (error) {
     next(error);
   }
@@ -247,9 +247,9 @@ export const getPlanByIdController: RequestHandler = async (
 function hasGeneratedPlan(value: unknown): value is GeneratedPlan {
   return (
     Boolean(value) &&
-    typeof value === "object" &&
-    typeof (value as { title?: unknown }).title === "string" &&
-    typeof (value as { summary?: unknown }).summary === "string" &&
+    typeof value === 'object' &&
+    typeof (value as { title?: unknown }).title === 'string' &&
+    typeof (value as { summary?: unknown }).summary === 'string' &&
     Array.isArray((value as { sections?: unknown }).sections)
   );
 }
@@ -257,7 +257,7 @@ function hasGeneratedPlan(value: unknown): value is GeneratedPlan {
 export const approvePlanController: RequestHandler = async (
   request,
   response,
-  next,
+  next
 ) => {
   try {
     const session = await getAuthSession(request);
@@ -269,42 +269,51 @@ export const approvePlanController: RequestHandler = async (
 
     const planId = request.params.id;
 
-    if (typeof planId !== "string") {
-      ResponseWriter.badRequest(response, "Plan ID is required.");
+    if (typeof planId !== 'string') {
+      ResponseWriter.badRequest(response, 'Plan ID is required.');
       return;
     }
 
     const [plan] = await getPlanById(session.user.id, planId);
 
     if (!plan) {
-      ResponseWriter.notFound(response, "Plan not found.");
+      ResponseWriter.notFound(response, 'Plan not found.');
       return;
     }
 
-    if (plan.status !== "completed") {
-      ResponseWriter.badRequest(response, "Plan must be completed before approval.");
+    if (plan.status !== 'completed') {
+      ResponseWriter.badRequest(
+        response,
+        'Plan must be completed before approval.'
+      );
       return;
     }
 
     if (!hasGeneratedPlan(plan.generatedPlan)) {
-      ResponseWriter.badRequest(response, "Plan does not have generated content.");
+      ResponseWriter.badRequest(
+        response,
+        'Plan does not have generated content.'
+      );
       return;
     }
 
-    if (plan.queryValidation && !(plan.queryValidation as { isValid?: boolean }).isValid) {
-      ResponseWriter.badRequest(response, "Invalid plans cannot be approved.");
+    if (
+      plan.queryValidation &&
+      !(plan.queryValidation as { isValid?: boolean }).isValid
+    ) {
+      ResponseWriter.badRequest(response, 'Invalid plans cannot be approved.');
       return;
     }
 
     const [existingCodeGeneration] = await getLatestCodeGenerationForPlan(
       session.user.id,
-      plan.id,
+      plan.id
     );
 
     if (
       existingCodeGeneration &&
-      ["queued", "assigned", "running", "completed"].includes(
-        existingCodeGeneration.status,
+      ['queued', 'assigned', 'running', 'completed'].includes(
+        existingCodeGeneration.status
       )
     ) {
       const existingJobId = existingCodeGeneration.jobId;
@@ -312,12 +321,12 @@ export const approvePlanController: RequestHandler = async (
       if (!existingJobId) {
         const enriched = codeGenerationResponseService.enrichForResponse(
           existingCodeGeneration,
-          plan,
+          plan
         );
         ResponseWriter.success(
           response,
           enriched,
-          "Code generation already exists.",
+          'Code generation already exists.'
         );
         return;
       }
@@ -331,7 +340,7 @@ export const approvePlanController: RequestHandler = async (
 
       const enriched = codeGenerationResponseService.enrichForResponse(
         existingCodeGeneration,
-        plan,
+        plan
       );
       ResponseWriter.success(
         response,
@@ -339,12 +348,15 @@ export const approvePlanController: RequestHandler = async (
           ...enriched,
           jobId: existingJobId,
           stream: {
-            url: planStreamUrlService.getCodeGenerationStreamUrl(existingJobId, token),
+            url: planStreamUrlService.getCodeGenerationStreamUrl(
+              existingJobId,
+              token
+            ),
             token,
             expiresAt,
           },
         },
-        "Code generation already exists.",
+        'Code generation already exists.'
       );
       return;
     }
@@ -358,7 +370,7 @@ export const approvePlanController: RequestHandler = async (
       {
         codeGenerationId,
         jobId,
-      },
+      }
     );
 
     const { token, expiresAt } = createCodeGenerationStreamToken({
@@ -374,10 +386,11 @@ export const approvePlanController: RequestHandler = async (
       planId: plan.id,
       userId: session.user.id,
       prompt: plan.prompt,
-      techStack: plan.techStack as CodeGenerationRequestJob["techStack"],
-      mode: plan.mode as CodeGenerationRequestJob["mode"],
+      techStack: plan.techStack as CodeGenerationRequestJob['techStack'],
+      mode: plan.mode as CodeGenerationRequestJob['mode'],
       generatedPlan: plan.generatedPlan,
-      queryMeaning: plan.queryMeaning as CodeGenerationRequestJob["queryMeaning"],
+      queryMeaning:
+        plan.queryMeaning as CodeGenerationRequestJob['queryMeaning'],
       createdAt,
     };
 
@@ -385,12 +398,12 @@ export const approvePlanController: RequestHandler = async (
       await enqueueCodeGenerationRequest(job);
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : "Redis queue unavailable.";
+        error instanceof Error ? error.message : 'Redis queue unavailable.';
 
       await markCodeGenerationQueueFailed(codeGenerationId, errorMessage);
       ResponseWriter.serviceUnavailable(
         response,
-        "Code generation queue is unavailable. Start Redis and try again.",
+        'Code generation queue is unavailable. Start Redis and try again.'
       );
       return;
     }
@@ -398,7 +411,10 @@ export const approvePlanController: RequestHandler = async (
     ResponseWriter.accepted(
       response,
       {
-        ...codeGenerationResponseService.enrichForResponse(createdCodeGeneration, plan),
+        ...codeGenerationResponseService.enrichForResponse(
+          createdCodeGeneration,
+          plan
+        ),
         jobId,
         stream: {
           url: planStreamUrlService.getCodeGenerationStreamUrl(jobId, token),
@@ -406,7 +422,7 @@ export const approvePlanController: RequestHandler = async (
           expiresAt,
         },
       },
-      "Code generation queued.",
+      'Code generation queued.'
     );
   } catch (error) {
     next(error);
@@ -416,7 +432,7 @@ export const approvePlanController: RequestHandler = async (
 export const getCodeGenerationByIdController: RequestHandler = async (
   request,
   response,
-  next,
+  next
 ) => {
   try {
     const session = await getAuthSession(request);
@@ -428,14 +444,14 @@ export const getCodeGenerationByIdController: RequestHandler = async (
 
     const codeGenerationId = request.params.id;
 
-    if (typeof codeGenerationId !== "string") {
-      ResponseWriter.badRequest(response, "Code generation ID is required.");
+    if (typeof codeGenerationId !== 'string') {
+      ResponseWriter.badRequest(response, 'Code generation ID is required.');
       return;
     }
 
     const [codeGeneration] = await getCodeGenerationById(
       session.user.id,
-      codeGenerationId,
+      codeGenerationId
     );
     const [plan] = codeGeneration
       ? await getPlanById(session.user.id, codeGeneration.planId)
@@ -443,8 +459,11 @@ export const getCodeGenerationByIdController: RequestHandler = async (
 
     ResponseWriter.success(
       response,
-      codeGenerationResponseService.enrichForResponse(codeGeneration ?? null, plan),
-      "Code generation loaded.",
+      codeGenerationResponseService.enrichForResponse(
+        codeGeneration ?? null,
+        plan
+      ),
+      'Code generation loaded.'
     );
   } catch (error) {
     next(error);

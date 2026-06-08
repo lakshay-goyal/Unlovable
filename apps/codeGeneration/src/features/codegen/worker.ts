@@ -9,84 +9,86 @@ import {
   logPlanProcess,
   redisJsonClient,
   verifyCodeGenerationSandboxControlToken,
-} from "@repo/config";
+} from '@repo/config';
 import {
   getCodegenPreviewTemplate,
   getCodegenPreviewTemplateAlias,
   type CodegenPreviewTemplate,
-} from "@repo/config/codegen-templates";
-import { db } from "@repo/db";
-import { codeGeneration } from "@repo/db/schema";
-import { sleep } from "@repo/pipeline-runtime";
-import { eq } from "drizzle-orm";
-import { Sandbox, SandboxNotFoundError } from "e2b";
-import { readdir, readFile } from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+} from '@repo/config/codegen-templates';
+import { db } from '@repo/db';
+import { codeGeneration } from '@repo/db/schema';
+import { sleep } from '@repo/pipeline-runtime';
+import { eq } from 'drizzle-orm';
+import { Sandbox, SandboxNotFoundError } from 'e2b';
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   ArtifactMetadataParser,
   getLanguageFromPath,
   parseCompletedActions,
-} from "./artifact-parser";
+} from './artifact-parser';
 
-const redisUrl = process.env.REDIS_URL ?? "redis://localhost:6379";
+const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';
 let workerClient = redisJsonClient(redisUrl);
 let eventClient = redisJsonClient(redisUrl);
 const redisRetryMs = Number(process.env.REDIS_RETRY_MS ?? 2_000);
-const defaultCodegenModel = "moonshotai/kimi-k2.5";
-const openRouterUrl = "https://openrouter.ai/api/v1/chat/completions";
+const defaultCodegenModel = 'moonshotai/kimi-k2.5';
+const openRouterUrl = 'https://openrouter.ai/api/v1/chat/completions';
 const sandboxRequestTimeoutMs = Number(
-  process.env.E2B_REQUEST_TIMEOUT_MS ?? 120_000,
+  process.env.E2B_REQUEST_TIMEOUT_MS ?? 120_000
 );
 const sandboxCommandTimeoutMs = Number(
-  process.env.E2B_COMMAND_TIMEOUT_MS ?? 120_000,
+  process.env.E2B_COMMAND_TIMEOUT_MS ?? 120_000
 );
 const sandboxInstallTimeoutMs = Number(
-  process.env.E2B_INSTALL_TIMEOUT_MS ?? 180_000,
+  process.env.E2B_INSTALL_TIMEOUT_MS ?? 180_000
 );
 const sandboxBuildTimeoutMs = Number(
-  process.env.E2B_BUILD_TIMEOUT_MS ?? 240_000,
+  process.env.E2B_BUILD_TIMEOUT_MS ?? 240_000
 );
 const sandboxStartTimeoutMs = Number(
-  process.env.E2B_START_TIMEOUT_MS ?? 180_000,
+  process.env.E2B_START_TIMEOUT_MS ?? 180_000
 );
 const sandboxInitialTimeoutMs = Number(
-  process.env.E2B_SANDBOX_INITIAL_TIMEOUT_MS ?? 900_000,
+  process.env.E2B_SANDBOX_INITIAL_TIMEOUT_MS ?? 900_000
 );
 const sandboxHeartbeatTimeoutMs = Number(
-  process.env.E2B_SANDBOX_HEARTBEAT_TIMEOUT_MS ?? 180_000,
+  process.env.E2B_SANDBOX_HEARTBEAT_TIMEOUT_MS ?? 180_000
 );
-const sandboxControlPort = Number(process.env.CODEGENERATION_CONTROL_PORT ?? 3005);
+const sandboxControlPort = Number(
+  process.env.CODEGENERATION_CONTROL_PORT ?? 3005
+);
 const sandboxControlAllowedOrigins = (
   process.env.CODEGENERATION_ALLOWED_ORIGINS ??
   process.env.BACKEND_ALLOWED_ORIGINS ??
-  "http://localhost:3001,http://127.0.0.1:3001"
+  'http://localhost:3001,http://127.0.0.1:3001'
 )
-  .split(",")
+  .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const starterRootCandidates = [
-  path.resolve(process.cwd(), "../../unlovable/starters"),
-  path.resolve(process.cwd(), "unlovable/starters"),
-  path.resolve(moduleDir, "../../../unlovable/starters"),
-  path.resolve(moduleDir, "../../../../../unlovable/starters"),
+  path.resolve(process.cwd(), '../../unlovable/starters'),
+  path.resolve(process.cwd(), 'unlovable/starters'),
+  path.resolve(moduleDir, '../../../unlovable/starters'),
+  path.resolve(moduleDir, '../../../../../unlovable/starters'),
 ];
 const skippedStarterDirectories = new Set([
-  ".git",
-  ".next",
-  "dist",
-  "node_modules",
-  "out",
+  '.git',
+  '.next',
+  'dist',
+  'node_modules',
+  'out',
 ]);
 const skippedStarterExtensions = new Set([
-  ".avif",
-  ".gif",
-  ".ico",
-  ".jpeg",
-  ".jpg",
-  ".png",
-  ".webp",
+  '.avif',
+  '.gif',
+  '.ico',
+  '.jpeg',
+  '.jpg',
+  '.png',
+  '.webp',
 ]);
 
 async function publish(event: CodeGenerationStreamEvent) {
@@ -97,11 +99,11 @@ async function publishSafely(event: CodeGenerationStreamEvent) {
   try {
     await publish(event);
   } catch (error) {
-    logPlanProcess("error", "codegen.worker.event.publish.failed", {
+    logPlanProcess('error', 'codegen.worker.event.publish.failed', {
       jobId: event.jobId,
       codeGenerationId: event.codeGenerationId,
       eventType: event.type,
-      error: error instanceof Error ? error.message : "Unknown Redis error",
+      error: error instanceof Error ? error.message : 'Unknown Redis error',
     });
     eventClient.disconnect();
     eventClient = redisJsonClient(redisUrl);
@@ -112,12 +114,12 @@ async function publishStageLog(
   job: CodeGenerationWorkerJob,
   input: {
     stage: string;
-    level?: "debug" | "info" | "warn" | "error";
+    level?: 'debug' | 'info' | 'warn' | 'error';
     message: string;
     metadata?: Record<string, string | number | boolean | null>;
-  },
+  }
 ) {
-  logPlanProcess(input.level ?? "info", `codegen.${input.stage}`, {
+  logPlanProcess(input.level ?? 'info', `codegen.${input.stage}`, {
     jobId: job.jobId,
     planId: job.planId,
     codeGenerationId: job.codeGenerationId,
@@ -125,13 +127,13 @@ async function publishStageLog(
     ...(input.metadata ?? {}),
   });
   await publishSafely({
-    type: "stage_log",
+    type: 'stage_log',
     jobId: job.jobId,
     codeGenerationId: job.codeGenerationId,
     planId: job.planId,
     workerId: job.workerId,
     stage: input.stage,
-    level: input.level ?? "info",
+    level: input.level ?? 'info',
     message: input.message,
     metadata: input.metadata,
     createdAt: new Date().toISOString(),
@@ -142,7 +144,7 @@ async function markRunning(job: CodeGenerationWorkerJob) {
   await db
     .update(codeGeneration)
     .set({
-      status: "running",
+      status: 'running',
       workerId: job.workerId,
       startedAt: new Date(),
       updatedAt: new Date(),
@@ -154,12 +156,12 @@ async function markCompleted(
   job: CodeGenerationWorkerJob,
   artifactXml: string,
   files: GeneratedCodeFile[],
-  actions: GeneratedCodeAction[],
+  actions: GeneratedCodeAction[]
 ) {
   await db
     .update(codeGeneration)
     .set({
-      status: "completed",
+      status: 'completed',
       artifactXml,
       files,
       actions,
@@ -173,7 +175,7 @@ async function markFailed(job: CodeGenerationWorkerJob, message: string) {
   await db
     .update(codeGeneration)
     .set({
-      status: "failed",
+      status: 'failed',
       errorMessage: message,
       completedAt: new Date(),
       updatedAt: new Date(),
@@ -192,7 +194,7 @@ async function updateSandboxState(
     errorMessage?: string | null;
     startedAt?: Date | null;
     readyAt?: Date | null;
-  },
+  }
 ) {
   await db
     .update(codeGeneration)
@@ -223,7 +225,7 @@ async function updateSandboxControlState(
   input: {
     status?: CodeGenerationSandboxStatus;
     errorMessage?: string | null;
-  } = {},
+  } = {}
 ) {
   await db
     .update(codeGeneration)
@@ -238,27 +240,27 @@ async function updateSandboxControlState(
 }
 
 function getCorsHeaders(request: Request) {
-  const origin = request.headers.get("origin");
+  const origin = request.headers.get('origin');
   const allowOrigin =
     origin &&
-    (sandboxControlAllowedOrigins.includes("*") ||
+    (sandboxControlAllowedOrigins.includes('*') ||
       sandboxControlAllowedOrigins.includes(origin))
       ? origin
-      : sandboxControlAllowedOrigins[0] ?? "http://localhost:3001";
+      : (sandboxControlAllowedOrigins[0] ?? 'http://localhost:3001');
 
   return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Headers": "authorization, content-type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Max-Age": "86400",
-    "Content-Type": "application/json",
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Headers': 'authorization, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Max-Age': '86400',
+    'Content-Type': 'application/json',
   };
 }
 
 function jsonResponse(
   request: Request,
   status: number,
-  data: Record<string, unknown>,
+  data: Record<string, unknown>
 ) {
   return new Response(JSON.stringify(data), {
     status,
@@ -268,13 +270,14 @@ function jsonResponse(
 
 async function readSandboxControlRequest(request: Request) {
   const url = new URL(request.url);
-  const authHeader = request.headers.get("authorization");
-  let token =
-    authHeader?.startsWith("Bearer ") ? authHeader.slice("Bearer ".length) : "";
-  let codeGenerationId = url.searchParams.get("codeGenerationId") ?? "";
+  const authHeader = request.headers.get('authorization');
+  let token = authHeader?.startsWith('Bearer ')
+    ? authHeader.slice('Bearer '.length)
+    : '';
+  let codeGenerationId = url.searchParams.get('codeGenerationId') ?? '';
 
   if (!token || !codeGenerationId) {
-    const body = await request.text().catch(() => "");
+    const body = await request.text().catch(() => '');
 
     if (body) {
       try {
@@ -282,10 +285,10 @@ async function readSandboxControlRequest(request: Request) {
           token?: unknown;
           codeGenerationId?: unknown;
         };
-        if (!token && typeof parsed.token === "string") {
+        if (!token && typeof parsed.token === 'string') {
           token = parsed.token;
         }
-        if (!codeGenerationId && typeof parsed.codeGenerationId === "string") {
+        if (!codeGenerationId && typeof parsed.codeGenerationId === 'string') {
           codeGenerationId = parsed.codeGenerationId;
         }
       } catch {
@@ -310,14 +313,16 @@ type ControlledSandbox =
       record: typeof codeGeneration.$inferSelect;
     };
 
-async function getControlledSandbox(request: Request): Promise<ControlledSandbox> {
+async function getControlledSandbox(
+  request: Request
+): Promise<ControlledSandbox> {
   const { token, codeGenerationId } = await readSandboxControlRequest(request);
 
   if (!token || !codeGenerationId) {
     return {
       error: jsonResponse(request, 400, {
         success: false,
-        message: "Sandbox control token and code generation ID are required.",
+        message: 'Sandbox control token and code generation ID are required.',
       }),
     };
   }
@@ -330,7 +335,7 @@ async function getControlledSandbox(request: Request): Promise<ControlledSandbox
     return {
       error: jsonResponse(request, 401, {
         success: false,
-        message: "Invalid or expired sandbox control token.",
+        message: 'Invalid or expired sandbox control token.',
       }),
     };
   }
@@ -345,7 +350,7 @@ async function getControlledSandbox(request: Request): Promise<ControlledSandbox
     return {
       error: jsonResponse(request, 404, {
         success: false,
-        message: "Code generation not found.",
+        message: 'Code generation not found.',
       }),
     };
   }
@@ -358,7 +363,7 @@ async function getControlledSandbox(request: Request): Promise<ControlledSandbox
     return {
       error: jsonResponse(request, 401, {
         success: false,
-        message: "Sandbox control token does not match this code generation.",
+        message: 'Sandbox control token does not match this code generation.',
       }),
     };
   }
@@ -369,7 +374,7 @@ async function getControlledSandbox(request: Request): Promise<ControlledSandbox
 async function handleSandboxHeartbeat(request: Request) {
   const controlled = await getControlledSandbox(request);
 
-  if ("error" in controlled) {
+  if ('error' in controlled) {
     return controlled.error;
   }
 
@@ -378,11 +383,11 @@ async function handleSandboxHeartbeat(request: Request) {
   if (!record.sandboxId) {
     return jsonResponse(request, 400, {
       success: false,
-      message: "Code generation does not have a sandbox yet.",
+      message: 'Code generation does not have a sandbox yet.',
     });
   }
 
-  if (record.sandboxStatus === "stopped") {
+  if (record.sandboxStatus === 'stopped') {
     return jsonResponse(request, 200, {
       success: true,
       sandboxId: record.sandboxId,
@@ -400,16 +405,16 @@ async function handleSandboxHeartbeat(request: Request) {
     });
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Unable to extend E2B sandbox.";
+      error instanceof Error ? error.message : 'Unable to extend E2B sandbox.';
     await updateSandboxControlState(record.id, {
-      status: "failed",
+      status: 'failed',
       errorMessage: message,
     });
 
     if (error instanceof SandboxNotFoundError) {
       return jsonResponse(request, 404, {
         success: false,
-        message: "Sandbox was not found or already timed out.",
+        message: 'Sandbox was not found or already timed out.',
       });
     }
 
@@ -426,7 +431,7 @@ async function handleSandboxHeartbeat(request: Request) {
 async function handleSandboxStop(request: Request) {
   const controlled = await getControlledSandbox(request);
 
-  if ("error" in controlled) {
+  if ('error' in controlled) {
     return controlled.error;
   }
 
@@ -446,9 +451,9 @@ async function handleSandboxStop(request: Request) {
   } catch (error) {
     if (!(error instanceof SandboxNotFoundError)) {
       const message =
-        error instanceof Error ? error.message : "Unable to stop E2B sandbox.";
+        error instanceof Error ? error.message : 'Unable to stop E2B sandbox.';
       await updateSandboxControlState(record.id, {
-        status: "failed",
+        status: 'failed',
         errorMessage: message,
       });
       throw error;
@@ -456,7 +461,7 @@ async function handleSandboxStop(request: Request) {
   }
 
   await updateSandboxControlState(record.id, {
-    status: "stopped",
+    status: 'stopped',
     errorMessage: null,
   });
 
@@ -473,7 +478,7 @@ function startSandboxControlServer() {
     async fetch(request): Promise<Response> {
       const url = new URL(request.url);
 
-      if (request.method === "OPTIONS") {
+      if (request.method === 'OPTIONS') {
         return new Response(null, {
           status: 204,
           headers: getCorsHeaders(request),
@@ -481,22 +486,25 @@ function startSandboxControlServer() {
       }
 
       try {
-        if (request.method === "POST" && url.pathname === "/sandbox/heartbeat") {
+        if (
+          request.method === 'POST' &&
+          url.pathname === '/sandbox/heartbeat'
+        ) {
           return await handleSandboxHeartbeat(request);
         }
 
-        if (request.method === "POST" && url.pathname === "/sandbox/stop") {
+        if (request.method === 'POST' && url.pathname === '/sandbox/stop') {
           return await handleSandboxStop(request);
         }
 
         return jsonResponse(request, 404, {
           success: false,
-          message: "Sandbox control route not found.",
+          message: 'Sandbox control route not found.',
         });
       } catch (error) {
         const message =
-          error instanceof Error ? error.message : "Sandbox control failed.";
-        logPlanProcess("error", "codegen.sandbox.control.failed", {
+          error instanceof Error ? error.message : 'Sandbox control failed.';
+        logPlanProcess('error', 'codegen.sandbox.control.failed', {
           path: url.pathname,
           error: message,
         });
@@ -508,7 +516,7 @@ function startSandboxControlServer() {
     },
   });
 
-  logPlanProcess("info", "codegen.sandbox.control.start", {
+  logPlanProcess('info', 'codegen.sandbox.control.start', {
     port: sandboxControlPort,
   });
 }
@@ -519,7 +527,7 @@ function getSandboxPreviewUrl(sandbox: Sandbox, port: number) {
 
 function getSandboxTemplateAlias(template: CodegenPreviewTemplate) {
   const envOverride =
-    template.kind === "vite"
+    template.kind === 'vite'
       ? process.env.E2B_VITE_TEMPLATE
       : process.env.E2B_NEXT_TEMPLATE;
 
@@ -527,21 +535,21 @@ function getSandboxTemplateAlias(template: CodegenPreviewTemplate) {
 }
 
 function sanitizeGeneratedFilePath(filePath: string) {
-  const normalized = path.posix.normalize(filePath.replaceAll("\\", "/"));
+  const normalized = path.posix.normalize(filePath.replaceAll('\\', '/'));
 
   if (
     !normalized ||
-    normalized === "." ||
+    normalized === '.' ||
     path.posix.isAbsolute(normalized) ||
-    normalized.startsWith("../") ||
-    normalized === ".." ||
-    normalized.includes("/../")
+    normalized.startsWith('../') ||
+    normalized === '..' ||
+    normalized.includes('/../')
   ) {
     return null;
   }
 
-  const segments = normalized.split("/");
-  const blockedSegments = new Set(["node_modules", ".git", "dist", ".next"]);
+  const segments = normalized.split('/');
+  const blockedSegments = new Set(['node_modules', '.git', 'dist', '.next']);
 
   if (segments.some((segment) => blockedSegments.has(segment))) {
     return null;
@@ -573,13 +581,18 @@ async function getStarterRoot(template: CodegenPreviewTemplate) {
 
 async function readStarterFiles(
   root: string,
-  current = root,
+  current = root
 ): Promise<GeneratedCodeFile[]> {
   const entries = await readdir(current, { withFileTypes: true });
   const files = await Promise.all(
     entries
-      .filter((entry) => !entry.name.startsWith(".") || entry.name === ".gitignore")
-      .filter((entry) => !entry.isDirectory() || !skippedStarterDirectories.has(entry.name))
+      .filter(
+        (entry) => !entry.name.startsWith('.') || entry.name === '.gitignore'
+      )
+      .filter(
+        (entry) =>
+          !entry.isDirectory() || !skippedStarterDirectories.has(entry.name)
+      )
       .sort((a, b) => a.name.localeCompare(b.name))
       .map(async (entry) => {
         const absolutePath = path.join(current, entry.name);
@@ -597,16 +610,16 @@ async function readStarterFiles(
         const relativePath = path
           .relative(root, absolutePath)
           .split(path.sep)
-          .join("/");
+          .join('/');
 
         return [
           {
             path: relativePath,
-            content: await readFile(absolutePath, "utf8"),
+            content: await readFile(absolutePath, 'utf8'),
             language: getLanguageFromPath(relativePath),
           },
         ];
-      }),
+      })
   );
 
   return files.flat();
@@ -624,17 +637,17 @@ async function getStarterFiles(template: CodegenPreviewTemplate) {
 
 function isStarterInfrastructureFile(file: GeneratedCodeFile) {
   return (
-    file.path.startsWith("components/ui/") ||
-    file.path.startsWith("hooks/") ||
-    file.path === "components.json" ||
-    file.path === "lib/utils.ts" ||
-    file.path === "tsconfig.json"
+    file.path.startsWith('components/ui/') ||
+    file.path.startsWith('hooks/') ||
+    file.path === 'components.json' ||
+    file.path === 'lib/utils.ts' ||
+    file.path === 'tsconfig.json'
   );
 }
 
 function mergePackageJsonDependencies(
   generatedPackage: GeneratedCodeFile,
-  starterPackage: GeneratedCodeFile,
+  starterPackage: GeneratedCodeFile
 ) {
   try {
     const generated = JSON.parse(generatedPackage.content) as {
@@ -661,7 +674,7 @@ function mergePackageJsonDependencies(
           },
         },
         null,
-        2,
+        2
       )}\n`,
     };
   } catch {
@@ -677,7 +690,7 @@ class SandboxPreviewRunner {
 
   constructor(
     private readonly job: CodeGenerationWorkerJob,
-    private readonly template: CodegenPreviewTemplate,
+    private readonly template: CodegenPreviewTemplate
   ) {
     this.templateAlias = getSandboxTemplateAlias(template);
   }
@@ -693,7 +706,7 @@ class SandboxPreviewRunner {
       previewUrl?: string;
       errorMessage?: string;
       readyAt?: Date;
-    } = {},
+    } = {}
   ) {
     await updateSandboxState(this.job, {
       status,
@@ -701,15 +714,15 @@ class SandboxPreviewRunner {
       template: this.templateAlias,
       port: this.template.port,
       previewUrl:
-        "previewUrl" in input ? (input.previewUrl ?? null) : undefined,
+        'previewUrl' in input ? (input.previewUrl ?? null) : undefined,
       errorMessage:
-        "errorMessage" in input ? (input.errorMessage ?? null) : undefined,
-      startedAt: status === "creating" ? new Date() : undefined,
-      readyAt: "readyAt" in input ? (input.readyAt ?? null) : undefined,
+        'errorMessage' in input ? (input.errorMessage ?? null) : undefined,
+      startedAt: status === 'creating' ? new Date() : undefined,
+      readyAt: 'readyAt' in input ? (input.readyAt ?? null) : undefined,
     });
 
     await publishSafely({
-      type: "sandbox_status",
+      type: 'sandbox_status',
       jobId: this.job.jobId,
       codeGenerationId: this.job.codeGenerationId,
       planId: this.job.planId,
@@ -725,10 +738,10 @@ class SandboxPreviewRunner {
   }
 
   async create() {
-    await this.markStatus("creating", "Creating E2B preview sandbox.");
+    await this.markStatus('creating', 'Creating E2B preview sandbox.');
     this.sandbox = await Sandbox.create(this.templateAlias, {
       metadata: {
-        app: "unlovable",
+        app: 'unlovable',
         jobId: this.job.jobId,
         codeGenerationId: this.job.codeGenerationId,
         planId: this.job.planId,
@@ -738,7 +751,10 @@ class SandboxPreviewRunner {
       requestTimeoutMs: sandboxRequestTimeoutMs,
       timeoutMs: sandboxInitialTimeoutMs,
     });
-    await this.markStatus("syncing", "E2B sandbox created; syncing starter files.");
+    await this.markStatus(
+      'syncing',
+      'E2B sandbox created; syncing starter files.'
+    );
     await this.syncStarterFiles();
   }
 
@@ -752,10 +768,10 @@ class SandboxPreviewRunner {
 
     if (!starterFiles.length) {
       await publishStageLog(this.job, {
-        stage: "sandbox.starter_sync.skipped",
-        level: "warn",
+        stage: 'sandbox.starter_sync.skipped',
+        level: 'warn',
         message:
-          "Starter files were not found locally; relying on the E2B template contents.",
+          'Starter files were not found locally; relying on the E2B template contents.',
         metadata: {
           starter: this.template.starterName,
           template: this.templateAlias,
@@ -764,10 +780,10 @@ class SandboxPreviewRunner {
       return;
     }
 
-    await this.syncFiles(starterFiles, "starter");
+    await this.syncFiles(starterFiles, 'starter');
     await publishStageLog(this.job, {
-      stage: "sandbox.starter_sync.completed",
-      message: "Synced local starter files into the E2B sandbox.",
+      stage: 'sandbox.starter_sync.completed',
+      message: 'Synced local starter files into the E2B sandbox.',
       metadata: {
         files: starterFiles.length,
         starter: this.template.starterName,
@@ -782,17 +798,17 @@ class SandboxPreviewRunner {
     }
 
     const infrastructureFiles = (await getStarterFiles(this.template)).filter(
-      isStarterInfrastructureFile,
+      isStarterInfrastructureFile
     );
 
     if (!infrastructureFiles.length) {
       return;
     }
 
-    await this.syncFiles(infrastructureFiles, "starter");
+    await this.syncFiles(infrastructureFiles, 'starter');
     await publishStageLog(this.job, {
-      stage: "sandbox.starter_infrastructure_restored",
-      message: "Restored starter shadcn infrastructure before building.",
+      stage: 'sandbox.starter_infrastructure_restored',
+      message: 'Restored starter shadcn infrastructure before building.',
       metadata: {
         files: infrastructureFiles.length,
         starter: this.template.starterName,
@@ -802,7 +818,7 @@ class SandboxPreviewRunner {
 
   private async prepareGeneratedFilesForBuild(files: GeneratedCodeFile[]) {
     const starterPackage = (await getStarterFiles(this.template)).find(
-      (file) => file.path === "package.json",
+      (file) => file.path === 'package.json'
     );
 
     if (!starterPackage) {
@@ -810,15 +826,15 @@ class SandboxPreviewRunner {
     }
 
     return files.map((file) =>
-      file.path === "package.json"
+      file.path === 'package.json'
         ? mergePackageJsonDependencies(file, starterPackage)
-        : file,
+        : file
     );
   }
 
   async syncFiles(
     files: GeneratedCodeFile[],
-    source: "starter" | "incremental" | "final",
+    source: 'starter' | 'incremental' | 'final'
   ) {
     if (!this.sandbox || files.length === 0) {
       return;
@@ -832,7 +848,10 @@ class SandboxPreviewRunner {
           return null;
         }
 
-        if (source !== "final" && this.writtenFiles.get(safePath) === file.content) {
+        if (
+          source !== 'final' &&
+          this.writtenFiles.get(safePath) === file.content
+        ) {
           return null;
         }
 
@@ -843,7 +862,9 @@ class SandboxPreviewRunner {
           data: file.content,
         };
       })
-      .filter((entry): entry is { path: string; data: string } => Boolean(entry));
+      .filter((entry): entry is { path: string; data: string } =>
+        Boolean(entry)
+      );
 
     if (!entries.length) {
       return;
@@ -853,27 +874,27 @@ class SandboxPreviewRunner {
       requestTimeoutMs: sandboxRequestTimeoutMs,
     });
     await this.markStatus(
-      "syncing",
-      `${source === "final" ? "Final" : source === "starter" ? "Starter" : "Incremental"} E2B file sync wrote ${entries.length} file${entries.length === 1 ? "" : "s"}.`,
+      'syncing',
+      `${source === 'final' ? 'Final' : source === 'starter' ? 'Starter' : 'Incremental'} E2B file sync wrote ${entries.length} file${entries.length === 1 ? '' : 's'}.`
     );
   }
 
   async syncXml(xml: string) {
     const { files } = parseCompletedActions(xml);
-    await this.syncFiles(files, "incremental");
+    await this.syncFiles(files, 'incremental');
   }
 
   private async runCommand(
     status: Extract<
       CodeGenerationSandboxStatus,
-      "installing" | "building" | "starting"
+      'installing' | 'building' | 'starting'
     >,
     command: string,
     message: string,
-    timeoutMs: number,
+    timeoutMs: number
   ) {
     if (!this.sandbox) {
-      throw new Error("Sandbox has not been created.");
+      throw new Error('Sandbox has not been created.');
     }
 
     await this.markStatus(status, message);
@@ -893,14 +914,14 @@ class SandboxPreviewRunner {
       onStdout: async (data) => {
         await publishStageLog(this.job, {
           stage: `sandbox.${status}.stdout`,
-          level: "debug",
+          level: 'debug',
           message: data.slice(-1_000),
         });
       },
       onStderr: async (data) => {
         await publishStageLog(this.job, {
           stage: `sandbox.${status}.stderr`,
-          level: "warn",
+          level: 'warn',
           message: data.slice(-1_000),
         });
       },
@@ -913,35 +934,35 @@ class SandboxPreviewRunner {
     }
 
     if (!this.sandbox) {
-      throw new Error("Unable to create E2B sandbox.");
+      throw new Error('Unable to create E2B sandbox.');
     }
 
     await this.syncStarterFiles();
     const buildFiles = await this.prepareGeneratedFilesForBuild(files);
-    await this.syncFiles(buildFiles, "final");
+    await this.syncFiles(buildFiles, 'final');
     await this.restoreStarterInfrastructure();
     await this.runCommand(
-      "installing",
+      'installing',
       this.template.installCommand,
-      "Installing generated app dependencies in E2B.",
-      sandboxInstallTimeoutMs,
+      'Installing generated app dependencies in E2B.',
+      sandboxInstallTimeoutMs
     );
     await this.runCommand(
-      "building",
+      'building',
       this.template.buildCommand,
-      "Building generated app in E2B.",
-      sandboxBuildTimeoutMs,
+      'Building generated app in E2B.',
+      sandboxBuildTimeoutMs
     );
 
     const previewHost = this.sandbox.getHost(this.template.port);
     const commandEnvs =
-      this.template.kind === "vite"
+      this.template.kind === 'vite'
         ? {
             __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: previewHost,
           }
         : undefined;
 
-    await this.markStatus("starting", "Starting generated app preview in E2B.");
+    await this.markStatus('starting', 'Starting generated app preview in E2B.');
     await this.sandbox.commands.run(this.template.startCommand, {
       background: true,
       cwd: this.template.appDir,
@@ -950,15 +971,15 @@ class SandboxPreviewRunner {
       timeoutMs: sandboxCommandTimeoutMs,
       onStdout: async (data) => {
         await publishStageLog(this.job, {
-          stage: "sandbox.starting.stdout",
-          level: "debug",
+          stage: 'sandbox.starting.stdout',
+          level: 'debug',
           message: data.slice(-1_000),
         });
       },
       onStderr: async (data) => {
         await publishStageLog(this.job, {
-          stage: "sandbox.starting.stderr",
-          level: "warn",
+          stage: 'sandbox.starting.stderr',
+          level: 'warn',
           message: data.slice(-1_000),
         });
       },
@@ -970,17 +991,17 @@ class SandboxPreviewRunner {
         cwd: this.template.appDir,
         requestTimeoutMs: sandboxRequestTimeoutMs,
         timeoutMs: sandboxStartTimeoutMs,
-      },
+      }
     );
 
     const previewUrl = `https://${previewHost}`;
     const readyAt = new Date();
-    await this.markStatus("ready", "Generated app preview is ready.", {
+    await this.markStatus('ready', 'Generated app preview is ready.', {
       previewUrl,
       readyAt,
     });
     await publishSafely({
-      type: "sandbox_ready",
+      type: 'sandbox_ready',
       jobId: this.job.jobId,
       codeGenerationId: this.job.codeGenerationId,
       planId: this.job.planId,
@@ -994,11 +1015,11 @@ class SandboxPreviewRunner {
   }
 
   async fail(message: string) {
-    await this.markStatus("failed", message, {
+    await this.markStatus('failed', message, {
       errorMessage: message,
     });
     await publishSafely({
-      type: "sandbox_error",
+      type: 'sandbox_error',
       jobId: this.job.jobId,
       codeGenerationId: this.job.codeGenerationId,
       planId: this.job.planId,
@@ -1042,12 +1063,14 @@ Next.js-specific rules:
 - Use Tailwind classes in JSX/TSX for all page and component styling. Do not add custom vanilla CSS files or CSS modules; only touch app/globals.css when preserving the starter Tailwind/shadcn imports or required theme variables.
 - If backend behavior is not requested, focus on the frontend UI and client-side interactions.`;
 
-function getCodeGenerationSystemPrompt(techStack: CodeGenerationWorkerJob["techStack"]) {
-  if (techStack === "nextjs") {
+function getCodeGenerationSystemPrompt(
+  techStack: CodeGenerationWorkerJob['techStack']
+) {
+  if (techStack === 'nextjs') {
     return nextCodeGenerationSystemPrompt;
   }
 
-  if (techStack === "reactjs") {
+  if (techStack === 'reactjs') {
     return reactCodeGenerationSystemPrompt;
   }
 
@@ -1057,11 +1080,11 @@ function getCodeGenerationSystemPrompt(techStack: CodeGenerationWorkerJob["techS
 function createMessages(job: CodeGenerationWorkerJob) {
   return [
     {
-      role: "system",
+      role: 'system',
       content: getCodeGenerationSystemPrompt(job.techStack),
     },
     {
-      role: "user",
+      role: 'user',
       content: JSON.stringify({
         userQuery: job.prompt,
         techStack: job.techStack,
@@ -1069,7 +1092,7 @@ function createMessages(job: CodeGenerationWorkerJob) {
         queryMeaning: job.queryMeaning,
         approvedPlan: job.generatedPlan,
         requiredOutput:
-          "Generate implementation code that follows the user query and approved plan. Include package files, source files, config files, and install shell commands when needed.",
+          'Generate implementation code that follows the user query and approved plan. Include package files, source files, config files, and install shell commands when needed.',
       }),
     },
   ];
@@ -1079,31 +1102,31 @@ function getOpenRouterHeaders() {
   const apiKey = process.env.OPENROUTER_API_KEY;
 
   if (!apiKey) {
-    throw new Error("OPENROUTER_API_KEY is required for code generation.");
+    throw new Error('OPENROUTER_API_KEY is required for code generation.');
   }
 
   return {
     Authorization: `Bearer ${apiKey}`,
-    "Content-Type": "application/json",
-    "HTTP-Referer":
-      process.env.OPENROUTER_SITE_URL ?? "https://unlovable.local",
-    "X-Title": process.env.OPENROUTER_SITE_NAME ?? "Unlovable",
+    'Content-Type': 'application/json',
+    'HTTP-Referer':
+      process.env.OPENROUTER_SITE_URL ?? 'https://unlovable.local',
+    'X-Title': process.env.OPENROUTER_SITE_NAME ?? 'Unlovable',
   };
 }
 
 async function streamCodeGeneration(
   job: CodeGenerationWorkerJob,
-  sandboxPreview: SandboxPreviewRunner | null,
+  sandboxPreview: SandboxPreviewRunner | null
 ) {
   await publishStageLog(job, {
-    stage: "openrouter.request.start",
-    message: "Sending approved plan to OpenRouter.",
+    stage: 'openrouter.request.start',
+    message: 'Sending approved plan to OpenRouter.',
     metadata: {
       model: process.env.OPENROUTER_CODEGEN_MODEL ?? defaultCodegenModel,
     },
   });
   const response = await fetch(openRouterUrl, {
-    method: "POST",
+    method: 'POST',
     headers: getOpenRouterHeaders(),
     body: JSON.stringify({
       model: process.env.OPENROUTER_CODEGEN_MODEL ?? defaultCodegenModel,
@@ -1114,49 +1137,49 @@ async function streamCodeGeneration(
   });
 
   if (!response.ok || !response.body) {
-    const body = await response.text().catch(() => "");
+    const body = await response.text().catch(() => '');
     await publishStageLog(job, {
-      stage: "openrouter.request.failed",
-      level: "error",
-      message: "OpenRouter request failed before streaming.",
+      stage: 'openrouter.request.failed',
+      level: 'error',
+      message: 'OpenRouter request failed before streaming.',
       metadata: {
         status: response.status,
       },
     });
     throw new Error(
-      `OpenRouter code generation failed with ${response.status}: ${body.slice(0, 500)}`,
+      `OpenRouter code generation failed with ${response.status}: ${body.slice(0, 500)}`
     );
   }
 
   const decoder = new TextDecoder();
   const parser = new ArtifactMetadataParser(job, publishSafely);
-  let sseBuffer = "";
-  let artifactXml = "";
+  let sseBuffer = '';
+  let artifactXml = '';
   let rawChunkIndex = 0;
   let hasReceivedFirstChunk = false;
 
   for await (const chunk of response.body) {
     sseBuffer += decoder.decode(chunk, { stream: true });
     const lines = sseBuffer.split(/\r?\n/);
-    sseBuffer = lines.pop() ?? "";
+    sseBuffer = lines.pop() ?? '';
 
     for (const line of lines) {
       const trimmed = line.trim();
 
-      if (!trimmed.startsWith("data:")) {
+      if (!trimmed.startsWith('data:')) {
         continue;
       }
 
       const data = trimmed.slice(5).trim();
 
-      if (!data || data === "[DONE]") {
+      if (!data || data === '[DONE]') {
         continue;
       }
 
       const parsed = JSON.parse(data) as {
         choices?: Array<{ delta?: { content?: string } }>;
       };
-      const delta = parsed.choices?.[0]?.delta?.content ?? "";
+      const delta = parsed.choices?.[0]?.delta?.content ?? '';
 
       if (!delta) {
         continue;
@@ -1166,8 +1189,8 @@ async function streamCodeGeneration(
       if (!hasReceivedFirstChunk) {
         hasReceivedFirstChunk = true;
         await publishStageLog(job, {
-          stage: "openrouter.first_chunk",
-          message: "Received first XML chunk from OpenRouter.",
+          stage: 'openrouter.first_chunk',
+          message: 'Received first XML chunk from OpenRouter.',
           metadata: {
             chunkIndex: rawChunkIndex,
             chunkLength: delta.length,
@@ -1175,7 +1198,7 @@ async function streamCodeGeneration(
         });
       }
       await publishSafely({
-        type: "xml_chunk",
+        type: 'xml_chunk',
         jobId: job.jobId,
         codeGenerationId: job.codeGenerationId,
         planId: job.planId,
@@ -1191,8 +1214,8 @@ async function streamCodeGeneration(
   }
 
   await publishStageLog(job, {
-    stage: "openrouter.stream.completed",
-    message: "OpenRouter XML stream completed.",
+    stage: 'openrouter.stream.completed',
+    message: 'OpenRouter XML stream completed.',
     metadata: {
       chunks: rawChunkIndex,
       characters: artifactXml.length,
@@ -1203,7 +1226,7 @@ async function streamCodeGeneration(
 }
 
 async function processJob(job: CodeGenerationWorkerJob) {
-  logPlanProcess("info", "codegen.worker.job.start", {
+  logPlanProcess('info', 'codegen.worker.job.start', {
     jobId: job.jobId,
     planId: job.planId,
     codeGenerationId: job.codeGenerationId,
@@ -1211,16 +1234,16 @@ async function processJob(job: CodeGenerationWorkerJob) {
   });
   await markRunning(job);
   await publishStageLog(job, {
-    stage: "worker.claimed",
-    message: "Code generation worker claimed the job.",
+    stage: 'worker.claimed',
+    message: 'Code generation worker claimed the job.',
   });
   await publishSafely({
-    type: "claimed",
+    type: 'claimed',
     jobId: job.jobId,
     codeGenerationId: job.codeGenerationId,
     planId: job.planId,
     workerId: job.workerId,
-    message: "Worker started generating code.",
+    message: 'Worker started generating code.',
     createdAt: new Date().toISOString(),
   });
 
@@ -1234,36 +1257,38 @@ async function processJob(job: CodeGenerationWorkerJob) {
       await sandboxPreview.create();
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Unable to create E2B sandbox.";
+        error instanceof Error
+          ? error.message
+          : 'Unable to create E2B sandbox.';
       await sandboxPreview.fail(message);
       await publishStageLog(job, {
-        stage: "sandbox.create.failed",
-        level: "error",
+        stage: 'sandbox.create.failed',
+        level: 'error',
         message,
       });
       sandboxPreview = null;
     }
   } else {
     await updateSandboxState(job, {
-      status: "unsupported",
-      errorMessage: "Preview is only available for React and Next.js projects.",
+      status: 'unsupported',
+      errorMessage: 'Preview is only available for React and Next.js projects.',
     });
     await publishSafely({
-      type: "sandbox_status",
+      type: 'sandbox_status',
       jobId: job.jobId,
       codeGenerationId: job.codeGenerationId,
       planId: job.planId,
       workerId: job.workerId,
-      status: "unsupported",
-      message: "Preview is only available for React and Next.js projects.",
+      status: 'unsupported',
+      message: 'Preview is only available for React and Next.js projects.',
       createdAt: new Date().toISOString(),
     });
   }
 
   const artifactXml = await streamCodeGeneration(job, sandboxPreview);
   await publishStageLog(job, {
-    stage: "xml.parse.start",
-    message: "Parsing completed XML artifact for persistence.",
+    stage: 'xml.parse.start',
+    message: 'Parsing completed XML artifact for persistence.',
     metadata: {
       characters: artifactXml.length,
     },
@@ -1272,20 +1297,20 @@ async function processJob(job: CodeGenerationWorkerJob) {
 
   if (files.length === 0) {
     await publishStageLog(job, {
-      stage: "xml.parse.empty_files",
-      level: "error",
-      message: "Completed XML did not contain any file actions.",
+      stage: 'xml.parse.empty_files',
+      level: 'error',
+      message: 'Completed XML did not contain any file actions.',
       metadata: {
         actions: actions.length,
       },
     });
-    throw new Error("Code generation finished without any file actions.");
+    throw new Error('Code generation finished without any file actions.');
   }
 
   await markCompleted(job, artifactXml, files, actions);
   await publishStageLog(job, {
-    stage: "db.persist.completed",
-    message: "Persisted generated XML and parsed files.",
+    stage: 'db.persist.completed',
+    message: 'Persisted generated XML and parsed files.',
     metadata: {
       files: files.length,
       actions: actions.length,
@@ -1297,18 +1322,18 @@ async function processJob(job: CodeGenerationWorkerJob) {
       await sandboxPreview.buildAndStart(files);
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "E2B preview failed.";
+        error instanceof Error ? error.message : 'E2B preview failed.';
       await sandboxPreview.fail(message);
       await publishStageLog(job, {
-        stage: "sandbox.failed",
-        level: "error",
+        stage: 'sandbox.failed',
+        level: 'error',
         message,
       });
     }
   }
 
   await publishSafely({
-    type: "completed",
+    type: 'completed',
     jobId: job.jobId,
     codeGenerationId: job.codeGenerationId,
     planId: job.planId,
@@ -1320,7 +1345,7 @@ async function processJob(job: CodeGenerationWorkerJob) {
 }
 
 async function startWorker() {
-  logPlanProcess("info", "codegen.worker.start", {
+  logPlanProcess('info', 'codegen.worker.start', {
     queue: CODEGEN_WORKER_QUEUE,
   });
 
@@ -1330,13 +1355,13 @@ async function startWorker() {
     try {
       job = await workerClient.blockingPopJson<CodeGenerationWorkerJob>(
         CODEGEN_WORKER_QUEUE,
-        0,
+        0
       );
     } catch (error) {
-      logPlanProcess("error", "codegen.worker.redis.queue_unavailable", {
+      logPlanProcess('error', 'codegen.worker.redis.queue_unavailable', {
         queue: CODEGEN_WORKER_QUEUE,
         retryMs: redisRetryMs,
-        error: error instanceof Error ? error.message : "Unknown Redis error",
+        error: error instanceof Error ? error.message : 'Unknown Redis error',
       });
       workerClient.disconnect();
       workerClient = redisJsonClient(redisUrl);
@@ -1352,9 +1377,9 @@ async function startWorker() {
       await processJob(job);
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Code generation failed.";
+        error instanceof Error ? error.message : 'Code generation failed.';
 
-      logPlanProcess("error", "codegen.worker.job.failed", {
+      logPlanProcess('error', 'codegen.worker.job.failed', {
         jobId: job.jobId,
         planId: job.planId,
         codeGenerationId: job.codeGenerationId,
@@ -1365,18 +1390,18 @@ async function startWorker() {
       try {
         await markFailed(job, message);
       } catch (markFailedError) {
-        logPlanProcess("error", "codegen.worker.db.mark_failed.failed", {
+        logPlanProcess('error', 'codegen.worker.db.mark_failed.failed', {
           jobId: job.jobId,
           codeGenerationId: job.codeGenerationId,
           error:
             markFailedError instanceof Error
               ? markFailedError.message
-              : "Unknown database error",
+              : 'Unknown database error',
         });
       }
 
       await publishSafely({
-        type: "error",
+        type: 'error',
         jobId: job.jobId,
         codeGenerationId: job.codeGenerationId,
         planId: job.planId,

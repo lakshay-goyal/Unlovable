@@ -1,9 +1,13 @@
-import { ActivityIndicator, Pressable, type PressableProps } from "react-native";
-import type { ReactNode } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  type PressableProps,
+} from 'react-native';
+import type { ReactNode } from 'react';
 
-import { cn } from "../lib/cn";
-import { mobileTheme } from "../theme";
-import { Text } from "./text";
+import { cn } from '../lib/cn';
+import { mobileTheme } from '../theme';
+import { Text } from './text';
 
 export type ButtonVariant = keyof typeof mobileTheme.button.variant;
 export type ButtonSize = keyof typeof mobileTheme.button.size;
@@ -26,9 +30,9 @@ export function Button({
   leftIcon,
   loading = false,
   rightIcon,
-  size = "md",
+  size = 'md',
   textClassName,
-  variant = "primary",
+  variant = 'primary',
   ...props
 }: ButtonProps) {
   return (
@@ -48,7 +52,9 @@ export function Button({
       ) : (
         <>
           {leftIcon}
-          <Text className={cn(mobileTheme.button.text[variant], textClassName)}>{children}</Text>
+          <Text className={cn(mobileTheme.button.text[variant], textClassName)}>
+            {children}
+          </Text>
           {rightIcon}
         </>
       )}
