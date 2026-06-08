@@ -16,7 +16,7 @@ import { useAuthStatus } from '@repo/state-management';
 
 import {
   buildModeLabels,
-  defaultLandingDraft,
+  defaultPromptDraft,
   techStackLabels,
   type BuildMode,
   type LandingDraft,
@@ -60,7 +60,7 @@ function logPlanClient(stage: string, fields: Record<string, unknown> = {}) {
 export function HeroPromptForm() {
   const router = useRouter();
   const authStatus = useAuthStatus();
-  const [draft, setDraft] = useState<LandingDraft>(defaultLandingDraft);
+  const [draft, setDraft] = useState<LandingDraft>(defaultPromptDraft);
   const [hasRestoredDraft, setHasRestoredDraft] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);

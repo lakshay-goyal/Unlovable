@@ -36,7 +36,6 @@ export const defaultPromptDraft: PromptDraft = {
   mode: 'plan',
 };
 
-export const defaultLandingDraft = defaultPromptDraft;
 export const landingDraftStorageKey = 'unlovable:landing-draft';
 
 export function isTechStack(value: unknown): value is TechStack {

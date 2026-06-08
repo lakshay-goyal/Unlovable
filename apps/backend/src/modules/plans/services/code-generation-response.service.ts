@@ -6,7 +6,7 @@ import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
 
 import { env } from '../../../config/env';
 
-export class CodeGenerationResponseService {
+class CodeGenerationResponseService {
   enrichForResponse<
     TCodeGeneration extends
       | {

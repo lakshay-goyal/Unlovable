@@ -57,7 +57,7 @@ function normalizeActionType(value?: string): GeneratedCodeAction['type'] {
   return 'shell';
 }
 
-export class CompletedActionParser {
+class CompletedActionParser {
   parse(xml: string) {
     const actions: GeneratedCodeAction[] = [];
     const actionRegex =
@@ -137,7 +137,7 @@ export class ArtifactMetadataParser {
   }
 }
 
-export const completedActionParser = new CompletedActionParser();
+const completedActionParser = new CompletedActionParser();
 
 export function parseCompletedActions(xml: string) {
   return completedActionParser.parse(xml);
