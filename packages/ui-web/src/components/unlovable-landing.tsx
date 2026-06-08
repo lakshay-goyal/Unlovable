@@ -1,4 +1,3 @@
-import type { CSSProperties, ReactNode } from 'react';
 import {
   ArrowRightIcon,
   BlocksIcon,
@@ -12,10 +11,12 @@ import {
 import { unlovableLandingConfig } from '../config/unlovable-landing-config';
 import { cn } from '../lib/utils';
 
-type UnlovableNavbarProps = {
+import type { CSSProperties, ReactNode } from 'react';
+
+interface UnlovableNavbarProps {
   actions?: ReactNode;
   className?: string;
-};
+}
 
 type UnlovableLandingPageProps = UnlovableNavbarProps & {
   announcementAction?: ReactNode;
@@ -24,12 +25,11 @@ type UnlovableLandingPageProps = UnlovableNavbarProps & {
 
 const { colors, hero } = unlovableLandingConfig;
 
-export function UnlovableLandingPage({
+export const UnlovableLandingPage = ({
   actions,
   announcementAction,
   heroSearchPanel,
-}: UnlovableLandingPageProps) {
-  return (
+}: UnlovableLandingPageProps) => (
     <main
       className="relative min-h-screen overflow-hidden"
       style={{
@@ -45,11 +45,9 @@ export function UnlovableLandingPage({
       </div>
       <HeroSection searchPanel={heroSearchPanel} />
     </main>
-  );
-}
+  )
 
-export function UnlovableNavbar({ actions, className }: UnlovableNavbarProps) {
-  return (
+export const UnlovableNavbar = ({ actions, className }: UnlovableNavbarProps) => (
     <header
       className={cn(
         'relative z-20 mx-auto flex h-[112px] w-full max-w-[1088px] items-center justify-between px-[48px] max-md:h-20 max-md:px-2',
@@ -76,7 +74,7 @@ export function UnlovableNavbar({ actions, className }: UnlovableNavbarProps) {
             className="flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-[#ff4b0a]"
           >
             {item.label}
-            {'hasMenu' in item && item.hasMenu ? (
+            {item.hasMenu === true ? (
               <ChevronDownIcon className="size-3.5 text-[#8b8b8b]" />
             ) : null}
           </a>
@@ -85,11 +83,9 @@ export function UnlovableNavbar({ actions, className }: UnlovableNavbarProps) {
 
       <div className="flex items-center gap-4 max-md:gap-2">{actions}</div>
     </header>
-  );
-}
+  )
 
-function AnnouncementBar({ action }: { action?: ReactNode }) {
-  return (
+const AnnouncementBar = ({ action }: { action?: ReactNode }) => (
     <div
       className="mx-auto mt-3 flex h-10 w-full max-w-[1088px] items-center justify-center rounded-lg px-4 text-center text-sm text-white"
       style={{ backgroundColor: colors.orange }}
@@ -106,11 +102,9 @@ function AnnouncementBar({ action }: { action?: ReactNode }) {
         )}
       </span>
     </div>
-  );
-}
+  )
 
-function HeroSection({ searchPanel }: { searchPanel?: ReactNode }) {
-  return (
+const HeroSection = ({ searchPanel }: { searchPanel?: ReactNode }) => (
     <section className="relative z-10 mx-auto min-h-[calc(100svh-164px)] w-full max-w-[1110px] px-4 pt-[154px] text-center max-md:min-h-[720px] max-md:pt-24">
       <DecorativeLayer />
       <div className="relative z-20 mx-auto flex max-w-[760px] flex-col items-center">
@@ -132,22 +126,18 @@ function HeroSection({ searchPanel }: { searchPanel?: ReactNode }) {
       </div>
       <BrowserPreview />
     </section>
-  );
-}
+  )
 
-function HeroBadge() {
-  return (
+const HeroBadge = () => (
     <div className="inline-flex h-[27px] items-center gap-2 rounded-full border border-[#dededc] bg-[#f5f5f3] py-1 pr-1 pl-3 text-[13px] text-[#242424] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
       <span>{hero.badge}</span>
       <span className="flex size-5 items-center justify-center rounded-full bg-[#202020] text-white">
         <ChevronDownIcon className="size-3 rotate-[-90deg]" />
       </span>
     </div>
-  );
-}
+  )
 
-function SearchPanel() {
-  return (
+const SearchPanel = () => (
     <div
       className="mt-10 w-[min(680px,calc(100vw-32px))] rounded-[19px] border border-[#e5e5e3] bg-white p-2 text-left shadow-[0_22px_55px_rgba(36,36,36,0.12)]"
       style={{ boxShadow: colors.shadow }}
@@ -216,11 +206,9 @@ function SearchPanel() {
         </button>
       </div>
     </div>
-  );
-}
+  )
 
-function BrowserPreview() {
-  return (
+const BrowserPreview = () => (
     <div className="pointer-events-none absolute top-[531px] left-1/2 z-10 h-[390px] w-[min(1064px,calc(100vw-48px))] -translate-x-1/2 overflow-hidden rounded-[18px] border border-[#e7e7e5] bg-white/42 text-[#bbbbbb] shadow-[0_-18px_70px_rgba(255,255,255,0.95)] backdrop-blur-[1px] max-md:top-[560px]">
       <div className="absolute inset-x-0 top-0 h-[42px] rounded-t-[18px] border-b border-[#ececea] bg-white/35">
         <div className="absolute top-4 left-4 flex gap-2">
@@ -303,11 +291,9 @@ function BrowserPreview() {
         </div>
       </div>
     </div>
-  );
-}
+  )
 
-function LandingGrid() {
-  return (
+const LandingGrid = () => (
     <div
       className="pointer-events-none absolute inset-0"
       style={{
@@ -320,11 +306,9 @@ function LandingGrid() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(247,247,246,0)_0,rgba(247,247,246,0)_34%,rgba(247,247,246,0.78)_62%,rgba(247,247,246,1)_86%)]" />
       <div className="absolute inset-x-0 top-0 h-[164px] bg-[#f7f7f6]" />
     </div>
-  );
-}
+  )
 
-function DecorativeLayer() {
-  return (
+const DecorativeLayer = () => (
     <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
       <span className="absolute top-[16px] left-[16px] font-mono text-xs text-[#dddddb]">
         [ 200 OK ]
@@ -345,11 +329,9 @@ function DecorativeLayer() {
       <AsciiTexture className="top-[314px] left-[210px]" />
       <AsciiTexture className="top-[314px] right-[210px]" />
     </div>
-  );
-}
+  )
 
-function OrangeCompass({ className }: { className?: string }) {
-  return (
+const OrangeCompass = ({ className }: { className?: string }) => (
     <span
       className={cn(
         'absolute flex size-11 items-center justify-center rounded-full border border-[#e4e4e2]',
@@ -360,11 +342,9 @@ function OrangeCompass({ className }: { className?: string }) {
       <span className="absolute h-8 w-px bg-[#eeeeec]" />
       <span className="size-3 rotate-45 bg-[#ff4b0a] [clip-path:polygon(50%_0,62%_38%,100%_50%,62%_62%,50%_100%,38%_62%,0_50%,38%_38%)]" />
     </span>
-  );
-}
+  )
 
-function PixelCluster({ className }: { className?: string }) {
-  return (
+const PixelCluster = ({ className }: { className?: string }) => (
     <span className={cn('absolute grid grid-cols-4 gap-2 opacity-60', className)}>
       {Array.from({ length: 16 }).map((_, index) => (
         <span
@@ -373,11 +353,9 @@ function PixelCluster({ className }: { className?: string }) {
         />
       ))}
     </span>
-  );
-}
+  )
 
-function AsciiTexture({ className }: { className?: string }) {
-  return (
+const AsciiTexture = ({ className }: { className?: string }) => (
     <pre
       className={cn(
         'absolute text-left font-mono text-[9px] leading-[1.1] text-[#cececb] opacity-65',
@@ -389,6 +367,6 @@ function AsciiTexture({ className }: { className?: string }) {
 (XX++XX+--
 (XX++X++---
 -X++XX++---
-+XX+XX++--`}</pre>
-  );
-}
++XX+XX++--`}
+    </pre>
+  )

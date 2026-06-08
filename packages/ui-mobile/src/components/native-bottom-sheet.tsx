@@ -6,19 +6,19 @@ import {
 import { useEffect, useRef, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
-export type NativeBottomSheetProps = {
+export interface NativeBottomSheetProps {
   children: ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  snapPoints?: (string | number)[];
-};
+  snapPoints?: Array<string | number>;
+}
 
-export function NativeBottomSheet({
+export const NativeBottomSheet = ({
   children,
   onOpenChange,
   open,
   snapPoints = ['48%'],
-}: NativeBottomSheetProps) {
+}: NativeBottomSheetProps) => {
   const sheetRef = useRef<BottomSheetMethods>(null);
 
   useEffect(() => {
@@ -30,18 +30,22 @@ export function NativeBottomSheet({
     sheetRef.current?.dismiss();
   }, [open]);
 
+  const handleClose = (): void => {
+    onOpenChange(false);
+  };
+
   return (
     <BottomSheetModal
       backgroundStyle={styles.sheet}
       enablePanDownToClose
-      onClose={() => onOpenChange(false)}
+      onClose={handleClose}
       ref={sheetRef}
       snapPoints={snapPoints}
     >
       <BottomSheetView style={styles.content}>{children}</BottomSheetView>
     </BottomSheetModal>
   );
-}
+};
 
 const styles = StyleSheet.create({
   sheet: {

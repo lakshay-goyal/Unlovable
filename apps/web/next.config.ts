@@ -1,4 +1,5 @@
 import { config } from 'dotenv';
+
 import type { NextConfig } from 'next';
 
 config({ path: '../../.env', quiet: true });

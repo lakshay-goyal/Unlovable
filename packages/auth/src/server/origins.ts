@@ -1,6 +1,6 @@
 import { DEFAULT_WEB_DEV_ORIGINS, DEFAULT_EXPO_DEV_ORIGINS } from '@repo/config';
 
-function splitOrigins(value: string | undefined) {
+function splitOrigins(value: string | undefined): string[] {
   return (
     value
       ?.split(',')
@@ -9,11 +9,11 @@ function splitOrigins(value: string | undefined) {
   );
 }
 
-function unique(values: string[]) {
+function unique(values: string[]): string[] {
   return [...new Set(values)];
 }
 
-function getEnvOrigin(value: string | undefined) {
+function getEnvOrigin(value: string | undefined): string | undefined {
   if (!value) {
     return undefined;
   }
@@ -25,7 +25,7 @@ function getEnvOrigin(value: string | undefined) {
   }
 }
 
-export function getTrustedOrigins() {
+export function getTrustedOrigins(): string[] {
   const configuredOrigins = splitOrigins(process.env.BETTER_AUTH_TRUSTED_ORIGINS);
   const expoScheme = process.env.EXPO_PUBLIC_AUTH_SCHEME ?? process.env.EXPO_AUTH_SCHEME;
   const expoOrigin = expoScheme ? `${expoScheme}://` : undefined;

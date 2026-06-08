@@ -16,6 +16,7 @@ import {
   UnauthorizedError,
 } from '../../../errors/api-error';
 import ResponseWriter from '../../../http/response-writer';
+import type { Session } from '@repo/auth/server';
 import { getAuthSession } from '../../../utils/auth-session';
 import { codeGenerationResponseService } from '../services/code-generation-response.service';
 import {
@@ -57,9 +58,9 @@ export const createPlanController: RequestHandler = async (
     method: request.method,
   });
 
-  const session = await getAuthSession(request);
+  const session = (await getAuthSession(request)) as Session | null;
 
-  if (!session?.user) {
+  if (session?.user === null || session?.user === undefined) {
     logPlanProcess('warn', 'backend.submit.unauthorized', {
       path: request.path,
     });
@@ -174,9 +175,9 @@ export const getLatestPlanController: RequestHandler = async (
   request: Request,
   response: Response
 ) => {
-  const session = await getAuthSession(request);
+  const session = (await getAuthSession(request)) as Session | null;
 
-  if (!session?.user) {
+  if (session?.user === null || session?.user === undefined) {
     throw new UnauthorizedError();
   }
 
@@ -186,9 +187,9 @@ export const getLatestPlanController: RequestHandler = async (
 };
 
 export const getPlansController: RequestHandler = async (request: Request, response: Response) => {
-  const session = await getAuthSession(request);
+  const session = (await getAuthSession(request)) as Session | null;
 
-  if (!session?.user) {
+  if (session?.user === null || session?.user === undefined) {
     throw new UnauthorizedError();
   }
 
@@ -201,9 +202,9 @@ export const getPlanByIdController: RequestHandler = async (
   request: Request,
   response: Response
 ) => {
-  const session = await getAuthSession(request);
+  const session = (await getAuthSession(request)) as Session | null;
 
-  if (!session?.user) {
+  if (session?.user === null || session?.user === undefined) {
     throw new UnauthorizedError();
   }
 
@@ -217,9 +218,9 @@ export const approvePlanController: RequestHandler = async (
   request: Request,
   response: Response
 ) => {
-  const session = await getAuthSession(request);
+  const session = (await getAuthSession(request)) as Session | null;
 
-  if (!session?.user) {
+  if (session?.user === null || session?.user === undefined) {
     throw new UnauthorizedError();
   }
 
@@ -345,9 +346,9 @@ export const getCodeGenerationByIdController: RequestHandler = async (
   request: Request,
   response: Response
 ) => {
-  const session = await getAuthSession(request);
+  const session = (await getAuthSession(request)) as Session | null;
 
-  if (!session?.user) {
+  if (session?.user === null || session?.user === undefined) {
     throw new UnauthorizedError();
   }
 

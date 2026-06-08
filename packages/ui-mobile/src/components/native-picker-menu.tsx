@@ -2,22 +2,23 @@ import { Host, Picker } from '@expo/ui';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
 import { cn } from '../lib/cn';
+
 import { Text } from './text';
 
-export type NativePickerOption<TValue extends string> = {
+export interface NativePickerOption<TValue extends string> {
   label: string;
   value: TValue;
-};
+}
 
 export type NativePickerMenuProps<TValue extends string> = ViewProps & {
   label?: string;
-  options: NativePickerOption<TValue>[];
+  options: Array<NativePickerOption<TValue>>;
   size?: 'default' | 'compact';
   value: TValue;
   onValueChange: (value: TValue) => void;
 };
 
-export function NativePickerMenu<TValue extends string>({
+export const NativePickerMenu = <TValue extends string>({
   className,
   label,
   onValueChange,
@@ -25,8 +26,12 @@ export function NativePickerMenu<TValue extends string>({
   size = 'default',
   value,
   ...props
-}: NativePickerMenuProps<TValue>) {
+}: NativePickerMenuProps<TValue>) => {
   const isCompact = size === 'compact';
+
+  const handleValueChange = (newValue: TValue): void => {
+    onValueChange(newValue);
+  };
 
   return (
     <View className={cn('gap-2', className)} {...props}>
@@ -38,7 +43,7 @@ export function NativePickerMenu<TValue extends string>({
         )}
       >
         <Host matchContents style={isCompact ? styles.compactPickerHost : styles.pickerHost}>
-          <Picker selectedValue={value} onValueChange={onValueChange} appearance="menu">
+          <Picker selectedValue={value} onValueChange={handleValueChange} appearance="menu">
             {options.map((option) => (
               <Picker.Item key={option.value} label={option.label} value={option.value} />
             ))}
@@ -47,7 +52,7 @@ export function NativePickerMenu<TValue extends string>({
       </View>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   pickerHost: {

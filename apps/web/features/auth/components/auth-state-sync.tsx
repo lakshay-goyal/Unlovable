@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
 
 import { authClient } from '@repo/auth/client';
 import { useAuthStore } from '@repo/state-management';
+import { useEffect } from 'react';
 
-export function AuthStateSync() {
+export const AuthStateSync = () => {
   const { data, error, isPending } = authClient.useSession();
   const setAuthSnapshot = useAuthStore((state) => state.setAuthSnapshot);
 

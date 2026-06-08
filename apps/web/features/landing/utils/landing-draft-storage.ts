@@ -1,4 +1,5 @@
 import { defaultPromptDraft, landingDraftStorageKey, normalizeLandingDraft } from '@repo/config';
+
 import type { LandingDraft } from '@repo/types';
 
 export function readStoredLandingDraft(): LandingDraft {
@@ -15,10 +16,10 @@ export function readStoredLandingDraft(): LandingDraft {
   }
 }
 
-export function writeStoredLandingDraft(draft: LandingDraft) {
+export function writeStoredLandingDraft(draft: LandingDraft): void {
   window.localStorage.setItem(landingDraftStorageKey, JSON.stringify(draft));
 }
 
-export function clearStoredLandingDraft() {
+export function clearStoredLandingDraft(): void {
   window.localStorage.removeItem(landingDraftStorageKey);
 }

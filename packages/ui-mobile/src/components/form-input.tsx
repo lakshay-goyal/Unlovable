@@ -2,6 +2,7 @@ import { TextInput, type TextInputProps, View } from 'react-native';
 
 import { cn } from '../lib/cn';
 import { mobileTheme } from '../theme';
+
 import { Text } from './text';
 
 export type FormInputProps = TextInputProps & {
@@ -10,8 +11,7 @@ export type FormInputProps = TextInputProps & {
   label?: string;
 };
 
-export function FormInput({ className, error, label, style, ...props }: FormInputProps) {
-  return (
+export const FormInput = ({ className, error, label, style, ...props }: FormInputProps) => (
     <View className="gap-2">
       {label ? <Text variant="label">{label}</Text> : null}
       <TextInput
@@ -32,5 +32,4 @@ export function FormInput({ className, error, label, style, ...props }: FormInpu
         </Text>
       ) : null}
     </View>
-  );
-}
+  )

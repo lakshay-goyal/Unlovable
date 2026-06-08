@@ -495,12 +495,10 @@ export default tseslint.config(
   // ==========================================================================
   // 4. STRICT TYPE-SAFETY RULES - TypeScript specific (Type-aware)
   // ==========================================================================
+  ...tseslint.configs.strictTypeChecked,
+  ...tseslint.configs.stylisticTypeChecked,
   {
     files: ['**/*.ts', '**/*.tsx'],
-    extends: [
-      ...tseslint.configs.strictTypeChecked,
-      ...tseslint.configs.stylisticTypeChecked,
-    ],
     languageOptions: {
       parserOptions: {
         projectService: true,
@@ -761,9 +759,9 @@ export default tseslint.config(
           leadingUnderscore: 'allow',
         },
         {
-          // Variables should be camelCase or UPPER_CASE for constants
+          // Variables should be camelCase, UPPER_CASE for constants, or PascalCase for React components
           selector: 'variable',
-          format: ['camelCase', 'UPPER_CASE'],
+          format: ['camelCase', 'UPPER_CASE', 'PascalCase'],
           leadingUnderscore: 'allow',
           trailingUnderscore: 'allow',
         },
@@ -806,7 +804,7 @@ export default tseslint.config(
        * Good: const value = foo ?? 'default';
        */
       '@typescript-eslint/prefer-nullish-coalescing': ['error', {
-        allowPrimitive: true,
+        ignorePrimitives: true,
       }],
 
       /**
@@ -964,16 +962,6 @@ export default tseslint.config(
       }],
 
       /**
-       * Enforce consistent brace style for blocks.
-       */
-      '@typescript-eslint/brace-style': ['error', '1tbs', { allowSingleLine: false }],
-
-      /**
-       * Enforce consistent comma spacing.
-       */
-      '@typescript-eslint/comma-spacing': ['error', { before: false, after: true }],
-
-      /**
        * Enforce consistent default parameters.
        */
       '@typescript-eslint/default-param-last': 'error',
@@ -987,122 +975,14 @@ export default tseslint.config(
       }],
 
       /**
-       * Enforce consistent function spacing.
-       */
-      '@typescript-eslint/func-call-spacing': ['error', 'never'],
-
-      /**
-       * Enforce consistent indentation.
-       */
-      '@typescript-eslint/indent': ['error', 2, {
-        SwitchCase: 1,
-        VariableDeclarator: 1,
-        outerIIFEBody: 1,
-        MemberExpression: 1,
-        FunctionDeclaration: { parameters: 1, body: 1 },
-        FunctionExpression: { parameters: 1, body: 1 },
-        CallExpression: { arguments: 1 },
-        ArrayExpression: 1,
-        ObjectExpression: 1,
-        ImportDeclaration: 1,
-        flatTernaryExpressions: false,
-        ignoreComments: false,
-        offsetTernaryExpressions: true,
-      }],
-
-      /**
-       * Enforce consistent linebreaks.
-       */
-      '@typescript-eslint/lines-between-class-members': ['error', 'always', {
-        exceptAfterSingleLine: true,
-      }],
-
-      /**
-       * Require empty lines before/after comments.
-       */
-      '@typescript-eslint/lines-around-comment': 'off',
-
-      /**
-       * Disallow unnecessary parentheses.
-       */
-      '@typescript-eslint/no-extra-parens': ['error', 'functions'],
-
-      /**
-       * Disallow unnecessary semicolons.
-       */
-      '@typescript-eslint/no-extra-semi': 'error',
-
-      /**
-       * Enforce consistent member delimiter style.
-       */
-      '@typescript-eslint/member-delimiter-style': ['error', {
-        multiline: {
-          delimiter: 'semi',
-          requireLast: true,
-        },
-        singleline: {
-          delimiter: 'semi',
-          requireLast: false,
-        },
-        multilineDetection: 'brackets',
-      }],
-
-      /**
        * Enforce consistent member ordering.
        */
-      '@typescript-eslint/member-ordering': ['error', {
-        default: [
-          // Fields
-          'public-static-field',
-          'protected-static-field',
-          'private-static-field',
-          'public-decorated-field',
-          'protected-decorated-field',
-          'private-decorated-field',
-          'public-instance-field',
-          'protected-instance-field',
-          'private-instance-field',
-          'public-abstract-field',
-          'protected-abstract-field',
-          'private-abstract-field',
-          // Constructors
-          'public-constructor',
-          'protected-constructor',
-          'private-constructor',
-          // Methods
-          'public-static-method',
-          'protected-static-method',
-          'private-static-method',
-          'public-decorated-method',
-          'protected-decorated-method',
-          'private-decorated-method',
-          'public-instance-method',
-          'protected-instance-method',
-          'private-instance-method',
-          'public-abstract-method',
-          'protected-abstract-method',
-          'private-abstract-method',
-        ],
-      }],
+      '@typescript-eslint/member-ordering': 'error',
 
       /**
        * Enforce consistent method signature style.
        */
       '@typescript-eslint/method-signature-style': ['error', 'property'],
-
-      /**
-       * Require consistent spacing around type annotations.
-       */
-      '@typescript-eslint/type-annotation-spacing': ['error', {
-        before: false,
-        after: true,
-        overrides: {
-          arrow: {
-            before: true,
-            after: true,
-          },
-        },
-      }],
 
       /**
        * Enforce unbound methods to be called with their expected scope.
@@ -1118,11 +998,6 @@ export default tseslint.config(
         ignoreArrowShorthand: true,
         ignoreVoidOperator: true,
       }],
-
-      /**
-       * Disallow duplicate class members.
-       */
-      '@typescript-eslint/no-duplicate-class-members': 'error',
 
       /**
        * Disallow duplicate enum member values.
@@ -1145,9 +1020,8 @@ export default tseslint.config(
       '@typescript-eslint/no-empty-object-type': 'error',
 
       /**
-       * Disallow accidentally using the "in" operator with primitive types.
+       * Note: no-misused-in-literal-check was removed in typescript-eslint v8
        */
-      '@typescript-eslint/no-misused-in-literal-check': 'error',
 
       /**
        * Disallow using the spread operator on sparse arrays.

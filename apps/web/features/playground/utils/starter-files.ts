@@ -7,11 +7,11 @@ const STARTERS_ROOT = path.resolve(process.cwd(), '../../unlovable/starters');
 const SKIPPED_DIRECTORIES = new Set(['.git', '.next', 'dist', 'node_modules', 'out']);
 const BINARY_EXTENSIONS = new Set(['.avif', '.gif', '.ico', '.jpeg', '.jpg', '.png', '.webp']);
 
-function getStarterName(techStack?: string | null) {
+function getStarterName(techStack?: string | null): string {
   return techStack === 'nextjs' ? 'next' : 'vite';
 }
 
-function getLanguageFromPath(filePath: string) {
+function getLanguageFromPath(filePath: string): string {
   const ext = filePath.split('.').pop()?.toLowerCase() || '';
   const langMap: Record<string, string> = {
     css: 'css',
@@ -40,7 +40,7 @@ async function readStarterDirectory(root: string, current: string): Promise<Gene
         const absolutePath = path.join(current, entry.name);
 
         if (entry.isDirectory()) {
-          return readStarterDirectory(root, absolutePath);
+          return await readStarterDirectory(root, absolutePath);
         }
 
         const relativePath = path.relative(root, absolutePath).split(path.sep).join('/');

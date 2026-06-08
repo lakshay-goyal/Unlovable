@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-
 import { authClient } from '@repo/auth/client';
 import { useAuthStatus, useAuthStore, useAuthUser } from '@repo/state-management';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback } from 'react';
 
 const orangeButtonClassName =
   'inline-flex h-8 items-center justify-center rounded-lg bg-[#ff4b0a] px-3.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#e64205]';
@@ -12,18 +12,20 @@ const orangeButtonClassName =
 const textButtonClassName =
   'inline-flex h-8 items-center justify-center rounded-lg px-2.5 text-sm font-medium text-[#222] transition-colors hover:text-[#ff4b0a]';
 
-export function NavbarActions() {
+export const NavbarActions = () => {
   const router = useRouter();
   const status = useAuthStatus();
   const user = useAuthUser();
   const clearAuthState = useAuthStore((state) => state.clearAuthState);
 
-  async function onSignOut() {
-    await authClient.signOut();
-    clearAuthState();
-    router.push('/login');
-    router.refresh();
-  }
+  const handleSignOut = useCallback(() => {
+    void (async () => {
+      await authClient.signOut();
+      clearAuthState();
+      router.push('/login');
+      router.refresh();
+    })();
+  }, [clearAuthState, router]);
 
   if (status === 'authenticated') {
     return (
@@ -33,7 +35,7 @@ export function NavbarActions() {
             {user.name || user.email}
           </span>
         ) : null}
-        <button className={orangeButtonClassName} onClick={onSignOut} type="button">
+        <button className={orangeButtonClassName} onClick={handleSignOut} type="button">
           Sign out
         </button>
       </>
@@ -50,4 +52,4 @@ export function NavbarActions() {
       </Link>
     </>
   );
-}
+};

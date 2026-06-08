@@ -1,4 +1,3 @@
-import type { Href } from 'expo-router';
 import { mobileRoutes } from '@repo/config';
 
 // Re-export for backward compatibility

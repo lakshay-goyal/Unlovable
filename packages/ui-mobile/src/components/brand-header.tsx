@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 
 import { cn } from '../lib/cn';
+
 import { Text } from './text';
+
+import type { ReactNode } from 'react';
 
 export type BrandHeaderProps = ViewProps & {
   mark: ReactNode;
@@ -11,15 +13,14 @@ export type BrandHeaderProps = ViewProps & {
   rightAccessory?: ReactNode;
 };
 
-export function BrandHeader({
+export const BrandHeader = ({
   className,
   leftAccessory,
   mark,
   name = 'Unlovable',
   rightAccessory,
   ...props
-}: BrandHeaderProps) {
-  return (
+}: BrandHeaderProps) => (
     <View className={cn('h-16 flex-row items-center justify-between', className)} {...props}>
       <View className="w-12 items-start">{leftAccessory}</View>
       <View className="flex-row items-center gap-2">
@@ -28,5 +29,4 @@ export function BrandHeader({
       </View>
       <View className="w-12 items-end">{rightAccessory}</View>
     </View>
-  );
-}
+  )

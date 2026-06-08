@@ -1,10 +1,10 @@
-import { db } from '@repo/db';
 import { expo } from '@better-auth/expo';
+import { db } from '@repo/db';
 import * as schema from '@repo/db/schema';
+import bcrypt from 'bcryptjs';
 import { betterAuth, type Auth, type BetterAuthOptions } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { bearer, jwt } from 'better-auth/plugins';
-import bcrypt from 'bcryptjs';
 
 import { getTrustedOrigins } from './origins';
 
@@ -53,8 +53,8 @@ const authOptions: BetterAuthOptions = {
     enabled: true,
     minPasswordLength: 8,
     password: {
-      hash: (password) => bcrypt.hash(password, 12),
-      verify: ({ hash, password }) => bcrypt.compare(password, hash),
+      hash: async (password) => await bcrypt.hash(password, 12),
+      verify: async ({ hash, password }) => await bcrypt.compare(password, hash),
     },
   },
   session: {
@@ -77,12 +77,12 @@ const authOptions: BetterAuthOptions = {
         ...(jwtIssuer ? { issuer: jwtIssuer } : {}),
         audience: jwtAudience,
         expirationTime: '15m',
-        definePayload: ({ user, session }) => ({
+        definePayload: ({ user, session }) => {return {
           sub: user.id,
           email: user.email,
           name: user.name,
           sid: session.id,
-        }),
+        }},
       },
     }),
   ],

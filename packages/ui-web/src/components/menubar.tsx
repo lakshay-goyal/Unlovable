@@ -1,42 +1,31 @@
 'use client';
 
-import * as React from 'react';
-import { Menubar as MenubarPrimitive } from 'radix-ui';
 
 import { cn } from '@repo/ui-web/lib/utils';
 import { CheckIcon, ChevronRightIcon } from 'lucide-react';
+import { Menubar as MenubarPrimitive } from 'radix-ui';
+import * as React from 'react';
 
-function Menubar({ className, ...props }: React.ComponentProps<typeof MenubarPrimitive.Root>) {
-  return (
+const Menubar = ({ className, ...props }: React.ComponentProps<typeof MenubarPrimitive.Root>) => (
     <MenubarPrimitive.Root
       data-slot="menubar"
       className={cn('flex h-8 items-center gap-0.5 rounded-lg border p-[3px]', className)}
       {...props}
     />
-  );
-}
+  )
 
-function MenubarMenu({ ...props }: React.ComponentProps<typeof MenubarPrimitive.Menu>) {
-  return <MenubarPrimitive.Menu data-slot="menubar-menu" {...props} />;
-}
+const MenubarMenu = ({ ...props }: React.ComponentProps<typeof MenubarPrimitive.Menu>) => <MenubarPrimitive.Menu data-slot="menubar-menu" {...props} />
 
-function MenubarGroup({ ...props }: React.ComponentProps<typeof MenubarPrimitive.Group>) {
-  return <MenubarPrimitive.Group data-slot="menubar-group" {...props} />;
-}
+const MenubarGroup = ({ ...props }: React.ComponentProps<typeof MenubarPrimitive.Group>) => <MenubarPrimitive.Group data-slot="menubar-group" {...props} />
 
-function MenubarPortal({ ...props }: React.ComponentProps<typeof MenubarPrimitive.Portal>) {
-  return <MenubarPrimitive.Portal data-slot="menubar-portal" {...props} />;
-}
+const MenubarPortal = ({ ...props }: React.ComponentProps<typeof MenubarPrimitive.Portal>) => <MenubarPrimitive.Portal data-slot="menubar-portal" {...props} />
 
-function MenubarRadioGroup({ ...props }: React.ComponentProps<typeof MenubarPrimitive.RadioGroup>) {
-  return <MenubarPrimitive.RadioGroup data-slot="menubar-radio-group" {...props} />;
-}
+const MenubarRadioGroup = ({ ...props }: React.ComponentProps<typeof MenubarPrimitive.RadioGroup>) => <MenubarPrimitive.RadioGroup data-slot="menubar-radio-group" {...props} />
 
-function MenubarTrigger({
+const MenubarTrigger = ({
   className,
   ...props
-}: React.ComponentProps<typeof MenubarPrimitive.Trigger>) {
-  return (
+}: React.ComponentProps<typeof MenubarPrimitive.Trigger>) => (
     <MenubarPrimitive.Trigger
       data-slot="menubar-trigger"
       className={cn(
@@ -45,17 +34,15 @@ function MenubarTrigger({
       )}
       {...props}
     />
-  );
-}
+  )
 
-function MenubarContent({
+const MenubarContent = ({
   className,
   align = 'start',
   alignOffset = -4,
   sideOffset = 8,
   ...props
-}: React.ComponentProps<typeof MenubarPrimitive.Content>) {
-  return (
+}: React.ComponentProps<typeof MenubarPrimitive.Content>) => (
     <MenubarPortal>
       <MenubarPrimitive.Content
         data-slot="menubar-content"
@@ -69,10 +56,9 @@ function MenubarContent({
         {...props}
       />
     </MenubarPortal>
-  );
-}
+  )
 
-function MenubarItem({
+const MenubarItem = ({
   className,
   inset,
   variant = 'default',
@@ -80,8 +66,7 @@ function MenubarItem({
 }: React.ComponentProps<typeof MenubarPrimitive.Item> & {
   inset?: boolean;
   variant?: 'default' | 'destructive';
-}) {
-  return (
+}) => (
     <MenubarPrimitive.Item
       data-slot="menubar-item"
       data-inset={inset}
@@ -92,10 +77,9 @@ function MenubarItem({
       )}
       {...props}
     />
-  );
-}
+  )
 
-function MenubarCheckboxItem({
+const MenubarCheckboxItem = ({
   className,
   children,
   checked,
@@ -103,8 +87,7 @@ function MenubarCheckboxItem({
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.CheckboxItem> & {
   inset?: boolean;
-}) {
-  return (
+}) => (
     <MenubarPrimitive.CheckboxItem
       data-slot="menubar-checkbox-item"
       data-inset={inset}
@@ -122,18 +105,16 @@ function MenubarCheckboxItem({
       </span>
       {children}
     </MenubarPrimitive.CheckboxItem>
-  );
-}
+  )
 
-function MenubarRadioItem({
+const MenubarRadioItem = ({
   className,
   children,
   inset,
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.RadioItem> & {
   inset?: boolean;
-}) {
-  return (
+}) => (
     <MenubarPrimitive.RadioItem
       data-slot="menubar-radio-item"
       data-inset={inset}
@@ -150,41 +131,35 @@ function MenubarRadioItem({
       </span>
       {children}
     </MenubarPrimitive.RadioItem>
-  );
-}
+  )
 
-function MenubarLabel({
+const MenubarLabel = ({
   className,
   inset,
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Label> & {
   inset?: boolean;
-}) {
-  return (
+}) => (
     <MenubarPrimitive.Label
       data-slot="menubar-label"
       data-inset={inset}
       className={cn('px-1.5 py-1 text-sm font-medium data-inset:pl-7', className)}
       {...props}
     />
-  );
-}
+  )
 
-function MenubarSeparator({
+const MenubarSeparator = ({
   className,
   ...props
-}: React.ComponentProps<typeof MenubarPrimitive.Separator>) {
-  return (
+}: React.ComponentProps<typeof MenubarPrimitive.Separator>) => (
     <MenubarPrimitive.Separator
       data-slot="menubar-separator"
       className={cn('bg-border -mx-1 my-1 h-px', className)}
       {...props}
     />
-  );
-}
+  )
 
-function MenubarShortcut({ className, ...props }: React.ComponentProps<'span'>) {
-  return (
+const MenubarShortcut = ({ className, ...props }: React.ComponentProps<'span'>) => (
     <span
       data-slot="menubar-shortcut"
       className={cn(
@@ -193,22 +168,18 @@ function MenubarShortcut({ className, ...props }: React.ComponentProps<'span'>) 
       )}
       {...props}
     />
-  );
-}
+  )
 
-function MenubarSub({ ...props }: React.ComponentProps<typeof MenubarPrimitive.Sub>) {
-  return <MenubarPrimitive.Sub data-slot="menubar-sub" {...props} />;
-}
+const MenubarSub = ({ ...props }: React.ComponentProps<typeof MenubarPrimitive.Sub>) => <MenubarPrimitive.Sub data-slot="menubar-sub" {...props} />
 
-function MenubarSubTrigger({
+const MenubarSubTrigger = ({
   className,
   inset,
   children,
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.SubTrigger> & {
   inset?: boolean;
-}) {
-  return (
+}) => (
     <MenubarPrimitive.SubTrigger
       data-slot="menubar-sub-trigger"
       data-inset={inset}
@@ -221,14 +192,12 @@ function MenubarSubTrigger({
       {children}
       <ChevronRightIcon className="ml-auto size-4" />
     </MenubarPrimitive.SubTrigger>
-  );
-}
+  )
 
-function MenubarSubContent({
+const MenubarSubContent = ({
   className,
   ...props
-}: React.ComponentProps<typeof MenubarPrimitive.SubContent>) {
-  return (
+}: React.ComponentProps<typeof MenubarPrimitive.SubContent>) => (
     <MenubarPrimitive.SubContent
       data-slot="menubar-sub-content"
       className={cn(
@@ -237,8 +206,7 @@ function MenubarSubContent({
       )}
       {...props}
     />
-  );
-}
+  )
 
 export {
   Menubar,

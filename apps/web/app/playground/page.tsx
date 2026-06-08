@@ -1,21 +1,21 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { Navbar } from '@/shared/components/layout/navbar';
 import { CodePlayground } from '@/features/playground/components/code-playground';
 import { fetchCodeGenerationById } from '@/features/playground/utils/fetch-code-generation';
 import { readStarterFilesForTechStack } from '@/features/playground/utils/starter-files';
+import { Navbar } from '@/shared/components/layout/navbar';
 
 export const dynamic = 'force-dynamic';
 
-type PlaygroundPageProps = {
+interface PlaygroundPageProps {
   searchParams: Promise<{
     id?: string;
     jobId?: string;
   }>;
-};
+}
 
-export default async function PlaygroundPage({ searchParams }: PlaygroundPageProps) {
+const PlaygroundPage = async ({ searchParams }: PlaygroundPageProps) => {
   const { id, jobId } = await searchParams;
   const requestHeaders = await headers();
 
@@ -40,11 +40,13 @@ export default async function PlaygroundPage({ searchParams }: PlaygroundPagePro
       <main className="h-[calc(100svh-7rem)] overflow-hidden bg-[#f7f7f6] px-4 py-4 text-[#252525]">
         <CodePlayground
           initialCodeGeneration={codeGeneration}
-          initialSandboxControl={sandboxControl}
+          initialSandboxControl={sandboxControl ?? null}
           initialStarterFiles={starterFiles}
           jobId={jobId ?? null}
         />
       </main>
     </>
   );
-}
+};
+
+export default PlaygroundPage;

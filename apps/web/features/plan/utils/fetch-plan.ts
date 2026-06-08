@@ -1,8 +1,13 @@
-import { fetchBackend } from '@/shared/api/backend-api';
-
 import type { PlanResponse } from '@repo/types';
 
-export async function fetchPlanByPath(path: string, cookie: string) {
+import { fetchBackend } from '@/shared/api/backend-api';
+
+interface FetchPlanResult {
+  response: Response;
+  plan: PlanResponse['data']['plan'] | null;
+}
+
+export async function fetchPlanByPath(path: string, cookie: string): Promise<FetchPlanResult> {
   const response = await fetchBackend(path, {
     headers: {
       cookie,
@@ -13,6 +18,6 @@ export async function fetchPlanByPath(path: string, cookie: string) {
 
   return {
     response,
-    plan: payload?.data?.plan ?? null,
+    plan: payload?.data.plan ?? null,
   };
 }

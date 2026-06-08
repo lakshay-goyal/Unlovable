@@ -1,40 +1,35 @@
 'use client';
 
-import * as React from 'react';
-import { Accordion as AccordionPrimitive } from 'radix-ui';
 
 import { cn } from '@repo/ui-web/lib/utils';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
+import { Accordion as AccordionPrimitive } from 'radix-ui';
+import * as React from 'react';
 
-function Accordion({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) {
-  return (
+const Accordion = ({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) => (
     <AccordionPrimitive.Root
       data-slot="accordion"
       className={cn('flex w-full flex-col', className)}
       {...props}
     />
-  );
-}
+  )
 
-function AccordionItem({
+const AccordionItem = ({
   className,
   ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Item>) {
-  return (
+}: React.ComponentProps<typeof AccordionPrimitive.Item>) => (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
       className={cn('not-last:border-b', className)}
       {...props}
     />
-  );
-}
+  )
 
-function AccordionTrigger({
+const AccordionTrigger = ({
   className,
   children,
   ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
-  return (
+}: React.ComponentProps<typeof AccordionPrimitive.Trigger>) => (
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
@@ -55,15 +50,13 @@ function AccordionTrigger({
         />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
-  );
-}
+  )
 
-function AccordionContent({
+const AccordionContent = ({
   className,
   children,
   ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Content>) {
-  return (
+}: React.ComponentProps<typeof AccordionPrimitive.Content>) => (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
       className="data-open:animate-accordion-down data-closed:animate-accordion-up overflow-hidden text-sm"
@@ -78,7 +71,6 @@ function AccordionContent({
         {children}
       </div>
     </AccordionPrimitive.Content>
-  );
-}
+  )
 
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };

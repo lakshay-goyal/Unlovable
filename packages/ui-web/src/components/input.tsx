@@ -1,9 +1,8 @@
+import { cn } from '@repo/ui-web/lib/utils';
 import * as React from 'react';
 
-import { cn } from '@repo/ui-web/lib/utils';
 
-function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
-  return (
+const Input = ({ className, type, ...props }: React.ComponentProps<'input'>) => (
     <input
       type={type}
       data-slot="input"
@@ -13,7 +12,6 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
       )}
       {...props}
     />
-  );
-}
+  )
 
 export { Input };

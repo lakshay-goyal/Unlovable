@@ -2,6 +2,7 @@ import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
 import { cn } from '../lib/cn';
 import { mobileTheme } from '../theme';
+
 import { Text } from './text';
 
 export type PromptComposerProps = TextInputProps & {
@@ -15,7 +16,7 @@ export type PromptComposerProps = TextInputProps & {
   onSubmit: () => void;
 };
 
-export function PromptComposer({
+export const PromptComposer = ({
   accessoryLeft,
   accessoryMiddle,
   accessoryRight,
@@ -26,7 +27,13 @@ export function PromptComposer({
   onSubmit,
   style,
   ...props
-}: PromptComposerProps) {
+}: PromptComposerProps) => {
+  const hasAccessoryMiddle = accessoryMiddle !== null && accessoryMiddle !== undefined;
+
+  const handleSubmit = (): void => {
+    onSubmit();
+  };
+
   return (
     <View
       className={cn(
@@ -46,7 +53,7 @@ export function PromptComposer({
       />
       <View className="mt-3 min-h-12 flex-row items-end justify-between gap-3 border-t border-[#f0e2d8] pt-3">
         <View className="flex-1 flex-row flex-wrap items-center gap-2">{accessoryLeft}</View>
-        {accessoryMiddle ? <View className="flex-1 items-center">{accessoryMiddle}</View> : null}
+        {hasAccessoryMiddle ? <View className="flex-1 items-center">{accessoryMiddle}</View> : null}
         <View className="shrink-0 flex-row items-center gap-2">
           {accessoryRight}
           <Pressable
@@ -57,7 +64,7 @@ export function PromptComposer({
               loading ? 'opacity-50' : null
             )}
             disabled={loading}
-            onPress={onSubmit}
+            onPress={handleSubmit}
           >
             <Text className="text-[22px] font-semibold text-white">↑</Text>
           </Pressable>
@@ -70,4 +77,4 @@ export function PromptComposer({
       ) : null}
     </View>
   );
-}
+};

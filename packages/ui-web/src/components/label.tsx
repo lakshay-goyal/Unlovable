@@ -1,12 +1,11 @@
 'use client';
 
-import * as React from 'react';
-import { Label as LabelPrimitive } from 'radix-ui';
-
 import { cn } from '@repo/ui-web/lib/utils';
+import { Label as LabelPrimitive } from 'radix-ui';
+import * as React from 'react';
 
-function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) {
-  return (
+
+const Label = ({ className, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) => (
     <LabelPrimitive.Root
       data-slot="label"
       className={cn(
@@ -15,7 +14,6 @@ function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimiti
       )}
       {...props}
     />
-  );
-}
+  )
 
 export { Label };

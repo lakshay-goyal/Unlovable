@@ -6,13 +6,13 @@ type BrandBackgroundProps = ViewProps & {
   intensity?: 'soft' | 'hero';
 };
 
-export function BrandBackground({
+export const BrandBackground = ({
   children,
   className,
   intensity = 'hero',
   style,
   ...props
-}: BrandBackgroundProps) {
+}: BrandBackgroundProps) => {
   const lines = intensity === 'hero' ? 9 : 6;
 
   return (

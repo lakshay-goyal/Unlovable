@@ -1,31 +1,26 @@
 'use client';
 
+import { cn } from '@repo/ui-web/lib/utils';
 import * as ResizablePrimitive from 'react-resizable-panels';
 
-import { cn } from '@repo/ui-web/lib/utils';
 
-function ResizablePanelGroup({ className, ...props }: ResizablePrimitive.PanelGroupProps) {
-  return (
+const ResizablePanelGroup = ({ className, ...props }: ResizablePrimitive.PanelGroupProps) => (
     <ResizablePrimitive.PanelGroup
       data-slot="resizable-panel-group"
       className={cn('flex h-full w-full aria-[orientation=vertical]:flex-col', className)}
       {...props}
     />
-  );
-}
+  )
 
-function ResizablePanel({ ...props }: ResizablePrimitive.PanelProps) {
-  return <ResizablePrimitive.Panel data-slot="resizable-panel" {...props} />;
-}
+const ResizablePanel = ({ ...props }: ResizablePrimitive.PanelProps) => <ResizablePrimitive.Panel data-slot="resizable-panel" {...props} />
 
-function ResizableHandle({
+const ResizableHandle = ({
   withHandle,
   className,
   ...props
 }: ResizablePrimitive.PanelResizeHandleProps & {
   withHandle?: boolean;
-}) {
-  return (
+}) => (
     <ResizablePrimitive.PanelResizeHandle
       data-slot="resizable-handle"
       className={cn(
@@ -36,7 +31,6 @@ function ResizableHandle({
     >
       {withHandle && <div className="bg-border z-10 flex h-6 w-1 shrink-0 rounded-lg" />}
     </ResizablePrimitive.PanelResizeHandle>
-  );
-}
+  )
 
 export { ResizableHandle, ResizablePanel, ResizablePanelGroup };
