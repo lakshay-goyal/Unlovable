@@ -1,6 +1,5 @@
 import Constants from 'expo-constants';
-
-const DEFAULT_BACKEND_PORT = '3002';
+import { DEFAULT_BACKEND_PORT } from '@repo/config';
 
 export function getHostFromExpo() {
   const hostUri =

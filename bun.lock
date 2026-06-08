@@ -108,7 +108,9 @@
         "@expo-google-fonts/rajdhani": "^0.4.1",
         "@expo-google-fonts/space-grotesk": "^0.4.1",
         "@expo/ui": "~56.0.16",
+        "@repo/config": "*",
         "@repo/product-formatters": "*",
+        "@repo/state-management": "*",
         "@repo/ui-mobile": "*",
         "expo": "~56.0.9",
         "expo-constants": "~56.0.17",
@@ -185,6 +187,7 @@
       "dependencies": {
         "@monaco-editor/react": "^4.7.0",
         "@repo/auth": "*",
+        "@repo/config": "*",
         "@repo/product-formatters": "*",
         "@repo/state-management": "*",
         "@repo/types": "*",
@@ -227,6 +230,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@better-auth/expo": "1.6.12",
+        "@repo/config": "*",
         "@repo/db": "*",
         "bcryptjs": "^3.0.3",
         "better-auth": "1.6.12",
@@ -303,6 +307,7 @@
       "name": "@repo/product-formatters",
       "version": "0.0.0",
       "dependencies": {
+        "@repo/config": "*",
         "@repo/types": "*",
       },
       "devDependencies": {
@@ -314,6 +319,7 @@
       "name": "@repo/state-management",
       "version": "0.0.0",
       "dependencies": {
+        "@repo/config": "*",
         "@repo/types": "*",
         "zustand": "^5.0.9",
       },
@@ -349,6 +355,7 @@
       "version": "0.0.0",
       "devDependencies": {
         "@expo/ui": "~56.0.15",
+        "@repo/config": "*",
         "@repo/eslint-config": "*",
         "@repo/typescript-config": "*",
         "@types/react": "~19.2.2",
@@ -372,6 +379,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@base-ui/react": "^1.0.0",
+        "@repo/config": "*",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "cmdk": "^1.1.1",

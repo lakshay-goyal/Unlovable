@@ -1,16 +1,21 @@
 import { RedisClient } from 'bun';
+import {
+  DEFAULT_REDIS_URL,
+  REDIS_CONNECTION_TIMEOUT_MS,
+  REDIS_OPERATION_TIMEOUT_MS,
+} from '../constants/index.js';
 
 export class RedisJsonClient {
   private readonly client: RedisClient;
   private readonly subscriber: RedisClient;
   private readonly operationTimeoutMs: number;
 
-  constructor(url = process.env.REDIS_URL ?? 'redis://localhost:6379') {
+  constructor(url = process.env.REDIS_URL ?? DEFAULT_REDIS_URL) {
     const connectionTimeout = Number(
-      process.env.REDIS_CONNECTION_TIMEOUT_MS ?? 2_000
+      process.env.REDIS_CONNECTION_TIMEOUT_MS ?? REDIS_CONNECTION_TIMEOUT_MS
     );
     this.operationTimeoutMs = Number(
-      process.env.REDIS_OPERATION_TIMEOUT_MS ?? 5_000
+      process.env.REDIS_OPERATION_TIMEOUT_MS ?? REDIS_OPERATION_TIMEOUT_MS
     );
     this.client = new RedisClient(url, { connectionTimeout });
     this.subscriber = new RedisClient(url, { connectionTimeout });
@@ -21,7 +26,7 @@ export class RedisJsonClient {
     label: string,
     timeoutMs = this.operationTimeoutMs
   ) {
-    let timeout: Timer | undefined;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
 
     try {
       return await Promise.race([

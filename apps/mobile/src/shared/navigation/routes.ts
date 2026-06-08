@@ -1,27 +1,5 @@
 import type { Href } from 'expo-router';
+import { mobileRoutes } from '@repo/config';
 
-export const routes = {
-  auth: '/auth' as Href,
-  execution: (id: string, jobId?: string | null) =>
-    ({
-      pathname: '/execution',
-      params: jobId ? { id, jobId } : { id },
-    }) as unknown as Href,
-  home: '/home' as Href,
-  onboarding: '/onboarding' as Href,
-  plan: (id: string) =>
-    ({
-      pathname: '/plan',
-      params: { id },
-    }) as unknown as Href,
-  projectStatus: (id: string, jobId?: string | null) =>
-    ({
-      pathname: '/project-status',
-      params: jobId ? { id, jobId } : { id },
-    }) as unknown as Href,
-  preview: (id: string) =>
-    ({
-      pathname: '/preview',
-      params: { id },
-    }) as unknown as Href,
-};
+// Re-export for backward compatibility
+export const routes = { ...mobileRoutes } as typeof mobileRoutes;

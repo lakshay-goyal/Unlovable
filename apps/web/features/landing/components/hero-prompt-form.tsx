@@ -18,10 +18,8 @@ import {
   buildModeLabels,
   defaultPromptDraft,
   techStackLabels,
-  type BuildMode,
-  type LandingDraft,
-  type TechStack,
-} from '@repo/types';
+} from '@repo/config';
+import type { BuildMode, LandingDraft, TechStack } from '@repo/types';
 import {
   clearStoredLandingDraft,
   readStoredLandingDraft,

@@ -13,6 +13,7 @@
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "@repo/auth": "*",
+    "@repo/config": "*",
     "@repo/product-formatters": "*",
     "@repo/state-management": "*",
     "@repo/types": "*",

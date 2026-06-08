@@ -1,17 +1,7 @@
-const DEFAULT_WEB_DEV_ORIGINS = [
-  'http://localhost:3000',
-  'http://localhost:3001',
-  'http://127.0.0.1:3000',
-  'http://127.0.0.1:3001',
-];
-
-const DEFAULT_EXPO_DEV_ORIGINS = [
-  'exp://',
-  'exp://**',
-  'exp://192.168.*.*:*/**',
-  'exp://10.*.*.*:*/**',
-  'exp://172.16.*.*:*/**',
-];
+import {
+  DEFAULT_WEB_DEV_ORIGINS,
+  DEFAULT_EXPO_DEV_ORIGINS,
+} from '@repo/config';
 
 function splitOrigins(value: string | undefined) {
   return (

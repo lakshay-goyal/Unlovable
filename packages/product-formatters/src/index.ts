@@ -1,10 +1,9 @@
-import {
-  buildModeLabels,
-  techStackLabels,
-  type BuildMode,
-  type CodeGenerationSandboxStatus,
-  type PlanMode,
-  type TechStack,
+import { buildModeLabels, techStackLabels } from '@repo/config';
+import type {
+  BuildMode,
+  CodeGenerationSandboxStatus,
+  PlanMode,
+  TechStack,
 } from '@repo/types';
 
 export type PipelineStatus =
