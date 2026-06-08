@@ -37,3 +37,28 @@ yarn-error.log*
 dist/
 dump.rdb
 .mcp.json
+
+# Consolidated local project ignores (inc. mobile exports)
+# Native mobile folders (iOS/Android exports)
+ios/
+android/
+board/
+
+# Expo/React Native
+.expo/
+web-build/
+.kotlin/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.eslintcache
+.cache
+*.tsbuildinfo
+*.tgz
+*.lcov
+logs/
+.vercel/
+expo-env.d.ts
+example/
