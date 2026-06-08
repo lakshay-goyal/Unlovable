@@ -1,5 +1,6 @@
 import { Router } from 'express';
 
+import { asyncHandler, validateRequest } from '../../../middleware';
 import {
   approvePlanController,
   createPlanController,
@@ -8,12 +9,38 @@ import {
   getPlanByIdController,
   getPlansController,
 } from '../controllers/plans.controller';
+import {
+  CreatePlanSchema,
+  PlanIdParamSchema,
+  CodeGenerationIdParamSchema,
+} from '../validators/plans.schema';
 
 export const plansRouter = Router();
 
-plansRouter.post('/api/plans', createPlanController);
-plansRouter.get('/api/plans', getPlansController);
-plansRouter.get('/api/plans/latest', getLatestPlanController);
-plansRouter.post('/api/plans/:id/approve', approvePlanController);
-plansRouter.get('/api/plans/:id', getPlanByIdController);
-plansRouter.get('/api/code-generations/:id', getCodeGenerationByIdController);
+plansRouter.post(
+  '/api/plans',
+  validateRequest(CreatePlanSchema, 'body'),
+  asyncHandler(createPlanController)
+);
+
+plansRouter.get('/api/plans', asyncHandler(getPlansController));
+
+plansRouter.get('/api/plans/latest', asyncHandler(getLatestPlanController));
+
+plansRouter.post(
+  '/api/plans/:id/approve',
+  validateRequest(PlanIdParamSchema, 'params'),
+  asyncHandler(approvePlanController)
+);
+
+plansRouter.get(
+  '/api/plans/:id',
+  validateRequest(PlanIdParamSchema, 'params'),
+  asyncHandler(getPlanByIdController)
+);
+
+plansRouter.get(
+  '/api/code-generations/:id',
+  validateRequest(CodeGenerationIdParamSchema, 'params'),
+  asyncHandler(getCodeGenerationByIdController)
+);
