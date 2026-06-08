@@ -8,13 +8,7 @@ export type ScreenProps = ViewProps & {
   contentClassName?: string;
 };
 
-export function Screen({
-  children,
-  className,
-  contentClassName,
-  style,
-  ...props
-}: ScreenProps) {
+export function Screen({ children, className, contentClassName, style, ...props }: ScreenProps) {
   const insets = useSafeAreaInsets();
 
   return (

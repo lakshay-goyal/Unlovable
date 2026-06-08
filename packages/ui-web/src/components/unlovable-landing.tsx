@@ -154,9 +154,7 @@ function SearchPanel() {
     >
       <div className="flex h-[64px] items-center gap-3 border-b border-[#eeeeec] px-3">
         <GlobeIcon className="size-4 text-[#b8b8b8]" aria-hidden="true" />
-        <span className="text-[16px] text-[#a0a0a0]">
-          {hero.inputPlaceholder}
-        </span>
+        <span className="text-[16px] text-[#a0a0a0]">{hero.inputPlaceholder}</span>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
@@ -295,9 +293,7 @@ function BrowserPreview() {
                 <span className="text-[#ff4b0a]">{`"Guide"`}</span>
                 {`, "docs": "..." },
 6      "screenshot": `}
-                <span className="text-[#ff4b0a]">
-                  {`"https://example.com/"`}
-                </span>
+                <span className="text-[#ff4b0a]">{`"https://example.com/"`}</span>
                 {`
 7    }
 8  ]`}
@@ -369,15 +365,10 @@ function OrangeCompass({ className }: { className?: string }) {
 
 function PixelCluster({ className }: { className?: string }) {
   return (
-    <span
-      className={cn('absolute grid grid-cols-4 gap-2 opacity-60', className)}
-    >
+    <span className={cn('absolute grid grid-cols-4 gap-2 opacity-60', className)}>
       {Array.from({ length: 16 }).map((_, index) => (
         <span
-          className={cn(
-            'size-3 bg-[#dfdfdd]',
-            [1, 4, 6, 11, 13].includes(index) && 'opacity-0'
-          )}
+          className={cn('size-3 bg-[#dfdfdd]', [1, 4, 6, 11, 13].includes(index) && 'opacity-0')}
           key={index}
         />
       ))}

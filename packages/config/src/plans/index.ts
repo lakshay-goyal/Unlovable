@@ -85,14 +85,8 @@ function base64UrlEncode(value: string | Buffer) {
 }
 
 function base64UrlDecode(value: string) {
-  const padded = value.padEnd(
-    value.length + ((4 - (value.length % 4)) % 4),
-    '='
-  );
-  return Buffer.from(
-    padded.replaceAll('-', '+').replaceAll('_', '/'),
-    'base64'
-  ).toString('utf8');
+  const padded = value.padEnd(value.length + ((4 - (value.length % 4)) % 4), '=');
+  return Buffer.from(padded.replaceAll('-', '+').replaceAll('_', '/'), 'base64').toString('utf8');
 }
 
 function signPayload(encodedPayload: string, secret?: string) {
@@ -171,10 +165,7 @@ export function verifyPlanStreamToken(
 }
 
 export function createCodeGenerationStreamToken(
-  input: Pick<
-    CodeGenerationStreamTokenPayload,
-    'jobId' | 'codeGenerationId' | 'planId' | 'userId'
-  >,
+  input: Pick<CodeGenerationStreamTokenPayload, 'jobId' | 'codeGenerationId' | 'planId' | 'userId'>,
   options: { now?: Date; ttlMs?: number; secret?: string } = {}
 ) {
   const now = options.now ?? new Date();
@@ -188,9 +179,7 @@ export function createCodeGenerationStreamToken(
   };
   const encodedPayload = base64UrlEncode(JSON.stringify(payload));
   const signature = base64UrlEncode(
-    createHmac('sha256', getCodegenTokenSecret(options.secret))
-      .update(encodedPayload)
-      .digest()
+    createHmac('sha256', getCodegenTokenSecret(options.secret)).update(encodedPayload).digest()
   );
 
   return {
@@ -211,9 +200,7 @@ export function verifyCodeGenerationStreamToken(
   }
 
   const expectedSignature = base64UrlEncode(
-    createHmac('sha256', getCodegenTokenSecret(options.secret))
-      .update(encodedPayload)
-      .digest()
+    createHmac('sha256', getCodegenTokenSecret(options.secret)).update(encodedPayload).digest()
   );
   const signatureBuffer = Buffer.from(signature);
   const expectedBuffer = Buffer.from(expectedSignature);
@@ -268,9 +255,7 @@ export function createCodeGenerationSandboxControlToken(
   };
   const encodedPayload = base64UrlEncode(JSON.stringify(payload));
   const signature = base64UrlEncode(
-    createHmac('sha256', getCodegenTokenSecret(options.secret))
-      .update(encodedPayload)
-      .digest()
+    createHmac('sha256', getCodegenTokenSecret(options.secret)).update(encodedPayload).digest()
   );
 
   return {
@@ -291,9 +276,7 @@ export function verifyCodeGenerationSandboxControlToken(
   }
 
   const expectedSignature = base64UrlEncode(
-    createHmac('sha256', getCodegenTokenSecret(options.secret))
-      .update(encodedPayload)
-      .digest()
+    createHmac('sha256', getCodegenTokenSecret(options.secret)).update(encodedPayload).digest()
   );
   const signatureBuffer = Buffer.from(signature);
   const expectedBuffer = Buffer.from(expectedSignature);

@@ -23,9 +23,7 @@ const formatValidationMessage = (issue: ValidationIssue): string => {
   return issue.message;
 };
 
-const formatValidationErrors = (
-  error: ZodError
-): Array<{ field: string; message: string }> => {
+const formatValidationErrors = (error: ZodError): Array<{ field: string; message: string }> => {
   return error.issues.map((issue) => ({
     field: formatPath(issue),
     message: formatValidationMessage(issue),
@@ -63,18 +61,10 @@ export const validateRequest = <
   schema: ZodType<TOutput, TDef, TInput>,
   source: ValidationSource = 'body'
 ) => {
-  return async (
-    req: Request,
-    _res: Response,
-    next: NextFunction
-  ): Promise<void> => {
+  return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
     try {
       const dataToValidate: unknown =
-        source === 'body'
-          ? req.body
-          : source === 'query'
-            ? req.query
-            : req.params;
+        source === 'body' ? req.body : source === 'query' ? req.query : req.params;
 
       const parsedData = await schema.parseAsync(dataToValidate);
       assignValidatedRequestData(req, source, parsedData);
@@ -86,10 +76,7 @@ export const validateRequest = <
           ? formatValidationMessage(firstIssue)
           : 'Please check the information you entered and try again.';
 
-        const validationError = new ValidationError(
-          message,
-          formatValidationErrors(error)
-        );
+        const validationError = new ValidationError(message, formatValidationErrors(error));
         next(validationError);
         return;
       }
@@ -98,8 +85,4 @@ export const validateRequest = <
   };
 };
 
-export type ValidatedRequest<T extends ZodType> = Request<
-  zodInfer<T>,
-  unknown,
-  zodInfer<T>
->;
+export type ValidatedRequest<T extends ZodType> = Request<zodInfer<T>, unknown, zodInfer<T>>;

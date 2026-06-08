@@ -40,12 +40,12 @@ services:
       POSTGRES_USER: unlovable
       POSTGRES_PASSWORD: unlovable
     ports:
-      - "5434:5432"
+      - '5434:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./packages/db/drizzle:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U unlovable -d unlovable_v2"]
+      test: ['CMD-SHELL', 'pg_isready -U unlovable -d unlovable_v2']
       interval: 5s
       timeout: 5s
       retries: 20
@@ -55,9 +55,9 @@ services:
     image: redis:8-alpine
     command: redis-server --save "" --appendonly no
     ports:
-      - "6379:6379"
+      - '6379:6379'
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
       timeout: 3s
       retries: 20
@@ -68,14 +68,14 @@ services:
     working_dir: /app/apps/backend
     command: bun --hot src/index.ts
     ports:
-      - "3002:3002"
+      - '3002:3002'
 
   plan-orchestrator:
     <<: *app
     working_dir: /app/apps/planOrchestrator
     command: bun --watch src/index.ts
     ports:
-      - "3003:3003"
+      - '3003:3003'
 
   plan-generation:
     <<: *app
@@ -87,7 +87,7 @@ services:
     working_dir: /app/apps/codegenOrchestrator
     command: bun --watch src/index.ts
     ports:
-      - "3004:3004"
+      - '3004:3004'
 
   code-generation:
     <<: *app
@@ -99,14 +99,14 @@ services:
     working_dir: /app/apps/web
     command: bun x next dev --hostname 0.0.0.0 --port 3001
     ports:
-      - "3001:3001"
+      - '3001:3001'
 
   docs:
     <<: *app
     working_dir: /app/apps/docs
     command: bun x next dev --hostname 0.0.0.0 --port 3000
     ports:
-      - "3000:3000"
+      - '3000:3000'
 
   mobile:
     <<: *app
@@ -116,16 +116,16 @@ services:
     command: bun x expo start --dev-client --host lan
     environment:
       <<: *app-env
-      MOBILE_START_BACKEND: "0"
-      MOBILE_USE_NGROK: "0"
+      MOBILE_START_BACKEND: '0'
+      MOBILE_USE_NGROK: '0'
       EXPO_DEVTOOLS_LISTEN_ADDRESS: 0.0.0.0
-      EXPO_PUBLIC_BACKEND_PORT: "3002"
+      EXPO_PUBLIC_BACKEND_PORT: '3002'
       EXPO_PUBLIC_AUTH_URL: http://localhost:3002
     ports:
-      - "8081:8081"
-      - "19000:19000"
-      - "19001:19001"
-      - "19002:19002"
+      - '8081:8081'
+      - '19000:19000'
+      - '19001:19001'
+      - '19002:19002'
 
 volumes:
   node_modules:

@@ -27,7 +27,8 @@ GITHUB_CLIENT_ID="..."
 GITHUB_CLIENT_SECRET="..."
 ```
 
-For Expo, call `createExpoAuthClient` from `@repo/auth/expo` with the hosted API base URL, your app scheme, and `expo-secure-store`.
+For Expo, call `createExpoAuthClient` from `@repo/auth/expo` with the hosted API
+base URL, your app scheme, and `expo-secure-store`.
 
 OAuth callback URLs should point at the app hosting Better Auth:
 

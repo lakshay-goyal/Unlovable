@@ -23,11 +23,7 @@ export type CreateQueuedPlanOptions = {
 class PlanRepository {
   constructor(private readonly database = db) {}
 
-  createPlan(
-    userId: string,
-    payload: CreatePlanPayload,
-    options: CreateQueuedPlanOptions = {}
-  ) {
+  createPlan(userId: string, payload: CreatePlanPayload, options: CreateQueuedPlanOptions = {}) {
     return this.database
       .insert(promptPlan)
       .values({
@@ -98,12 +94,7 @@ class PlanRepository {
     return this.database
       .select()
       .from(codeGeneration)
-      .where(
-        and(
-          eq(codeGeneration.userId, userId),
-          eq(codeGeneration.id, codeGenerationId)
-        )
-      )
+      .where(and(eq(codeGeneration.userId, userId), eq(codeGeneration.id, codeGenerationId)))
       .limit(1);
   }
 
@@ -111,12 +102,7 @@ class PlanRepository {
     return this.database
       .select()
       .from(codeGeneration)
-      .where(
-        and(
-          eq(codeGeneration.userId, userId),
-          eq(codeGeneration.planId, planId)
-        )
-      )
+      .where(and(eq(codeGeneration.userId, userId), eq(codeGeneration.planId, planId)))
       .orderBy(desc(codeGeneration.createdAt))
       .limit(1);
   }
@@ -242,10 +228,7 @@ export function getPlanById(userId: string, planId: string) {
   return planRepository.getPlanById(userId, planId);
 }
 
-export function getCodeGenerationById(
-  userId: string,
-  codeGenerationId: string
-) {
+export function getCodeGenerationById(userId: string, codeGenerationId: string) {
   return planRepository.getCodeGenerationById(userId, codeGenerationId);
 }
 
@@ -264,14 +247,8 @@ export function createCodeGeneration(
   return planRepository.createCodeGeneration(userId, planId, options);
 }
 
-export function markCodeGenerationQueueFailed(
-  codeGenerationId: string,
-  message: string
-) {
-  return planRepository.markCodeGenerationQueueFailed(
-    codeGenerationId,
-    message
-  );
+export function markCodeGenerationQueueFailed(codeGenerationId: string, message: string) {
+  return planRepository.markCodeGenerationQueueFailed(codeGenerationId, message);
 }
 
 export function enqueuePlanRequest(job: PlanRequestJob) {

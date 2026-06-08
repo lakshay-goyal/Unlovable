@@ -53,5 +53,4 @@ class CodeGenerationResponseService {
   }
 }
 
-export const codeGenerationResponseService =
-  new CodeGenerationResponseService();
+export const codeGenerationResponseService = new CodeGenerationResponseService();

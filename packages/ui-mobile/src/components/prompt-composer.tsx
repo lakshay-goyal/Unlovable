@@ -39,21 +39,14 @@ export function PromptComposer({
         multiline
         placeholderTextColor="#8b817a"
         returnKeyType="done"
-        style={[
-          { fontFamily: mobileTheme.font.body.medium, fontWeight: '400' },
-          style,
-        ]}
+        style={[{ fontFamily: mobileTheme.font.body.medium, fontWeight: '400' }, style]}
         submitBehavior="blurAndSubmit"
         textAlignVertical="top"
         {...props}
       />
       <View className="mt-3 min-h-12 flex-row items-end justify-between gap-3 border-t border-[#f0e2d8] pt-3">
-        <View className="flex-1 flex-row flex-wrap items-center gap-2">
-          {accessoryLeft}
-        </View>
-        {accessoryMiddle ? (
-          <View className="flex-1 items-center">{accessoryMiddle}</View>
-        ) : null}
+        <View className="flex-1 flex-row flex-wrap items-center gap-2">{accessoryLeft}</View>
+        {accessoryMiddle ? <View className="flex-1 items-center">{accessoryMiddle}</View> : null}
         <View className="shrink-0 flex-row items-center gap-2">
           {accessoryRight}
           <Pressable
@@ -71,10 +64,7 @@ export function PromptComposer({
         </View>
       </View>
       {errorMessage ? (
-        <Text
-          className="pt-2 text-sm text-red-600"
-          accessibilityLiveRegion="polite"
-        >
+        <Text className="pt-2 text-sm text-red-600" accessibilityLiveRegion="polite">
           {errorMessage}
         </Text>
       ) : null}

@@ -26,11 +26,7 @@ import type {
   QueryMeaning,
   QueryValidationResult,
 } from '@repo/types';
-import {
-  formatPlanDate,
-  getBuildModeLabel,
-  getTechStackLabel,
-} from '../utils/plan-formatters';
+import { formatPlanDate, getBuildModeLabel, getTechStackLabel } from '../utils/plan-formatters';
 
 type StoredStream = {
   url?: string;
@@ -84,10 +80,9 @@ export function PlanStreamDetails({
   const [plan, setPlan] = useState(initialPlan);
   const [status, setStatus] = useState(initialPlan?.status ?? 'saved');
   const [workerId, setWorkerId] = useState(initialPlan?.workerId ?? null);
-  const [queryValidation, setQueryValidation] =
-    useState<QueryValidationResult | null>(
-      initialPlan?.queryValidation ?? null
-    );
+  const [queryValidation, setQueryValidation] = useState<QueryValidationResult | null>(
+    initialPlan?.queryValidation ?? null
+  );
   const [queryMeaning, setQueryMeaning] = useState<QueryMeaning | null>(
     initialPlan?.queryMeaning ?? null
   );
@@ -100,9 +95,7 @@ export function PlanStreamDetails({
   const [generatedPlan, setGeneratedPlan] = useState<GeneratedPlan | null>(
     initialPlan?.generatedPlan ?? null
   );
-  const [streamError, setStreamError] = useState<string | null>(
-    initialPlan?.errorMessage ?? null
-  );
+  const [streamError, setStreamError] = useState<string | null>(initialPlan?.errorMessage ?? null);
   const [isApproving, setIsApproving] = useState(false);
   const [approvalError, setApprovalError] = useState<string | null>(null);
 
@@ -113,12 +106,7 @@ export function PlanStreamDetails({
   );
 
   useEffect(() => {
-    if (
-      !effectiveJobId ||
-      !plan?.id ||
-      status === 'completed' ||
-      status === 'failed'
-    ) {
+    if (!effectiveJobId || !plan?.id || status === 'completed' || status === 'failed') {
       logPlanClient('web.stream.skip', {
         jobId: effectiveJobId,
         planId: plan?.id,
@@ -187,9 +175,7 @@ export function PlanStreamDetails({
       if (event.type === 'query_meaning_delta') {
         setStatus('running');
         setWorkerId(event.workerId);
-        setStreamedEnhancedPrompt(
-          (currentPrompt) => currentPrompt + event.delta
-        );
+        setStreamedEnhancedPrompt((currentPrompt) => currentPrompt + event.delta);
         return;
       }
 
@@ -197,9 +183,7 @@ export function PlanStreamDetails({
         setStatus('running');
         setWorkerId(event.workerId);
         setQueryMeaning(event.meaning);
-        setStreamedEnhancedPrompt(
-          (currentPrompt) => currentPrompt || event.meaning.enhancedPrompt
-        );
+        setStreamedEnhancedPrompt((currentPrompt) => currentPrompt || event.meaning.enhancedPrompt);
         return;
       }
 
@@ -262,9 +246,7 @@ export function PlanStreamDetails({
         jobId: effectiveJobId,
         planId: plan.id,
       });
-      setStreamError(
-        'Live stream disconnected. Refresh to load saved progress.'
-      );
+      setStreamError('Live stream disconnected. Refresh to load saved progress.');
     };
 
     socket.onclose = (event) => {
@@ -291,12 +273,8 @@ export function PlanStreamDetails({
     logPlanClient('web.plan.refresh.start', {
       planId,
     });
-    const response = await fetchBackend(
-      `/api/plans/${encodeURIComponent(planId)}`
-    );
-    const payload = (await response
-      .json()
-      .catch(() => null)) as PlanResponse | null;
+    const response = await fetchBackend(`/api/plans/${encodeURIComponent(planId)}`);
+    const payload = (await response.json().catch(() => null)) as PlanResponse | null;
 
     if (payload?.data?.plan) {
       logPlanClient('web.plan.refresh.success', {
@@ -307,9 +285,7 @@ export function PlanStreamDetails({
       setStatus(payload.data.plan.status ?? 'completed');
       setQueryValidation(payload.data.plan.queryValidation ?? null);
       setQueryMeaning(payload.data.plan.queryMeaning ?? null);
-      setStreamedEnhancedPrompt(
-        payload.data.plan.queryMeaning?.enhancedPrompt ?? ''
-      );
+      setStreamedEnhancedPrompt(payload.data.plan.queryMeaning?.enhancedPrompt ?? '');
     } else {
       logPlanClient('web.plan.refresh.empty', {
         planId,
@@ -326,15 +302,10 @@ export function PlanStreamDetails({
     setIsApproving(true);
     setApprovalError(null);
 
-    const response = await fetchBackend(
-      `/api/plans/${encodeURIComponent(plan.id)}/approve`,
-      {
-        method: 'POST',
-      }
-    );
-    const payload = (await response
-      .json()
-      .catch(() => null)) as CodeGenerationResponse | null;
+    const response = await fetchBackend(`/api/plans/${encodeURIComponent(plan.id)}/approve`, {
+      method: 'POST',
+    });
+    const payload = (await response.json().catch(() => null)) as CodeGenerationResponse | null;
 
     setIsApproving(false);
 
@@ -379,9 +350,7 @@ export function PlanStreamDetails({
       <Card className="rounded-lg bg-white">
         <CardHeader>
           <CardTitle>No saved request found</CardTitle>
-          <CardDescription>
-            Start from the landing page to create a plan.
-          </CardDescription>
+          <CardDescription>Start from the landing page to create a plan.</CardDescription>
         </CardHeader>
         <CardContent>
           <Link
@@ -402,18 +371,14 @@ export function PlanStreamDetails({
           <CardHeader className="flex-row items-start justify-between gap-4">
             <div>
               <CardTitle>Prompt</CardTitle>
-              <CardDescription>
-                Saved {formatPlanDate(plan.createdAt)}
-              </CardDescription>
+              <CardDescription>Saved {formatPlanDate(plan.createdAt)}</CardDescription>
             </div>
             <Badge variant={status === 'failed' ? 'destructive' : 'secondary'}>
               {getStatusLabel(status)}
             </Badge>
           </CardHeader>
           <CardContent>
-            <p className="text-base leading-7 whitespace-pre-wrap">
-              {plan.prompt}
-            </p>
+            <p className="text-base leading-7 whitespace-pre-wrap">{plan.prompt}</p>
           </CardContent>
         </Card>
 
@@ -432,13 +397,9 @@ export function PlanStreamDetails({
               <section className="rounded-lg border border-[#eeeeec] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-base font-semibold">Query validation</h2>
-                  <Badge variant="secondary">
-                    {queryValidation.isValid ? 'Valid' : 'Invalid'}
-                  </Badge>
+                  <Badge variant="secondary">{queryValidation.isValid ? 'Valid' : 'Invalid'}</Badge>
                 </div>
-                <p className="mt-3 text-sm leading-6 text-[#5f5f5a]">
-                  {queryValidation.reason}
-                </p>
+                <p className="mt-3 text-sm leading-6 text-[#5f5f5a]">{queryValidation.reason}</p>
                 <p className="mt-2 text-xs text-[#898989]">
                   Confidence {Math.round(queryValidation.confidence * 100)}%
                 </p>
@@ -458,9 +419,7 @@ export function PlanStreamDetails({
                   </p>
                 ) : null}
                 <div className="mt-4 rounded-lg border border-[#eeeeec] bg-[#fafafa] p-3">
-                  <p className="text-sm font-medium text-[#272724]">
-                    Enhanced prompt
-                  </p>
+                  <p className="text-sm font-medium text-[#272724]">Enhanced prompt</p>
                   <p className="mt-2 text-sm leading-6 whitespace-pre-wrap text-[#5f5f5a]">
                     {streamedEnhancedPrompt || queryMeaning?.enhancedPrompt}
                   </p>
@@ -469,17 +428,11 @@ export function PlanStreamDetails({
                   <dl className="mt-4 grid gap-3 text-sm">
                     <div>
                       <dt className="font-medium text-[#272724]">Intent</dt>
-                      <dd className="mt-1 text-[#5f5f5a]">
-                        {queryMeaning.intent}
-                      </dd>
+                      <dd className="mt-1 text-[#5f5f5a]">{queryMeaning.intent}</dd>
                     </div>
                     <div>
-                      <dt className="font-medium text-[#272724]">
-                        Requested outcome
-                      </dt>
-                      <dd className="mt-1 text-[#5f5f5a]">
-                        {queryMeaning.requestedOutcome}
-                      </dd>
+                      <dt className="font-medium text-[#272724]">Requested outcome</dt>
+                      <dd className="mt-1 text-[#5f5f5a]">{queryMeaning.requestedOutcome}</dd>
                     </div>
                   </dl>
                 ) : null}
@@ -492,10 +445,7 @@ export function PlanStreamDetails({
 
             {sections.length > 0 ? (
               sections.map((section) => (
-                <section
-                  className="rounded-lg border border-[#eeeeec] p-4"
-                  key={section.title}
-                >
+                <section className="rounded-lg border border-[#eeeeec] p-4" key={section.title}>
                   <h2 className="text-base font-semibold">{section.title}</h2>
                   <ul className="mt-3 grid list-disc gap-2 pl-5 text-sm leading-6 text-[#5f5f5a]">
                     {section.items.map((item) => (
@@ -529,42 +479,26 @@ export function PlanStreamDetails({
         <CardContent>
           <dl className="grid gap-4">
             <div>
-              <dt className="text-xs font-medium text-[#898989] uppercase">
-                Tech stack
-              </dt>
-              <dd className="mt-1 text-base font-medium">
-                {getTechStackLabel(plan.techStack)}
-              </dd>
+              <dt className="text-xs font-medium text-[#898989] uppercase">Tech stack</dt>
+              <dd className="mt-1 text-base font-medium">{getTechStackLabel(plan.techStack)}</dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-[#898989] uppercase">
-                Mode
-              </dt>
-              <dd className="mt-1 text-base font-medium">
-                {getBuildModeLabel(plan.mode)}
-              </dd>
+              <dt className="text-xs font-medium text-[#898989] uppercase">Mode</dt>
+              <dd className="mt-1 text-base font-medium">{getBuildModeLabel(plan.mode)}</dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-[#898989] uppercase">
-                Request ID
-              </dt>
+              <dt className="text-xs font-medium text-[#898989] uppercase">Request ID</dt>
               <dd className="mt-1 font-mono text-xs break-all">{plan.id}</dd>
             </div>
             {effectiveJobId ? (
               <div>
-                <dt className="text-xs font-medium text-[#898989] uppercase">
-                  Job ID
-                </dt>
-                <dd className="mt-1 font-mono text-xs break-all">
-                  {effectiveJobId}
-                </dd>
+                <dt className="text-xs font-medium text-[#898989] uppercase">Job ID</dt>
+                <dd className="mt-1 font-mono text-xs break-all">{effectiveJobId}</dd>
               </div>
             ) : null}
             {workerId ? (
               <div>
-                <dt className="text-xs font-medium text-[#898989] uppercase">
-                  Worker
-                </dt>
+                <dt className="text-xs font-medium text-[#898989] uppercase">Worker</dt>
                 <dd className="mt-1 font-mono text-xs break-all">{workerId}</dd>
               </div>
             ) : null}
@@ -581,9 +515,7 @@ export function PlanStreamDetails({
                 {isApproving ? 'Starting...' : 'Approve and build'}
               </Button>
               {approvalError ? (
-                <p className="text-sm font-medium text-red-600">
-                  {approvalError}
-                </p>
+                <p className="text-sm font-medium text-red-600">{approvalError}</p>
               ) : null}
             </div>
           ) : null}

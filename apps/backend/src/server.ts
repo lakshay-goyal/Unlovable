@@ -1,8 +1,5 @@
 import cors from 'cors';
-import express, {
-  type ErrorRequestHandler,
-  type RequestHandler,
-} from 'express';
+import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
 
 import { env } from './config/env';
 import { ApiError } from './errors/api-error';
@@ -27,12 +24,7 @@ const notFoundHandler: RequestHandler = (_request, response) => {
   ResponseWriter.notFound(response, 'Route not found.');
 };
 
-const errorHandler: ErrorRequestHandler = (
-  error,
-  _request,
-  response,
-  _next
-) => {
+const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
   if (error instanceof ApiError) {
     if (error.statusCode === 400) {
       if ('errors' in error && Array.isArray(error.errors)) {
@@ -75,8 +67,7 @@ const errorHandler: ErrorRequestHandler = (
     return;
   }
 
-  const message =
-    error instanceof Error ? error.message : 'Backend request failed.';
+  const message = error instanceof Error ? error.message : 'Backend request failed.';
 
   ResponseWriter.internalServerError(response, message);
 };

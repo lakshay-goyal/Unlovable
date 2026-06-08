@@ -15,13 +15,7 @@ export type PlanSummaryProps = ViewProps & {
   prompt: string;
 };
 
-export function PlanSummary({
-  className,
-  createdAt,
-  items,
-  prompt,
-  ...props
-}: PlanSummaryProps) {
+export function PlanSummary({ className, createdAt, items, prompt, ...props }: PlanSummaryProps) {
   return (
     <View className={cn('gap-4', className)} {...props}>
       <Card className="gap-3">
@@ -41,15 +35,10 @@ export function PlanSummary({
             className="rounded-[18px] border border-[#ead7ca] bg-white/70 px-4 py-3"
             key={item.label}
           >
-            <Text
-              family="accent"
-              className="text-[10px] font-semibold text-[#ff4b0a] uppercase"
-            >
+            <Text family="accent" className="text-[10px] font-semibold text-[#ff4b0a] uppercase">
               {item.label}
             </Text>
-            <Text className="pt-1 text-base font-semibold text-[#15130f]">
-              {item.value}
-            </Text>
+            <Text className="pt-1 text-base font-semibold text-[#15130f]">{item.value}</Text>
           </View>
         ))}
       </Card>

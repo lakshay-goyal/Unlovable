@@ -6,10 +6,7 @@ import { Accordion as AccordionPrimitive } from 'radix-ui';
 import { cn } from '@repo/ui-web/lib/utils';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 
-function Accordion({
-  className,
-  ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Root>) {
+function Accordion({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) {
   return (
     <AccordionPrimitive.Root
       data-slot="accordion"

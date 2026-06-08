@@ -56,9 +56,7 @@ export function normalizeLandingDraft(value: unknown) {
 
   return {
     prompt: typeof draft.prompt === 'string' ? draft.prompt : '',
-    techStack: isTechStack(draft.techStack)
-      ? draft.techStack
-      : defaultLandingDraft.techStack,
+    techStack: isTechStack(draft.techStack) ? draft.techStack : defaultLandingDraft.techStack,
     mode: isBuildMode(draft.mode) ? draft.mode : defaultLandingDraft.mode,
   };
 }

@@ -4,11 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { authClient } from '@repo/auth/client';
-import {
-  useAuthStatus,
-  useAuthStore,
-  useAuthUser,
-} from '@repo/state-management';
+import { useAuthStatus, useAuthStore, useAuthUser } from '@repo/state-management';
 
 const orangeButtonClassName =
   'inline-flex h-8 items-center justify-center rounded-lg bg-[#ff4b0a] px-3.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#e64205]';
@@ -37,11 +33,7 @@ export function NavbarActions() {
             {user.name || user.email}
           </span>
         ) : null}
-        <button
-          className={orangeButtonClassName}
-          onClick={onSignOut}
-          type="button"
-        >
+        <button className={orangeButtonClassName} onClick={onSignOut} type="button">
           Sign out
         </button>
       </>

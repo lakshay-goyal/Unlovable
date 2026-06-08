@@ -4,22 +4,8 @@ import path from 'node:path';
 import type { GeneratedCodeFile } from '@repo/types';
 
 const STARTERS_ROOT = path.resolve(process.cwd(), '../../unlovable/starters');
-const SKIPPED_DIRECTORIES = new Set([
-  '.git',
-  '.next',
-  'dist',
-  'node_modules',
-  'out',
-]);
-const BINARY_EXTENSIONS = new Set([
-  '.avif',
-  '.gif',
-  '.ico',
-  '.jpeg',
-  '.jpg',
-  '.png',
-  '.webp',
-]);
+const SKIPPED_DIRECTORIES = new Set(['.git', '.next', 'dist', 'node_modules', 'out']);
+const BINARY_EXTENSIONS = new Set(['.avif', '.gif', '.ico', '.jpeg', '.jpg', '.png', '.webp']);
 
 function getStarterName(techStack?: string | null) {
   return techStack === 'nextjs' ? 'next' : 'vite';
@@ -43,19 +29,12 @@ function getLanguageFromPath(filePath: string) {
   return langMap[ext] || 'plaintext';
 }
 
-async function readStarterDirectory(
-  root: string,
-  current: string
-): Promise<GeneratedCodeFile[]> {
+async function readStarterDirectory(root: string, current: string): Promise<GeneratedCodeFile[]> {
   const entries = await readdir(current, { withFileTypes: true });
   const files = await Promise.all(
     entries
-      .filter(
-        (entry) => !entry.name.startsWith('.') || entry.name === '.gitignore'
-      )
-      .filter(
-        (entry) => !entry.isDirectory() || !SKIPPED_DIRECTORIES.has(entry.name)
-      )
+      .filter((entry) => !entry.name.startsWith('.') || entry.name === '.gitignore')
+      .filter((entry) => !entry.isDirectory() || !SKIPPED_DIRECTORIES.has(entry.name))
       .sort((a, b) => a.name.localeCompare(b.name))
       .map(async (entry) => {
         const absolutePath = path.join(current, entry.name);
@@ -64,10 +43,7 @@ async function readStarterDirectory(
           return readStarterDirectory(root, absolutePath);
         }
 
-        const relativePath = path
-          .relative(root, absolutePath)
-          .split(path.sep)
-          .join('/');
+        const relativePath = path.relative(root, absolutePath).split(path.sep).join('/');
         const ext = path.extname(entry.name).toLowerCase();
         const content = BINARY_EXTENSIONS.has(ext)
           ? `[binary asset: ${relativePath}]`

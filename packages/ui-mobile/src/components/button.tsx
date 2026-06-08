@@ -1,8 +1,4 @@
-import {
-  ActivityIndicator,
-  Pressable,
-  type PressableProps,
-} from 'react-native';
+import { ActivityIndicator, Pressable, type PressableProps } from 'react-native';
 import type { ReactNode } from 'react';
 
 import { cn } from '../lib/cn';
@@ -52,9 +48,7 @@ export function Button({
       ) : (
         <>
           {leftIcon}
-          <Text className={cn(mobileTheme.button.text[variant], textClassName)}>
-            {children}
-          </Text>
+          <Text className={cn(mobileTheme.button.text[variant], textClassName)}>{children}</Text>
           {rightIcon}
         </>
       )}

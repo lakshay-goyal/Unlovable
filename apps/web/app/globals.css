@@ -1,5 +1,5 @@
-@import "@repo/ui-web/globals.css";
-@import "@repo/tailwind-config";
+@import '@repo/ui-web/globals.css';
+@import '@repo/tailwind-config';
 
 body {
   background: var(--background);

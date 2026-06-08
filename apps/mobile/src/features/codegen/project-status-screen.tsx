@@ -3,13 +3,7 @@ import type {
   CodeGenerationSandboxStatus,
   CodeGenerationStreamEvent,
 } from '@repo/api-client';
-import {
-  BrandBackground,
-  Button,
-  GlassSurface,
-  Screen,
-  Text,
-} from '@repo/ui-mobile';
+import { BrandBackground, Button, GlassSurface, Screen, Text } from '@repo/ui-mobile';
 import {
   getSandboxStatusLabel,
   getStageDescription,
@@ -28,15 +22,8 @@ import { mobileApiClient } from '@/shared/api/mobile-api';
 import { MobileLogo } from '@/shared/brand/mobile-logo';
 import { getParam } from '@/shared/navigation/params';
 import { routes } from '@/shared/navigation/routes';
-import {
-  ProgressCard,
-  StatusPill,
-  type StageCard,
-} from '@/shared/progress/progress-card';
-import {
-  readStoredStream,
-  removeStoredStream,
-} from '@/shared/storage/stream-storage';
+import { ProgressCard, StatusPill, type StageCard } from '@/shared/progress/progress-card';
+import { readStoredStream, removeStoredStream } from '@/shared/storage/stream-storage';
 
 const POLL_INTERVAL_MS = 2_500;
 
@@ -48,15 +35,10 @@ export default function ProjectStatusScreen() {
   }>();
   const codeGenerationId = getParam(params.id);
   const routeJobId = getParam(params.jobId);
-  const [codeGeneration, setCodeGeneration] = useState<CodeGeneration | null>(
-    null
-  );
+  const [codeGeneration, setCodeGeneration] = useState<CodeGeneration | null>(null);
   const [codegenStatus, setCodegenStatus] = useState<string>('saved');
-  const [sandboxStatus, setSandboxStatus] =
-    useState<CodeGenerationSandboxStatus | null>(null);
-  const [sandboxPreviewUrl, setSandboxPreviewUrl] = useState<string | null>(
-    null
-  );
+  const [sandboxStatus, setSandboxStatus] = useState<CodeGenerationSandboxStatus | null>(null);
+  const [sandboxPreviewUrl, setSandboxPreviewUrl] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [needsPolling, setNeedsPolling] = useState(false);
@@ -91,9 +73,7 @@ export default function ProjectStatusScreen() {
 
   const addCard = useCallback((card: StageCard) => {
     setCards((currentCards) => {
-      const existingIndex = currentCards.findIndex(
-        (currentCard) => currentCard.id === card.id
-      );
+      const existingIndex = currentCards.findIndex((currentCard) => currentCard.id === card.id);
 
       if (existingIndex === -1) {
         return [...currentCards, card].slice(-12);
@@ -105,32 +85,26 @@ export default function ProjectStatusScreen() {
     });
   }, []);
 
-  const hydrateCodeGeneration = useCallback(
-    (nextCodeGeneration: CodeGeneration | null) => {
-      if (!nextCodeGeneration) {
-        return;
-      }
+  const hydrateCodeGeneration = useCallback((nextCodeGeneration: CodeGeneration | null) => {
+    if (!nextCodeGeneration) {
+      return;
+    }
 
-      setCodeGeneration(nextCodeGeneration);
-      setCodegenStatus(nextCodeGeneration.status);
-      setSandboxStatus(nextCodeGeneration.sandboxStatus ?? null);
-      setSandboxPreviewUrl(nextCodeGeneration.sandboxPreviewUrl ?? null);
-      setErrorMessage(
-        nextCodeGeneration.errorMessage ??
-          nextCodeGeneration.sandboxErrorMessage ??
-          null
-      );
-    },
-    []
-  );
+    setCodeGeneration(nextCodeGeneration);
+    setCodegenStatus(nextCodeGeneration.status);
+    setSandboxStatus(nextCodeGeneration.sandboxStatus ?? null);
+    setSandboxPreviewUrl(nextCodeGeneration.sandboxPreviewUrl ?? null);
+    setErrorMessage(
+      nextCodeGeneration.errorMessage ?? nextCodeGeneration.sandboxErrorMessage ?? null
+    );
+  }, []);
 
   const refreshCodeGeneration = useCallback(async () => {
     if (!codeGenerationId) {
       return null;
     }
 
-    const response =
-      await mobileApiClient.getCodeGenerationById(codeGenerationId);
+    const response = await mobileApiClient.getCodeGenerationById(codeGenerationId);
     const nextCodeGeneration = response.data.codeGeneration;
     hydrateCodeGeneration(nextCodeGeneration);
     return nextCodeGeneration;
@@ -159,9 +133,7 @@ export default function ProjectStatusScreen() {
       } catch (error) {
         if (mounted) {
           setErrorMessage(
-            error instanceof Error
-              ? error.message
-              : 'Unable to load project status.'
+            error instanceof Error ? error.message : 'Unable to load project status.'
           );
         }
       } finally {
@@ -310,8 +282,7 @@ export default function ProjectStatusScreen() {
         addCard({
           id: 'sandbox-error',
           title: 'Preview reported an error',
-          description:
-            'Waiting for the backend worker to repair the generated app.',
+          description: 'Waiting for the backend worker to repair the generated app.',
           state: 'error',
           icon: { ios: 'xmark.octagon.fill', android: 'error', web: 'error' },
         });
@@ -323,8 +294,7 @@ export default function ProjectStatusScreen() {
         addCard({
           id: 'build-completed',
           title: 'Implementation complete',
-          description:
-            'Generated files were saved and preview setup has finished.',
+          description: 'Generated files were saved and preview setup has finished.',
           state: 'done',
           icon: {
             ios: 'checkmark.seal.fill',
@@ -355,11 +325,7 @@ export default function ProjectStatusScreen() {
   );
 
   useEffect(() => {
-    if (
-      !effectiveCodegenJobId ||
-      !codeGeneration?.id ||
-      isTerminalStatus(codegenStatus)
-    ) {
+    if (!effectiveCodegenJobId || !codeGeneration?.id || isTerminalStatus(codegenStatus)) {
       return;
     }
 
@@ -410,9 +376,7 @@ export default function ProjectStatusScreen() {
 
       socket.onmessage = (message) => {
         try {
-          const event = JSON.parse(
-            message.data as string
-          ) as CodeGenerationStreamEvent;
+          const event = JSON.parse(message.data as string) as CodeGenerationStreamEvent;
           handleCodegenEvent(event);
         } catch {
           setErrorMessage('Unable to read build stream event.');
@@ -442,13 +406,7 @@ export default function ProjectStatusScreen() {
       codegenSocketRef.current?.close();
       codegenSocketRef.current = null;
     };
-  }, [
-    addCard,
-    codeGeneration?.id,
-    codegenStatus,
-    effectiveCodegenJobId,
-    handleCodegenEvent,
-  ]);
+  }, [addCard, codeGeneration?.id, codegenStatus, effectiveCodegenJobId, handleCodegenEvent]);
 
   useEffect(() => {
     const shouldPoll =
@@ -496,14 +454,9 @@ export default function ProjectStatusScreen() {
   if (isLoading) {
     return (
       <BrandBackground intensity="soft">
-        <Screen
-          className="bg-transparent"
-          contentClassName="items-center justify-center px-6"
-        >
+        <Screen className="bg-transparent" contentClassName="items-center justify-center px-6">
           <ActivityIndicator color="#ff4b0a" />
-          <Text className="mt-3 font-medium text-[#6b625c]">
-            Loading project status
-          </Text>
+          <Text className="mt-3 font-medium text-[#6b625c]">Loading project status</Text>
         </Screen>
       </BrandBackground>
     );
@@ -531,9 +484,7 @@ export default function ProjectStatusScreen() {
           </Pressable>
           <View className="flex-row items-center gap-2">
             <MobileLogo size={25} />
-            <Text className="text-[21px] font-bold text-[#15130f]">
-              Unlovable
-            </Text>
+            <Text className="text-[21px] font-bold text-[#15130f]">Unlovable</Text>
           </View>
           <View className="w-11" />
         </View>
@@ -546,33 +497,23 @@ export default function ProjectStatusScreen() {
             <Text family="accent" variant="accent">
               Project status
             </Text>
-            <Text className="text-[34px] leading-[39px] font-bold text-[#15130f]">
-              {headline}
-            </Text>
+            <Text className="text-[34px] leading-[39px] font-bold text-[#15130f]">{headline}</Text>
             <Text className="text-[16px] leading-6 text-[#6b625c]">
-              Mobile shows implementation and preview status only. Generated
-              source code stays on the backend.
+              Mobile shows implementation and preview status only. Generated source code stays on
+              the backend.
             </Text>
           </View>
 
           <GlassSurface className="gap-3" tone="light">
             <View className="flex-row items-start justify-between gap-3">
               <View className="flex-1 gap-1">
-                <Text className="text-[17px] font-bold text-[#15130f]">
-                  Code generation
-                </Text>
+                <Text className="text-[17px] font-bold text-[#15130f]">Code generation</Text>
                 <Text className="text-sm font-medium text-[#6b625c]">
                   {codegenStatus} · {getSandboxStatusLabel(sandboxStatus)}
                 </Text>
               </View>
               <StatusPill
-                state={
-                  errorMessage
-                    ? 'error'
-                    : sandboxStatus === 'ready'
-                      ? 'done'
-                      : 'running'
-                }
+                state={errorMessage ? 'error' : sandboxStatus === 'ready' ? 'done' : 'running'}
               />
             </View>
           </GlassSurface>
@@ -591,10 +532,7 @@ export default function ProjectStatusScreen() {
 
           {errorMessage ? (
             <View className="rounded-[18px] border border-red-200 bg-red-50 px-4 py-3">
-              <Text
-                className="text-sm font-semibold text-red-700"
-                accessibilityLiveRegion="polite"
-              >
+              <Text className="text-sm font-semibold text-red-700" accessibilityLiveRegion="polite">
                 {errorMessage}
               </Text>
             </View>

@@ -1,10 +1,6 @@
 import { create } from 'zustand';
 
-export {
-  buildModeLabels,
-  defaultPromptDraft,
-  techStackLabels,
-} from '@repo/config';
+export { buildModeLabels, defaultPromptDraft, techStackLabels } from '@repo/config';
 export type { BuildMode, PromptDraft, TechStack } from '@repo/types';
 import { defaultPromptDraft } from '@repo/config';
 import type { BuildMode, PromptDraft, TechStack } from '@repo/types';

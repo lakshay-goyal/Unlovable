@@ -9,9 +9,7 @@ export async function fetchPlanByPath(path: string, cookie: string) {
     },
   });
 
-  const payload = (await response
-    .json()
-    .catch(() => null)) as PlanResponse | null;
+  const payload = (await response.json().catch(() => null)) as PlanResponse | null;
 
   return {
     response,

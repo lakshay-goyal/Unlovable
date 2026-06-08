@@ -1,11 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
@@ -45,9 +39,7 @@ export default function AuthScreen() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
-  const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(
-    null
-  );
+  const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   useEffect(() => {
@@ -80,9 +72,7 @@ export default function AuthScreen() {
       await refreshAuthSnapshot();
       router.replace(routes.home);
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : 'Authentication failed.'
-      );
+      setErrorMessage(error instanceof Error ? error.message : 'Authentication failed.');
     } finally {
       setIsPending(false);
     }
@@ -109,9 +99,7 @@ export default function AuthScreen() {
       setSheetOpen(false);
       router.replace(routes.home);
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : 'Social login failed.'
-      );
+      setErrorMessage(error instanceof Error ? error.message : 'Social login failed.');
     } finally {
       setPendingProvider(null);
     }
@@ -144,11 +132,7 @@ export default function AuthScreen() {
               </View>
 
               <GlassSurface className="gap-5 p-5" tone="warm">
-                <SegmentedControl
-                  options={authModes}
-                  value={mode}
-                  onValueChange={setMode}
-                />
+                <SegmentedControl options={authModes} value={mode} onValueChange={setMode} />
                 {mode === 'signup' ? (
                   <FormInput
                     autoComplete="name"
@@ -173,9 +157,7 @@ export default function AuthScreen() {
                   onChangeText={setPassword}
                   placeholder="At least 8 characters"
                   secureTextEntry
-                  textContentType={
-                    mode === 'login' ? 'password' : 'newPassword'
-                  }
+                  textContentType={mode === 'login' ? 'password' : 'newPassword'}
                   value={password}
                 />
                 {mode === 'signup' ? (
@@ -243,17 +225,11 @@ export default function AuthScreen() {
           </ScrollView>
         </KeyboardAvoidingView>
 
-        <NativeBottomSheet
-          open={sheetOpen}
-          onOpenChange={setSheetOpen}
-          snapPoints={['42%']}
-        >
+        <NativeBottomSheet open={sheetOpen} onOpenChange={setSheetOpen} snapPoints={['42%']}>
           <View className="gap-4">
             <View className="items-center gap-2 pb-1">
               <View className="h-1 w-10 rounded-full bg-[#d7c4b8]" />
-              <Text className="text-[28px] font-bold text-[#15130f]">
-                Continue with
-              </Text>
+              <Text className="text-[28px] font-bold text-[#15130f]">Continue with</Text>
               <Text className="text-center text-[16px] leading-5 font-medium text-[#6b625c]">
                 Choose Google or GitHub to sign in.
               </Text>
@@ -261,21 +237,13 @@ export default function AuthScreen() {
             <SocialButton
               disabled={pendingProvider !== null}
               iosIcon="person.crop.circle.fill"
-              label={
-                pendingProvider === 'github'
-                  ? 'Connecting GitHub...'
-                  : 'Continue with GitHub'
-              }
+              label={pendingProvider === 'github' ? 'Connecting GitHub...' : 'Continue with GitHub'}
               onPress={() => onSocialSignIn('github')}
             />
             <SocialButton
               disabled={pendingProvider !== null}
               iosIcon="globe"
-              label={
-                pendingProvider === 'google'
-                  ? 'Connecting Google...'
-                  : 'Continue with Google'
-              }
+              label={pendingProvider === 'google' ? 'Connecting Google...' : 'Continue with Google'}
               onPress={() => onSocialSignIn('google')}
             />
           </View>
@@ -310,9 +278,7 @@ function SocialButton({
           tintColor="#ff4b0a"
         />
       </View>
-      <Text className="flex-1 text-base font-semibold text-[#15130f]">
-        {label}
-      </Text>
+      <Text className="flex-1 text-base font-semibold text-[#15130f]">{label}</Text>
       <SymbolView
         name={{
           ios: 'chevron.right',

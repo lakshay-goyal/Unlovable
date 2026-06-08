@@ -1,7 +1,4 @@
-import type {
-  CodeGeneration,
-  CodeGenerationSandboxControl,
-} from '@repo/api-client';
+import type { CodeGeneration, CodeGenerationSandboxControl } from '@repo/api-client';
 import { BrandBackground, Screen, Text } from '@repo/ui-mobile';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
@@ -37,11 +34,8 @@ export default function PreviewScreen() {
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const codeGenerationId = getParam(params.id);
   const webViewRef = useRef<WebViewHandle>(null);
-  const [codeGeneration, setCodeGeneration] = useState<CodeGeneration | null>(
-    null
-  );
-  const [sandboxControl, setSandboxControl] =
-    useState<CodeGenerationSandboxControl | null>(null);
+  const [codeGeneration, setCodeGeneration] = useState<CodeGeneration | null>(null);
+  const [sandboxControl, setSandboxControl] = useState<CodeGenerationSandboxControl | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isWebViewLoading, setIsWebViewLoading] = useState(false);
@@ -58,8 +52,7 @@ export default function PreviewScreen() {
       }
 
       try {
-        const response =
-          await mobileApiClient.getCodeGenerationById(codeGenerationId);
+        const response = await mobileApiClient.getCodeGenerationById(codeGenerationId);
         const nextCodeGeneration = response.data.codeGeneration;
 
         if (!mounted) {
@@ -70,15 +63,11 @@ export default function PreviewScreen() {
         setSandboxControl(response.data.sandboxControl ?? null);
         setPreviewUrl(nextCodeGeneration?.sandboxPreviewUrl ?? null);
         setErrorMessage(
-          nextCodeGeneration?.sandboxErrorMessage ??
-            nextCodeGeneration?.errorMessage ??
-            null
+          nextCodeGeneration?.sandboxErrorMessage ?? nextCodeGeneration?.errorMessage ?? null
         );
       } catch (error) {
         if (mounted) {
-          setErrorMessage(
-            error instanceof Error ? error.message : 'Unable to load preview.'
-          );
+          setErrorMessage(error instanceof Error ? error.message : 'Unable to load preview.');
         }
       } finally {
         if (mounted) {
@@ -126,10 +115,7 @@ export default function PreviewScreen() {
     }
 
     void sendHeartbeat();
-    const interval = setInterval(
-      () => void sendHeartbeat(),
-      heartbeatIntervalMs
-    );
+    const interval = setInterval(() => void sendHeartbeat(), heartbeatIntervalMs);
 
     return () => {
       clearInterval(interval);
@@ -159,10 +145,7 @@ export default function PreviewScreen() {
           </Pressable>
           <View className="min-w-0 flex-1 flex-row items-center justify-center gap-2 px-3">
             <MobileLogo size={24} />
-            <Text
-              className="text-[20px] font-bold text-[#15130f]"
-              numberOfLines={1}
-            >
+            <Text className="text-[20px] font-bold text-[#15130f]" numberOfLines={1}>
               Preview
             </Text>
           </View>
@@ -201,17 +184,13 @@ export default function PreviewScreen() {
           ) : previewUrl ? (
             <NativeModuleMissingState />
           ) : (
-            <CenteredState
-              label={errorMessage ?? 'Preview is not ready yet.'}
-            />
+            <CenteredState label={errorMessage ?? 'Preview is not ready yet.'} />
           )}
         </View>
 
         {errorMessage && previewUrl ? (
           <View className="absolute right-4 bottom-6 left-4 rounded-[18px] border border-red-200 bg-red-50 px-4 py-3 shadow-sm">
-            <Text className="text-sm font-semibold text-red-700">
-              {errorMessage}
-            </Text>
+            <Text className="text-sm font-semibold text-red-700">{errorMessage}</Text>
           </View>
         ) : null}
       </Screen>
@@ -238,9 +217,8 @@ function NativeModuleMissingState() {
           Rebuild the iOS app
         </Text>
         <Text className="text-center text-[16px] leading-6 text-[#6b625c]">
-          The preview is ready, but this iOS dev client was built before the
-          native WebView module was added. Rebuild the iOS app to render
-          previews inside Unlovable.
+          The preview is ready, but this iOS dev client was built before the native WebView module
+          was added. Rebuild the iOS app to render previews inside Unlovable.
         </Text>
         <Text className="text-center text-[14px] leading-5 font-semibold text-[#15130f]">
           bun --cwd apps/mobile run dev:install-ios
@@ -275,9 +253,7 @@ function CenteredState({ label }: { label: string }) {
   return (
     <View className="flex-1 items-center justify-center gap-3 px-8">
       <ActivityIndicator color="#ff4b0a" />
-      <Text className="text-center text-[16px] leading-6 font-medium text-[#6b625c]">
-        {label}
-      </Text>
+      <Text className="text-center text-[16px] leading-6 font-medium text-[#6b625c]">{label}</Text>
     </View>
   );
 }

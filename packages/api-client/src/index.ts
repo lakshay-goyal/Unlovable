@@ -32,11 +32,7 @@ import type {
 
 export type BackendApiClientOptions = {
   baseURL?: string;
-  getAuthCookie?: () =>
-    | string
-    | null
-    | undefined
-    | Promise<string | null | undefined>;
+  getAuthCookie?: () => string | null | undefined | Promise<string | null | undefined>;
 };
 
 function getDefaultBaseURL() {

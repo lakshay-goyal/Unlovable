@@ -17,13 +17,8 @@ type PlanPageProps = {
 export default async function PlanPage({ searchParams }: PlanPageProps) {
   const requestHeaders = await headers();
   const { id, jobId } = await searchParams;
-  const path = id
-    ? `/api/plans/${encodeURIComponent(id)}`
-    : '/api/plans/latest';
-  const { response, plan } = await fetchPlanByPath(
-    path,
-    requestHeaders.get('cookie') ?? ''
-  );
+  const path = id ? `/api/plans/${encodeURIComponent(id)}` : '/api/plans/latest';
+  const { response, plan } = await fetchPlanByPath(path, requestHeaders.get('cookie') ?? '');
 
   if (response.status === 401) {
     redirect('/signup');

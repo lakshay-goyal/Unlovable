@@ -4,13 +4,7 @@ import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Image } from 'expo-image';
 import { useEffect } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text as NativeText,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { Pressable, StyleSheet, Text as NativeText, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -77,9 +71,7 @@ export default function OnboardingScreen() {
         </View>
 
         <View style={[styles.copy, { marginTop: isCompact ? 88 : 132 }]}>
-          <NativeText style={styles.title}>
-            Connect with any service, no code needed
-          </NativeText>
+          <NativeText style={styles.title}>Connect with any service, no code needed</NativeText>
 
           <View style={styles.features}>
             <FeatureRow
@@ -93,15 +85,9 @@ export default function OnboardingScreen() {
           </View>
         </View>
 
-        <View
-          style={[styles.footer, { bottom: Math.max(insets.bottom, 12) + 26 }]}
-        >
+        <View style={[styles.footer, { bottom: Math.max(insets.bottom, 12) + 26 }]}>
           <View style={styles.ctaShell}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={onContinue}
-              style={styles.ctaPressable}
-            >
+            <Pressable accessibilityRole="button" onPress={onContinue} style={styles.ctaPressable}>
               <NativeText style={styles.ctaText}>Continue</NativeText>
             </Pressable>
           </View>

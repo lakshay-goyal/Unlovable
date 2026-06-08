@@ -27,12 +27,7 @@ import {
 } from '@repo/ui-web/components/resizable';
 import { ScrollArea } from '@repo/ui-web/components/scroll-area';
 import { Separator } from '@repo/ui-web/components/separator';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@repo/ui-web/components/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui-web/components/tabs';
 import { Textarea } from '@repo/ui-web/components/textarea';
 import { cn } from '@repo/ui-web/lib/utils';
 
@@ -97,15 +92,10 @@ function formatActionLabel(action: GeneratedCodeAction) {
   return 'Assistant';
 }
 
-function getActionStatement(
-  action: GeneratedCodeAction,
-  starterPaths: Set<string>
-) {
+function getActionStatement(action: GeneratedCodeAction, starterPaths: Set<string>) {
   if (action.type === 'file' && action.filePath) {
     const verb = starterPaths.has(action.filePath) ? 'Updating' : 'Creating';
-    const status = action.content
-      ? `${action.content.length} chars streamed`
-      : 'opening file';
+    const status = action.content ? `${action.content.length} chars streamed` : 'opening file';
 
     return `${verb} ${action.filePath} · ${status}`;
   }
@@ -182,8 +172,7 @@ function parseLiveBoltXml(xml: string): ParsedXmlState {
   const actions: GeneratedCodeAction[] = [];
   const files = new Map<string, GeneratedCodeFile>();
   const errors: CodegenDebugEvent[] = [];
-  const actionRegex =
-    /<boltAction\b([^>]*)>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*<\/boltAction>/g;
+  const actionRegex = /<boltAction\b([^>]*)>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*<\/boltAction>/g;
   let actionIndex = 0;
   let lastCompleteActionEnd = 0;
   let match: RegExpExecArray | null;
@@ -214,9 +203,7 @@ function parseLiveBoltXml(xml: string): ParsedXmlState {
     }
 
     const tail = xml.slice(lastCompleteActionEnd);
-    const activeMatch = tail.match(
-      /<boltAction\b([^>]*)>\s*<!\[CDATA\[([\s\S]*)$/
-    );
+    const activeMatch = tail.match(/<boltAction\b([^>]*)>\s*<!\[CDATA\[([\s\S]*)$/);
 
     if (activeMatch) {
       const attrs = parseAttributes(activeMatch[1] ?? '');
@@ -244,8 +231,7 @@ function parseLiveBoltXml(xml: string): ParsedXmlState {
       id: `parse-error-${Date.now()}`,
       level: 'error',
       stage: 'frontend.xml.parse',
-      message:
-        error instanceof Error ? error.message : 'Unable to parse XML chunk.',
+      message: error instanceof Error ? error.message : 'Unable to parse XML chunk.',
       createdAt: new Date().toISOString(),
     });
   }
@@ -281,44 +267,29 @@ export function CodePlayground({
   initialStarterFiles: GeneratedCodeFile[];
   jobId: string | null;
 }) {
-  const starterFiles = useMemo(
-    () => initialStarterFiles,
-    [initialStarterFiles]
-  );
+  const starterFiles = useMemo(() => initialStarterFiles, [initialStarterFiles]);
   const starterPaths = useMemo(
     () => new Set(starterFiles.map((file) => file.path)),
     [starterFiles]
   );
   const [codeGeneration, setCodeGeneration] = useState(initialCodeGeneration);
-  const [status, setStatus] = useState(
-    initialCodeGeneration?.status ?? 'saved'
-  );
-  const [workerId, setWorkerId] = useState(
-    initialCodeGeneration?.workerId ?? null
-  );
+  const [status, setStatus] = useState(initialCodeGeneration?.status ?? 'saved');
+  const [workerId, setWorkerId] = useState(initialCodeGeneration?.workerId ?? null);
   const [files, setFiles] = useState<GeneratedCodeFile[]>(
-    mergeTemplateAndGeneratedFiles(
-      starterFiles,
-      initialCodeGeneration?.files ?? []
-    )
+    mergeTemplateAndGeneratedFiles(starterFiles, initialCodeGeneration?.files ?? [])
   );
   const [actions, setActions] = useState<GeneratedCodeAction[]>(
     initialCodeGeneration?.actions ?? []
   );
   const [artifactTitle, setArtifactTitle] = useState('Generated project');
-  const [liveXml, setLiveXml] = useState(
-    initialCodeGeneration?.artifactXml ?? ''
-  );
+  const [liveXml, setLiveXml] = useState(initialCodeGeneration?.artifactXml ?? '');
   const [selectedFilePath, setSelectedFilePath] = useState(
     initialCodeGeneration?.files?.[0]?.path ?? starterFiles[0]?.path ?? ''
   );
-  const [streamError, setStreamError] = useState(
-    initialCodeGeneration?.errorMessage ?? null
+  const [streamError, setStreamError] = useState(initialCodeGeneration?.errorMessage ?? null);
+  const [sandboxStatus, setSandboxStatus] = useState<CodeGenerationSandboxStatus | null>(
+    initialCodeGeneration?.sandboxStatus ?? null
   );
-  const [sandboxStatus, setSandboxStatus] =
-    useState<CodeGenerationSandboxStatus | null>(
-      initialCodeGeneration?.sandboxStatus ?? null
-    );
   const [sandboxPreviewUrl, setSandboxPreviewUrl] = useState(
     initialCodeGeneration?.sandboxPreviewUrl ?? null
   );
@@ -328,16 +299,11 @@ export function CodePlayground({
   const [sandboxTemplate, setSandboxTemplate] = useState(
     initialCodeGeneration?.sandboxTemplate ?? null
   );
-  const [sandboxId, setSandboxId] = useState(
-    initialCodeGeneration?.sandboxId ?? null
-  );
+  const [sandboxId, setSandboxId] = useState(initialCodeGeneration?.sandboxId ?? null);
   const [sandboxControl] = useState(initialSandboxControl);
   const [previewFrameKey, setPreviewFrameKey] = useState(0);
-  const [activeWorkspaceTab, setActiveWorkspaceTab] = useState<
-    'code' | 'preview'
-  >(
-    initialCodeGeneration?.sandboxStatus === 'ready' &&
-      initialCodeGeneration.sandboxPreviewUrl
+  const [activeWorkspaceTab, setActiveWorkspaceTab] = useState<'code' | 'preview'>(
+    initialCodeGeneration?.sandboxStatus === 'ready' && initialCodeGeneration.sandboxPreviewUrl
       ? 'preview'
       : 'code'
   );
@@ -362,8 +328,7 @@ export function CodePlayground({
   const effectiveJobId = jobId ?? codeGeneration?.jobId ?? null;
 
   const selectedFile = useMemo(
-    () =>
-      files.find((file) => file.path === selectedFilePath) ?? files[0] ?? null,
+    () => files.find((file) => file.path === selectedFilePath) ?? files[0] ?? null,
     [files, selectedFilePath]
   );
 
@@ -374,10 +339,7 @@ export function CodePlayground({
   }, [files, selectedFilePath]);
 
   useEffect(() => {
-    if (
-      !initialCodeGeneration?.artifactXml ||
-      initialCodeGeneration.files?.length
-    ) {
+    if (!initialCodeGeneration?.artifactXml || initialCodeGeneration.files?.length) {
       return;
     }
 
@@ -407,8 +369,7 @@ export function CodePlayground({
     const stopUrl = new URL('/sandbox/stop', sandboxControl.url);
     stopUrl.searchParams.set('codeGenerationId', codeGeneration.id);
     const heartbeatIntervalMs =
-      sandboxControl.heartbeatIntervalMs ||
-      DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS;
+      sandboxControl.heartbeatIntervalMs || DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS;
 
     async function sendHeartbeat() {
       if (sandboxStatusRef.current === 'stopped') {
@@ -445,10 +406,7 @@ export function CodePlayground({
     }
 
     void sendHeartbeat();
-    const interval = window.setInterval(
-      () => void sendHeartbeat(),
-      heartbeatIntervalMs
-    );
+    const interval = window.setInterval(() => void sendHeartbeat(), heartbeatIntervalMs);
 
     window.addEventListener('pagehide', stopSandbox);
 
@@ -475,21 +433,14 @@ export function CodePlayground({
   }, [selectedFile]);
 
   useEffect(() => {
-    if (
-      !effectiveJobId ||
-      !codeGeneration?.id ||
-      status === 'completed' ||
-      status === 'failed'
-    ) {
+    if (!effectiveJobId || !codeGeneration?.id || status === 'completed' || status === 'failed') {
       return;
     }
 
     const storedStream = getStoredStream(effectiveJobId);
 
     if (!storedStream?.url) {
-      setStreamError(
-        'Live stream unavailable. Refresh later to load saved progress.'
-      );
+      setStreamError('Live stream unavailable. Refresh later to load saved progress.');
       setDebugEvents((currentEvents) => [
         ...currentEvents,
         {
@@ -525,9 +476,7 @@ export function CodePlayground({
     };
 
     socket.onmessage = (message) => {
-      const event = JSON.parse(
-        message.data as string
-      ) as CodeGenerationStreamEvent;
+      const event = JSON.parse(message.data as string) as CodeGenerationStreamEvent;
 
       if (event.type === 'heartbeat') {
         return;
@@ -570,10 +519,7 @@ export function CodePlayground({
         }
 
         if (parsed.errors.length) {
-          setDebugEvents((currentEvents) => [
-            ...currentEvents,
-            ...parsed.errors,
-          ]);
+          setDebugEvents((currentEvents) => [...currentEvents, ...parsed.errors]);
         }
         logCodegenClient('web.xml_chunk.received', {
           chunkIndex: event.chunkIndex,
@@ -714,9 +660,7 @@ export function CodePlayground({
         return;
       }
 
-      setStreamError(
-        'Live stream disconnected. Refresh to load saved progress.'
-      );
+      setStreamError('Live stream disconnected. Refresh to load saved progress.');
       setDebugEvents((currentEvents) => [
         ...currentEvents,
         {
@@ -786,9 +730,7 @@ export function CodePlayground({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-medium text-[#ff4b0a]">Playground</p>
-          <h1 className="truncate text-2xl font-semibold tracking-normal">
-            {artifactTitle}
-          </h1>
+          <h1 className="truncate text-2xl font-semibold tracking-normal">{artifactTitle}</h1>
         </div>
         <div className="flex items-center gap-2">
           <Badge
@@ -804,13 +746,7 @@ export function CodePlayground({
             {getStatusLabel(status)}
           </Badge>
           <Button asChild variant="outline">
-            <Link
-              href={
-                codeGeneration?.planId
-                  ? `/plan?id=${codeGeneration.planId}`
-                  : '/plan'
-              }
-            >
+            <Link href={codeGeneration?.planId ? `/plan?id=${codeGeneration.planId}` : '/plan'}>
               Back to plan
             </Link>
           </Button>
@@ -858,8 +794,8 @@ export function CodePlayground({
                       Generation stream
                     </div>
                     <p className="mt-2 text-sm leading-6 text-[#6f6f68]">
-                      Starter template loaded. XML chunks overwrite matching
-                      template files and create new files as the model responds.
+                      Starter template loaded. XML chunks overwrite matching template files and
+                      create new files as the model responds.
                     </p>
                   </div>
 
@@ -882,9 +818,7 @@ export function CodePlayground({
                           ) : (
                             <CodeIcon className="size-4 text-[#ff4b0a]" />
                           )}
-                          <span className="truncate">
-                            {formatActionLabel(action)}
-                          </span>
+                          <span className="truncate">{formatActionLabel(action)}</span>
                         </div>
                         <p className="text-sm leading-6 text-[#6f6f68]">
                           {getActionStatement(action, starterPaths)}
@@ -908,9 +842,7 @@ export function CodePlayground({
                       )}
                       key={event.id}
                     >
-                      <div className="font-medium text-[#252525]">
-                        {event.stage}
-                      </div>
+                      <div className="font-medium text-[#252525]">{event.stage}</div>
                       <div>{event.message}</div>
                     </div>
                   ))}
@@ -928,10 +860,7 @@ export function CodePlayground({
                   <div ref={chatEndRef} />
                 </div>
               </ScrollArea>
-              <form
-                className="border-t border-[#eeeeec] bg-white p-3"
-                onSubmit={submitChatMessage}
-              >
+              <form className="border-t border-[#eeeeec] bg-white p-3" onSubmit={submitChatMessage}>
                 <div className="flex items-end gap-2 rounded-lg border border-[#e6e6e4] bg-[#fbfbfa] p-2">
                   <Textarea
                     className="max-h-28 min-h-10 resize-none border-0 bg-transparent p-2 shadow-none focus-visible:ring-0"
@@ -985,16 +914,12 @@ export function CodePlayground({
                     className={cn(
                       sandboxStatus === 'ready' && 'bg-green-50 text-green-700',
                       sandboxStatus === 'failed' && 'bg-red-50 text-red-700',
-                      sandboxStatus === 'unsupported' &&
-                        'bg-amber-50 text-amber-700'
+                      sandboxStatus === 'unsupported' && 'bg-amber-50 text-amber-700'
                     )}
                     variant="secondary"
                   >
                     {isSandboxWorking(sandboxStatus) ? (
-                      <Loader2Icon
-                        className="size-3 animate-spin"
-                        aria-hidden="true"
-                      />
+                      <Loader2Icon className="size-3 animate-spin" aria-hidden="true" />
                     ) : null}
                     {getSandboxStatusLabel(sandboxStatus, 'Preview pending')}
                   </Badge>
@@ -1049,10 +974,7 @@ export function CodePlayground({
                 </div>
               </TabsContent>
 
-              <TabsContent
-                className="min-h-0 flex-1 bg-[#f7f7f6]"
-                value="preview"
-              >
+              <TabsContent className="min-h-0 flex-1 bg-[#f7f7f6]" value="preview">
                 {sandboxPreviewUrl && sandboxStatus === 'ready' ? (
                   <div className="flex h-full min-h-0 flex-col">
                     <div className="flex h-11 items-center justify-between gap-3 border-b border-[#eeeeec] bg-white px-4">
@@ -1100,10 +1022,7 @@ export function CodePlayground({
                         )}
                       </div>
                       <h2 className="mt-4 text-base font-semibold tracking-normal text-[#252525]">
-                        {getSandboxStatusLabel(
-                          sandboxStatus,
-                          'Preview pending'
-                        )}
+                        {getSandboxStatusLabel(sandboxStatus, 'Preview pending')}
                       </h2>
                       <p className="mt-2 text-sm leading-6 text-[#6f6f68]">
                         {sandboxError ??
@@ -1117,13 +1036,11 @@ export function CodePlayground({
               <Separator />
               <div className="flex h-9 items-center justify-between px-4 text-xs text-[#898989]">
                 <span>
-                  {files.length} files ·{' '}
-                  {actions.filter((action) => action.type === 'file').length}{' '}
+                  {files.length} files · {actions.filter((action) => action.type === 'file').length}{' '}
                   generated
                 </span>
                 <span>
-                  {receivedRawChunkIndexesRef.current.size} chunks ·{' '}
-                  {liveXml.length} chars
+                  {receivedRawChunkIndexesRef.current.size} chunks · {liveXml.length} chars
                 </span>
               </div>
             </Tabs>

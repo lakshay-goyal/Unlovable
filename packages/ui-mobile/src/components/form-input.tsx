@@ -10,13 +10,7 @@ export type FormInputProps = TextInputProps & {
   label?: string;
 };
 
-export function FormInput({
-  className,
-  error,
-  label,
-  style,
-  ...props
-}: FormInputProps) {
+export function FormInput({ className, error, label, style, ...props }: FormInputProps) {
   return (
     <View className="gap-2">
       {label ? <Text variant="label">{label}</Text> : null}
@@ -29,10 +23,7 @@ export function FormInput({
           className
         )}
         placeholderTextColor="#9ca3af"
-        style={[
-          { fontFamily: mobileTheme.font.body.medium, fontWeight: '400' },
-          style,
-        ]}
+        style={[{ fontFamily: mobileTheme.font.body.medium, fontWeight: '400' }, style]}
         {...props}
       />
       {error ? (

@@ -1,11 +1,6 @@
 import { env } from '../../../config/env';
 
-function createStreamUrl(
-  baseUrl: string,
-  path: string,
-  jobId: string,
-  token: string
-) {
+function createStreamUrl(baseUrl: string, path: string, jobId: string, token: string) {
   const url = new URL(path, baseUrl);
 
   if (url.protocol === 'http:') {

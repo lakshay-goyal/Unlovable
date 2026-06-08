@@ -39,18 +39,13 @@ export function OptionPillGroup<TValue extends string>({
             accessibilityState={{ selected }}
             className={cn(
               'min-h-9 justify-center rounded-full border px-4',
-              selected
-                ? 'border-[#ff4b0a] bg-[#fff0eb]'
-                : 'border-zinc-200 bg-white'
+              selected ? 'border-[#ff4b0a] bg-[#fff0eb]' : 'border-zinc-200 bg-white'
             )}
             key={option.value}
             onPress={() => onValueChange(option.value)}
           >
             <Text
-              className={cn(
-                'text-sm font-semibold',
-                selected ? 'text-[#ff4b0a]' : 'text-zinc-700'
-              )}
+              className={cn('text-sm font-semibold', selected ? 'text-[#ff4b0a]' : 'text-zinc-700')}
             >
               {option.label}
             </Text>

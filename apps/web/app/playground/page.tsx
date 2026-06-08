@@ -15,9 +15,7 @@ type PlaygroundPageProps = {
   }>;
 };
 
-export default async function PlaygroundPage({
-  searchParams,
-}: PlaygroundPageProps) {
+export default async function PlaygroundPage({ searchParams }: PlaygroundPageProps) {
   const { id, jobId } = await searchParams;
   const requestHeaders = await headers();
 
@@ -25,16 +23,16 @@ export default async function PlaygroundPage({
     redirect('/plan');
   }
 
-  const { response, codeGeneration, sandboxControl } =
-    await fetchCodeGenerationById(id, requestHeaders.get('cookie') ?? '');
+  const { response, codeGeneration, sandboxControl } = await fetchCodeGenerationById(
+    id,
+    requestHeaders.get('cookie') ?? ''
+  );
 
   if (response.status === 401) {
     redirect('/signup');
   }
 
-  const starterFiles = await readStarterFilesForTechStack(
-    codeGeneration?.techStack
-  );
+  const starterFiles = await readStarterFilesForTechStack(codeGeneration?.techStack);
 
   return (
     <>

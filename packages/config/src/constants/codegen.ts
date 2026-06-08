@@ -43,10 +43,7 @@ export const CODEGEN_PREVIEW_TEMPLATES = {
     buildCommand: 'bun run build',
     startCommand: 'bun run dev --hostname 0.0.0.0 --port 3000',
   },
-} as const satisfies Record<
-  Extract<TechStack, 'reactjs' | 'nextjs'>,
-  CodegenPreviewTemplate
->;
+} as const satisfies Record<Extract<TechStack, 'reactjs' | 'nextjs'>, CodegenPreviewTemplate>;
 
 export function getCodegenPreviewTemplate(techStack: TechStack) {
   if (techStack === 'reactjs' || techStack === 'nextjs') {

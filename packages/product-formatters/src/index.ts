@@ -1,17 +1,7 @@
 import { buildModeLabels, techStackLabels } from '@repo/config';
-import type {
-  BuildMode,
-  CodeGenerationSandboxStatus,
-  PlanMode,
-  TechStack,
-} from '@repo/types';
+import type { BuildMode, CodeGenerationSandboxStatus, PlanMode, TechStack } from '@repo/types';
 
-export type PipelineStatus =
-  | 'queued'
-  | 'assigned'
-  | 'running'
-  | 'completed'
-  | 'failed';
+export type PipelineStatus = 'queued' | 'assigned' | 'running' | 'completed' | 'failed';
 
 export function formatPlanDate(value: Date | string, locale?: string) {
   return new Intl.DateTimeFormat(locale, {
@@ -116,10 +106,7 @@ export function isTerminalStatus(status?: string | null) {
 
 export function isPreviewTerminal(status?: CodeGenerationSandboxStatus | null) {
   return (
-    status === 'ready' ||
-    status === 'failed' ||
-    status === 'unsupported' ||
-    status === 'stopped'
+    status === 'ready' || status === 'failed' || status === 'unsupported' || status === 'stopped'
   );
 }
 
@@ -145,10 +132,7 @@ export function stageToTitle(stage: string) {
     .join(' ');
 }
 
-export function getStageDescription(
-  stage: string,
-  level: 'debug' | 'info' | 'warn' | 'error'
-) {
+export function getStageDescription(stage: string, level: 'debug' | 'info' | 'warn' | 'error') {
   if (level === 'error') {
     return 'The backend reported a build-stage error.';
   }

@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+/node_modules
+
+# Build outputs
+dist/
+/dist
+build/
+/build
+out/
+/out
+.turbo/
+/.turbo
+.next/
+/.next
+.expo/
+/.expo
+.expo-shared/
+
+# Database & caches
+*.rdb
+dump.rdb
+.eslintcache
+
+# Locks & Environments
+bun.lock
+bun.lockb
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.env
+.env.*
+
+# Git
+.git/
