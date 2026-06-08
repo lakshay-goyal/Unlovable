@@ -1,7 +1,7 @@
-import { Pressable, ScrollView, type ScrollViewProps } from "react-native";
+import { Pressable, ScrollView, type ScrollViewProps } from 'react-native';
 
-import { cn } from "../lib/cn";
-import { Text } from "./text";
+import { cn } from '../lib/cn';
+import { Text } from './text';
 
 export type OptionPill<TValue extends string> = {
   label: string;
@@ -26,7 +26,7 @@ export function OptionPillGroup<TValue extends string>({
     <ScrollView
       horizontal
       className={className}
-      contentContainerClassName={cn("gap-2", contentContainerClassName)}
+      contentContainerClassName={cn('gap-2', contentContainerClassName)}
       showsHorizontalScrollIndicator={false}
       {...props}
     >
@@ -38,18 +38,18 @@ export function OptionPillGroup<TValue extends string>({
             accessibilityRole="button"
             accessibilityState={{ selected }}
             className={cn(
-              "min-h-9 justify-center rounded-full border px-4",
+              'min-h-9 justify-center rounded-full border px-4',
               selected
-                ? "border-[#ff4b0a] bg-[#fff0eb]"
-                : "border-zinc-200 bg-white",
+                ? 'border-[#ff4b0a] bg-[#fff0eb]'
+                : 'border-zinc-200 bg-white'
             )}
             key={option.value}
             onPress={() => onValueChange(option.value)}
           >
             <Text
               className={cn(
-                "text-sm font-semibold",
-                selected ? "text-[#ff4b0a]" : "text-zinc-700",
+                'text-sm font-semibold',
+                selected ? 'text-[#ff4b0a]' : 'text-zinc-700'
               )}
             >
               {option.label}

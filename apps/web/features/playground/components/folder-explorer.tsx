@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { FileIcon, FolderIcon, FolderOpenIcon } from "lucide-react";
-import type { ReactNode } from "react";
-import { useMemo, useState } from "react";
+import { FileIcon, FolderIcon, FolderOpenIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 
-import { cn } from "@repo/ui-web/lib/utils";
+import { cn } from '@repo/ui-web/lib/utils';
 
 export type ExplorerFile = {
   path: string;
@@ -26,7 +26,7 @@ type ExplorerItem = {
   children?: string[];
 };
 
-const ROOT_ITEM_ID = "root";
+const ROOT_ITEM_ID = 'root';
 
 export function FolderExplorer({
   files = [],
@@ -34,11 +34,11 @@ export function FolderExplorer({
   selectedFile,
 }: FolderExplorerProps) {
   const [expandedItems, setExpandedItems] = useState<Set<string>>(
-    () => new Set([ROOT_ITEM_ID]),
+    () => new Set([ROOT_ITEM_ID])
   );
   const { isReady, items, rootChildrenIds } = useMemo(
     () => buildExplorerTree(files),
-    [files],
+    [files]
   );
   const visibleExpandedItems = useMemo(() => {
     const next = new Set(expandedItems);
@@ -83,10 +83,10 @@ export function FolderExplorer({
         <div style={{ paddingLeft: `${level * 14}px` }}>
           <button
             className={cn(
-              "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm transition-colors hover:bg-[#f4f4f2]",
+              'flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm transition-colors hover:bg-[#f4f4f2]',
               isSelected
-                ? "bg-[#fff2ed] text-[#ff4b0a] ring-1 ring-[#ff4b0a]/15"
-                : "text-[#5f5f5a]",
+                ? 'bg-[#fff2ed] text-[#ff4b0a] ring-1 ring-[#ff4b0a]/15'
+                : 'text-[#5f5f5a]'
             )}
             onClick={() => {
               if (isFolder) {
@@ -163,8 +163,8 @@ function buildExplorerTree(files: ExplorerFile[]) {
 
   const items: Record<string, ExplorerItem> = {
     [ROOT_ITEM_ID]: {
-      name: "root",
-      path: "",
+      name: 'root',
+      path: '',
       children: [],
     },
   };
@@ -172,8 +172,8 @@ function buildExplorerTree(files: ExplorerFile[]) {
   const rootChildrenIds = rootItem.children ?? [];
 
   parsedFiles.forEach((file) => {
-    const parts = file.path.split("/").filter(Boolean);
-    let currentPath = "";
+    const parts = file.path.split('/').filter(Boolean);
+    let currentPath = '';
 
     parts.forEach((part, index) => {
       const isLast = index === parts.length - 1;
@@ -186,15 +186,14 @@ function buildExplorerTree(files: ExplorerFile[]) {
           path: currentPath,
           children: isLast ? undefined : [],
           language: isLast
-            ? file.language ?? getLanguageFromPath(file.path)
+            ? (file.language ?? getLanguageFromPath(file.path))
             : undefined,
           content: isLast ? file.content : undefined,
         };
       } else if (isLast) {
         const currentItem = items[currentPath]!;
         currentItem.content = file.content;
-        currentItem.language =
-          file.language ?? getLanguageFromPath(file.path);
+        currentItem.language = file.language ?? getLanguageFromPath(file.path);
       }
 
       if (parentPath) {
@@ -218,7 +217,7 @@ function buildExplorerTree(files: ExplorerFile[]) {
         return aIsFile ? 1 : -1;
       }
 
-      return (items[a]?.name ?? "").localeCompare(items[b]?.name ?? "");
+      return (items[a]?.name ?? '').localeCompare(items[b]?.name ?? '');
     });
   });
 
@@ -226,27 +225,27 @@ function buildExplorerTree(files: ExplorerFile[]) {
 }
 
 function getParentPaths(filePath: string) {
-  const parts = filePath.split("/").filter(Boolean);
+  const parts = filePath.split('/').filter(Boolean);
 
   return parts
     .slice(0, -1)
-    .map((_, index) => parts.slice(0, index + 1).join("/"));
+    .map((_, index) => parts.slice(0, index + 1).join('/'));
 }
 
 export function getLanguageFromPath(filePath: string) {
-  const ext = filePath.split(".").pop()?.toLowerCase() || "";
+  const ext = filePath.split('.').pop()?.toLowerCase() || '';
   const langMap: Record<string, string> = {
-    css: "css",
-    html: "html",
-    js: "javascript",
-    jsx: "javascript",
-    json: "json",
-    md: "markdown",
-    py: "python",
-    sh: "shell",
-    ts: "typescript",
-    tsx: "typescript",
+    css: 'css',
+    html: 'html',
+    js: 'javascript',
+    jsx: 'javascript',
+    json: 'json',
+    md: 'markdown',
+    py: 'python',
+    sh: 'shell',
+    ts: 'typescript',
+    tsx: 'typescript',
   };
 
-  return langMap[ext] || "plaintext";
+  return langMap[ext] || 'plaintext';
 }

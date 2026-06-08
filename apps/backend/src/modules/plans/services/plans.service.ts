@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID } from 'node:crypto';
 
 import {
   CODEGEN_REQUEST_QUEUE,
@@ -7,13 +7,13 @@ import {
   logPlanProcess,
   type PlanRequestJob,
   redisJsonClient,
-} from "@repo/config";
-import { db } from "@repo/db";
-import { codeGeneration, promptPlan } from "@repo/db/schema";
-import { and, desc, eq } from "drizzle-orm";
+} from '@repo/config';
+import { db } from '@repo/db';
+import { codeGeneration, promptPlan } from '@repo/db/schema';
+import { and, desc, eq } from 'drizzle-orm';
 
-import type { CreatePlanPayload } from "@repo/types";
-import { env } from "../../../config/env";
+import type { CreatePlanPayload } from '@repo/types';
+import { env } from '../../../config/env';
 
 export type CreateQueuedPlanOptions = {
   planId?: string;
@@ -26,7 +26,7 @@ export class PlanRepository {
   createPlan(
     userId: string,
     payload: CreatePlanPayload,
-    options: CreateQueuedPlanOptions = {},
+    options: CreateQueuedPlanOptions = {}
   ) {
     return this.database
       .insert(promptPlan)
@@ -37,7 +37,7 @@ export class PlanRepository {
         prompt: payload.prompt,
         techStack: payload.techStack,
         mode: payload.mode,
-        status: options.jobId ? "queued" : "saved",
+        status: options.jobId ? 'queued' : 'saved',
       })
       .returning({
         id: promptPlan.id,
@@ -61,7 +61,7 @@ export class PlanRepository {
     return this.database
       .update(promptPlan)
       .set({
-        status: "failed",
+        status: 'failed',
         errorMessage: message,
         completedAt: new Date(),
         updatedAt: new Date(),
@@ -101,8 +101,8 @@ export class PlanRepository {
       .where(
         and(
           eq(codeGeneration.userId, userId),
-          eq(codeGeneration.id, codeGenerationId),
-        ),
+          eq(codeGeneration.id, codeGenerationId)
+        )
       )
       .limit(1);
   }
@@ -112,7 +112,10 @@ export class PlanRepository {
       .select()
       .from(codeGeneration)
       .where(
-        and(eq(codeGeneration.userId, userId), eq(codeGeneration.planId, planId)),
+        and(
+          eq(codeGeneration.userId, userId),
+          eq(codeGeneration.planId, planId)
+        )
       )
       .orderBy(desc(codeGeneration.createdAt))
       .limit(1);
@@ -124,7 +127,7 @@ export class PlanRepository {
     options: {
       codeGenerationId?: string;
       jobId?: string;
-    } = {},
+    } = {}
   ) {
     return this.database
       .insert(codeGeneration)
@@ -133,7 +136,7 @@ export class PlanRepository {
         jobId: options.jobId ?? null,
         planId,
         userId,
-        status: "queued",
+        status: 'queued',
         approvedAt: new Date(),
       })
       .returning();
@@ -143,7 +146,7 @@ export class PlanRepository {
     return this.database
       .update(codeGeneration)
       .set({
-        status: "failed",
+        status: 'failed',
         errorMessage: message,
         completedAt: new Date(),
         updatedAt: new Date(),
@@ -157,9 +160,9 @@ export class PlanQueueService {
 
   async enqueuePlanRequest(job: PlanRequestJob) {
     await this.enqueueJson(PLAN_REQUEST_QUEUE, job, {
-      startEvent: "backend.redis.push.start",
-      failureEvent: "backend.redis.push.failed",
-      successEvent: "backend.redis.push.success",
+      startEvent: 'backend.redis.push.start',
+      failureEvent: 'backend.redis.push.failed',
+      successEvent: 'backend.redis.push.success',
       fields: {
         jobId: job.jobId,
         planId: job.planId,
@@ -169,9 +172,9 @@ export class PlanQueueService {
 
   async enqueueCodeGenerationRequest(job: CodeGenerationRequestJob) {
     await this.enqueueJson(CODEGEN_REQUEST_QUEUE, job, {
-      startEvent: "backend.codegen.redis.push.start",
-      failureEvent: "backend.codegen.redis.push.failed",
-      successEvent: "backend.codegen.redis.push.success",
+      startEvent: 'backend.codegen.redis.push.start',
+      failureEvent: 'backend.codegen.redis.push.failed',
+      successEvent: 'backend.codegen.redis.push.success',
       fields: {
         jobId: job.jobId,
         planId: job.planId,
@@ -188,24 +191,24 @@ export class PlanQueueService {
       failureEvent: string;
       successEvent: string;
       fields: Record<string, string>;
-    },
+    }
   ) {
-    logPlanProcess("debug", logContext.startEvent, {
+    logPlanProcess('debug', logContext.startEvent, {
       ...logContext.fields,
       queue,
     });
     try {
       await this.queueClient.pushJson(queue, job);
     } catch (error) {
-      logPlanProcess("error", logContext.failureEvent, {
+      logPlanProcess('error', logContext.failureEvent, {
         ...logContext.fields,
         queue,
-        error: error instanceof Error ? error.message : "Unknown Redis error",
+        error: error instanceof Error ? error.message : 'Unknown Redis error',
       });
       this.queueClient.disconnect();
       throw error;
     }
-    logPlanProcess("debug", logContext.successEvent, {
+    logPlanProcess('debug', logContext.successEvent, {
       ...logContext.fields,
       queue,
     });
@@ -218,7 +221,7 @@ export const planQueueService = new PlanQueueService();
 export function createPlan(
   userId: string,
   payload: CreatePlanPayload,
-  options: CreateQueuedPlanOptions = {},
+  options: CreateQueuedPlanOptions = {}
 ) {
   return planRepository.createPlan(userId, payload, options);
 }
@@ -239,7 +242,10 @@ export function getPlanById(userId: string, planId: string) {
   return planRepository.getPlanById(userId, planId);
 }
 
-export function getCodeGenerationById(userId: string, codeGenerationId: string) {
+export function getCodeGenerationById(
+  userId: string,
+  codeGenerationId: string
+) {
   return planRepository.getCodeGenerationById(userId, codeGenerationId);
 }
 
@@ -253,16 +259,19 @@ export function createCodeGeneration(
   options: {
     codeGenerationId?: string;
     jobId?: string;
-  } = {},
+  } = {}
 ) {
   return planRepository.createCodeGeneration(userId, planId, options);
 }
 
 export function markCodeGenerationQueueFailed(
   codeGenerationId: string,
-  message: string,
+  message: string
 ) {
-  return planRepository.markCodeGenerationQueueFailed(codeGenerationId, message);
+  return planRepository.markCodeGenerationQueueFailed(
+    codeGenerationId,
+    message
+  );
 }
 
 export function enqueuePlanRequest(job: PlanRequestJob) {

@@ -10,6 +10,7 @@
     "lint": "turbo run lint",
     "check-types": "turbo run check-types",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,md}\"",
     "e2b:build:dev": "cd unlovable && bunx tsx build.dev.ts",
     "e2b:build:prod": "cd unlovable && bunx tsx build.prod.ts",
     "e2b:build:vite:dev": "cd unlovable && bunx tsx build.one.ts dev vite",

@@ -1,20 +1,20 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
-import { authClient } from "@repo/auth/client";
+import { authClient } from '@repo/auth/client';
 import {
   useAuthStatus,
   useAuthStore,
   useAuthUser,
-} from "@repo/state-management";
+} from '@repo/state-management';
 
 const orangeButtonClassName =
-  "inline-flex h-8 items-center justify-center rounded-lg bg-[#ff4b0a] px-3.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#e64205]";
+  'inline-flex h-8 items-center justify-center rounded-lg bg-[#ff4b0a] px-3.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#e64205]';
 
 const textButtonClassName =
-  "inline-flex h-8 items-center justify-center rounded-lg px-2.5 text-sm font-medium text-[#222] transition-colors hover:text-[#ff4b0a]";
+  'inline-flex h-8 items-center justify-center rounded-lg px-2.5 text-sm font-medium text-[#222] transition-colors hover:text-[#ff4b0a]';
 
 export function NavbarActions() {
   const router = useRouter();
@@ -25,11 +25,11 @@ export function NavbarActions() {
   async function onSignOut() {
     await authClient.signOut();
     clearAuthState();
-    router.push("/login");
+    router.push('/login');
     router.refresh();
   }
 
-  if (status === "authenticated") {
+  if (status === 'authenticated') {
     return (
       <>
         {user ? (

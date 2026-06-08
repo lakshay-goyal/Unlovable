@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode } from 'react';
 import {
   ArrowRightIcon,
   BlocksIcon,
@@ -7,10 +7,10 @@ import {
   GlobeIcon,
   HammerIcon,
   ListChecksIcon,
-} from "lucide-react";
+} from 'lucide-react';
 
-import { unlovableLandingConfig } from "../config/unlovable-landing-config";
-import { cn } from "../lib/utils";
+import { unlovableLandingConfig } from '../config/unlovable-landing-config';
+import { cn } from '../lib/utils';
 
 type UnlovableNavbarProps = {
   actions?: ReactNode;
@@ -52,15 +52,15 @@ export function UnlovableNavbar({ actions, className }: UnlovableNavbarProps) {
   return (
     <header
       className={cn(
-        "relative z-20 mx-auto flex h-[112px] w-full max-w-[1088px] items-center justify-between px-[48px] max-md:h-20 max-md:px-2",
-        className,
+        'relative z-20 mx-auto flex h-[112px] w-full max-w-[1088px] items-center justify-between px-[48px] max-md:h-20 max-md:px-2',
+        className
       )}
     >
       <a href="/" className="flex items-center gap-2 text-xl font-semibold">
         <FlameIcon
           className="size-6 fill-[var(--unlovable-orange)] text-[var(--unlovable-orange)]"
           aria-hidden="true"
-          style={{ "--unlovable-orange": colors.orange } as CSSProperties}
+          style={{ '--unlovable-orange': colors.orange } as CSSProperties}
         />
         <span>{unlovableLandingConfig.brand.name}</span>
       </a>
@@ -76,7 +76,7 @@ export function UnlovableNavbar({ actions, className }: UnlovableNavbarProps) {
             className="flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-[#ff4b0a]"
           >
             {item.label}
-            {"hasMenu" in item && item.hasMenu ? (
+            {'hasMenu' in item && item.hasMenu ? (
               <ChevronDownIcon className="size-3.5 text-[#8b8b8b]" />
             ) : null}
           </a>
@@ -95,7 +95,7 @@ function AnnouncementBar({ action }: { action?: ReactNode }) {
       style={{ backgroundColor: colors.orange }}
     >
       <span className="truncate">
-        {unlovableLandingConfig.announcement.text}{" "}
+        {unlovableLandingConfig.announcement.text}{' '}
         {action ?? (
           <a
             href={unlovableLandingConfig.announcement.linkHref}
@@ -115,14 +115,14 @@ function HeroSection({ searchPanel }: { searchPanel?: ReactNode }) {
       <DecorativeLayer />
       <div className="relative z-20 mx-auto flex max-w-[760px] flex-col items-center">
         <HeroBadge />
-        <h1 className="mt-5 text-[42px] font-semibold leading-[1.04] tracking-normal text-[#2b2b2b] sm:text-[61px]">
+        <h1 className="mt-5 text-[42px] leading-[1.04] font-semibold tracking-normal text-[#2b2b2b] sm:text-[61px]">
           <span className="block">{hero.titleLineOne}</span>
           <span className="block text-[#ff4b0a]">{hero.titleLineTwo}</span>
         </h1>
         <p className="mt-5 text-[16px] leading-[1.45] text-[#252525]">
           <span className="block">{hero.descriptionLineOne}</span>
           <span className="block">
-            {hero.descriptionLineTwo}{" "}
+            {hero.descriptionLineTwo}{' '}
             <span className="rounded-md bg-[#eeeeec] px-1.5 py-0.5">
               {hero.descriptionHighlight}
             </span>
@@ -137,7 +137,7 @@ function HeroSection({ searchPanel }: { searchPanel?: ReactNode }) {
 
 function HeroBadge() {
   return (
-    <div className="inline-flex h-[27px] items-center gap-2 rounded-full border border-[#dededc] bg-[#f5f5f3] py-1 pl-3 pr-1 text-[13px] text-[#242424] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+    <div className="inline-flex h-[27px] items-center gap-2 rounded-full border border-[#dededc] bg-[#f5f5f3] py-1 pr-1 pl-3 text-[13px] text-[#242424] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
       <span>{hero.badge}</span>
       <span className="flex size-5 items-center justify-center rounded-full bg-[#202020] text-white">
         <ChevronDownIcon className="size-3 rotate-[-90deg]" />
@@ -163,7 +163,7 @@ function SearchPanel() {
           <div className="relative min-w-[142px] flex-1 sm:flex-none">
             <select
               aria-label="Tech stack"
-              className="h-9 w-full appearance-none rounded-[10px] border-0 bg-[#f1f1ef] py-0 pl-9 pr-8 text-sm font-medium text-[#252525] outline-none transition-colors hover:bg-[#ebebe8] focus-visible:ring-2 focus-visible:ring-[#ff4b0a]/25"
+              className="h-9 w-full appearance-none rounded-[10px] border-0 bg-[#f1f1ef] py-0 pr-8 pl-9 text-sm font-medium text-[#252525] transition-colors outline-none hover:bg-[#ebebe8] focus-visible:ring-2 focus-visible:ring-[#ff4b0a]/25"
               defaultValue="reactjs"
               id="landing-tech-stack"
             >
@@ -174,11 +174,11 @@ function SearchPanel() {
               ))}
             </select>
             <BlocksIcon
-              className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#ff4b0a]"
+              className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#ff4b0a]"
               aria-hidden="true"
             />
             <ChevronDownIcon
-              className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[#898989]"
+              className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-[#898989]"
               aria-hidden="true"
             />
           </div>
@@ -191,14 +191,14 @@ function SearchPanel() {
               >
                 <input
                   className="peer sr-only"
-                  defaultChecked={mode === "Plan"}
+                  defaultChecked={mode === 'Plan'}
                   id={`landing-build-mode-${mode.toLowerCase()}`}
                   name="landing-build-mode"
                   type="radio"
                   value={mode.toLowerCase()}
                 />
                 <span className="flex h-8 items-center gap-2 rounded-lg px-3 font-medium transition-colors peer-checked:bg-white peer-checked:text-[#252525] peer-checked:shadow-sm">
-                  {mode === "Plan" ? (
+                  {mode === 'Plan' ? (
                     <ListChecksIcon className="size-3.5 text-[#ff4b0a]" />
                   ) : (
                     <HammerIcon className="size-3.5" />
@@ -223,15 +223,15 @@ function SearchPanel() {
 
 function BrowserPreview() {
   return (
-    <div className="pointer-events-none absolute left-1/2 top-[531px] z-10 h-[390px] w-[min(1064px,calc(100vw-48px))] -translate-x-1/2 overflow-hidden rounded-[18px] border border-[#e7e7e5] bg-white/42 text-[#bbbbbb] shadow-[0_-18px_70px_rgba(255,255,255,0.95)] backdrop-blur-[1px] max-md:top-[560px]">
+    <div className="pointer-events-none absolute top-[531px] left-1/2 z-10 h-[390px] w-[min(1064px,calc(100vw-48px))] -translate-x-1/2 overflow-hidden rounded-[18px] border border-[#e7e7e5] bg-white/42 text-[#bbbbbb] shadow-[0_-18px_70px_rgba(255,255,255,0.95)] backdrop-blur-[1px] max-md:top-[560px]">
       <div className="absolute inset-x-0 top-0 h-[42px] rounded-t-[18px] border-b border-[#ececea] bg-white/35">
-        <div className="absolute left-4 top-4 flex gap-2">
+        <div className="absolute top-4 left-4 flex gap-2">
           <span className="size-2.5 rounded-full border border-[#dddddb]" />
           <span className="size-2.5 rounded-full border border-[#dddddb]" />
           <span className="size-2.5 rounded-full border border-[#dddddb]" />
         </div>
       </div>
-      <div className="absolute left-2 right-2 top-[42px] h-[328px] rounded-[14px] border border-[#e9e9e7] bg-white/25">
+      <div className="absolute top-[42px] right-2 left-2 h-[328px] rounded-[14px] border border-[#e9e9e7] bg-white/25">
         <div className="flex h-[68px] items-center border-b border-[#eeeeec] px-8">
           <span className="size-6 rounded-full border border-[#dfdfdd]" />
           <span className="ml-3 h-3 w-16 rounded-full border border-[#e2e2df]" />
@@ -254,23 +254,23 @@ function BrowserPreview() {
         </div>
         <div className="grid h-[260px] grid-cols-[1fr_0.98fr] max-md:grid-cols-1">
           <div className="relative border-r border-[#eeeeec] bg-white/15 max-md:hidden">
-            <span className="absolute left-[70px] top-11 rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-xs">
+            <span className="absolute top-11 left-[70px] rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-xs">
               H1 Title
             </span>
-            <span className="absolute left-[156px] top-10 h-8 w-36 rounded-lg border border-[#e5e5e3]" />
-            <span className="absolute left-[316px] top-10 h-8 w-20 rounded-lg border border-[#e5e5e3]" />
-            <span className="absolute left-[156px] top-[88px] h-8 w-24 rounded-lg border border-[#e5e5e3]" />
-            <span className="absolute left-[272px] top-[88px] h-8 w-44 rounded-lg border border-[#e5e5e3]" />
-            <span className="absolute left-[46px] top-[137px] rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-xs">
+            <span className="absolute top-10 left-[156px] h-8 w-36 rounded-lg border border-[#e5e5e3]" />
+            <span className="absolute top-10 left-[316px] h-8 w-20 rounded-lg border border-[#e5e5e3]" />
+            <span className="absolute top-[88px] left-[156px] h-8 w-24 rounded-lg border border-[#e5e5e3]" />
+            <span className="absolute top-[88px] left-[272px] h-8 w-44 rounded-lg border border-[#e5e5e3]" />
+            <span className="absolute top-[137px] left-[46px] rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-xs">
               Description
             </span>
-            <span className="absolute left-[156px] top-[144px] h-2 w-32 rounded-full border border-[#e5e5e3]" />
-            <span className="absolute left-[292px] top-[144px] h-2 w-16 rounded-full border border-[#e5e5e3]" />
-            <span className="absolute left-[366px] top-[144px] h-2 w-8 rounded-full border border-[#e5e5e3]" />
-            <span className="absolute left-[56px] top-[196px] rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-xs">
+            <span className="absolute top-[144px] left-[156px] h-2 w-32 rounded-full border border-[#e5e5e3]" />
+            <span className="absolute top-[144px] left-[292px] h-2 w-16 rounded-full border border-[#e5e5e3]" />
+            <span className="absolute top-[144px] left-[366px] h-2 w-8 rounded-full border border-[#e5e5e3]" />
+            <span className="absolute top-[196px] left-[56px] rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-xs">
               CTA Button
             </span>
-            <span className="absolute left-[156px] top-[196px] h-6 w-16 rounded-full border border-[#e5e5e3]" />
+            <span className="absolute top-[196px] left-[156px] h-6 w-16 rounded-full border border-[#e5e5e3]" />
           </div>
           <div className="relative bg-white/20 font-mono text-[14px] leading-[1.65]">
             <div className="flex h-[42px] items-center gap-2 border-b border-[#eeeeec] px-4">
@@ -316,9 +316,9 @@ function LandingGrid() {
       className="pointer-events-none absolute inset-0"
       style={{
         backgroundImage:
-          "linear-gradient(to right, rgba(226,226,224,0.9) 1px, transparent 1px), linear-gradient(to bottom, rgba(226,226,224,0.9) 1px, transparent 1px)",
-        backgroundPosition: "center top",
-        backgroundSize: "101px 101px",
+          'linear-gradient(to right, rgba(226,226,224,0.9) 1px, transparent 1px), linear-gradient(to bottom, rgba(226,226,224,0.9) 1px, transparent 1px)',
+        backgroundPosition: 'center top',
+        backgroundSize: '101px 101px',
       }}
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(247,247,246,0)_0,rgba(247,247,246,0)_34%,rgba(247,247,246,0.78)_62%,rgba(247,247,246,1)_86%)]" />
@@ -330,24 +330,24 @@ function LandingGrid() {
 function DecorativeLayer() {
   return (
     <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      <span className="absolute left-[16px] top-[16px] font-mono text-xs text-[#dddddb]">
+      <span className="absolute top-[16px] left-[16px] font-mono text-xs text-[#dddddb]">
         [ 200 OK ]
       </span>
-      <span className="absolute right-[17px] top-[16px] font-mono text-xs text-[#dddddb]">
+      <span className="absolute top-[16px] right-[17px] font-mono text-xs text-[#dddddb]">
         [ SCRAPE ]
       </span>
       <span className="absolute bottom-[22px] left-[18px] font-mono text-xs text-[#dddddb]">
         [ .JSON ]
       </span>
-      <span className="absolute bottom-[22px] right-[18px] font-mono text-xs text-[#dddddb]">
+      <span className="absolute right-[18px] bottom-[22px] font-mono text-xs text-[#dddddb]">
         [ .MD ]
       </span>
-      <OrangeCompass className="left-[181px] top-[77px]" />
-      <OrangeCompass className="right-[181px] top-[77px]" />
-      <PixelCluster className="left-[125px] top-[324px]" />
-      <PixelCluster className="right-[137px] top-[318px]" />
-      <AsciiTexture className="left-[210px] top-[314px]" />
-      <AsciiTexture className="right-[210px] top-[314px]" />
+      <OrangeCompass className="top-[77px] left-[181px]" />
+      <OrangeCompass className="top-[77px] right-[181px]" />
+      <PixelCluster className="top-[324px] left-[125px]" />
+      <PixelCluster className="top-[318px] right-[137px]" />
+      <AsciiTexture className="top-[314px] left-[210px]" />
+      <AsciiTexture className="top-[314px] right-[210px]" />
     </div>
   );
 }
@@ -356,8 +356,8 @@ function OrangeCompass({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "absolute flex size-11 items-center justify-center rounded-full border border-[#e4e4e2]",
-        className,
+        'absolute flex size-11 items-center justify-center rounded-full border border-[#e4e4e2]',
+        className
       )}
     >
       <span className="absolute h-px w-8 bg-[#eeeeec]" />
@@ -370,13 +370,13 @@ function OrangeCompass({ className }: { className?: string }) {
 function PixelCluster({ className }: { className?: string }) {
   return (
     <span
-      className={cn("absolute grid grid-cols-4 gap-2 opacity-60", className)}
+      className={cn('absolute grid grid-cols-4 gap-2 opacity-60', className)}
     >
       {Array.from({ length: 16 }).map((_, index) => (
         <span
           className={cn(
-            "size-3 bg-[#dfdfdd]",
-            [1, 4, 6, 11, 13].includes(index) && "opacity-0",
+            'size-3 bg-[#dfdfdd]',
+            [1, 4, 6, 11, 13].includes(index) && 'opacity-0'
           )}
           key={index}
         />
@@ -389,8 +389,8 @@ function AsciiTexture({ className }: { className?: string }) {
   return (
     <pre
       className={cn(
-        "absolute text-left font-mono text-[9px] leading-[1.1] text-[#cececb] opacity-65",
-        className,
+        'absolute text-left font-mono text-[9px] leading-[1.1] text-[#cececb] opacity-65',
+        className
       )}
     >{`...  .    .  ..
 ..::---++xx--

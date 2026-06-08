@@ -1,12 +1,12 @@
-import { db } from "@repo/db";
-import { expo } from "@better-auth/expo";
-import * as schema from "@repo/db/schema";
-import { betterAuth, type Auth, type BetterAuthOptions } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { bearer, jwt } from "better-auth/plugins";
-import bcrypt from "bcryptjs";
+import { db } from '@repo/db';
+import { expo } from '@better-auth/expo';
+import * as schema from '@repo/db/schema';
+import { betterAuth, type Auth, type BetterAuthOptions } from 'better-auth';
+import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { bearer, jwt } from 'better-auth/plugins';
+import bcrypt from 'bcryptjs';
 
-import { getTrustedOrigins } from "./origins";
+import { getTrustedOrigins } from './origins';
 
 const baseURL = process.env.BETTER_AUTH_URL;
 const secret = process.env.BETTER_AUTH_SECRET;
@@ -16,17 +16,17 @@ const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 const githubClientId = process.env.GITHUB_CLIENT_ID;
 const githubClientSecret = process.env.GITHUB_CLIENT_SECRET;
 const jwtIssuer = process.env.BETTER_AUTH_JWT_ISSUER ?? baseURL;
-const jwtAudience = process.env.BETTER_AUTH_JWT_AUDIENCE ?? "unlovable";
+const jwtAudience = process.env.BETTER_AUTH_JWT_AUDIENCE ?? 'unlovable';
 
-function getSocialProviders(): BetterAuthOptions["socialProviders"] {
+function getSocialProviders(): BetterAuthOptions['socialProviders'] {
   return {
     ...(googleClientId && googleClientSecret
       ? {
           google: {
             clientId: googleClientId,
             clientSecret: googleClientSecret,
-            accessType: "offline",
-            prompt: "consent",
+            accessType: 'offline',
+            prompt: 'consent',
           },
         }
       : {}),
@@ -42,12 +42,12 @@ function getSocialProviders(): BetterAuthOptions["socialProviders"] {
 }
 
 const authOptions: BetterAuthOptions = {
-  appName: "Unlovable",
+  appName: 'Unlovable',
   ...(baseURL ? { baseURL } : {}),
   ...(secret ? { secret } : {}),
   trustedOrigins: getTrustedOrigins(),
   database: drizzleAdapter(db, {
-    provider: "pg",
+    provider: 'pg',
     schema,
   }),
   emailAndPassword: {
@@ -64,7 +64,7 @@ const authOptions: BetterAuthOptions = {
     cookieCache: {
       enabled: true,
       maxAge: 60 * 5,
-      strategy: "jwt",
+      strategy: 'jwt',
     },
   },
   account: {
@@ -77,7 +77,7 @@ const authOptions: BetterAuthOptions = {
       jwt: {
         ...(jwtIssuer ? { issuer: jwtIssuer } : {}),
         audience: jwtAudience,
-        expirationTime: "15m",
+        expirationTime: '15m',
         definePayload: ({ user, session }) => ({
           sub: user.id,
           email: user.email,

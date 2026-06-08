@@ -3,33 +3,33 @@ import type {
   CodeGenerationWorkerJob,
   GeneratedCodeAction,
   GeneratedCodeFile,
-} from "@repo/config";
+} from '@repo/config';
 
 export function getLanguageFromPath(filePath: string) {
-  const ext = filePath.split(".").pop()?.toLowerCase() || "";
+  const ext = filePath.split('.').pop()?.toLowerCase() || '';
   const langMap: Record<string, string> = {
-    css: "css",
-    html: "html",
-    js: "javascript",
-    jsx: "javascript",
-    json: "json",
-    md: "markdown",
-    py: "python",
-    sh: "shell",
-    ts: "typescript",
-    tsx: "typescript",
+    css: 'css',
+    html: 'html',
+    js: 'javascript',
+    jsx: 'javascript',
+    json: 'json',
+    md: 'markdown',
+    py: 'python',
+    sh: 'shell',
+    ts: 'typescript',
+    tsx: 'typescript',
   };
 
-  return langMap[ext] || "plaintext";
+  return langMap[ext] || 'plaintext';
 }
 
 function decodeEntities(value: string) {
   return value
-    .replaceAll("&quot;", '"')
-    .replaceAll("&apos;", "'")
-    .replaceAll("&gt;", ">")
-    .replaceAll("&lt;", "<")
-    .replaceAll("&amp;", "&");
+    .replaceAll('&quot;', '"')
+    .replaceAll('&apos;', "'")
+    .replaceAll('&gt;', '>')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&amp;', '&');
 }
 
 function parseAttributes(value: string) {
@@ -38,23 +38,23 @@ function parseAttributes(value: string) {
   let match: RegExpExecArray | null;
 
   while ((match = regex.exec(value))) {
-    attrs[match[1] ?? ""] = decodeEntities(match[2] ?? "");
+    attrs[match[1] ?? ''] = decodeEntities(match[2] ?? '');
   }
 
   return attrs;
 }
 
-function normalizeActionType(value?: string): GeneratedCodeAction["type"] {
+function normalizeActionType(value?: string): GeneratedCodeAction['type'] {
   if (
-    value === "chatbot-header" ||
-    value === "chatbot-footer" ||
-    value === "shell" ||
-    value === "file"
+    value === 'chatbot-header' ||
+    value === 'chatbot-footer' ||
+    value === 'shell' ||
+    value === 'file'
   ) {
     return value;
   }
 
-  return "shell";
+  return 'shell';
 }
 
 export class CompletedActionParser {
@@ -66,26 +66,26 @@ export class CompletedActionParser {
     let match: RegExpExecArray | null;
 
     while ((match = actionRegex.exec(xml))) {
-      const attrs = parseAttributes(match[1] ?? "");
+      const attrs = parseAttributes(match[1] ?? '');
       const type = normalizeActionType(attrs.type);
       const action: GeneratedCodeAction = {
         id: `action-${actionIndex}`,
         type,
         filePath: attrs.filePath,
-        content: match[2] ?? "",
+        content: match[2] ?? '',
       };
       actions.push(action);
       actionIndex += 1;
     }
 
     const files = actions
-      .filter((action) => action.type === "file" && action.filePath)
+      .filter((action) => action.type === 'file' && action.filePath)
       .map(
         (action): GeneratedCodeFile => ({
-          path: action.filePath ?? "",
+          path: action.filePath ?? '',
           content: action.content.trim(),
-          language: getLanguageFromPath(action.filePath ?? ""),
-        }),
+          language: getLanguageFromPath(action.filePath ?? ''),
+        })
       );
 
     return { actions, files };
@@ -93,12 +93,14 @@ export class CompletedActionParser {
 }
 
 export class ArtifactMetadataParser {
-  private buffer = "";
+  private buffer = '';
   private hasPublishedMetadata = false;
 
   constructor(
     private readonly job: CodeGenerationWorkerJob,
-    private readonly onEvent: (event: CodeGenerationStreamEvent) => Promise<void>,
+    private readonly onEvent: (
+      event: CodeGenerationStreamEvent
+    ) => Promise<void>
   ) {}
 
   async push(delta: string) {
@@ -120,16 +122,16 @@ export class ArtifactMetadataParser {
       return;
     }
 
-    const attrs = parseAttributes(artifactMatch[1] ?? "");
+    const attrs = parseAttributes(artifactMatch[1] ?? '');
     this.hasPublishedMetadata = true;
     await this.onEvent({
-      type: "artifact_metadata",
+      type: 'artifact_metadata',
       jobId: this.job.jobId,
       codeGenerationId: this.job.codeGenerationId,
       planId: this.job.planId,
       workerId: this.job.workerId,
       artifactId: attrs.id ?? this.job.codeGenerationId,
-      title: attrs.title ?? "Generated code",
+      title: attrs.title ?? 'Generated code',
       createdAt: new Date().toISOString(),
     });
   }

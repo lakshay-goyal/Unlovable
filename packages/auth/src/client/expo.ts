@@ -1,5 +1,5 @@
-import { expoClient } from "@better-auth/expo/client";
-import { createAuthClient } from "better-auth/react";
+import { expoClient } from '@better-auth/expo/client';
+import { createAuthClient } from 'better-auth/react';
 
 type ExpoClientOptions = Parameters<typeof expoClient>[0];
 
@@ -7,7 +7,7 @@ export type CreateExpoAuthClientOptions = {
   baseURL: string;
   scheme: string;
   storagePrefix?: string;
-  storage: ExpoClientOptions["storage"];
+  storage: ExpoClientOptions['storage'];
 };
 
 export function createExpoAuthClient({

@@ -1,6 +1,10 @@
-import { BottomSheetModal, BottomSheetView, type BottomSheetMethods } from "@expo/ui/community/bottom-sheet";
-import { useEffect, useRef, type ReactNode } from "react";
-import { StyleSheet } from "react-native";
+import {
+  BottomSheetModal,
+  BottomSheetView,
+  type BottomSheetMethods,
+} from '@expo/ui/community/bottom-sheet';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { StyleSheet } from 'react-native';
 
 export type NativeBottomSheetProps = {
   children: ReactNode;
@@ -13,7 +17,7 @@ export function NativeBottomSheet({
   children,
   onOpenChange,
   open,
-  snapPoints = ["48%"],
+  snapPoints = ['48%'],
 }: NativeBottomSheetProps) {
   const sheetRef = useRef<BottomSheetMethods>(null);
 
@@ -41,7 +45,7 @@ export function NativeBottomSheet({
 
 const styles = StyleSheet.create({
   sheet: {
-    backgroundColor: "#fffaf6",
+    backgroundColor: '#fffaf6',
   },
   content: {
     paddingHorizontal: 20,

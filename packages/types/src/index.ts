@@ -1,15 +1,15 @@
-export const techStacks = ["nextjs", "reactjs", "react-native"] as const;
-export const buildModes = ["plan", "build"] as const;
+export const techStacks = ['nextjs', 'reactjs', 'react-native'] as const;
+export const buildModes = ['plan', 'build'] as const;
 
 export const techStackLabels = {
-  nextjs: "Next.js",
-  reactjs: "React.js",
-  "react-native": "React Native",
+  nextjs: 'Next.js',
+  reactjs: 'React.js',
+  'react-native': 'React Native',
 } as const;
 
 export const buildModeLabels = {
-  plan: "Plan",
-  build: "Build",
+  plan: 'Plan',
+  build: 'Build',
 } as const;
 
 export type TechStack = (typeof techStacks)[number];
@@ -31,31 +31,31 @@ export type PromptDraft = CreatePlanInput;
 export type LandingDraft = PromptDraft;
 
 export const defaultPromptDraft: PromptDraft = {
-  prompt: "",
-  techStack: "reactjs",
-  mode: "plan",
+  prompt: '',
+  techStack: 'reactjs',
+  mode: 'plan',
 };
 
 export const defaultLandingDraft = defaultPromptDraft;
-export const landingDraftStorageKey = "unlovable:landing-draft";
+export const landingDraftStorageKey = 'unlovable:landing-draft';
 
 export function isTechStack(value: unknown): value is TechStack {
-  return typeof value === "string" && techStacks.includes(value as TechStack);
+  return typeof value === 'string' && techStacks.includes(value as TechStack);
 }
 
 export function isBuildMode(value: unknown): value is BuildMode {
-  return typeof value === "string" && buildModes.includes(value as BuildMode);
+  return typeof value === 'string' && buildModes.includes(value as BuildMode);
 }
 
 export function normalizeLandingDraft(value: unknown): LandingDraft {
-  if (!value || typeof value !== "object") {
+  if (!value || typeof value !== 'object') {
     return defaultLandingDraft;
   }
 
   const draft = value as Partial<Record<keyof LandingDraft, unknown>>;
 
   return {
-    prompt: typeof draft.prompt === "string" ? draft.prompt : "",
+    prompt: typeof draft.prompt === 'string' ? draft.prompt : '',
     techStack: isTechStack(draft.techStack)
       ? draft.techStack
       : defaultLandingDraft.techStack,
@@ -73,7 +73,7 @@ export type HealthResponse = ApiResponse<{
   ok: boolean;
 }>;
 
-export type QueryValidationStatus = "valid" | "invalid";
+export type QueryValidationStatus = 'valid' | 'invalid';
 
 export type QueryValidationResult = {
   status: QueryValidationStatus;
@@ -114,36 +114,36 @@ export type GeneratedCodeFile = {
 
 export type GeneratedCodeAction = {
   id: string;
-  type: "chatbot-header" | "chatbot-footer" | "shell" | "file";
+  type: 'chatbot-header' | 'chatbot-footer' | 'shell' | 'file';
   filePath?: string;
   content: string;
 };
 
 export type CodeGenerationSandboxStatus =
-  | "unsupported"
-  | "creating"
-  | "syncing"
-  | "installing"
-  | "building"
-  | "starting"
-  | "ready"
-  | "stopped"
-  | "failed";
+  | 'unsupported'
+  | 'creating'
+  | 'syncing'
+  | 'installing'
+  | 'building'
+  | 'starting'
+  | 'ready'
+  | 'stopped'
+  | 'failed';
 
 export type PlanStatus =
-  | "saved"
-  | "queued"
-  | "assigned"
-  | "running"
-  | "completed"
-  | "failed";
+  | 'saved'
+  | 'queued'
+  | 'assigned'
+  | 'running'
+  | 'completed'
+  | 'failed';
 
 export type CodeGenerationStatus =
-  | "queued"
-  | "assigned"
-  | "running"
-  | "completed"
-  | "failed";
+  | 'queued'
+  | 'assigned'
+  | 'running'
+  | 'completed'
+  | 'failed';
 
 export type PromptPlan = {
   id: string;
@@ -183,7 +183,7 @@ export type CodeGeneration = {
   planId: string;
   userId?: string;
   techStack?: TechStack | null;
-  templateKind?: "vite" | "next" | null;
+  templateKind?: 'vite' | 'next' | null;
   status: string;
   workerId?: string | null;
   artifactXml?: string | null;
@@ -240,14 +240,14 @@ export type PlanWorkerJob = PlanRequestJob & {
 
 export type PlanStreamEvent =
   | {
-      type: "queued";
+      type: 'queued';
       jobId: string;
       planId: string;
       message: string;
       createdAt: string;
     }
   | {
-      type: "claimed";
+      type: 'claimed';
       jobId: string;
       planId: string;
       workerId: string;
@@ -255,7 +255,7 @@ export type PlanStreamEvent =
       createdAt: string;
     }
   | {
-      type: "query_validation";
+      type: 'query_validation';
       jobId: string;
       planId: string;
       workerId: string;
@@ -263,7 +263,7 @@ export type PlanStreamEvent =
       createdAt: string;
     }
   | {
-      type: "query_meaning";
+      type: 'query_meaning';
       jobId: string;
       planId: string;
       workerId: string;
@@ -271,7 +271,7 @@ export type PlanStreamEvent =
       createdAt: string;
     }
   | {
-      type: "query_meaning_delta";
+      type: 'query_meaning_delta';
       jobId: string;
       planId: string;
       workerId: string;
@@ -279,7 +279,7 @@ export type PlanStreamEvent =
       createdAt: string;
     }
   | {
-      type: "chunk";
+      type: 'chunk';
       jobId: string;
       planId: string;
       workerId: string;
@@ -288,7 +288,7 @@ export type PlanStreamEvent =
       createdAt: string;
     }
   | {
-      type: "completed";
+      type: 'completed';
       jobId: string;
       planId: string;
       workerId: string;
@@ -296,7 +296,7 @@ export type PlanStreamEvent =
       createdAt: string;
     }
   | {
-      type: "error";
+      type: 'error';
       jobId: string;
       planId: string;
       workerId?: string;
@@ -304,7 +304,7 @@ export type PlanStreamEvent =
       createdAt: string;
     }
   | {
-      type: "heartbeat";
+      type: 'heartbeat';
       jobId: string;
       planId: string;
       createdAt: string;
@@ -338,7 +338,7 @@ export type CodeGenerationWorkerJob = CodeGenerationRequestJob & {
 
 export type CodeGenerationStreamEvent =
   | {
-      type: "queued";
+      type: 'queued';
       jobId: string;
       codeGenerationId: string;
       planId: string;
@@ -346,7 +346,7 @@ export type CodeGenerationStreamEvent =
       createdAt: string;
     }
   | {
-      type: "claimed";
+      type: 'claimed';
       jobId: string;
       codeGenerationId: string;
       planId: string;
@@ -355,7 +355,7 @@ export type CodeGenerationStreamEvent =
       createdAt: string;
     }
   | {
-      type: "artifact_metadata";
+      type: 'artifact_metadata';
       jobId: string;
       codeGenerationId: string;
       planId: string;
@@ -365,7 +365,7 @@ export type CodeGenerationStreamEvent =
       createdAt: string;
     }
   | {
-      type: "xml_chunk";
+      type: 'xml_chunk';
       jobId: string;
       codeGenerationId: string;
       planId: string;
@@ -375,19 +375,19 @@ export type CodeGenerationStreamEvent =
       createdAt: string;
     }
   | {
-      type: "stage_log";
+      type: 'stage_log';
       jobId: string;
       codeGenerationId: string;
       planId: string;
       workerId?: string;
       stage: string;
-      level: "debug" | "info" | "warn" | "error";
+      level: 'debug' | 'info' | 'warn' | 'error';
       message: string;
       metadata?: Record<string, string | number | boolean | null>;
       createdAt: string;
     }
   | {
-      type: "sandbox_status";
+      type: 'sandbox_status';
       jobId: string;
       codeGenerationId: string;
       planId: string;
@@ -401,7 +401,7 @@ export type CodeGenerationStreamEvent =
       createdAt: string;
     }
   | {
-      type: "sandbox_ready";
+      type: 'sandbox_ready';
       jobId: string;
       codeGenerationId: string;
       planId: string;
@@ -413,7 +413,7 @@ export type CodeGenerationStreamEvent =
       createdAt: string;
     }
   | {
-      type: "sandbox_error";
+      type: 'sandbox_error';
       jobId: string;
       codeGenerationId: string;
       planId: string;
@@ -424,7 +424,7 @@ export type CodeGenerationStreamEvent =
       createdAt: string;
     }
   | {
-      type: "completed";
+      type: 'completed';
       jobId: string;
       codeGenerationId: string;
       planId: string;
@@ -434,7 +434,7 @@ export type CodeGenerationStreamEvent =
       createdAt: string;
     }
   | {
-      type: "error";
+      type: 'error';
       jobId: string;
       codeGenerationId: string;
       planId: string;
@@ -443,7 +443,7 @@ export type CodeGenerationStreamEvent =
       createdAt: string;
     }
   | {
-      type: "heartbeat";
+      type: 'heartbeat';
       jobId: string;
       codeGenerationId: string;
       planId: string;

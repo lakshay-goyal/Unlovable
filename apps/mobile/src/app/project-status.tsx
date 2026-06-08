@@ -1,1 +1,1 @@
-export { default } from "@/features/codegen/project-status-screen";
+export { default } from '@/features/codegen/project-status-screen';

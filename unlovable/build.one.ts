@@ -1,24 +1,24 @@
-import { config } from "dotenv";
-import { Template, defaultBuildLogger } from "e2b";
-import { templates } from "./template";
+import { config } from 'dotenv';
+import { Template, defaultBuildLogger } from 'e2b';
+import { templates } from './template';
 
-config({ path: "../.env", quiet: true });
+config({ path: '../.env', quiet: true });
 
 const [, , environment, templateName] = process.argv;
 
 async function main() {
-  if (environment !== "dev" && environment !== "prod") {
-    throw new Error("Usage: tsx build.one.ts <dev|prod> <vite|next>");
+  if (environment !== 'dev' && environment !== 'prod') {
+    throw new Error('Usage: tsx build.one.ts <dev|prod> <vite|next>');
   }
 
   const item = templates.find((template) => template.name === templateName);
 
   if (!item) {
-    throw new Error("Usage: tsx build.one.ts <dev|prod> <vite|next>");
+    throw new Error('Usage: tsx build.one.ts <dev|prod> <vite|next>');
   }
 
   await Template.build(item.template, {
-    alias: environment === "prod" ? item.prodAlias : item.devAlias,
+    alias: environment === 'prod' ? item.prodAlias : item.devAlias,
     onBuildLogs: defaultBuildLogger(),
   });
 }

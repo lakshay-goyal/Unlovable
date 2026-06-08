@@ -93,7 +93,9 @@ export default function OnboardingScreen() {
           </View>
         </View>
 
-        <View style={[styles.footer, { bottom: Math.max(insets.bottom, 12) + 26 }]}>
+        <View
+          style={[styles.footer, { bottom: Math.max(insets.bottom, 12) + 26 }]}
+        >
           <View style={styles.ctaShell}>
             <Pressable
               accessibilityRole="button"
@@ -113,10 +115,26 @@ function ConnectorLogoCluster() {
   return (
     <View className="h-[126px] w-[228px] items-center justify-center">
       <View style={[styles.logoTile, styles.leftTile]}>
-        <SymbolView name={{ ios: 'brain.head.profile', android: 'psychology', web: 'psychology' }} size={42} tintColor="#15130f" />
+        <SymbolView
+          name={{
+            ios: 'brain.head.profile',
+            android: 'psychology',
+            web: 'psychology',
+          }}
+          size={42}
+          tintColor="#15130f"
+        />
       </View>
       <View style={[styles.logoTile, styles.rightTile]}>
-        <SymbolView name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }} size={48} tintColor="#178cff" />
+        <SymbolView
+          name={{
+            ios: 'sparkles',
+            android: 'auto_awesome',
+            web: 'auto_awesome',
+          }}
+          size={48}
+          tintColor="#178cff"
+        />
       </View>
       <View style={[styles.logoTile, styles.centerTile]}>
         <Image
@@ -139,11 +157,13 @@ function FeatureRow({
   return (
     <View style={styles.featureRow}>
       <View style={styles.featureIcon}>
-        <SymbolView name={{ ios: icon, android: 'bolt', web: 'bolt' }} size={25} tintColor="#fff4ec" />
+        <SymbolView
+          name={{ ios: icon, android: 'bolt', web: 'bolt' }}
+          size={25}
+          tintColor="#fff4ec"
+        />
       </View>
-      <NativeText style={styles.featureText}>
-        {body}
-      </NativeText>
+      <NativeText style={styles.featureText}>{body}</NativeText>
     </View>
   );
 }

@@ -2,14 +2,14 @@ import type {
   CodeGeneration,
   CodeGenerationSandboxStatus,
   CodeGenerationStreamEvent,
-} from "@repo/api-client";
+} from '@repo/api-client';
 import {
   BrandBackground,
   Button,
   GlassSurface,
   Screen,
   Text,
-} from "@repo/ui-mobile";
+} from '@repo/ui-mobile';
 import {
   getSandboxStatusLabel,
   getStageDescription,
@@ -17,26 +17,26 @@ import {
   isPreviewTerminal,
   isTerminalStatus,
   stageToTitle,
-} from "@repo/product-formatters";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
-import Animated, { FadeInDown, Layout } from "react-native-reanimated";
+} from '@repo/product-formatters';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
 
-import { mobileApiClient } from "@/shared/api/mobile-api";
-import { MobileLogo } from "@/shared/brand/mobile-logo";
-import { getParam } from "@/shared/navigation/params";
-import { routes } from "@/shared/navigation/routes";
+import { mobileApiClient } from '@/shared/api/mobile-api';
+import { MobileLogo } from '@/shared/brand/mobile-logo';
+import { getParam } from '@/shared/navigation/params';
+import { routes } from '@/shared/navigation/routes';
 import {
   ProgressCard,
   StatusPill,
   type StageCard,
-} from "@/shared/progress/progress-card";
+} from '@/shared/progress/progress-card';
 import {
   readStoredStream,
   removeStoredStream,
-} from "@/shared/storage/stream-storage";
+} from '@/shared/storage/stream-storage';
 
 const POLL_INTERVAL_MS = 2_500;
 
@@ -49,24 +49,28 @@ export default function ProjectStatusScreen() {
   const codeGenerationId = getParam(params.id);
   const routeJobId = getParam(params.jobId);
   const [codeGeneration, setCodeGeneration] = useState<CodeGeneration | null>(
-    null,
+    null
   );
-  const [codegenStatus, setCodegenStatus] = useState<string>("saved");
+  const [codegenStatus, setCodegenStatus] = useState<string>('saved');
   const [sandboxStatus, setSandboxStatus] =
     useState<CodeGenerationSandboxStatus | null>(null);
   const [sandboxPreviewUrl, setSandboxPreviewUrl] = useState<string | null>(
-    null,
+    null
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [needsPolling, setNeedsPolling] = useState(false);
   const [cards, setCards] = useState<StageCard[]>([
     {
-      id: "build-start",
-      title: "Project generation started",
-      description: "Waiting for implementation worker status.",
-      state: "running",
-      icon: { ios: "hammer.fill", android: "construction", web: "construction" },
+      id: 'build-start',
+      title: 'Project generation started',
+      description: 'Waiting for implementation worker status.',
+      state: 'running',
+      icon: {
+        ios: 'hammer.fill',
+        android: 'construction',
+        web: 'construction',
+      },
     },
   ]);
   const previewOpenedRef = useRef(false);
@@ -74,12 +78,12 @@ export default function ProjectStatusScreen() {
   const effectiveCodegenJobId = routeJobId ?? codeGeneration?.jobId ?? null;
 
   const headline = useMemo(() => {
-    if (sandboxStatus === "ready") {
-      return "Opening preview";
+    if (sandboxStatus === 'ready') {
+      return 'Opening preview';
     }
 
-    if (sandboxStatus === "failed" && !isTerminalStatus(codegenStatus)) {
-      return "Repairing preview";
+    if (sandboxStatus === 'failed' && !isTerminalStatus(codegenStatus)) {
+      return 'Repairing preview';
     }
 
     return getSandboxStatusLabel(sandboxStatus);
@@ -88,7 +92,7 @@ export default function ProjectStatusScreen() {
   const addCard = useCallback((card: StageCard) => {
     setCards((currentCards) => {
       const existingIndex = currentCards.findIndex(
-        (currentCard) => currentCard.id === card.id,
+        (currentCard) => currentCard.id === card.id
       );
 
       if (existingIndex === -1) {
@@ -114,10 +118,10 @@ export default function ProjectStatusScreen() {
       setErrorMessage(
         nextCodeGeneration.errorMessage ??
           nextCodeGeneration.sandboxErrorMessage ??
-          null,
+          null
       );
     },
-    [],
+    []
   );
 
   const refreshCodeGeneration = useCallback(async () => {
@@ -125,9 +129,8 @@ export default function ProjectStatusScreen() {
       return null;
     }
 
-    const response = await mobileApiClient.getCodeGenerationById(
-      codeGenerationId,
-    );
+    const response =
+      await mobileApiClient.getCodeGenerationById(codeGenerationId);
     const nextCodeGeneration = response.data.codeGeneration;
     hydrateCodeGeneration(nextCodeGeneration);
     return nextCodeGeneration;
@@ -138,7 +141,7 @@ export default function ProjectStatusScreen() {
 
     async function load() {
       if (!codeGenerationId) {
-        setErrorMessage("Missing project generation id.");
+        setErrorMessage('Missing project generation id.');
         setIsLoading(false);
         return;
       }
@@ -151,14 +154,14 @@ export default function ProjectStatusScreen() {
         }
 
         if (!nextCodeGeneration) {
-          setErrorMessage("Project generation not found.");
+          setErrorMessage('Project generation not found.');
         }
       } catch (error) {
         if (mounted) {
           setErrorMessage(
             error instanceof Error
               ? error.message
-              : "Unable to load project status.",
+              : 'Unable to load project status.'
           );
         }
       } finally {
@@ -177,78 +180,94 @@ export default function ProjectStatusScreen() {
 
   const handleCodegenEvent = useCallback(
     (event: CodeGenerationStreamEvent) => {
-      if (event.type === "heartbeat") {
+      if (event.type === 'heartbeat') {
         return;
       }
 
-      if (event.type === "queued") {
-        setCodegenStatus("queued");
+      if (event.type === 'queued') {
+        setCodegenStatus('queued');
         addCard({
-          id: "build-queued",
-          title: "Build queued",
-          description: event.message ?? "Waiting for an implementation worker.",
-          state: "running",
-          icon: { ios: "tray.full.fill", android: "inventory_2", web: "inventory_2" },
+          id: 'build-queued',
+          title: 'Build queued',
+          description: event.message ?? 'Waiting for an implementation worker.',
+          state: 'running',
+          icon: {
+            ios: 'tray.full.fill',
+            android: 'inventory_2',
+            web: 'inventory_2',
+          },
         });
         return;
       }
 
-      if (event.type === "claimed") {
-        setCodegenStatus("running");
+      if (event.type === 'claimed') {
+        setCodegenStatus('running');
         addCard({
-          id: "build-claimed",
-          title: "Builder assigned",
+          id: 'build-claimed',
+          title: 'Builder assigned',
           description: event.message,
-          state: "running",
-          icon: { ios: "person.crop.circle.badge.checkmark", android: "person_check", web: "person_check" },
+          state: 'running',
+          icon: {
+            ios: 'person.crop.circle.badge.checkmark',
+            android: 'person_check',
+            web: 'person_check',
+          },
         });
         return;
       }
 
-      if (event.type === "artifact_metadata") {
-        setCodegenStatus("running");
+      if (event.type === 'artifact_metadata') {
+        setCodegenStatus('running');
         addCard({
-          id: "artifact",
+          id: 'artifact',
           title: event.title,
-          description: "Project implementation has started.",
-          state: "running",
-          icon: { ios: "wand.and.stars", android: "auto_fix_high", web: "auto_fix_high" },
+          description: 'Project implementation has started.',
+          state: 'running',
+          icon: {
+            ios: 'wand.and.stars',
+            android: 'auto_fix_high',
+            web: 'auto_fix_high',
+          },
         });
         return;
       }
 
-      if (event.type === "xml_chunk") {
-        setCodegenStatus("running");
+      if (event.type === 'xml_chunk') {
+        setCodegenStatus('running');
         addCard({
-          id: "implementation",
-          title: "Generating implementation",
+          id: 'implementation',
+          title: 'Generating implementation',
           description: `${event.chunkIndex + 1} build chunks processed.`,
-          state: "running",
-          icon: { ios: "shippingbox.fill", android: "deployed_code", web: "deployed_code" },
+          state: 'running',
+          icon: {
+            ios: 'shippingbox.fill',
+            android: 'deployed_code',
+            web: 'deployed_code',
+          },
         });
         return;
       }
 
-      if (event.type === "stage_log") {
-        if (event.level === "error") {
-          setErrorMessage("A backend build stage reported an error.");
+      if (event.type === 'stage_log') {
+        if (event.level === 'error') {
+          setErrorMessage('A backend build stage reported an error.');
         }
         addCard({
           id: `stage-${event.stage}`,
           title: stageToTitle(event.stage),
           description: getStageDescription(event.stage, event.level),
-          state: event.level === "error" ? "error" : "running",
-          icon: { ios: "terminal.fill", android: "terminal", web: "terminal" },
+          state: event.level === 'error' ? 'error' : 'running',
+          icon: { ios: 'terminal.fill', android: 'terminal', web: 'terminal' },
         });
         return;
       }
 
-      if (event.type === "sandbox_status") {
+      if (event.type === 'sandbox_status') {
         setSandboxStatus(event.status);
         if (event.previewUrl) {
           setSandboxPreviewUrl(event.previewUrl);
         }
-        if (event.status === "failed") {
+        if (event.status === 'failed') {
           setErrorMessage(event.message);
         } else {
           setErrorMessage(null);
@@ -257,68 +276,82 @@ export default function ProjectStatusScreen() {
           id: `sandbox-${event.status}`,
           title: getSandboxStatusLabel(event.status),
           description: event.message,
-          state: event.status === "failed" ? "error" : "running",
-          icon: { ios: "iphone.gen3.radiowaves.left.and.right", android: "deployed_code", web: "deployed_code" },
+          state: event.status === 'failed' ? 'error' : 'running',
+          icon: {
+            ios: 'iphone.gen3.radiowaves.left.and.right',
+            android: 'deployed_code',
+            web: 'deployed_code',
+          },
         });
         return;
       }
 
-      if (event.type === "sandbox_ready") {
-        setSandboxStatus("ready");
+      if (event.type === 'sandbox_ready') {
+        setSandboxStatus('ready');
         setSandboxPreviewUrl(event.previewUrl);
         setErrorMessage(null);
         addCard({
-          id: "sandbox-ready",
-          title: "Preview ready",
-          description: "Opening the generated app inside mobile preview.",
-          state: "done",
-          icon: { ios: "rectangle.on.rectangle", android: "web_asset", web: "web_asset" },
+          id: 'sandbox-ready',
+          title: 'Preview ready',
+          description: 'Opening the generated app inside mobile preview.',
+          state: 'done',
+          icon: {
+            ios: 'rectangle.on.rectangle',
+            android: 'web_asset',
+            web: 'web_asset',
+          },
         });
         return;
       }
 
-      if (event.type === "sandbox_error") {
-        setSandboxStatus("failed");
+      if (event.type === 'sandbox_error') {
+        setSandboxStatus('failed');
         setErrorMessage(event.message);
         addCard({
-          id: "sandbox-error",
-          title: "Preview reported an error",
-          description: "Waiting for the backend worker to repair the generated app.",
-          state: "error",
-          icon: { ios: "xmark.octagon.fill", android: "error", web: "error" },
+          id: 'sandbox-error',
+          title: 'Preview reported an error',
+          description:
+            'Waiting for the backend worker to repair the generated app.',
+          state: 'error',
+          icon: { ios: 'xmark.octagon.fill', android: 'error', web: 'error' },
         });
         return;
       }
 
-      if (event.type === "completed") {
-        setCodegenStatus("completed");
+      if (event.type === 'completed') {
+        setCodegenStatus('completed');
         addCard({
-          id: "build-completed",
-          title: "Implementation complete",
-          description: "Generated files were saved and preview setup has finished.",
-          state: "done",
-          icon: { ios: "checkmark.seal.fill", android: "task_alt", web: "task_alt" },
+          id: 'build-completed',
+          title: 'Implementation complete',
+          description:
+            'Generated files were saved and preview setup has finished.',
+          state: 'done',
+          icon: {
+            ios: 'checkmark.seal.fill',
+            android: 'task_alt',
+            web: 'task_alt',
+          },
         });
-        void removeStoredStream("codegen", event.jobId);
+        void removeStoredStream('codegen', event.jobId);
         void refreshCodeGeneration();
         return;
       }
 
-      if (event.type === "error") {
-        setCodegenStatus("failed");
+      if (event.type === 'error') {
+        setCodegenStatus('failed');
         setErrorMessage(event.message);
         addCard({
-          id: "build-error",
-          title: "Build failed",
+          id: 'build-error',
+          title: 'Build failed',
           description: event.message,
-          state: "error",
-          icon: { ios: "xmark.octagon.fill", android: "error", web: "error" },
+          state: 'error',
+          icon: { ios: 'xmark.octagon.fill', android: 'error', web: 'error' },
         });
-        void removeStoredStream("codegen", event.jobId);
+        void removeStoredStream('codegen', event.jobId);
         codegenSocketRef.current?.close();
       }
     },
-    [addCard, refreshCodeGeneration],
+    [addCard, refreshCodeGeneration]
   );
 
   useEffect(() => {
@@ -334,7 +367,7 @@ export default function ProjectStatusScreen() {
     const codegenJobId = effectiveCodegenJobId;
 
     async function connectCodegenStream() {
-      const storedStream = await readStoredStream("codegen", codegenJobId);
+      const storedStream = await readStoredStream('codegen', codegenJobId);
 
       if (disposed) {
         return;
@@ -343,11 +376,16 @@ export default function ProjectStatusScreen() {
       if (!storedStream?.url) {
         setNeedsPolling(true);
         addCard({
-          id: "restore-build",
-          title: "Restoring build progress",
-          description: "Live build stream is unavailable, so mobile is reading saved backend status.",
-          state: "running",
-          icon: { ios: "arrow.triangle.2.circlepath", android: "sync", web: "sync" },
+          id: 'restore-build',
+          title: 'Restoring build progress',
+          description:
+            'Live build stream is unavailable, so mobile is reading saved backend status.',
+          state: 'running',
+          icon: {
+            ios: 'arrow.triangle.2.circlepath',
+            android: 'sync',
+            web: 'sync',
+          },
         });
         return;
       }
@@ -358,31 +396,41 @@ export default function ProjectStatusScreen() {
 
       socket.onopen = () => {
         addCard({
-          id: "build-stream",
-          title: "Build stream connected",
-          description: "Watching implementation and E2B preview progress.",
-          state: "running",
-          icon: { ios: "dot.radiowaves.left.and.right", android: "wifi", web: "wifi" },
+          id: 'build-stream',
+          title: 'Build stream connected',
+          description: 'Watching implementation and E2B preview progress.',
+          state: 'running',
+          icon: {
+            ios: 'dot.radiowaves.left.and.right',
+            android: 'wifi',
+            web: 'wifi',
+          },
         });
       };
 
       socket.onmessage = (message) => {
         try {
-          const event = JSON.parse(message.data as string) as CodeGenerationStreamEvent;
+          const event = JSON.parse(
+            message.data as string
+          ) as CodeGenerationStreamEvent;
           handleCodegenEvent(event);
         } catch {
-          setErrorMessage("Unable to read build stream event.");
+          setErrorMessage('Unable to read build stream event.');
         }
       };
 
       socket.onerror = () => {
         setNeedsPolling(true);
         addCard({
-          id: "build-stream-error",
-          title: "Build stream interrupted",
-          description: "Continuing from saved backend progress.",
-          state: "running",
-          icon: { ios: "exclamationmark.arrow.triangle.2.circlepath", android: "sync_problem", web: "sync_problem" },
+          id: 'build-stream-error',
+          title: 'Build stream interrupted',
+          description: 'Continuing from saved backend progress.',
+          state: 'running',
+          icon: {
+            ios: 'exclamationmark.arrow.triangle.2.circlepath',
+            android: 'sync_problem',
+            web: 'sync_problem',
+          },
         });
       };
     }
@@ -407,10 +455,10 @@ export default function ProjectStatusScreen() {
       needsPolling ||
       Boolean(
         codeGeneration?.id &&
-          !sandboxPreviewUrl &&
-          (isActiveStatus(codegenStatus) ||
-            !isPreviewTerminal(sandboxStatus) ||
-            (sandboxStatus === "failed" && !isTerminalStatus(codegenStatus))),
+        !sandboxPreviewUrl &&
+        (isActiveStatus(codegenStatus) ||
+          !isPreviewTerminal(sandboxStatus) ||
+          (sandboxStatus === 'failed' && !isTerminalStatus(codegenStatus)))
       );
 
     if (!shouldPoll || !codeGeneration?.id) {
@@ -435,7 +483,7 @@ export default function ProjectStatusScreen() {
     if (
       !codeGeneration?.id ||
       !sandboxPreviewUrl ||
-      sandboxStatus !== "ready" ||
+      sandboxStatus !== 'ready' ||
       previewOpenedRef.current
     ) {
       return;
@@ -448,9 +496,14 @@ export default function ProjectStatusScreen() {
   if (isLoading) {
     return (
       <BrandBackground intensity="soft">
-        <Screen className="bg-transparent" contentClassName="items-center justify-center px-6">
+        <Screen
+          className="bg-transparent"
+          contentClassName="items-center justify-center px-6"
+        >
           <ActivityIndicator color="#ff4b0a" />
-          <Text className="mt-3 font-medium text-[#6b625c]">Loading project status</Text>
+          <Text className="mt-3 font-medium text-[#6b625c]">
+            Loading project status
+          </Text>
         </Screen>
       </BrandBackground>
     );
@@ -467,26 +520,38 @@ export default function ProjectStatusScreen() {
             onPress={() => router.replace(routes.home)}
           >
             <SymbolView
-              name={{ ios: "chevron.left", android: "chevron_left", web: "chevron_left" }}
+              name={{
+                ios: 'chevron.left',
+                android: 'chevron_left',
+                web: 'chevron_left',
+              }}
               size={20}
               tintColor="#15130f"
             />
           </Pressable>
           <View className="flex-row items-center gap-2">
             <MobileLogo size={25} />
-            <Text className="text-[21px] font-bold text-[#15130f]">Unlovable</Text>
+            <Text className="text-[21px] font-bold text-[#15130f]">
+              Unlovable
+            </Text>
           </View>
           <View className="w-11" />
         </View>
 
-        <ScrollView contentContainerClassName="gap-5 pb-8 pt-4" showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerClassName="gap-5 pb-8 pt-4"
+          showsVerticalScrollIndicator={false}
+        >
           <View className="gap-3">
-            <Text family="accent" variant="accent">Project status</Text>
-            <Text className="text-[34px] font-bold leading-[39px] text-[#15130f]">
+            <Text family="accent" variant="accent">
+              Project status
+            </Text>
+            <Text className="text-[34px] leading-[39px] font-bold text-[#15130f]">
               {headline}
             </Text>
             <Text className="text-[16px] leading-6 text-[#6b625c]">
-              Mobile shows implementation and preview status only. Generated source code stays on the backend.
+              Mobile shows implementation and preview status only. Generated
+              source code stays on the backend.
             </Text>
           </View>
 
@@ -503,10 +568,10 @@ export default function ProjectStatusScreen() {
               <StatusPill
                 state={
                   errorMessage
-                    ? "error"
-                    : sandboxStatus === "ready"
-                      ? "done"
-                      : "running"
+                    ? 'error'
+                    : sandboxStatus === 'ready'
+                      ? 'done'
+                      : 'running'
                 }
               />
             </View>
@@ -526,7 +591,10 @@ export default function ProjectStatusScreen() {
 
           {errorMessage ? (
             <View className="rounded-[18px] border border-red-200 bg-red-50 px-4 py-3">
-              <Text className="text-sm font-semibold text-red-700" accessibilityLiveRegion="polite">
+              <Text
+                className="text-sm font-semibold text-red-700"
+                accessibilityLiveRegion="polite"
+              >
                 {errorMessage}
               </Text>
             </View>
@@ -537,7 +605,11 @@ export default function ProjectStatusScreen() {
               onPress={() => router.replace(routes.preview(codeGeneration.id))}
               rightIcon={
                 <SymbolView
-                  name={{ ios: "arrow.right", android: "arrow_forward", web: "arrow_forward" }}
+                  name={{
+                    ios: 'arrow.right',
+                    android: 'arrow_forward',
+                    web: 'arrow_forward',
+                  }}
                   size={17}
                   tintColor="#ffffff"
                 />

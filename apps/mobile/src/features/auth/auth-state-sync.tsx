@@ -24,7 +24,8 @@ export async function refreshAuthSnapshot() {
   } catch (error) {
     setAuthSnapshot({
       data: null,
-      errorMessage: error instanceof Error ? error.message : 'Unable to reach auth server.',
+      errorMessage:
+        error instanceof Error ? error.message : 'Unable to reach auth server.',
       isPending: false,
     });
   }

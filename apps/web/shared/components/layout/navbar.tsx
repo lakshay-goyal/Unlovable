@@ -1,6 +1,6 @@
-import { UnlovableNavbar } from "@repo/ui-web/components/unlovable-landing";
+import { UnlovableNavbar } from '@repo/ui-web/components/unlovable-landing';
 
-import { NavbarActions } from "./navbar-actions";
+import { NavbarActions } from './navbar-actions';
 
 export function Navbar() {
   return (

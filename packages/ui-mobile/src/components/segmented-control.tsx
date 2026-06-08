@@ -1,7 +1,7 @@
-import { SegmentedControl as NativeSegmentedControl } from "@expo/ui/community/segmented-control";
-import { View, type ViewProps } from "react-native";
+import { SegmentedControl as NativeSegmentedControl } from '@expo/ui/community/segmented-control';
+import { View, type ViewProps } from 'react-native';
 
-import { cn } from "../lib/cn";
+import { cn } from '../lib/cn';
 
 export type SegmentedControlOption<TValue extends string> = {
   label: string;
@@ -23,11 +23,11 @@ export function SegmentedControl<TValue extends string>({
 }: SegmentedControlProps<TValue>) {
   const selectedIndex = Math.max(
     0,
-    options.findIndex((option) => option.value === value),
+    options.findIndex((option) => option.value === value)
   );
 
   return (
-    <View className={cn("min-h-10 justify-center", className)} {...props}>
+    <View className={cn('min-h-10 justify-center', className)} {...props}>
       <NativeSegmentedControl
         appearance="light"
         selectedIndex={selectedIndex}
