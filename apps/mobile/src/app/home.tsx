@@ -37,12 +37,10 @@ import { MobileLogo } from '@/shared/brand/mobile-logo';
 import { routes } from '@/shared/navigation/routes';
 import { writeStoredStream } from '@/shared/storage/stream-storage';
 
-const techStackOptions = Object.entries(techStackLabels).map(
-  ([value, label]) => ({
-    label,
-    value: value as TechStack,
-  })
-);
+const techStackOptions = Object.entries(techStackLabels).map(([value, label]) => ({
+  label,
+  value: value as TechStack,
+}));
 
 type SidebarTab = 'profile' | 'projects';
 
@@ -106,9 +104,7 @@ export default function HomeScreen() {
       const response = await mobileApiClient.getPlans();
       setProjects(response.data.plans);
     } catch (error) {
-      setProjectsError(
-        error instanceof Error ? error.message : 'Unable to load projects.'
-      );
+      setProjectsError(error instanceof Error ? error.message : 'Unable to load projects.');
     } finally {
       setProjectsLoading(false);
     }
@@ -164,9 +160,7 @@ export default function HomeScreen() {
       resetDraft();
       router.push(routes.execution(planId, jobId));
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : 'Unable to create your plan.'
-      );
+      setErrorMessage(error instanceof Error ? error.message : 'Unable to create your plan.');
     } finally {
       setSubmitting(false);
     }
@@ -177,10 +171,7 @@ export default function HomeScreen() {
       <Screen className="bg-transparent" contentClassName="px-5">
         <BrandHeader
           leftAccessory={
-            <HeaderIconButton
-              icon="line.3.horizontal"
-              onPress={() => setSidebarOpen(true)}
-            />
+            <HeaderIconButton icon="line.3.horizontal" onPress={() => setSidebarOpen(true)} />
           }
           mark={<MobileLogo size={28} />}
         />
@@ -275,13 +266,7 @@ export default function HomeScreen() {
   );
 }
 
-function HeaderIconButton({
-  icon,
-  onPress,
-}: {
-  icon: 'line.3.horizontal';
-  onPress: () => void;
-}) {
+function HeaderIconButton({ icon, onPress }: { icon: 'line.3.horizontal'; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -352,33 +337,18 @@ function Sidebar({
   user: ReturnType<typeof useAuthUser>;
 }) {
   return (
-    <Modal
-      animationType="slide"
-      onRequestClose={onClose}
-      transparent
-      visible={open}
-    >
+    <Modal animationType="slide" onRequestClose={onClose} transparent visible={open}>
       <View className="flex-1 flex-row bg-black/35">
         <View className="w-[84%] max-w-[360px] border-r border-[#ead7ca] bg-[#fffaf6] px-5 pt-14 pb-6 shadow-lg">
           <View className="mb-5 flex-row items-center justify-between">
             <View className="flex-row items-center gap-3">
               <MobileLogo size={27} />
-              <Text className="text-[22px] font-bold text-[#15130f]">
-                Unlovable
-              </Text>
+              <Text className="text-[22px] font-bold text-[#15130f]">Unlovable</Text>
             </View>
-            <SmallIconButton
-              accessibilityLabel="Close sidebar"
-              icon="xmark"
-              onPress={onClose}
-            />
+            <SmallIconButton accessibilityLabel="Close sidebar" icon="xmark" onPress={onClose} />
           </View>
 
-          <SegmentedControl
-            options={sidebarTabs}
-            value={activeTab}
-            onValueChange={onTabChange}
-          />
+          <SegmentedControl options={sidebarTabs} value={activeTab} onValueChange={onTabChange} />
 
           <View className="mt-5 flex-1">
             {activeTab === 'profile' ? (
@@ -394,11 +364,7 @@ function Sidebar({
             )}
           </View>
         </View>
-        <Pressable
-          accessibilityLabel="Close sidebar"
-          className="flex-1"
-          onPress={onClose}
-        />
+        <Pressable accessibilityLabel="Close sidebar" className="flex-1" onPress={onClose} />
       </View>
     </Modal>
   );
@@ -498,9 +464,7 @@ function ProjectsTab({
   if (!projects.length) {
     return (
       <View className="rounded-[22px] border border-[#ead7ca] bg-white/80 p-5">
-        <Text className="text-[18px] font-bold text-[#15130f]">
-          No projects yet
-        </Text>
+        <Text className="text-[18px] font-bold text-[#15130f]">No projects yet</Text>
         <Text className="mt-1 text-[15px] leading-5 text-[#6b625c]">
           Saved prompts will appear here after you create them.
         </Text>
@@ -509,28 +473,15 @@ function ProjectsTab({
   }
 
   return (
-    <ScrollView
-      contentContainerClassName="gap-3 pb-3"
-      showsVerticalScrollIndicator={false}
-    >
+    <ScrollView contentContainerClassName="gap-3 pb-3" showsVerticalScrollIndicator={false}>
       {projects.map((project) => (
-        <ProjectRow
-          key={project.id}
-          project={project}
-          onPress={() => onProjectPress(project)}
-        />
+        <ProjectRow key={project.id} project={project} onPress={() => onProjectPress(project)} />
       ))}
     </ScrollView>
   );
 }
 
-function ProjectRow({
-  onPress,
-  project,
-}: {
-  onPress: () => void;
-  project: PromptPlan;
-}) {
+function ProjectRow({ onPress, project }: { onPress: () => void; project: PromptPlan }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -538,10 +489,7 @@ function ProjectRow({
       onPress={onPress}
     >
       <View className="flex-row items-center justify-between gap-3">
-        <Text
-          className="flex-1 text-[17px] font-bold text-[#15130f]"
-          numberOfLines={1}
-        >
+        <Text className="flex-1 text-[17px] font-bold text-[#15130f]" numberOfLines={1}>
           {project.prompt}
         </Text>
         <SymbolView

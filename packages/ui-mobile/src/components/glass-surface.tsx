@@ -6,12 +6,7 @@ export type GlassSurfaceProps = ViewProps & {
   tone?: 'light' | 'warm' | 'dark';
 };
 
-export function GlassSurface({
-  children,
-  className,
-  tone = 'light',
-  ...props
-}: GlassSurfaceProps) {
+export function GlassSurface({ children, className, tone = 'light', ...props }: GlassSurfaceProps) {
   return (
     <View
       className={cn(

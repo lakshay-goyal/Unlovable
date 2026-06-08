@@ -8,10 +8,7 @@ export type PipelineLogger = (
 ) => void;
 
 export type JsonQueueClient = {
-  blockingPopJson<TValue>(
-    queue: string,
-    timeoutSeconds?: number
-  ): Promise<TValue | null>;
+  blockingPopJson<TValue>(queue: string, timeoutSeconds?: number): Promise<TValue | null>;
   pushJson<TValue>(queue: string, value: TValue): Promise<unknown>;
   publishJson<TValue>(channel: string, value: TValue): Promise<unknown>;
   subscribeJson<TValue>(
@@ -29,10 +26,7 @@ export function createWorkerId(prefix: string, jobId: string) {
   return `${prefix}-${jobId.slice(0, 8)}`;
 }
 
-export function sendWebSocketJson<TValue>(
-  socket: ServerWebSocket<unknown>,
-  value: TValue
-) {
+export function sendWebSocketJson<TValue>(socket: ServerWebSocket<unknown>, value: TValue) {
   socket.send(JSON.stringify(value));
 }
 
@@ -40,10 +34,7 @@ export class SocketRegistry<
   TData extends { jobId: string },
   TEvent extends { jobId: string; type: string },
 > {
-  private readonly socketsByJobId = new Map<
-    string,
-    Set<ServerWebSocket<TData>>
-  >();
+  private readonly socketsByJobId = new Map<string, Set<ServerWebSocket<TData>>>();
 
   constructor(
     private readonly options: {
@@ -52,12 +43,8 @@ export class SocketRegistry<
       closeStage: string;
       noClientsStage: string;
       broadcastStage?: string;
-      getFields?: (
-        data: TData
-      ) => Record<string, string | number | boolean | null>;
-      getEventFields?: (
-        event: TEvent
-      ) => Record<string, string | number | boolean | null>;
+      getFields?: (data: TData) => Record<string, string | number | boolean | null>;
+      getEventFields?: (event: TEvent) => Record<string, string | number | boolean | null>;
     }
   ) {}
 
@@ -142,12 +129,9 @@ export class EventSubscriber<TEvent extends { type: string }> {
           });
         }
 
-        await this.eventClient.subscribeJson<TEvent>(
-          this.options.channel,
-          (event) => {
-            this.options.onEvent(event);
-          }
-        );
+        await this.eventClient.subscribeJson<TEvent>(this.options.channel, (event) => {
+          this.options.onEvent(event);
+        });
 
         if (this.options.subscribeSuccessStage) {
           this.options.log('info', this.options.subscribeSuccessStage, {
@@ -180,10 +164,7 @@ export class QueueRouter<TRequestJob extends { jobId: string }, TWorkerJob> {
       redisRetryMs: number;
       createClient: () => JsonQueueClient;
       createWorkerJob: (job: TRequestJob) => TWorkerJob;
-      publishQueuedEvent: (
-        eventClient: JsonQueueClient,
-        job: TRequestJob
-      ) => Promise<void>;
+      publishQueuedEvent: (eventClient: JsonQueueClient, job: TRequestJob) => Promise<void>;
       log: PipelineLogger;
       routerStartStage: string;
       queueUnavailableStage: string;
@@ -191,12 +172,8 @@ export class QueueRouter<TRequestJob extends { jobId: string }, TWorkerJob> {
       workerEnqueueStartStage?: string;
       workerEnqueueSuccessStage?: string;
       workerEnqueueFailedStage: string;
-      getJobFields: (
-        job: TRequestJob
-      ) => Record<string, string | number | boolean | null>;
-      getWorkerJobFields?: (
-        job: TWorkerJob
-      ) => Record<string, string | number | boolean | null>;
+      getJobFields: (job: TRequestJob) => Record<string, string | number | boolean | null>;
+      getWorkerJobFields?: (job: TWorkerJob) => Record<string, string | number | boolean | null>;
     }
   ) {
     this.queueClient = options.createClient();
@@ -222,10 +199,7 @@ export class QueueRouter<TRequestJob extends { jobId: string }, TWorkerJob> {
 
   private async popRequestJob() {
     try {
-      return await this.queueClient.blockingPopJson<TRequestJob>(
-        this.options.requestQueue,
-        0
-      );
+      return await this.queueClient.blockingPopJson<TRequestJob>(this.options.requestQueue, 0);
     } catch (error) {
       this.options.log('error', this.options.queueUnavailableStage, {
         retryMs: this.options.redisRetryMs,

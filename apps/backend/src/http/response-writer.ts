@@ -1,11 +1,7 @@
 import type { Response } from 'express';
 
 export default class ResponseWriter {
-  static success<T>(
-    response: Response,
-    data: T,
-    message = 'Success'
-  ): Response {
+  static success<T>(response: Response, data: T, message = 'Success'): Response {
     return response.status(200).json({
       success: true,
       data,
@@ -13,11 +9,7 @@ export default class ResponseWriter {
     });
   }
 
-  static accepted<T>(
-    response: Response,
-    data: T,
-    message = 'Accepted'
-  ): Response {
+  static accepted<T>(response: Response, data: T, message = 'Accepted'): Response {
     return response.status(202).json({
       success: true,
       data,
@@ -25,11 +17,7 @@ export default class ResponseWriter {
     });
   }
 
-  static error(
-    response: Response,
-    statusCode: number,
-    message = 'Error'
-  ): Response {
+  static error(response: Response, statusCode: number, message = 'Error'): Response {
     return response.status(statusCode).json({
       success: false,
       statusCode,
@@ -53,17 +41,11 @@ export default class ResponseWriter {
     return ResponseWriter.error(response, 400, message);
   }
 
-  static internalServerError(
-    response: Response,
-    message = 'Internal Server Error'
-  ): Response {
+  static internalServerError(response: Response, message = 'Internal Server Error'): Response {
     return ResponseWriter.error(response, 500, message);
   }
 
-  static serviceUnavailable(
-    response: Response,
-    message = 'Service Unavailable'
-  ): Response {
+  static serviceUnavailable(response: Response, message = 'Service Unavailable'): Response {
     return ResponseWriter.error(response, 503, message);
   }
 }

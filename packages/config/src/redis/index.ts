@@ -33,11 +33,7 @@ export class RedisJsonClient {
         operation,
         new Promise<never>((_, reject) => {
           timeout = setTimeout(() => {
-            reject(
-              new Error(
-                `Redis operation timed out after ${timeoutMs}ms: ${label}`
-              )
-            );
+            reject(new Error(`Redis operation timed out after ${timeoutMs}ms: ${label}`));
           }, timeoutMs);
         }),
       ]);
@@ -61,10 +57,7 @@ export class RedisJsonClient {
 
   async pushJson<TValue>(queue: string, value: TValue) {
     await this.connect();
-    await this.withTimeout(
-      this.client.rpush(queue, JSON.stringify(value)),
-      `rpush:${queue}`
-    );
+    await this.withTimeout(this.client.rpush(queue, JSON.stringify(value)), `rpush:${queue}`);
   }
 
   async blockingPopJson<TValue>(queue: string, timeoutSeconds = 0) {

@@ -1,9 +1,9 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
-@source "../components";
-@source "../hooks";
+@source '../components';
+@source '../hooks';
 
 @custom-variant dark (&:is(.dark *));
 

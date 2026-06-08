@@ -2,7 +2,9 @@ import { z } from 'zod';
 import { techStacks, buildModes } from '@repo/config';
 
 const TechStackSchema = z.enum(techStacks, {
-  errorMap: () => ({ message: 'Invalid tech stack. Must be one of: nextjs, reactjs, react-native' }),
+  errorMap: () => ({
+    message: 'Invalid tech stack. Must be one of: nextjs, reactjs, react-native',
+  }),
 });
 
 const BuildModeSchema = z.enum(buildModes, {

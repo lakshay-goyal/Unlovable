@@ -18,10 +18,7 @@ import {
   sendWebSocketJson,
 } from '@repo/pipeline-runtime';
 
-type WebSocketData = Pick<
-  PlanStreamTokenPayload,
-  'jobId' | 'planId' | 'userId'
->;
+type WebSocketData = Pick<PlanStreamTokenPayload, 'jobId' | 'planId' | 'userId'>;
 
 const port = Number(process.env.PLAN_ORCHESTRATOR_PORT ?? 3003);
 const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';

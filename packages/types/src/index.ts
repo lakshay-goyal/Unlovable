@@ -61,9 +61,7 @@ export function normalizeLandingDraft(value: unknown): LandingDraft {
 
   return {
     prompt: typeof draft.prompt === 'string' ? draft.prompt : '',
-    techStack: isTechStack(draft.techStack)
-      ? draft.techStack
-      : defaultLandingDraft.techStack,
+    techStack: isTechStack(draft.techStack) ? draft.techStack : defaultLandingDraft.techStack,
     mode: isBuildMode(draft.mode) ? draft.mode : defaultLandingDraft.mode,
   };
 }
@@ -135,20 +133,9 @@ export type CodeGenerationSandboxStatus =
   | 'stopped'
   | 'failed';
 
-export type PlanStatus =
-  | 'saved'
-  | 'queued'
-  | 'assigned'
-  | 'running'
-  | 'completed'
-  | 'failed';
+export type PlanStatus = 'saved' | 'queued' | 'assigned' | 'running' | 'completed' | 'failed';
 
-export type CodeGenerationStatus =
-  | 'queued'
-  | 'assigned'
-  | 'running'
-  | 'completed'
-  | 'failed';
+export type CodeGenerationStatus = 'queued' | 'assigned' | 'running' | 'completed' | 'failed';
 
 export type PromptPlan = {
   id: string;

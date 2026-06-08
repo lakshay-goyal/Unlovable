@@ -1,12 +1,5 @@
 import type { PromptPlan } from '@repo/api-client';
-import {
-  BrandBackground,
-  Button,
-  GlassSurface,
-  PlanSummary,
-  Screen,
-  Text,
-} from '@repo/ui-mobile';
+import { BrandBackground, Button, GlassSurface, PlanSummary, Screen, Text } from '@repo/ui-mobile';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
@@ -44,9 +37,7 @@ export default function PlanScreen() {
         setPlan(response.data.plan);
       } catch (error) {
         if (!mounted) return;
-        setErrorMessage(
-          error instanceof Error ? error.message : 'Unable to load your plan.'
-        );
+        setErrorMessage(error instanceof Error ? error.message : 'Unable to load your plan.');
       } finally {
         if (mounted) {
           setIsLoading(false);
@@ -66,9 +57,7 @@ export default function PlanScreen() {
       <Screen className="bg-transparent" contentClassName="px-6">
         <View className="h-16 flex-row items-center justify-center gap-2">
           <MobileLogo size={27} />
-          <Text className="text-[23px] font-bold text-[#15130f]">
-            Unlovable
-          </Text>
+          <Text className="text-[23px] font-bold text-[#15130f]">Unlovable</Text>
         </View>
 
         <ScrollView
@@ -83,16 +72,12 @@ export default function PlanScreen() {
               Your saved request
             </Text>
             <Text className="text-[16px] leading-6 text-[#6b625c]">
-              Review the selected stack and prompt before continuing into
-              implementation.
+              Review the selected stack and prompt before continuing into implementation.
             </Text>
           </View>
 
           {isLoading ? (
-            <GlassSurface
-              className="min-h-60 items-center justify-center"
-              tone="light"
-            >
+            <GlassSurface className="min-h-60 items-center justify-center" tone="light">
               <ActivityIndicator color="#ff4b0a" />
             </GlassSurface>
           ) : plan ? (
@@ -127,8 +112,8 @@ export default function PlanScreen() {
                       Ready for agent planning
                     </Text>
                     <Text className="text-sm leading-5 text-white/70">
-                      The backend has stored this request and can retrieve it
-                      for the next build step.
+                      The backend has stored this request and can retrieve it for the next build
+                      step.
                     </Text>
                   </View>
                 </View>
@@ -137,18 +122,13 @@ export default function PlanScreen() {
           ) : (
             <GlassSurface className="gap-4" tone="light">
               <Text variant="subtitle">No saved request found</Text>
-              <Text className="text-[#6b625c]">
-                Start from the home screen to create a plan.
-              </Text>
+              <Text className="text-[#6b625c]">Start from the home screen to create a plan.</Text>
             </GlassSurface>
           )}
 
           {errorMessage ? (
             <View className="rounded-[16px] border border-red-200 bg-red-50 px-4 py-3">
-              <Text
-                className="text-sm font-medium text-red-700"
-                accessibilityLiveRegion="polite"
-              >
+              <Text className="text-sm font-medium text-red-700" accessibilityLiveRegion="polite">
                 {errorMessage}
               </Text>
             </View>

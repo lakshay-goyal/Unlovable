@@ -22,16 +22,11 @@ import {
 import { Input } from '@repo/ui-web/components/input';
 import { cn } from '@repo/ui-web/lib/utils';
 
-export function LoginForm({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
-  const [pendingProvider, setPendingProvider] = useState<
-    'google' | 'github' | null
-  >(null);
+  const [pendingProvider, setPendingProvider] = useState<'google' | 'github' | null>(null);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,8 +66,7 @@ export function LoginForm({
 
     if (error) {
       setErrorMessage(
-        error.message ??
-          `${provider === 'google' ? 'Google' : 'GitHub'} sign-in failed.`
+        error.message ?? `${provider === 'google' ? 'Google' : 'GitHub'} sign-in failed.`
       );
     }
   }
@@ -100,9 +94,7 @@ export function LoginForm({
                       d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.93.58.1.79-.25.79-.56v-2.03c-3.2.7-3.88-1.36-3.88-1.36-.53-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18A10.9 10.9 0 0 1 12 6.17c.98 0 1.94.13 2.85.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"
                     />
                   </svg>
-                  {pendingProvider === 'github'
-                    ? 'Connecting...'
-                    : 'Login with GitHub'}
+                  {pendingProvider === 'github' ? 'Connecting...' : 'Login with GitHub'}
                 </Button>
                 <Button
                   variant="outline"
@@ -116,9 +108,7 @@ export function LoginForm({
                       fill="currentColor"
                     />
                   </svg>
-                  {pendingProvider === 'google'
-                    ? 'Connecting...'
-                    : 'Login with Google'}
+                  {pendingProvider === 'google' ? 'Connecting...' : 'Login with Google'}
                 </Button>
               </Field>
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
@@ -138,10 +128,7 @@ export function LoginForm({
               <Field>
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <Link
-                    href="#"
-                    className="ml-auto text-sm underline-offset-4 hover:underline"
-                  >
+                  <Link href="#" className="ml-auto text-sm underline-offset-4 hover:underline">
                     Forgot your password?
                   </Link>
                 </div>
@@ -154,10 +141,7 @@ export function LoginForm({
                 />
               </Field>
               {errorMessage ? (
-                <FieldDescription
-                  className="text-destructive text-center"
-                  aria-live="polite"
-                >
+                <FieldDescription className="text-destructive text-center" aria-live="polite">
                   {errorMessage}
                 </FieldDescription>
               ) : null}
@@ -166,8 +150,7 @@ export function LoginForm({
                   {isPending ? 'Logging in...' : 'Login'}
                 </Button>
                 <FieldDescription className="text-center">
-                  Don&apos;t have an account?{' '}
-                  <Link href="/signup">Sign up</Link>
+                  Don&apos;t have an account? <Link href="/signup">Sign up</Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>
@@ -175,8 +158,7 @@ export function LoginForm({
         </CardContent>
       </Card>
       <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our{' '}
-        <Link href="#">Terms of Service</Link> and{' '}
+        By clicking continue, you agree to our <Link href="#">Terms of Service</Link> and{' '}
         <Link href="#">Privacy Policy</Link>.
       </FieldDescription>
     </div>

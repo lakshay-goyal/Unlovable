@@ -14,11 +14,7 @@ import {
 import { unlovableLandingConfig } from '@repo/ui-web/config/unlovable-landing-config';
 import { useAuthStatus } from '@repo/state-management';
 
-import {
-  buildModeLabels,
-  defaultPromptDraft,
-  techStackLabels,
-} from '@repo/config';
+import { buildModeLabels, defaultPromptDraft, techStackLabels } from '@repo/config';
 import type { BuildMode, LandingDraft, TechStack } from '@repo/types';
 import {
   clearStoredLandingDraft,
@@ -128,9 +124,7 @@ export function HeroPromptForm() {
       },
       body: JSON.stringify(nextDraft),
     });
-    const payload = (await response
-      .json()
-      .catch(() => ({}))) as CreatePlanResponse;
+    const payload = (await response.json().catch(() => ({}))) as CreatePlanResponse;
 
     setIsSubmitting(false);
     logPlanClient('web.submit.response', {
@@ -155,9 +149,7 @@ export function HeroPromptForm() {
         status: response.status,
         error: payload.error ?? payload.message ?? 'Missing plan id',
       });
-      setErrorMessage(
-        payload.error ?? payload.message ?? 'Unable to create your plan.'
-      );
+      setErrorMessage(payload.error ?? payload.message ?? 'Unable to create your plan.');
       return;
     }
 
@@ -199,10 +191,7 @@ export function HeroPromptForm() {
       style={{ boxShadow: colors.shadow }}
     >
       <div className="flex min-h-[74px] items-start gap-3 border-b border-[#eeeeec] px-3 py-3">
-        <GlobeIcon
-          className="mt-1 size-4 shrink-0 text-[#b8b8b8]"
-          aria-hidden="true"
-        />
+        <GlobeIcon className="mt-1 size-4 shrink-0 text-[#b8b8b8]" aria-hidden="true" />
         <label className="sr-only" htmlFor="landing-prompt">
           Prompt
         </label>
@@ -224,9 +213,7 @@ export function HeroPromptForm() {
               className="h-9 w-full appearance-none rounded-[10px] border-0 bg-[#f1f1ef] py-0 pr-8 pl-9 text-sm font-medium text-[#252525] transition-colors outline-none hover:bg-[#ebebe8] focus-visible:ring-2 focus-visible:ring-[#ff4b0a]/25"
               id="landing-tech-stack"
               name="techStack"
-              onChange={(event) =>
-                updateDraft({ techStack: event.target.value as TechStack })
-              }
+              onChange={(event) => updateDraft({ techStack: event.target.value as TechStack })}
               value={draft.techStack}
             >
               {Object.entries(techStackLabels).map(([value, label]) => (
@@ -252,9 +239,7 @@ export function HeroPromptForm() {
               className="h-9 w-full appearance-none rounded-[10px] border-0 bg-[#f1f1ef] py-0 pr-8 pl-9 text-sm font-medium text-[#252525] transition-colors outline-none hover:bg-[#ebebe8] focus-visible:ring-2 focus-visible:ring-[#ff4b0a]/25"
               id="landing-build-mode"
               name="mode"
-              onChange={(event) =>
-                updateDraft({ mode: event.target.value as BuildMode })
-              }
+              onChange={(event) => updateDraft({ mode: event.target.value as BuildMode })}
               value={draft.mode}
             >
               {Object.entries(buildModeLabels).map(([value, label]) => (

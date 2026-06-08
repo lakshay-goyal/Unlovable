@@ -1,17 +1,10 @@
 import { ChatOpenRouter } from '@langchain/openrouter';
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph';
-import type {
-  QueryMeaning,
-  QueryValidationResult,
-  TechStack,
-  PlanMode,
-} from '@repo/config';
+import type { QueryMeaning, QueryValidationResult, TechStack, PlanMode } from '@repo/config';
 import { z } from 'zod';
 
 const defaultModel = 'google/gemini-2.5-flash-lite';
-const maxQueryCharacters = Number(
-  process.env.PLAN_QUERY_MAX_CHARACTERS ?? 2_000
-);
+const maxQueryCharacters = Number(process.env.PLAN_QUERY_MAX_CHARACTERS ?? 2_000);
 
 const invalidQueryMessage =
   "The query is not valid. We can't help generate code or a build plan from the provided query.";
@@ -94,9 +87,7 @@ function isClearlyWebUiGenerationQuery(query: string) {
   const webUiPattern =
     /\b(website|web\s*site|web\s*app|landing\s*page|homepage|frontend|front-end|ui|user\s*interface|screen|page|component|dashboard|form|layout|ecommerce|e-commerce|storefront|portfolio|saas|admin\s*panel|design\s*system)\b/;
 
-  return (
-    actionPattern.test(normalizedQuery) && webUiPattern.test(normalizedQuery)
-  );
+  return actionPattern.test(normalizedQuery) && webUiPattern.test(normalizedQuery);
 }
 
 function createValidValidation(query: string): QueryValidationResult {
@@ -162,13 +153,9 @@ async function validateQueryNode(
       },
     ]);
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : 'Query validation failed.';
+    const message = error instanceof Error ? error.message : 'Query validation failed.';
 
-    if (
-      message.includes('Failed to parse') ||
-      message.includes('OUTPUT_PARSING_FAILURE')
-    ) {
+    if (message.includes('Failed to parse') || message.includes('OUTPUT_PARSING_FAILURE')) {
       if (isClearlyWebUiGenerationQuery(state.query)) {
         return { validation: createValidValidation(state.query) };
       }
@@ -287,15 +274,9 @@ async function extractMeaningNode(
   try {
     meaning = await model.invoke([...createMeaningMessages(state)]);
   } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : 'Query meaning extraction failed.';
+    const message = error instanceof Error ? error.message : 'Query meaning extraction failed.';
 
-    if (
-      message.includes('Failed to parse') ||
-      message.includes('OUTPUT_PARSING_FAILURE')
-    ) {
+    if (message.includes('Failed to parse') || message.includes('OUTPUT_PARSING_FAILURE')) {
       return {
         meaning: await extractMeaningWithJsonRepair(state, message),
       };

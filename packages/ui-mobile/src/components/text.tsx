@@ -1,7 +1,4 @@
-import {
-  Text as NativeText,
-  type TextProps as NativeTextProps,
-} from 'react-native';
+import { Text as NativeText, type TextProps as NativeTextProps } from 'react-native';
 
 import { cn } from '../lib/cn';
 import { mobileTheme } from '../theme';
@@ -15,22 +12,14 @@ export type TextProps = NativeTextProps & {
   variant?: TextVariant;
 };
 
-function resolveFont(
-  className: string | undefined,
-  variant: TextVariant,
-  family: TextFamily
-) {
+function resolveFont(className: string | undefined, variant: TextVariant, family: TextFamily) {
   const weights = mobileTheme.font[family];
 
   if (className?.includes('font-bold') || variant === 'title') {
     return weights.bold;
   }
 
-  if (
-    className?.includes('font-semibold') ||
-    variant === 'subtitle' ||
-    variant === 'accent'
-  ) {
+  if (className?.includes('font-semibold') || variant === 'subtitle' || variant === 'accent') {
     return weights.semibold;
   }
 
@@ -41,13 +30,7 @@ function resolveFont(
   return weights.regular;
 }
 
-export function Text({
-  className,
-  family = 'body',
-  style,
-  variant = 'body',
-  ...props
-}: TextProps) {
+export function Text({ className, family = 'body', style, variant = 'body', ...props }: TextProps) {
   const resolvedFamily = variant === 'accent' ? 'accent' : family;
 
   return (

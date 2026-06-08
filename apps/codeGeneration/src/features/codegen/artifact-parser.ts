@@ -60,8 +60,7 @@ function normalizeActionType(value?: string): GeneratedCodeAction['type'] {
 class CompletedActionParser {
   parse(xml: string) {
     const actions: GeneratedCodeAction[] = [];
-    const actionRegex =
-      /<boltAction\b([^>]*)>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*<\/boltAction>/g;
+    const actionRegex = /<boltAction\b([^>]*)>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*<\/boltAction>/g;
     let actionIndex = 0;
     let match: RegExpExecArray | null;
 
@@ -98,9 +97,7 @@ export class ArtifactMetadataParser {
 
   constructor(
     private readonly job: CodeGenerationWorkerJob,
-    private readonly onEvent: (
-      event: CodeGenerationStreamEvent
-    ) => Promise<void>
+    private readonly onEvent: (event: CodeGenerationStreamEvent) => Promise<void>
   ) {}
 
   async push(delta: string) {

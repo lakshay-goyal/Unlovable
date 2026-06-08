@@ -55,12 +55,10 @@ export const unlovableLandingConfig = {
     badge: 'Build and Break Ideas with AI',
     titleLineOne: 'Bring your',
     titleLineTwo: 'ideas to life',
-    descriptionLineOne:
-      'Describe what you want to build and watch it come to life.',
+    descriptionLineOne: 'Describe what you want to build and watch it come to life.',
     descriptionLineTwo: 'with the web at scale.',
     descriptionHighlight: "It's also open source.",
-    inputPlaceholder:
-      'Ask Unlovable to create a landing page for your startup idea...',
+    inputPlaceholder: 'Ask Unlovable to create a landing page for your startup idea...',
   },
   techStacks: [
     { label: 'Next.js', value: 'nextjs' },
@@ -105,14 +103,11 @@ export const mobileTheme = {
   surface:
     'rounded-[22px] border border-[#ead7ca] bg-[#fffaf6] p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900',
   text: {
-    title:
-      'text-3xl font-bold tracking-normal text-[#15130f] dark:text-zinc-50',
-    subtitle:
-      'text-xl font-semibold tracking-normal text-[#15130f] dark:text-zinc-50',
+    title: 'text-3xl font-bold tracking-normal text-[#15130f] dark:text-zinc-50',
+    subtitle: 'text-xl font-semibold tracking-normal text-[#15130f] dark:text-zinc-50',
     body: 'text-base tracking-normal text-[#2d2925] dark:text-zinc-200',
     muted: 'text-sm tracking-normal text-[#6b625c] dark:text-zinc-400',
-    label:
-      'text-sm font-semibold tracking-normal text-[#5c5048] dark:text-zinc-300',
+    label: 'text-sm font-semibold tracking-normal text-[#5c5048] dark:text-zinc-300',
     accent: 'text-xs font-semibold uppercase tracking-normal text-[#ff4b0a]',
   },
   button: {

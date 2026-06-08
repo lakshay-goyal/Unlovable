@@ -28,10 +28,7 @@ const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';
 const redisRetryMs = Number(process.env.REDIS_RETRY_MS ?? 2_000);
 const createRedisClient = () => redisJsonClient(redisUrl);
 
-const socketRegistry = new SocketRegistry<
-  WebSocketData,
-  CodeGenerationStreamEvent
->({
+const socketRegistry = new SocketRegistry<WebSocketData, CodeGenerationStreamEvent>({
   log: logPlanProcess,
   openStage: 'codegen.orchestrator.websocket.open',
   closeStage: 'codegen.orchestrator.websocket.close',
@@ -49,10 +46,7 @@ const socketRegistry = new SocketRegistry<
   }),
 });
 
-const queueRouter = new QueueRouter<
-  CodeGenerationRequestJob,
-  CodeGenerationWorkerJob
->({
+const queueRouter = new QueueRouter<CodeGenerationRequestJob, CodeGenerationWorkerJob>({
   requestQueue: CODEGEN_REQUEST_QUEUE,
   workerQueue: CODEGEN_WORKER_QUEUE,
   redisRetryMs,
@@ -129,9 +123,7 @@ Bun.serve<WebSocketData>({
       },
     });
 
-    return upgraded
-      ? undefined
-      : new Response('WebSocket upgrade failed.', { status: 400 });
+    return upgraded ? undefined : new Response('WebSocket upgrade failed.', { status: 400 });
   },
   websocket: {
     open(socket) {

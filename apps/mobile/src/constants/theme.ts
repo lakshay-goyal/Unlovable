@@ -42,5 +42,6 @@ export const Fonts = Platform.select({
 });
 
 // Re-export from config with Platform integration
-export const BottomTabInset = Platform.select({ ios: ConfigBottomTabInset.ios, android: ConfigBottomTabInset.android }) ?? 0;
+export const BottomTabInset =
+  Platform.select({ ios: ConfigBottomTabInset.ios, android: ConfigBottomTabInset.android }) ?? 0;
 export const MaxContentWidth = MAX_CONTENT_WIDTH;

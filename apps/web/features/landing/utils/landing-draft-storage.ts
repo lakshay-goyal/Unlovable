@@ -1,8 +1,4 @@
-import {
-  defaultPromptDraft,
-  landingDraftStorageKey,
-  normalizeLandingDraft,
-} from '@repo/config';
+import { defaultPromptDraft, landingDraftStorageKey, normalizeLandingDraft } from '@repo/config';
 import type { LandingDraft } from '@repo/types';
 
 export function readStoredLandingDraft(): LandingDraft {

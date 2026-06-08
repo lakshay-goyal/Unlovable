@@ -10,8 +10,7 @@ import { getTrustedOrigins } from './origins';
 
 const baseURL = process.env.BETTER_AUTH_URL;
 const secret = process.env.BETTER_AUTH_SECRET;
-const googleClientId =
-  process.env.GOOGLE_CLIENT_ID ?? process.env.GOOGLE_WEB_CLIENT_ID;
+const googleClientId = process.env.GOOGLE_CLIENT_ID ?? process.env.GOOGLE_WEB_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 const githubClientId = process.env.GITHUB_CLIENT_ID;
 const githubClientSecret = process.env.GITHUB_CLIENT_SECRET;

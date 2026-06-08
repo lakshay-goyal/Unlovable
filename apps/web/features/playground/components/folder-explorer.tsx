@@ -28,18 +28,9 @@ type ExplorerItem = {
 
 const ROOT_ITEM_ID = 'root';
 
-export function FolderExplorer({
-  files = [],
-  onFileSelect,
-  selectedFile,
-}: FolderExplorerProps) {
-  const [expandedItems, setExpandedItems] = useState<Set<string>>(
-    () => new Set([ROOT_ITEM_ID])
-  );
-  const { isReady, items, rootChildrenIds } = useMemo(
-    () => buildExplorerTree(files),
-    [files]
-  );
+export function FolderExplorer({ files = [], onFileSelect, selectedFile }: FolderExplorerProps) {
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(() => new Set([ROOT_ITEM_ID]));
+  const { isReady, items, rootChildrenIds } = useMemo(() => buildExplorerTree(files), [files]);
   const visibleExpandedItems = useMemo(() => {
     const next = new Set(expandedItems);
     next.add(ROOT_ITEM_ID);
@@ -84,9 +75,7 @@ export function FolderExplorer({
           <button
             className={cn(
               'flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm transition-colors hover:bg-[#f4f4f2]',
-              isSelected
-                ? 'bg-[#fff2ed] text-[#ff4b0a] ring-1 ring-[#ff4b0a]/15'
-                : 'text-[#5f5f5a]'
+              isSelected ? 'bg-[#fff2ed] text-[#ff4b0a] ring-1 ring-[#ff4b0a]/15' : 'text-[#5f5f5a]'
             )}
             onClick={() => {
               if (isFolder) {
@@ -117,9 +106,7 @@ export function FolderExplorer({
           </button>
         </div>
         {isFolder && isExpanded && item.children ? (
-          <div>
-            {item.children.map((childId) => renderTreeItem(childId, level + 1))}
-          </div>
+          <div>{item.children.map((childId) => renderTreeItem(childId, level + 1))}</div>
         ) : null}
       </div>
     );
@@ -185,9 +172,7 @@ function buildExplorerTree(files: ExplorerFile[]) {
           name: part,
           path: currentPath,
           children: isLast ? undefined : [],
-          language: isLast
-            ? (file.language ?? getLanguageFromPath(file.path))
-            : undefined,
+          language: isLast ? (file.language ?? getLanguageFromPath(file.path)) : undefined,
           content: isLast ? file.content : undefined,
         };
       } else if (isLast) {
@@ -227,9 +212,7 @@ function buildExplorerTree(files: ExplorerFile[]) {
 function getParentPaths(filePath: string) {
   const parts = filePath.split('/').filter(Boolean);
 
-  return parts
-    .slice(0, -1)
-    .map((_, index) => parts.slice(0, index + 1).join('/'));
+  return parts.slice(0, -1).map((_, index) => parts.slice(0, index + 1).join('/'));
 }
 
 export function getLanguageFromPath(filePath: string) {

@@ -22,9 +22,7 @@ const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';
 let workerClient = redisJsonClient(redisUrl);
 let eventClient = redisJsonClient(redisUrl);
 const redisRetryMs = Number(process.env.REDIS_RETRY_MS ?? 2_000);
-const meaningStreamDelayMs = Number(
-  process.env.PLAN_MEANING_STREAM_DELAY_MS ?? 8
-);
+const meaningStreamDelayMs = Number(process.env.PLAN_MEANING_STREAM_DELAY_MS ?? 8);
 
 async function publish(event: PlanStreamEvent) {
   logPlanProcess('debug', 'worker.event.publish.start', {
@@ -103,10 +101,7 @@ async function markCompleted(job: PlanWorkerJob, plan: GeneratedPlan) {
   });
 }
 
-async function markQueryValidation(
-  job: PlanWorkerJob,
-  validation: QueryValidationResult
-) {
+async function markQueryValidation(job: PlanWorkerJob, validation: QueryValidationResult) {
   logPlanProcess('info', 'worker.db.query_validation.start', {
     jobId: job.jobId,
     planId: job.planId,
@@ -148,10 +143,7 @@ async function markQueryMeaning(job: PlanWorkerJob, meaning: QueryMeaning) {
   });
 }
 
-async function streamEnhancedPrompt(
-  job: PlanWorkerJob,
-  enhancedPrompt: string
-) {
+async function streamEnhancedPrompt(job: PlanWorkerJob, enhancedPrompt: string) {
   logPlanProcess('info', 'worker.meaning.stream.start', {
     jobId: job.jobId,
     planId: job.planId,
@@ -311,10 +303,7 @@ async function startWorker() {
     let job: PlanWorkerJob | null = null;
 
     try {
-      job = await workerClient.blockingPopJson<PlanWorkerJob>(
-        PLAN_WORKER_QUEUE,
-        0
-      );
+      job = await workerClient.blockingPopJson<PlanWorkerJob>(PLAN_WORKER_QUEUE, 0);
     } catch (error) {
       logPlanProcess('error', 'worker.redis.queue_unavailable', {
         queue: PLAN_WORKER_QUEUE,
@@ -341,8 +330,7 @@ async function startWorker() {
     try {
       await processJob(job);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Plan generation failed.';
+      const message = error instanceof Error ? error.message : 'Plan generation failed.';
 
       logPlanProcess('error', 'worker.job.failed', {
         jobId: job.jobId,
@@ -359,9 +347,7 @@ async function startWorker() {
           planId: job.planId,
           workerId: job.workerId,
           error:
-            markFailedError instanceof Error
-              ? markFailedError.message
-              : 'Unknown database error',
+            markFailedError instanceof Error ? markFailedError.message : 'Unknown database error',
         });
       }
 

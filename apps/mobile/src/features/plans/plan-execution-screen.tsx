@@ -5,18 +5,8 @@ import type {
   PromptPlan,
   QueryValidationResult,
 } from '@repo/api-client';
-import {
-  BrandBackground,
-  Button,
-  GlassSurface,
-  Screen,
-  Text,
-} from '@repo/ui-mobile';
-import {
-  getPlanStatusLabel,
-  isActiveStatus,
-  isTerminalStatus,
-} from '@repo/product-formatters';
+import { BrandBackground, Button, GlassSurface, Screen, Text } from '@repo/ui-mobile';
+import { getPlanStatusLabel, isActiveStatus, isTerminalStatus } from '@repo/product-formatters';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -25,17 +15,10 @@ import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
 
 import { mobileApiClient } from '@/shared/api/mobile-api';
 import { MobileLogo } from '@/shared/brand/mobile-logo';
-import {
-  formatPlanDate,
-  getTechStackLabel,
-} from '@/shared/formatters/plan-formatters';
+import { formatPlanDate, getTechStackLabel } from '@/shared/formatters/plan-formatters';
 import { getParam } from '@/shared/navigation/params';
 import { routes } from '@/shared/navigation/routes';
-import {
-  ProgressCard,
-  StatusPill,
-  type StageCard,
-} from '@/shared/progress/progress-card';
+import { ProgressCard, StatusPill, type StageCard } from '@/shared/progress/progress-card';
 import {
   readStoredStream,
   removeStoredStream,
@@ -54,12 +37,9 @@ export default function ExecutionScreen() {
   const routeJobId = getParam(params.jobId);
   const [plan, setPlan] = useState<PromptPlan | null>(null);
   const [planStatus, setPlanStatus] = useState<string>('saved');
-  const [generatedPlan, setGeneratedPlan] = useState<GeneratedPlan | null>(
-    null
-  );
+  const [generatedPlan, setGeneratedPlan] = useState<GeneratedPlan | null>(null);
   const [planSections, setPlanSections] = useState<GeneratedPlanSection[]>([]);
-  const [queryValidation, setQueryValidation] =
-    useState<QueryValidationResult | null>(null);
+  const [queryValidation, setQueryValidation] = useState<QueryValidationResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [approvalError, setApprovalError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -88,9 +68,7 @@ export default function ExecutionScreen() {
 
   const addCard = useCallback((card: StageCard) => {
     setCards((currentCards) => {
-      const existingIndex = currentCards.findIndex(
-        (currentCard) => currentCard.id === card.id
-      );
+      const existingIndex = currentCards.findIndex((currentCard) => currentCard.id === card.id);
 
       if (existingIndex === -1) {
         return [...currentCards, card].slice(-10);
@@ -126,8 +104,7 @@ export default function ExecutionScreen() {
     return nextPlan;
   }, [hydratePlan, planId]);
 
-  const planIsReady =
-    planStatus === 'completed' && Boolean(generatedPlan ?? plan?.generatedPlan);
+  const planIsReady = planStatus === 'completed' && Boolean(generatedPlan ?? plan?.generatedPlan);
   const canApprovePlan =
     Boolean(currentPlanId) && planIsReady && queryValidation?.isValid !== false;
 
@@ -154,8 +131,7 @@ export default function ExecutionScreen() {
     try {
       const response = await mobileApiClient.approvePlan(currentPlanId);
       const nextCodeGeneration = response.data.codeGeneration;
-      const approvalJobId =
-        response.data.jobId ?? nextCodeGeneration?.jobId ?? null;
+      const approvalJobId = response.data.jobId ?? nextCodeGeneration?.jobId ?? null;
 
       if (approvalJobId && response.data.stream?.url) {
         await writeStoredStream('codegen', approvalJobId, response.data.stream);
@@ -165,12 +141,9 @@ export default function ExecutionScreen() {
         throw new Error('Unable to start code generation.');
       }
 
-      router.replace(
-        routes.projectStatus(nextCodeGeneration.id, approvalJobId)
-      );
+      router.replace(routes.projectStatus(nextCodeGeneration.id, approvalJobId));
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Unable to start execution.';
+      const message = error instanceof Error ? error.message : 'Unable to start execution.';
       setApprovalError(message);
       setErrorMessage(message);
       addCard({
@@ -207,9 +180,7 @@ export default function ExecutionScreen() {
         }
       } catch (error) {
         if (mounted) {
-          setErrorMessage(
-            error instanceof Error ? error.message : 'Unable to load plan.'
-          );
+          setErrorMessage(error instanceof Error ? error.message : 'Unable to load plan.');
         }
       } finally {
         if (mounted) {
@@ -268,9 +239,7 @@ export default function ExecutionScreen() {
         setQueryValidation(event.validation);
         addCard({
           id: 'query-validation',
-          title: event.validation.isValid
-            ? 'Prompt validated'
-            : 'Prompt blocked',
+          title: event.validation.isValid ? 'Prompt validated' : 'Prompt blocked',
           description: event.validation.reason,
           state: event.validation.isValid ? 'done' : 'error',
           icon: {
@@ -282,10 +251,7 @@ export default function ExecutionScreen() {
         return;
       }
 
-      if (
-        event.type === 'query_meaning' ||
-        event.type === 'query_meaning_delta'
-      ) {
+      if (event.type === 'query_meaning' || event.type === 'query_meaning_delta') {
         setPlanStatus('running');
         addCard({
           id: 'query-meaning',
@@ -462,10 +428,7 @@ export default function ExecutionScreen() {
   if (isLoading) {
     return (
       <BrandBackground intensity="soft">
-        <Screen
-          className="bg-transparent"
-          contentClassName="items-center justify-center px-6"
-        >
+        <Screen className="bg-transparent" contentClassName="items-center justify-center px-6">
           <ActivityIndicator color="#ff4b0a" />
           <Text className="mt-3 font-medium text-[#6b625c]">Loading plan</Text>
         </Screen>
@@ -495,9 +458,7 @@ export default function ExecutionScreen() {
           </Pressable>
           <View className="flex-row items-center gap-2">
             <MobileLogo size={25} />
-            <Text className="text-[21px] font-bold text-[#15130f]">
-              Unlovable
-            </Text>
+            <Text className="text-[21px] font-bold text-[#15130f]">Unlovable</Text>
           </View>
           <View className="w-11" />
         </View>
@@ -510,12 +471,10 @@ export default function ExecutionScreen() {
             <Text family="accent" variant="accent">
               Plan generation
             </Text>
-            <Text className="text-[34px] leading-[39px] font-bold text-[#15130f]">
-              {headline}
-            </Text>
+            <Text className="text-[34px] leading-[39px] font-bold text-[#15130f]">{headline}</Text>
             <Text className="text-[16px] leading-6 text-[#6b625c]">
-              Review the generated plan here. Project generation starts on a
-              separate status screen after approval.
+              Review the generated plan here. Project generation starts on a separate status screen
+              after approval.
             </Text>
           </View>
 
@@ -523,34 +482,22 @@ export default function ExecutionScreen() {
             <GlassSurface className="gap-3" tone="light">
               <View className="flex-row items-start justify-between gap-3">
                 <View className="flex-1 gap-1">
-                  <Text
-                    className="text-[17px] font-bold text-[#15130f]"
-                    numberOfLines={2}
-                  >
+                  <Text className="text-[17px] font-bold text-[#15130f]" numberOfLines={2}>
                     {plan.prompt}
                   </Text>
                   <Text className="text-sm font-medium text-[#6b625c]">
-                    {getTechStackLabel(plan.techStack)} · saved{' '}
-                    {formatPlanDate(plan.createdAt)}
+                    {getTechStackLabel(plan.techStack)} · saved {formatPlanDate(plan.createdAt)}
                   </Text>
                 </View>
-                <StatusPill
-                  state={
-                    errorMessage ? 'error' : planIsReady ? 'done' : 'running'
-                  }
-                />
+                <StatusPill state={errorMessage ? 'error' : planIsReady ? 'done' : 'running'} />
               </View>
             </GlassSurface>
           ) : null}
 
           {generatedPlan ? (
             <GlassSurface className="gap-2" tone="warm">
-              <Text className="text-[18px] font-bold text-[#15130f]">
-                {generatedPlan.title}
-              </Text>
-              <Text className="text-[15px] leading-5 text-[#6b625c]">
-                {generatedPlan.summary}
-              </Text>
+              <Text className="text-[18px] font-bold text-[#15130f]">{generatedPlan.title}</Text>
+              <Text className="text-[15px] leading-5 text-[#6b625c]">{generatedPlan.summary}</Text>
               {planSections.length > 0 ? (
                 <View className="gap-3 pt-2">
                   {planSections.map((section, sectionIndex) => (
@@ -558,9 +505,7 @@ export default function ExecutionScreen() {
                       className="gap-1 border-t border-[#ead7ca] pt-3"
                       key={`${section.title}-${sectionIndex}`}
                     >
-                      <Text className="text-[15px] font-bold text-[#15130f]">
-                        {section.title}
-                      </Text>
+                      <Text className="text-[15px] font-bold text-[#15130f]">{section.title}</Text>
                       {section.items.slice(0, 4).map((item, itemIndex) => (
                         <Text
                           className="text-[14px] leading-5 text-[#6b625c]"
@@ -573,10 +518,7 @@ export default function ExecutionScreen() {
                   ))}
                 </View>
               ) : null}
-              <Text
-                family="accent"
-                className="text-[10px] font-semibold text-[#ff4b0a] uppercase"
-              >
+              <Text family="accent" className="text-[10px] font-semibold text-[#ff4b0a] uppercase">
                 {planSections.length} plan sections prepared
               </Text>
             </GlassSurface>
@@ -584,9 +526,7 @@ export default function ExecutionScreen() {
 
           {planIsReady && queryValidation?.isValid === false ? (
             <View className="rounded-[18px] border border-red-200 bg-red-50 px-4 py-3">
-              <Text className="text-sm font-semibold text-red-700">
-                {queryValidation.reason}
-              </Text>
+              <Text className="text-sm font-semibold text-red-700">{queryValidation.reason}</Text>
             </View>
           ) : null}
 
@@ -605,12 +545,9 @@ export default function ExecutionScreen() {
                   />
                 </View>
                 <View className="flex-1 gap-1">
-                  <Text className="text-[18px] font-bold text-[#15130f]">
-                    Approve this plan
-                  </Text>
+                  <Text className="text-[18px] font-bold text-[#15130f]">Approve this plan</Text>
                   <Text className="text-[15px] leading-5 text-[#6b625c]">
-                    The next screen will show project generation status and
-                    preview setup.
+                    The next screen will show project generation status and preview setup.
                   </Text>
                 </View>
               </View>
@@ -636,9 +573,7 @@ export default function ExecutionScreen() {
                 {isApproving ? 'Starting...' : 'Approve and build'}
               </Button>
               {approvalError ? (
-                <Text className="text-sm font-semibold text-red-700">
-                  {approvalError}
-                </Text>
+                <Text className="text-sm font-semibold text-red-700">{approvalError}</Text>
               ) : null}
             </GlassSurface>
           ) : null}
@@ -657,10 +592,7 @@ export default function ExecutionScreen() {
 
           {errorMessage ? (
             <View className="rounded-[18px] border border-red-200 bg-red-50 px-4 py-3">
-              <Text
-                className="text-sm font-semibold text-red-700"
-                accessibilityLiveRegion="polite"
-              >
+              <Text className="text-sm font-semibold text-red-700" accessibilityLiveRegion="polite">
                 {errorMessage}
               </Text>
             </View>

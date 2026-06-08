@@ -10,9 +10,7 @@ function getStreamKey(kind: StreamKind, jobId: string) {
 }
 
 function isLocalhost(hostname: string) {
-  return (
-    hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1'
-  );
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
 }
 
 function normalizeStreamUrl(url: string) {
@@ -38,17 +36,10 @@ function normalizeStream(stream: StreamMetadata): StreamMetadata {
   };
 }
 
-export async function writeStoredStream(
-  kind: StreamKind,
-  jobId: string,
-  stream: StreamMetadata
-) {
+export async function writeStoredStream(kind: StreamKind, jobId: string, stream: StreamMetadata) {
   const normalizedStream = normalizeStream(stream);
 
-  await SecureStore.setItemAsync(
-    getStreamKey(kind, jobId),
-    JSON.stringify(normalizedStream)
-  );
+  await SecureStore.setItemAsync(getStreamKey(kind, jobId), JSON.stringify(normalizedStream));
 }
 
 export async function readStoredStream(kind: StreamKind, jobId: string) {
@@ -60,10 +51,7 @@ export async function readStoredStream(kind: StreamKind, jobId: string) {
 
   try {
     const stream = normalizeStream(JSON.parse(value) as StreamMetadata);
-    await SecureStore.setItemAsync(
-      getStreamKey(kind, jobId),
-      JSON.stringify(stream)
-    );
+    await SecureStore.setItemAsync(getStreamKey(kind, jobId), JSON.stringify(stream));
     return stream;
   } catch {
     await removeStoredStream(kind, jobId);

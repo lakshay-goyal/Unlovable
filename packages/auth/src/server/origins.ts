@@ -1,7 +1,4 @@
-import {
-  DEFAULT_WEB_DEV_ORIGINS,
-  DEFAULT_EXPO_DEV_ORIGINS,
-} from '@repo/config';
+import { DEFAULT_WEB_DEV_ORIGINS, DEFAULT_EXPO_DEV_ORIGINS } from '@repo/config';
 
 function splitOrigins(value: string | undefined) {
   return (
@@ -29,11 +26,8 @@ function getEnvOrigin(value: string | undefined) {
 }
 
 export function getTrustedOrigins() {
-  const configuredOrigins = splitOrigins(
-    process.env.BETTER_AUTH_TRUSTED_ORIGINS
-  );
-  const expoScheme =
-    process.env.EXPO_PUBLIC_AUTH_SCHEME ?? process.env.EXPO_AUTH_SCHEME;
+  const configuredOrigins = splitOrigins(process.env.BETTER_AUTH_TRUSTED_ORIGINS);
+  const expoScheme = process.env.EXPO_PUBLIC_AUTH_SCHEME ?? process.env.EXPO_AUTH_SCHEME;
   const expoOrigin = expoScheme ? `${expoScheme}://` : undefined;
   const authOrigin = getEnvOrigin(process.env.BETTER_AUTH_URL);
   const webOrigin = getEnvOrigin(process.env.NEXT_PUBLIC_WEB_URL);

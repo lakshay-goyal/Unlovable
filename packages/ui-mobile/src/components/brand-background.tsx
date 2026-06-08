@@ -25,16 +25,10 @@ export function BrandBackground({
       <View pointerEvents="none" style={styles.bottomHeat} />
       <View pointerEvents="none" style={styles.grid}>
         {Array.from({ length: lines }).map((_, index) => (
-          <View
-            key={`h-${index}`}
-            style={[styles.hLine, { top: `${12 + index * 9}%` }]}
-          />
+          <View key={`h-${index}`} style={[styles.hLine, { top: `${12 + index * 9}%` }]} />
         ))}
         {Array.from({ length: lines }).map((_, index) => (
-          <View
-            key={`v-${index}`}
-            style={[styles.vLine, { left: `${8 + index * 11}%` }]}
-          />
+          <View key={`v-${index}`} style={[styles.vLine, { left: `${8 + index * 11}%` }]} />
         ))}
       </View>
       {children}
@@ -48,8 +42,7 @@ const styles = StyleSheet.create({
       'linear-gradient(180deg, #fff8f4 0%, #ffd1b5 28%, #ff8a35 56%, #ff4b0a 100%)',
   },
   soft: {
-    experimental_backgroundImage:
-      'linear-gradient(180deg, #fffaf6 0%, #ffe5d4 45%, #fff8f4 100%)',
+    experimental_backgroundImage: 'linear-gradient(180deg, #fffaf6 0%, #ffe5d4 45%, #fff8f4 100%)',
   },
   topWash: {
     backgroundColor: 'rgba(255,255,255,0.58)',
