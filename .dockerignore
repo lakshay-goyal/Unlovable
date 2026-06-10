@@ -1,14 +1,19 @@
-# Dependencies
-node_modules
-*/node_modules
-*/.next
-*/dist
-*/build
+# Dependencies (any depth — "**/" is required, "*/" only matches one level)
+**/node_modules
+
+# Build outputs
+**/.next
+**/dist
+**/build
+**/out
+**/.expo
 
 # Environment files
 .env
 .env.local
 .env.*.local
+apps/docker/env/.env.*
+!apps/docker/env/.env.*.example
 
 # Git
 .git
@@ -24,6 +29,7 @@ node_modules
 
 # OS
 .DS_Store
+**/.DS_Store
 Thumbs.db
 
 # Logs
@@ -39,8 +45,12 @@ lerna-debug.log*
 coverage
 .nyc_output
 
-# Turbo
-.turbo
+# Turbo cache
+**/.turbo
+
+# Docker itself (not needed inside images)
+docker-compose.yml
+apps/docker
 
 # Misc
 *.md
@@ -49,4 +59,3 @@ coverage
 .cursor
 .claude
 .agents
-unlovable/starters/*/node_modules

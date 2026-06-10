@@ -3,11 +3,12 @@ import { randomUUID } from 'node:crypto';
 import {
   createCodeGenerationStreamToken,
   createPlanStreamToken,
-  type CodeGenerationRequestJob,
-  type GeneratedPlan,
   logPlanProcess,
+  type CodeGenerationRequestJob,
+  type CodeGenerationStreamEvent,
+  type GeneratedPlan,
   type PlanRequestJob,
-} from '@repo/config';
+} from '@repo/config/plans';
 import type { Request, RequestHandler, Response } from 'express';
 
 import {
@@ -18,6 +19,7 @@ import {
 import ResponseWriter from '../../../http/response-writer';
 import type { Session } from '@repo/auth/server';
 import { getAuthSession } from '../../../utils/auth-session';
+import { codeGenerationEventsService } from '../services/code-generation-events.service';
 import { codeGenerationResponseService } from '../services/code-generation-response.service';
 import {
   createCodeGeneration,
@@ -33,11 +35,38 @@ import {
   markPlanQueueFailed,
 } from '../services/plans.service';
 import { planStreamUrlService } from '../services/stream-url.service';
+import type { PromptPlan, StreamMetadata } from '@repo/types';
+
 import type {
   CreatePlanInput,
   PlanIdParam,
   CodeGenerationIdParam,
 } from '../validators/plans.schema';
+
+function isActivePlanStatus(status?: string | null) {
+  return status === 'queued' || status === 'assigned' || status === 'running';
+}
+
+function createActivePlanStream(
+  userId: string,
+  plan: PromptPlan | undefined
+): StreamMetadata | undefined {
+  if (!plan?.jobId || !plan.id || !isActivePlanStatus(plan.status)) {
+    return undefined;
+  }
+
+  const { token, expiresAt } = createPlanStreamToken({
+    jobId: plan.jobId,
+    planId: plan.id,
+    userId,
+  });
+
+  return {
+    url: planStreamUrlService.getPlanStreamUrl(plan.jobId, token),
+    token,
+    expiresAt,
+  };
+}
 
 function hasGeneratedPlan(value: unknown): value is GeneratedPlan {
   return (
@@ -182,8 +211,9 @@ export const getLatestPlanController: RequestHandler = async (
   }
 
   const [plan] = await getLatestPlan(session.user.id);
+  const stream = createActivePlanStream(session.user.id, plan as PromptPlan | undefined);
 
-  ResponseWriter.success(response, { plan: plan ?? null }, 'Plan loaded.');
+  ResponseWriter.success(response, { plan: plan ?? null, stream }, 'Plan loaded.');
 };
 
 export const getPlansController: RequestHandler = async (request: Request, response: Response) => {
@@ -210,8 +240,9 @@ export const getPlanByIdController: RequestHandler = async (
 
   const { id: planId } = request.params as unknown as PlanIdParam;
   const [plan] = await getPlanById(session.user.id, planId);
+  const stream = createActivePlanStream(session.user.id, plan as PromptPlan | undefined);
 
-  ResponseWriter.success(response, { plan: plan ?? null }, 'Plan loaded.');
+  ResponseWriter.success(response, { plan: plan ?? null, stream }, 'Plan loaded.');
 };
 
 export const approvePlanController: RequestHandler = async (
@@ -340,6 +371,82 @@ export const approvePlanController: RequestHandler = async (
     },
     'Code generation queued.'
   );
+};
+
+const SSE_PING_INTERVAL_MS = 25_000;
+
+export const streamCodeGenerationEventsController: RequestHandler = async (
+  request: Request,
+  response: Response
+) => {
+  const session = (await getAuthSession(request)) as Session | null;
+
+  if (session?.user === null || session?.user === undefined) {
+    throw new UnauthorizedError();
+  }
+
+  const { id: codeGenerationId } = request.params as unknown as CodeGenerationIdParam;
+  const [record] = await getCodeGenerationById(session.user.id, codeGenerationId);
+
+  if (!record) {
+    throw new NotFoundError('Code generation not found.');
+  }
+
+  response.status(200);
+  response.setHeader('Content-Type', 'text/event-stream');
+  response.setHeader('Cache-Control', 'no-cache, no-transform');
+  response.setHeader('Connection', 'keep-alive');
+  response.setHeader('X-Accel-Buffering', 'no');
+  response.flushHeaders();
+
+  const sendEvent = (event: CodeGenerationStreamEvent): void => {
+    response.write(`data: ${JSON.stringify(event)}\n\n`);
+  };
+
+  logPlanProcess('info', 'backend.codegen.sse.open', {
+    userId: session.user.id,
+    codeGenerationId,
+    status: record.status,
+  });
+
+  // Replay terminal state so clients connecting after the worker finished
+  // still close out cleanly instead of waiting on a silent stream.
+  if (record.status === 'completed') {
+    sendEvent({
+      type: 'completed',
+      jobId: record.jobId ?? '',
+      codeGenerationId: record.id,
+      planId: record.planId,
+      workerId: record.workerId ?? '',
+      filesCount: Array.isArray(record.files) ? record.files.length : 0,
+      actionsCount: Array.isArray(record.actions) ? record.actions.length : 0,
+      createdAt: new Date().toISOString(),
+    });
+  } else if (record.status === 'failed') {
+    sendEvent({
+      type: 'error',
+      jobId: record.jobId ?? '',
+      codeGenerationId: record.id,
+      planId: record.planId,
+      workerId: record.workerId ?? '',
+      message: record.errorMessage ?? 'Code generation failed.',
+      createdAt: new Date().toISOString(),
+    });
+  }
+
+  const unsubscribe = await codeGenerationEventsService.subscribe(codeGenerationId, sendEvent);
+  const pingInterval = setInterval(() => {
+    response.write(`: ping ${Date.now()}\n\n`);
+  }, SSE_PING_INTERVAL_MS);
+
+  request.on('close', () => {
+    clearInterval(pingInterval);
+    unsubscribe();
+    logPlanProcess('info', 'backend.codegen.sse.close', {
+      userId: session.user.id,
+      codeGenerationId,
+    });
+  });
 };
 
 export const getCodeGenerationByIdController: RequestHandler = async (

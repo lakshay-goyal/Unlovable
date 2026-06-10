@@ -3,7 +3,7 @@ import type {
   CodeGenerationWorkerJob,
   GeneratedCodeAction,
   GeneratedCodeFile,
-} from '@repo/config';
+} from '@repo/types';
 
 export function getLanguageFromPath(filePath: string) {
   const ext = filePath.split('.').pop()?.toLowerCase() || '';

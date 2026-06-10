@@ -19,16 +19,36 @@
 #   - apps/docker/env/.env.Backend
 #   - apps/docker/env/.env.Web
 #   - apps/docker/env/.env.Docs
-#   - apps/docker/env/.env.Mobile
 #   - apps/docker/env/.env.PlanOrchestrator
 #   - apps/docker/env/.env.PlanGeneration
 #   - apps/docker/env/.env.CodegenOrchestrator
 #   - apps/docker/env/.env.CodeGeneration
 # =============================================================================
 
-version: "3.9"
-
 services:
+  # ===========================================================================
+  # PostgreSQL - Primary Database
+  # ===========================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: unlovable-postgres
+    restart: unless-stopped
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: unlovable
+      POSTGRES_PASSWORD: unlovable
+      POSTGRES_DB: unlovable
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unlovable -d unlovable"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - unlovable-network
+
   # ===========================================================================
   # Redis - Message Queue and Cache
   # ===========================================================================
@@ -64,16 +84,24 @@ services:
       - apps/docker/env/.env.Backend
     environment:
       - PORT=3002
+      - DATABASE_URL=postgresql://unlovable:unlovable@postgres:5432/unlovable
       - REDIS_URL=redis://redis:6379
       - PLAN_ORCHESTRATOR_URL=http://plan-orchestrator:3003
+      - PLAN_ORCHESTRATOR_WS_URL=ws://localhost:3003
       - CODEGEN_ORCHESTRATOR_URL=http://codegen-orchestrator:3004
+      - CODEGEN_ORCHESTRATOR_WS_URL=ws://localhost:3004
       - CODEGENERATION_CONTROL_URL=http://codegeneration:3005
+      - CODEGENERATION_CONTROL_PUBLIC_URL=http://localhost:3005
+      - PLAN_STREAM_TOKEN_SECRET=${PLAN_STREAM_TOKEN_SECRET}
+      - CODEGEN_STREAM_TOKEN_SECRET=${CODEGEN_STREAM_TOKEN_SECRET}
     volumes:
       - .:/app
       - /app/node_modules
       - /app/apps/backend/node_modules
       - /app/packages/db/node_modules
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
     healthcheck:
@@ -102,8 +130,8 @@ services:
     environment:
       - PLAN_ORCHESTRATOR_PORT=3003
       - PLAN_ORCHESTRATOR_URL=http://plan-orchestrator:3003
-      - PLAN_ORCHESTRATOR_WS_URL=ws://plan-orchestrator:3003
       - REDIS_URL=redis://redis:6379
+      - PLAN_STREAM_TOKEN_SECRET=${PLAN_STREAM_TOKEN_SECRET}
     volumes:
       - .:/app
       - /app/node_modules
@@ -136,12 +164,14 @@ services:
       - apps/docker/env/.env.PlanGeneration
     environment:
       - REDIS_URL=redis://redis:6379
-      - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_URL=postgresql://unlovable:unlovable@postgres:5432/unlovable
     volumes:
       - .:/app
       - /app/node_modules
       - /app/apps/planGeneration/node_modules
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
       backend:
@@ -166,8 +196,8 @@ services:
     environment:
       - CODEGEN_ORCHESTRATOR_PORT=3004
       - CODEGEN_ORCHESTRATOR_URL=http://codegen-orchestrator:3004
-      - CODEGEN_ORCHESTRATOR_WS_URL=ws://codegen-orchestrator:3004
       - REDIS_URL=redis://redis:6379
+      - CODEGEN_STREAM_TOKEN_SECRET=${CODEGEN_STREAM_TOKEN_SECRET}
     volumes:
       - .:/app
       - /app/node_modules
@@ -204,13 +234,17 @@ services:
       - CODEGENERATION_CONTROL_PORT=3005
       - CODEGENERATION_CONTROL_URL=http://codegeneration:3005
       - REDIS_URL=redis://redis:6379
-      - DATABASE_URL=${DATABASE_URL}
-      - E2B_API_KEY=${E2B_API_KEY}
+      - DATABASE_URL=postgresql://unlovable:unlovable@postgres:5432/unlovable
+      # E2B_API_KEY comes from apps/docker/env/.env.CodeGeneration; do not override
+      # it here or an unset host variable clobbers it with an empty string.
+      - CODEGEN_STREAM_TOKEN_SECRET=${CODEGEN_STREAM_TOKEN_SECRET}
     volumes:
       - .:/app
       - /app/node_modules
       - /app/apps/codeGeneration/node_modules
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
       backend:
@@ -236,11 +270,12 @@ services:
       - NEXT_PUBLIC_AUTH_URL=http://localhost:3002
       - NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:3002
       - NEXT_PUBLIC_WEB_URL=http://localhost:3001
+      - BACKEND_INTERNAL_URL=http://backend:3002
     volumes:
       - .:/app
       - /app/node_modules
       - /app/apps/web/node_modules
-      - /app/.next
+      - /app/apps/web/.next
     depends_on:
       backend:
         condition: service_healthy
@@ -288,42 +323,12 @@ services:
     networks:
       - unlovable-network
 
-  # ===========================================================================
-  # Mobile - Expo Web (Port 8081)
-  # ===========================================================================
-  mobile:
-    build:
-      context: .
-      dockerfile: apps/docker/Mobile.Dockerfile
-      target: development
-    container_name: unlovable-mobile
-    restart: unless-stopped
-    ports:
-      - "8081:8081"
-      - "19000:19000"
-      - "19001:19001"
-      - "19002:19002"
-    env_file:
-      - apps/docker/env/.env.Mobile
-    environment:
-      - EXPO_PUBLIC_AUTH_URL=http://localhost:3002
-      - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
-      - REACT_NATIVE_PACKAGER_HOSTNAME=0.0.0.0
-      - NODE_ENV=development
-    volumes:
-      - .:/app
-      - /app/node_modules
-      - /app/apps/mobile/node_modules
-    depends_on:
-      backend:
-        condition: service_healthy
-    networks:
-      - unlovable-network
-
 # =============================================================================
 # Volumes
 # =============================================================================
 volumes:
+  postgres-data:
+    driver: local
   redis-data:
     driver: local
 

@@ -4,25 +4,25 @@
  */
 
 // App-level constants (tech stacks, build modes, storage keys)
-export * from './app.js';
+export * from './app';
 
 // Authentication and CORS constants
-export * from './auth.js';
+export * from './auth';
 
 // Code generation constants
-export * from './codegen.js';
+export * from './codegen';
 
 // Mobile-specific constants
-export * from './mobile.js';
+export * from './mobile';
 
 // Network and URL constants
-export * from './network.js';
+export * from './network';
 
 // Queue and channel names
-export * from './queues.js';
+export * from './queues';
 
 // Timeout and TTL constants
-export * from './timeouts.js';
+export * from './timeouts';
 
 // UI-related constants
-export * from './ui.js';
+export * from './ui';

@@ -5,7 +5,7 @@ export {
   type CodegenPreviewTemplateKind,
   getCodegenPreviewTemplate,
   getCodegenPreviewTemplateAlias,
-} from '../constants/codegen.js';
+} from '../constants/codegen';
 
 // Import type for any additional usage in this package
 export type { TechStack } from '@repo/types';

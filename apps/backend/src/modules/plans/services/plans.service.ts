@@ -1,13 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
+import { CODEGEN_REQUEST_QUEUE, PLAN_REQUEST_QUEUE } from '@repo/config';
 import {
-  CODEGEN_REQUEST_QUEUE,
-  PLAN_REQUEST_QUEUE,
-  type CodeGenerationRequestJob,
   logPlanProcess,
+  type CodeGenerationRequestJob,
   type PlanRequestJob,
-  redisJsonClient,
-} from '@repo/config';
+} from '@repo/config/plans';
+import { redisJsonClient } from '@repo/config/redis';
 import { db } from '@repo/db';
 import { codeGeneration, promptPlan } from '@repo/db/schema';
 import { and, desc, eq } from 'drizzle-orm';

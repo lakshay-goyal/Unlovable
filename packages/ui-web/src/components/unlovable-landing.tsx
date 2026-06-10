@@ -20,6 +20,7 @@ interface UnlovableNavbarProps {
 
 type UnlovableLandingPageProps = UnlovableNavbarProps & {
   announcementAction?: ReactNode;
+  belowHeroContent?: ReactNode;
   heroSearchPanel?: ReactNode;
 };
 
@@ -28,6 +29,7 @@ const { colors, hero } = unlovableLandingConfig;
 export const UnlovableLandingPage = ({
   actions,
   announcementAction,
+  belowHeroContent,
   heroSearchPanel,
 }: UnlovableLandingPageProps) => (
     <main
@@ -44,6 +46,7 @@ export const UnlovableLandingPage = ({
         <UnlovableNavbar actions={actions} />
       </div>
       <HeroSection searchPanel={heroSearchPanel} />
+      {belowHeroContent}
     </main>
   )
 
@@ -105,7 +108,7 @@ const AnnouncementBar = ({ action }: { action?: ReactNode }) => (
   )
 
 const HeroSection = ({ searchPanel }: { searchPanel?: ReactNode }) => (
-    <section className="relative z-10 mx-auto min-h-[calc(100svh-164px)] w-full max-w-[1110px] px-4 pt-[154px] text-center max-md:min-h-[720px] max-md:pt-24">
+    <section className="relative z-10 mx-auto w-full max-w-[1110px] px-4 pt-[154px] pb-10 text-center max-md:pt-24">
       <DecorativeLayer />
       <div className="relative z-20 mx-auto flex max-w-[760px] flex-col items-center">
         <HeroBadge />
@@ -209,84 +212,71 @@ const SearchPanel = () => (
   )
 
 const BrowserPreview = () => (
-    <div className="pointer-events-none absolute top-[531px] left-1/2 z-10 h-[390px] w-[min(1064px,calc(100vw-48px))] -translate-x-1/2 overflow-hidden rounded-[18px] border border-[#e7e7e5] bg-white/42 text-[#bbbbbb] shadow-[0_-18px_70px_rgba(255,255,255,0.95)] backdrop-blur-[1px] max-md:top-[560px]">
-      <div className="absolute inset-x-0 top-0 h-[42px] rounded-t-[18px] border-b border-[#ececea] bg-white/35">
-        <div className="absolute top-4 left-4 flex gap-2">
-          <span className="size-2.5 rounded-full border border-[#dddddb]" />
-          <span className="size-2.5 rounded-full border border-[#dddddb]" />
-          <span className="size-2.5 rounded-full border border-[#dddddb]" />
+    <div
+      aria-hidden="true"
+      className="pointer-events-none relative z-10 mx-auto mt-14 w-[min(1064px,calc(100vw-48px))] overflow-hidden rounded-[18px] border border-[#e7e7e5] bg-white shadow-[0_22px_55px_rgba(36,36,36,0.08)]"
+    >
+      <div className="flex h-[42px] items-center border-b border-[#ececea] bg-[#fafaf9] px-4">
+        <div className="flex gap-2">
+          <span className="size-2.5 rounded-full border border-[#dddddb] bg-[#f5f5f3]" />
+          <span className="size-2.5 rounded-full border border-[#dddddb] bg-[#f5f5f3]" />
+          <span className="size-2.5 rounded-full border border-[#dddddb] bg-[#f5f5f3]" />
         </div>
+        <div className="mx-auto hidden h-7 w-[min(420px,42vw)] rounded-full border border-[#e9e9e7] bg-white sm:block" />
       </div>
-      <div className="absolute top-[42px] right-2 left-2 h-[328px] rounded-[14px] border border-[#e9e9e7] bg-white/25">
-        <div className="flex h-[68px] items-center border-b border-[#eeeeec] px-8">
-          <span className="size-6 rounded-full border border-[#dfdfdd]" />
-          <span className="ml-3 h-3 w-16 rounded-full border border-[#e2e2df]" />
-          <span className="ml-6 rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-xs">
+      <div className="border-b border-[#eeeeec] bg-white px-6 py-5 sm:px-8">
+        <div className="flex items-center gap-3">
+          <span className="size-7 rounded-full border border-[#e2e2df] bg-[#f7f7f6]" />
+          <span className="h-3 w-20 rounded-full bg-[#eeeeec]" />
+          <span className="hidden rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-[11px] text-[#8b8b8b] sm:inline">
             {unlovableLandingConfig.browserPreview.labelLeft}
           </span>
-          <span className="ml-[86px] rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-xs">
+          <span className="hidden rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-[11px] text-[#8b8b8b] md:inline">
             {unlovableLandingConfig.browserPreview.labelCenter}
           </span>
-          <div className="ml-6 hidden gap-3 md:flex">
-            <span className="h-4 w-16 rounded-full border border-[#e2e2df]" />
-            <span className="h-4 w-16 rounded-full border border-[#e2e2df]" />
-            <span className="h-4 w-16 rounded-full border border-[#e2e2df]" />
-            <span className="h-4 w-16 rounded-full border border-[#e2e2df]" />
-          </div>
-          <span className="ml-auto rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-xs">
+          <span className="ml-auto hidden h-7 w-20 rounded-full border border-[#e2e2df] md:block" />
+          <span className="hidden rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-[11px] text-[#8b8b8b] md:inline">
             {unlovableLandingConfig.browserPreview.labelRight}
           </span>
-          <span className="ml-5 hidden h-6 w-[72px] rounded-full border border-[#e2e2df] md:block" />
         </div>
-        <div className="grid h-[260px] grid-cols-[1fr_0.98fr] max-md:grid-cols-1">
-          <div className="relative border-r border-[#eeeeec] bg-white/15 max-md:hidden">
-            <span className="absolute top-11 left-[70px] rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-xs">
-              H1 Title
-            </span>
-            <span className="absolute top-10 left-[156px] h-8 w-36 rounded-lg border border-[#e5e5e3]" />
-            <span className="absolute top-10 left-[316px] h-8 w-20 rounded-lg border border-[#e5e5e3]" />
-            <span className="absolute top-[88px] left-[156px] h-8 w-24 rounded-lg border border-[#e5e5e3]" />
-            <span className="absolute top-[88px] left-[272px] h-8 w-44 rounded-lg border border-[#e5e5e3]" />
-            <span className="absolute top-[137px] left-[46px] rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-xs">
-              Description
-            </span>
-            <span className="absolute top-[144px] left-[156px] h-2 w-32 rounded-full border border-[#e5e5e3]" />
-            <span className="absolute top-[144px] left-[292px] h-2 w-16 rounded-full border border-[#e5e5e3]" />
-            <span className="absolute top-[144px] left-[366px] h-2 w-8 rounded-full border border-[#e5e5e3]" />
-            <span className="absolute top-[196px] left-[56px] rounded-md bg-[#eeeeec] px-2 py-1 font-mono text-xs">
-              CTA Button
-            </span>
-            <span className="absolute top-[196px] left-[156px] h-6 w-16 rounded-full border border-[#e5e5e3]" />
+      </div>
+      <div className="grid bg-[#fcfcfb] sm:grid-cols-2">
+        <div className="space-y-4 border-[#eeeeec] p-6 sm:border-r sm:p-8">
+          <div className="h-8 w-3/5 max-w-[220px] rounded-lg bg-[#eeeeec]" />
+          <div className="space-y-2">
+            <div className="h-2 w-full max-w-[320px] rounded-full bg-[#f1f1ef]" />
+            <div className="h-2 w-4/5 max-w-[280px] rounded-full bg-[#f1f1ef]" />
+            <div className="h-2 w-2/3 max-w-[220px] rounded-full bg-[#f1f1ef]" />
           </div>
-          <div className="relative bg-white/20 font-mono text-[14px] leading-[1.65]">
-            <div className="flex h-[42px] items-center gap-2 border-b border-[#eeeeec] px-4">
-              <span className="size-3 rounded-full border border-[#e2e2df]" />
-              <span className="size-3 rounded-full border border-[#e2e2df]" />
-              <span className="size-3 rounded-full border border-[#e2e2df]" />
-              <span className="ml-auto text-xs">
-                {unlovableLandingConfig.browserPreview.jsonTitle}
-              </span>
+          <div className="flex gap-3 pt-2">
+            <span className="h-8 w-24 rounded-full bg-[#ff4b0a]/15" />
+            <span className="h-8 w-24 rounded-full border border-[#e5e5e3] bg-white" />
+          </div>
+        </div>
+        <div className="border-t border-[#eeeeec] p-6 sm:border-t-0 sm:p-8">
+          <div className="mb-4 flex items-center justify-between">
+            <span className="font-mono text-[11px] text-[#a4a4a4]">
+              {unlovableLandingConfig.browserPreview.jsonTitle}
+            </span>
+            <div className="flex gap-1.5">
+              <span className="size-2 rounded-full bg-[#eeeeec]" />
+              <span className="size-2 rounded-full bg-[#eeeeec]" />
+              <span className="size-2 rounded-full bg-[#eeeeec]" />
             </div>
-            <pre className="p-5 text-[#d0d0ce]">
-              <code>
-                {`1  [
-2    {
-3      "url": `}
-                <span className="text-[#ff4b0a]">{`"https://example.com"`}</span>
-                {`,
-4      "markdown": `}
-                <span className="text-[#ff4b0a]">{`"# Getting Started..."`}</span>
-                {`,
-5      "json": { "title": `}
-                <span className="text-[#ff4b0a]">{`"Guide"`}</span>
-                {`, "docs": "..." },
-6      "screenshot": `}
-                <span className="text-[#ff4b0a]">{`"https://example.com/"`}</span>
-                {`
-7    }
-8  ]`}
-              </code>
-            </pre>
+          </div>
+          <div className="space-y-2.5 rounded-[14px] border border-[#eeeeec] bg-white p-4 font-mono text-[12px] leading-6 text-[#c8c8c6]">
+            <div>
+              <span className="text-[#ff4b0a]">plan</span>
+              <span>{' · title · sections · summary'}</span>
+            </div>
+            <div>
+              <span className="text-[#ff4b0a]">code</span>
+              <span>{' · files · actions · preview'}</span>
+            </div>
+            <div>
+              <span className="text-[#ff4b0a]">stream</span>
+              <span>{' · queued · running · completed'}</span>
+            </div>
           </div>
         </div>
       </div>

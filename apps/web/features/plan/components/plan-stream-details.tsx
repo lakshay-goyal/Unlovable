@@ -12,7 +12,7 @@ import {
 import { HammerIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 
 import type {
@@ -24,6 +24,7 @@ import type {
   PromptPlan,
   QueryMeaning,
   QueryValidationResult,
+  StreamMetadata,
 } from '@repo/types';
 
 import { formatPlanDate, getBuildModeLabel, getTechStackLabel } from '../utils/plan-formatters';
@@ -54,6 +55,18 @@ function getStoredStream(jobId: string) {
   }
 }
 
+function resolveStreamMetadata(
+  jobId: string,
+  initialStream?: StreamMetadata | null
+): StoredStream | null {
+  if (initialStream?.url) {
+    sessionStorage.setItem(`plan-stream:${jobId}`, JSON.stringify(initialStream));
+    return initialStream;
+  }
+
+  return getStoredStream(jobId);
+}
+
 function getStatusLabel(status?: string): string {
   switch (status) {
     case 'queued':
@@ -74,9 +87,11 @@ function getStatusLabel(status?: string): string {
 
 export const PlanStreamDetails = ({
   initialPlan,
+  initialStream,
   jobId,
 }: {
   initialPlan: PromptPlan | null;
+  initialStream?: StreamMetadata | null;
   jobId: string | null;
 }) => {
   const router = useRouter();
@@ -101,6 +116,12 @@ export const PlanStreamDetails = ({
   const [streamError, setStreamError] = useState<string | null>(initialPlan?.errorMessage ?? null);
   const [isApproving, setIsApproving] = useState(false);
   const [approvalError, setApprovalError] = useState<string | null>(null);
+  const socketRef = useRef<WebSocket | null>(null);
+  const terminalStatusRef = useRef(status);
+
+  useEffect(() => {
+    terminalStatusRef.current = status;
+  }, [status]);
 
   const effectiveJobId = jobId ?? plan?.jobId ?? null;
   const isLive = useMemo(
@@ -126,6 +147,12 @@ export const PlanStreamDetails = ({
     }
 
     const planData = responsePlan;
+    const stream = payload?.data?.stream;
+
+    if (stream?.url && planData.jobId) {
+      sessionStorage.setItem(`plan-stream:${planData.jobId}`, JSON.stringify(stream));
+    }
+
     logPlanClient('web.plan.refresh.success', {
       planId,
       status: planData.status,
@@ -137,17 +164,26 @@ export const PlanStreamDetails = ({
     setStreamedEnhancedPrompt(planData.queryMeaning?.enhancedPrompt ?? '');
   }, []);
 
-  useEffect(() => {
-    if (!effectiveJobId || !plan?.id || status === 'completed' || status === 'failed') {
+  useLayoutEffect(() => {
+    if (!effectiveJobId || !plan?.id) {
       logPlanClient('web.stream.skip', {
         jobId: effectiveJobId,
         planId: plan?.id,
-        status,
+        status: terminalStatusRef.current,
       });
       return;
     }
 
-    const storedStream = getStoredStream(effectiveJobId);
+    if (terminalStatusRef.current === 'completed' || terminalStatusRef.current === 'failed') {
+      logPlanClient('web.stream.skip', {
+        jobId: effectiveJobId,
+        planId: plan?.id,
+        status: terminalStatusRef.current,
+      });
+      return;
+    }
+
+    const storedStream = resolveStreamMetadata(effectiveJobId, initialStream);
 
     if (!storedStream?.url) {
       logPlanClient('web.stream.missing_session', {
@@ -157,15 +193,26 @@ export const PlanStreamDetails = ({
       return;
     }
 
+    if (
+      socketRef.current &&
+      (socketRef.current.readyState === WebSocket.CONNECTING ||
+        socketRef.current.readyState === WebSocket.OPEN)
+    ) {
+      return;
+    }
+
     logPlanClient('web.stream.connect', {
       jobId: effectiveJobId,
       planId: plan.id,
       expiresAt: storedStream.expiresAt,
     });
     const socket = new WebSocket(storedStream.url);
+    socketRef.current = socket;
     let intentionalClose = false;
+    let hasOpened = false;
 
     socket.onopen = () => {
+      hasOpened = true;
       logPlanClient('web.stream.open', {
         jobId: effectiveJobId,
         planId: plan.id,
@@ -277,7 +324,10 @@ export const PlanStreamDetails = ({
         jobId: effectiveJobId,
         planId: plan.id,
       });
-      setStreamError('Live stream disconnected. Refresh to load saved progress.');
+
+      if (hasOpened) {
+        setStreamError('Live stream disconnected. Refresh to load saved progress.');
+      }
     };
 
     socket.onclose = (event) => {
@@ -296,9 +346,14 @@ export const PlanStreamDetails = ({
         jobId: effectiveJobId,
         planId: plan.id,
       });
-      socket.close();
+      if (socketRef.current === socket) {
+        socketRef.current = null;
+      }
+      if (socket.readyState === WebSocket.CONNECTING || socket.readyState === WebSocket.OPEN) {
+        socket.close();
+      }
     };
-  }, [effectiveJobId, plan?.id, refreshPlan, status]);
+  }, [effectiveJobId, initialStream, plan?.id, refreshPlan]);
 
   const approvePlan = useCallback(async () => {
     if (plan?.id === undefined) {
@@ -477,7 +532,11 @@ export const PlanStreamDetails = ({
             ) : (
               <div className="rounded-lg border border-dashed border-[#d8d8d4] p-6 text-sm text-[#6f6f68]">
                 {isLive
-                  ? 'Waiting for query processing to finish...'
+                  ? streamedEnhancedPrompt
+                    ? 'Enhanced prompt is streaming from the LLM worker...'
+                    : queryValidation?.isValid
+                      ? 'Extracting query meaning from the LLM worker...'
+                      : 'Waiting for query validation...'
                   : 'No generated plan sections were produced for this request.'}
               </div>
             )}

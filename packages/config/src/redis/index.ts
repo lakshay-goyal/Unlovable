@@ -3,7 +3,7 @@ import {
   DEFAULT_REDIS_URL,
   REDIS_CONNECTION_TIMEOUT_MS,
   REDIS_OPERATION_TIMEOUT_MS,
-} from '../constants/index.js';
+} from '../constants/index';
 
 export class RedisJsonClient {
   private readonly client: RedisClient;

@@ -43,31 +43,18 @@ import type {
 } from '@repo/types';
 
 
+
 import { FolderExplorer, getLanguageFromPath } from './folder-explorer';
 
 import type { OnMount } from '@monaco-editor/react';
+
+import { getBackendUrl } from '@/shared/api/backend-api';
 
 const MonacoEditor = dynamic(async () => await import('@monaco-editor/react'), {
   ssr: false,
 });
 
 const DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS = 60_000;
-
-interface StoredStream {
-  url?: string;
-  token?: string;
-  expiresAt?: string;
-}
-
-function getStoredStream(jobId: string) {
-  try {
-    const value = sessionStorage.getItem(`codegen-stream:${jobId}`);
-
-    return value ? (JSON.parse(value) as StoredStream) : null;
-  } catch {
-    return null;
-  }
-}
 
 function mergeTemplateAndGeneratedFiles(
   starterFiles: GeneratedCodeFile[],
@@ -130,6 +117,17 @@ interface CodegenDebugEvent {
   message: string;
   metadata?: Record<string, string | number | boolean | null>;
   createdAt: string;
+}
+
+// Timestamps alone collide when multiple events arrive in the same
+// millisecond (e.g. consecutive sandbox stdout logs), so React keys need a
+// monotonic sequence to stay unique.
+let debugEventSequence = 0;
+
+function createDebugEventId(prefix: string) {
+  debugEventSequence += 1;
+
+  return `${prefix}-${debugEventSequence}`;
 }
 
 interface ParsedXmlState {
@@ -232,7 +230,7 @@ function parseLiveBoltXml(xml: string): ParsedXmlState {
     }
   } catch (error) {
     errors.push({
-      id: `parse-error-${Date.now()}`,
+      id: createDebugEventId('parse-error'),
       level: 'error',
       stage: 'frontend.xml.parse',
       message: error instanceof Error ? error.message : 'Unable to parse XML chunk.',
@@ -370,8 +368,6 @@ export const CodePlayground = ({
 
     const heartbeatUrl = new URL('/sandbox/heartbeat', sandboxControl.url);
     heartbeatUrl.searchParams.set('codeGenerationId', codeGeneration.id);
-    const stopUrl = new URL('/sandbox/stop', sandboxControl.url);
-    stopUrl.searchParams.set('codeGenerationId', codeGeneration.id);
     const heartbeatIntervalMs =
       sandboxControl.heartbeatIntervalMs || DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS;
 
@@ -389,36 +385,14 @@ export const CodePlayground = ({
       }).catch(() => null);
     }
 
-    function stopSandbox() {
-      if (sandboxStatusRef.current === 'stopped') {
-        return;
-      }
-
-      const body = new Blob([sandboxControl?.token ?? ''], {
-        type: 'text/plain',
-      });
-
-      const canSendBeacon = typeof navigator.sendBeacon === 'function';
-      if (!canSendBeacon || !navigator.sendBeacon(stopUrl, body)) {
-        void fetch(stopUrl, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${sandboxControl?.token ?? ''}`,
-          },
-          keepalive: true,
-        }).catch(() => null);
-      }
-    }
-
+    // The sandbox is intentionally not stopped on unmount or pagehide: in-app
+    // navigation and refreshes keep the session window alive. Once heartbeats
+    // stop, E2B reaps the sandbox after its heartbeat timeout.
     void sendHeartbeat();
     const interval = window.setInterval(() => void sendHeartbeat(), heartbeatIntervalMs);
 
-    window.addEventListener('pagehide', stopSandbox);
-
     return () => {
       window.clearInterval(interval);
-      window.removeEventListener('pagehide', stopSandbox);
-      stopSandbox();
     };
   }, [codeGeneration?.id, sandboxControl, sandboxId]);
 
@@ -438,39 +412,25 @@ export const CodePlayground = ({
   }, [selectedFile]);
 
   useEffect(() => {
-    if (!effectiveJobId || !codeGeneration?.id || status === 'completed' || status === 'failed') {
+    if (!codeGeneration?.id || status === 'completed' || status === 'failed') {
       return;
     }
 
-    const storedStream = getStoredStream(effectiveJobId);
-
-    if (!storedStream?.url) {
-      setStreamError('Live stream unavailable. Refresh later to load saved progress.');
-      setDebugEvents((currentEvents) => [
-        ...currentEvents,
-        {
-          id: `web.stream.missing-${Date.now()}`,
-          level: 'warn',
-          stage: 'web.stream.missing',
-          message: 'No WebSocket stream URL was found in session storage.',
-          createdAt: new Date().toISOString(),
-        },
-      ]);
-      return;
-    }
-
-    const socket = new WebSocket(storedStream.url);
+    const streamUrl = getBackendUrl(
+      `/api/code-generations/${encodeURIComponent(codeGeneration.id)}/events`
+    );
+    const source = new EventSource(streamUrl, { withCredentials: true });
     let intentionalClose = false;
 
-    socket.onopen = () => {
+    source.onopen = () => {
       setStreamError(null);
       setDebugEvents((currentEvents) => [
         ...currentEvents,
         {
-          id: `web.stream.open-${Date.now()}`,
+          id: createDebugEventId('web.stream.open'),
           level: 'info',
           stage: 'web.stream.open',
-          message: 'Connected to the code generation stream.',
+          message: 'Connected to the code generation live stream (SSE).',
           createdAt: new Date().toISOString(),
         },
       ]);
@@ -480,7 +440,7 @@ export const CodePlayground = ({
       });
     };
 
-    socket.onmessage = (message) => {
+    source.onmessage = (message) => {
       const event = JSON.parse(message.data as string) as CodeGenerationStreamEvent;
 
       if (event.type === 'heartbeat') {
@@ -537,7 +497,7 @@ export const CodePlayground = ({
 
       if (event.type === 'stage_log') {
         const debugEvent: CodegenDebugEvent = {
-          id: `${event.stage}-${event.createdAt}`,
+          id: createDebugEventId(event.stage),
           level: event.level,
           stage: event.stage,
           message: event.message,
@@ -560,7 +520,7 @@ export const CodePlayground = ({
         setDebugEvents((currentEvents) => [
           ...currentEvents,
           {
-            id: `sandbox.${event.status}-${event.createdAt}`,
+            id: createDebugEventId(`sandbox.${event.status}`),
             level:
               event.status === 'failed'
                 ? 'error'
@@ -590,7 +550,7 @@ export const CodePlayground = ({
         setDebugEvents((currentEvents) => [
           ...currentEvents,
           {
-            id: `sandbox.ready-${event.createdAt}`,
+            id: createDebugEventId('sandbox.ready'),
             level: 'info',
             stage: 'sandbox.ready',
             message: 'Generated app preview is ready.',
@@ -613,7 +573,7 @@ export const CodePlayground = ({
         setDebugEvents((currentEvents) => [
           ...currentEvents,
           {
-            id: `sandbox.error-${event.createdAt}`,
+            id: createDebugEventId('sandbox.error'),
             level: 'error',
             stage: 'sandbox.error',
             message: event.message,
@@ -646,8 +606,7 @@ export const CodePlayground = ({
             : currentCodeGeneration
         );
         setStreamError(null);
-        sessionStorage.removeItem(`codegen-stream:${effectiveJobId}`);
-        socket.close();
+        source.close();
         return;
       }
 
@@ -655,40 +614,23 @@ export const CodePlayground = ({
       intentionalClose = true;
       setStatus('failed');
       setStreamError(event.message);
-      sessionStorage.removeItem(`codegen-stream:${effectiveJobId}`);
-      socket.close();
+      source.close();
     };
 
-    socket.onerror = () => {
+    source.onerror = () => {
       if (intentionalClose) {
         return;
       }
 
-      setStreamError('Live stream disconnected. Refresh to load saved progress.');
+      // EventSource reconnects automatically; surface it as a debug event
+      // instead of a fatal stream error.
       setDebugEvents((currentEvents) => [
         ...currentEvents,
         {
-          id: `web.stream.error-${Date.now()}`,
-          level: 'error',
-          stage: 'web.stream.error',
-          message: 'The WebSocket stream disconnected unexpectedly.',
-          createdAt: new Date().toISOString(),
-        },
-      ]);
-    };
-
-    socket.onclose = (event) => {
-      setDebugEvents((currentEvents) => [
-        ...currentEvents,
-        {
-          id: `web.stream.close-${Date.now()}`,
-          level: intentionalClose ? 'info' : 'warn',
-          stage: 'web.stream.close',
-          message: 'Code generation stream closed.',
-          metadata: {
-            code: event.code,
-            intentional: intentionalClose,
-          },
+          id: createDebugEventId('web.stream.reconnecting'),
+          level: 'warn',
+          stage: 'web.stream.reconnecting',
+          message: 'Live stream interrupted; reconnecting...',
           createdAt: new Date().toISOString(),
         },
       ]);
@@ -696,7 +638,7 @@ export const CodePlayground = ({
 
     return () => {
       intentionalClose = true;
-      socket.close();
+      source.close();
     };
   }, [codeGeneration?.id, effectiveJobId, starterFiles, status]);
 

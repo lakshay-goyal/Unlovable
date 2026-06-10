@@ -1,15 +1,14 @@
+import { CODEGEN_EVENTS_CHANNEL, CODEGEN_WORKER_QUEUE } from '@repo/config';
 import {
-  CODEGEN_EVENTS_CHANNEL,
-  CODEGEN_WORKER_QUEUE,
+  logPlanProcess,
+  verifyCodeGenerationSandboxControlToken,
   type CodeGenerationSandboxStatus,
   type CodeGenerationStreamEvent,
   type CodeGenerationWorkerJob,
   type GeneratedCodeAction,
   type GeneratedCodeFile,
-  logPlanProcess,
-  redisJsonClient,
-  verifyCodeGenerationSandboxControlToken,
-} from '@repo/config';
+} from '@repo/config/plans';
+import { redisJsonClient } from '@repo/config/redis';
 import {
   getCodegenPreviewTemplate,
   getCodegenPreviewTemplateAlias,
@@ -49,7 +48,7 @@ const sandboxControlAllowedOrigins = (
   'http://localhost:3001,http://127.0.0.1:3001'
 )
   .split(',')
-  .map((origin) => origin.trim())
+  .map((origin: string) => origin.trim())
   .filter(Boolean);
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const starterRootCandidates = [
@@ -620,10 +619,16 @@ function mergePackageJsonDependencies(
   }
 }
 
+const sandboxIncrementalSyncIntervalMs = Number(
+  process.env.E2B_INCREMENTAL_SYNC_INTERVAL_MS ?? 2_000
+);
+
 class SandboxPreviewRunner {
   private sandbox: Sandbox | null = null;
   private readonly writtenFiles = new Map<string, string>();
   private hasSyncedStarter = false;
+  private pendingXml: string | null = null;
+  private lastIncrementalSyncAt = 0;
   readonly templateAlias: string;
 
   constructor(
@@ -689,6 +694,12 @@ class SandboxPreviewRunner {
     });
     await this.markStatus('syncing', 'E2B sandbox created; syncing starter files.');
     await this.syncStarterFiles();
+
+    if (this.pendingXml) {
+      const pendingXml = this.pendingXml;
+      this.pendingXml = null;
+      await this.syncXml(pendingXml);
+    }
   }
 
   private async syncStarterFiles() {
@@ -802,6 +813,21 @@ class SandboxPreviewRunner {
   }
 
   async syncXml(xml: string) {
+    if (!this.sandbox) {
+      this.pendingXml = xml;
+      return;
+    }
+
+    // Throttle incremental syncs so per-chunk reparses and sandbox writes do
+    // not slow the LLM stream; the final sync in buildAndStart writes the
+    // complete artifact regardless.
+    const now = Date.now();
+
+    if (now - this.lastIncrementalSyncAt < sandboxIncrementalSyncIntervalMs) {
+      return;
+    }
+
+    this.lastIncrementalSyncAt = now;
     const { files } = parseCompletedActions(xml);
     await this.syncFiles(files, 'incremental');
   }
@@ -1166,20 +1192,7 @@ async function processJob(job: CodeGenerationWorkerJob) {
   const previewTemplate = getCodegenPreviewTemplate(job.techStack);
   let sandboxPreview = previewTemplate ? new SandboxPreviewRunner(job, previewTemplate) : null;
 
-  if (sandboxPreview) {
-    try {
-      await sandboxPreview.create();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unable to create E2B sandbox.';
-      await sandboxPreview.fail(message);
-      await publishStageLog(job, {
-        stage: 'sandbox.create.failed',
-        level: 'error',
-        message,
-      });
-      sandboxPreview = null;
-    }
-  } else {
+  if (!sandboxPreview) {
     await updateSandboxState(job, {
       status: 'unsupported',
       errorMessage: 'Preview is only available for React and Next.js projects.',
@@ -1196,7 +1209,23 @@ async function processJob(job: CodeGenerationWorkerJob) {
     });
   }
 
-  const artifactXml = await streamCodeGeneration(job, sandboxPreview);
+  const sandboxSetupPromise = sandboxPreview
+    ? sandboxPreview.create().catch(async (error) => {
+        const message = error instanceof Error ? error.message : 'Unable to create E2B sandbox.';
+        await sandboxPreview?.fail(message);
+        await publishStageLog(job, {
+          stage: 'sandbox.create.failed',
+          level: 'error',
+          message,
+        });
+        sandboxPreview = null;
+      })
+    : Promise.resolve();
+
+  const [artifactXml] = await Promise.all([
+    streamCodeGeneration(job, sandboxPreview),
+    sandboxSetupPromise,
+  ]);
   await publishStageLog(job, {
     stage: 'xml.parse.start',
     message: 'Parsing completed XML artifact for persistence.',

@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
-export * from './logger.js';
+export * from './logger';
 export type {
   CodeGenerationRequestJob,
   CodeGenerationSandboxControlTokenPayload,
@@ -42,7 +42,7 @@ import {
   PLAN_REQUEST_QUEUE,
   PLAN_STREAM_TOKEN_TTL_MS,
   PLAN_WORKER_QUEUE,
-} from '../constants/index.js';
+} from '../constants/index';
 
 // Re-export for backward compatibility
 export {

@@ -2,14 +2,16 @@ import {
   CODEGEN_EVENTS_CHANNEL,
   CODEGEN_REQUEST_QUEUE,
   CODEGEN_WORKER_QUEUE,
+} from '@repo/config';
+import {
+  logPlanProcess,
+  verifyCodeGenerationStreamToken,
   type CodeGenerationRequestJob,
   type CodeGenerationStreamEvent,
   type CodeGenerationStreamTokenPayload,
   type CodeGenerationWorkerJob,
-  logPlanProcess,
-  redisJsonClient,
-  verifyCodeGenerationStreamToken,
-} from '@repo/config';
+} from '@repo/config/plans';
+import { redisJsonClient } from '@repo/config/redis';
 import {
   EventSubscriber,
   QueueRouter,

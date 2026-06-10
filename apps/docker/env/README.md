@@ -12,8 +12,6 @@ apps/docker/env/
 ├── .env.Web.example              # Web template (safe to commit)
 ├── .env.Docs                      # Docs service credentials (gitignored)
 ├── .env.Docs.example             # Docs template (safe to commit)
-├── .env.Mobile                    # Mobile service credentials (gitignored)
-├── .env.Mobile.example           # Mobile template (safe to commit)
 ├── .env.PlanOrchestrator          # Plan Orchestrator credentials (gitignored)
 ├── .env.PlanOrchestrator.example # Plan Orchestrator template (safe to commit)
 ├── .env.PlanGeneration            # Plan Generation credentials (gitignored)
@@ -42,7 +40,6 @@ for file in *.example; do cp "$file" "${file%.example}"; done
 cp .env.Backend.example .env.Backend
 cp .env.Web.example .env.Web
 cp .env.Docs.example .env.Docs
-cp .env.Mobile.example .env.Mobile
 cp .env.PlanOrchestrator.example .env.PlanOrchestrator
 cp .env.PlanGeneration.example .env.PlanGeneration
 cp .env.CodegenOrchestrator.example .env.CodegenOrchestrator
@@ -55,13 +52,12 @@ Edit each `.env.*` file and replace placeholder values with your actual credenti
 
 | Service | Key Variables |
 |---------|---------------|
-| **Backend** | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` |
-| **Web** | `NEXT_PUBLIC_WEB_URL`, `NEXT_PUBLIC_AUTH_URL` |
+| **Backend** | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `PLAN_STREAM_TOKEN_SECRET`, `CODEGEN_STREAM_TOKEN_SECRET`, OAuth credentials |
+| **Web** | `NEXT_PUBLIC_WEB_URL`, `NEXT_PUBLIC_AUTH_URL`, `BACKEND_INTERNAL_URL` |
 | **Docs** | `NEXT_PUBLIC_DOCS_URL` |
-| **Mobile** | `EXPO_PUBLIC_AUTH_URL`, `EXPO_AUTH_SCHEME` |
-| **PlanOrchestrator** | `PLAN_STREAM_TOKEN_SECRET` |
+| **PlanOrchestrator** | `PLAN_STREAM_TOKEN_SECRET` (must match backend) |
 | **PlanGeneration** | `OPENROUTER_API_KEY`, `DATABASE_URL` |
-| **CodegenOrchestrator** | `CODEGEN_STREAM_TOKEN_SECRET` |
+| **CodegenOrchestrator** | `CODEGEN_STREAM_TOKEN_SECRET` (must match backend) |
 | **CodeGeneration** | `E2B_API_KEY`, `DATABASE_URL` |
 
 ### 3. Never Commit Real Credentials

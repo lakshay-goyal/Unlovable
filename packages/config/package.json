@@ -6,6 +6,7 @@
   "private": true,
   "exports": {
     ".": "./index.ts",
+    "./constants": "./src/constants/index.ts",
     "./codegen-templates": "./src/codegen/templates.ts",
     "./plans": "./src/plans/index.ts",
     "./redis": "./src/redis/index.ts",
