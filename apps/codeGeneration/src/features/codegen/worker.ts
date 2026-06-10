@@ -1,10 +1,12 @@
-import { CODEGEN_EVENTS_CHANNEL, CODEGEN_WORKER_QUEUE } from '@repo/config';
+import { CODEGEN_EVENTS_CHANNEL, CODEGEN_RESTORE_QUEUE, CODEGEN_WORKER_QUEUE } from '@repo/config';
 import {
   logPlanProcess,
   verifyCodeGenerationSandboxControlToken,
   type CodeGenerationSandboxStatus,
   type CodeGenerationStreamEvent,
+  type CodeGenerationRestoreWorkerJob,
   type CodeGenerationWorkerJob,
+  type CodeGenerationWorkerQueueJob,
   type GeneratedCodeAction,
   type GeneratedCodeFile,
 } from '@repo/config/plans';
@@ -14,8 +16,14 @@ import {
   getCodegenPreviewTemplateAlias,
   type CodegenPreviewTemplate,
 } from '@repo/config/codegen-templates';
+import {
+  buildArtifactS3Key,
+  downloadArtifactXml,
+  isS3ArtifactStorageConfigured,
+  uploadArtifactXml,
+} from '@repo/config/storage';
 import { db } from '@repo/db';
-import { codeGeneration } from '@repo/db/schema';
+import { codeGeneration, promptPlan } from '@repo/db/schema';
 import { sleep } from '@repo/pipeline-runtime';
 import { eq } from 'drizzle-orm';
 import { Sandbox, SandboxNotFoundError } from 'e2b';
@@ -135,11 +143,27 @@ async function markCompleted(
   files: GeneratedCodeFile[],
   actions: GeneratedCodeAction[]
 ) {
+  let artifactS3Key: string | null = null;
+
+  if (isS3ArtifactStorageConfigured()) {
+    artifactS3Key = buildArtifactS3Key(job.userId, job.codeGenerationId);
+    await uploadArtifactXml(artifactS3Key, artifactXml);
+    await publishStageLog(job, {
+      stage: 's3.artifact.uploaded',
+      message: 'Persisted generated XML artifact to S3.',
+      metadata: {
+        key: artifactS3Key,
+        characters: artifactXml.length,
+      },
+    });
+  }
+
   await db
     .update(codeGeneration)
     .set({
       status: 'completed',
       artifactXml,
+      artifactS3Key,
       files,
       actions,
       completedAt: new Date(),
@@ -1167,6 +1191,133 @@ async function streamCodeGeneration(
   return artifactXml;
 }
 
+function isRestoreJob(job: CodeGenerationWorkerQueueJob): job is CodeGenerationRestoreWorkerJob {
+  return 'type' in job && job.type === 'restore';
+}
+
+async function loadStoredArtifactXml(record: {
+  artifactXml?: string | null;
+  artifactS3Key?: string | null;
+}) {
+  if (record.artifactS3Key && isS3ArtifactStorageConfigured()) {
+    return downloadArtifactXml(record.artifactS3Key);
+  }
+
+  if (record.artifactXml) {
+    return record.artifactXml;
+  }
+
+  throw new Error('No stored XML artifact is available for preview restore.');
+}
+
+async function processRestoreJob(restoreJob: CodeGenerationRestoreWorkerJob) {
+  const [record] = await db
+    .select()
+    .from(codeGeneration)
+    .where(eq(codeGeneration.id, restoreJob.codeGenerationId))
+    .limit(1);
+
+  if (!record || record.userId !== restoreJob.userId) {
+    throw new Error('Code generation record not found.');
+  }
+
+  if (record.status !== 'completed') {
+    throw new Error('Only completed code generations can restore preview.');
+  }
+
+  const [plan] = await db
+    .select()
+    .from(promptPlan)
+    .where(eq(promptPlan.id, record.planId))
+    .limit(1);
+
+  if (!plan || !record.jobId) {
+    throw new Error('Plan context is unavailable for preview restore.');
+  }
+
+  const job: CodeGenerationWorkerJob = {
+    jobId: record.jobId,
+    codeGenerationId: record.id,
+    planId: record.planId,
+    userId: record.userId,
+    prompt: plan.prompt,
+    techStack: plan.techStack as CodeGenerationWorkerJob['techStack'],
+    mode: plan.mode as CodeGenerationWorkerJob['mode'],
+    generatedPlan: plan.generatedPlan as CodeGenerationWorkerJob['generatedPlan'],
+    queryMeaning: plan.queryMeaning as CodeGenerationWorkerJob['queryMeaning'],
+    createdAt: record.createdAt.toISOString(),
+    workerId: restoreJob.workerId,
+    assignedAt: restoreJob.assignedAt,
+  };
+
+  logPlanProcess('info', 'codegen.worker.restore.start', {
+    jobId: job.jobId,
+    planId: job.planId,
+    codeGenerationId: job.codeGenerationId,
+    workerId: job.workerId,
+  });
+
+  await publishStageLog(job, {
+    stage: 'restore.preview.start',
+    message: 'Restoring saved project preview from stored artifact.',
+  });
+
+  let files = Array.isArray(record.files) ? (record.files as GeneratedCodeFile[]) : [];
+
+  if (!files.length) {
+    const artifactXml = await loadStoredArtifactXml(record);
+    const parsed = parseCompletedActions(artifactXml);
+    files = parsed.files;
+  }
+
+  if (!files.length) {
+    throw new Error('Stored project files are unavailable for preview restore.');
+  }
+
+  await updateSandboxState(job, {
+    status: 'creating',
+    sandboxId: null,
+    template: null,
+    previewUrl: null,
+    port: null,
+    errorMessage: null,
+    startedAt: new Date(),
+    readyAt: null,
+  });
+
+  const previewTemplate = getCodegenPreviewTemplate(job.techStack);
+  const sandboxPreview = previewTemplate ? new SandboxPreviewRunner(job, previewTemplate) : null;
+
+  if (!sandboxPreview) {
+    await updateSandboxState(job, {
+      status: 'unsupported',
+      errorMessage: 'Preview is only available for React and Next.js projects.',
+    });
+    return;
+  }
+
+  try {
+    await sandboxPreview.buildAndStart(files);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'E2B preview restore failed.';
+    await sandboxPreview.fail(message);
+    await publishStageLog(job, {
+      stage: 'restore.preview.failed',
+      level: 'error',
+      message,
+    });
+    throw error;
+  }
+
+  await publishStageLog(job, {
+    stage: 'restore.preview.completed',
+    message: 'Restored saved project preview in a new E2B sandbox.',
+    metadata: {
+      files: files.length,
+    },
+  });
+}
+
 async function processJob(job: CodeGenerationWorkerJob) {
   logPlanProcess('info', 'codegen.worker.job.start', {
     jobId: job.jobId,
@@ -1285,17 +1436,27 @@ async function processJob(job: CodeGenerationWorkerJob) {
 
 async function startWorker() {
   logPlanProcess('info', 'codegen.worker.start', {
-    queue: CODEGEN_WORKER_QUEUE,
+    queues: `${CODEGEN_RESTORE_QUEUE},${CODEGEN_WORKER_QUEUE}`,
   });
 
   for (;;) {
-    let job: CodeGenerationWorkerJob | null = null;
+    let job: CodeGenerationWorkerQueueJob | null = null;
 
     try {
-      job = await workerClient.blockingPopJson<CodeGenerationWorkerJob>(CODEGEN_WORKER_QUEUE, 0);
+      job = await workerClient.blockingPopJson<CodeGenerationRestoreWorkerJob>(
+        CODEGEN_RESTORE_QUEUE,
+        1
+      );
+
+      if (!job) {
+        job = await workerClient.blockingPopJson<CodeGenerationWorkerJob>(
+          CODEGEN_WORKER_QUEUE,
+          0
+        );
+      }
     } catch (error) {
       logPlanProcess('error', 'codegen.worker.redis.queue_unavailable', {
-        queue: CODEGEN_WORKER_QUEUE,
+        queues: `${CODEGEN_RESTORE_QUEUE},${CODEGEN_WORKER_QUEUE}`,
         retryMs: redisRetryMs,
         error: error instanceof Error ? error.message : 'Unknown Redis error',
       });
@@ -1310,38 +1471,69 @@ async function startWorker() {
     }
 
     try {
-      await processJob(job);
+      if (isRestoreJob(job)) {
+        await processRestoreJob(job);
+      } else {
+        await processJob(job);
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Code generation failed.';
+      const jobFields = isRestoreJob(job)
+        ? {
+            codeGenerationId: job.codeGenerationId,
+            workerId: job.workerId,
+          }
+        : {
+            jobId: job.jobId,
+            planId: job.planId,
+            codeGenerationId: job.codeGenerationId,
+            workerId: job.workerId,
+          };
 
       logPlanProcess('error', 'codegen.worker.job.failed', {
-        jobId: job.jobId,
-        planId: job.planId,
-        codeGenerationId: job.codeGenerationId,
-        workerId: job.workerId,
+        ...jobFields,
         error: message,
       });
 
-      try {
-        await markFailed(job, message);
-      } catch (markFailedError) {
-        logPlanProcess('error', 'codegen.worker.db.mark_failed.failed', {
+      if (!isRestoreJob(job)) {
+        try {
+          await markFailed(job, message);
+        } catch (markFailedError) {
+          logPlanProcess('error', 'codegen.worker.db.mark_failed.failed', {
+            jobId: job.jobId,
+            codeGenerationId: job.codeGenerationId,
+            error:
+              markFailedError instanceof Error
+                ? markFailedError.message
+                : 'Unknown database error',
+          });
+        }
+
+        await publishSafely({
+          type: 'error',
           jobId: job.jobId,
           codeGenerationId: job.codeGenerationId,
-          error:
-            markFailedError instanceof Error ? markFailedError.message : 'Unknown database error',
+          planId: job.planId,
+          workerId: job.workerId,
+          message,
+          createdAt: new Date().toISOString(),
+        });
+      } else {
+        await updateSandboxControlState(job.codeGenerationId, {
+          status: 'failed',
+          errorMessage: message,
+        });
+
+        await publishSafely({
+          type: 'sandbox_error',
+          jobId: job.jobId,
+          codeGenerationId: job.codeGenerationId,
+          planId: job.planId,
+          workerId: job.workerId,
+          message,
+          createdAt: new Date().toISOString(),
         });
       }
-
-      await publishSafely({
-        type: 'error',
-        jobId: job.jobId,
-        codeGenerationId: job.codeGenerationId,
-        planId: job.planId,
-        workerId: job.workerId,
-        message,
-        createdAt: new Date().toISOString(),
-      });
     }
   }
 }

@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
-import { CODEGEN_REQUEST_QUEUE, PLAN_REQUEST_QUEUE } from '@repo/config';
+import { CODEGEN_REQUEST_QUEUE, CODEGEN_RESTORE_QUEUE, PLAN_REQUEST_QUEUE } from '@repo/config';
 import {
   logPlanProcess,
   type CodeGenerationRequestJob,
+  type CodeGenerationRestoreWorkerJob,
   type PlanRequestJob,
 } from '@repo/config/plans';
 import { redisJsonClient } from '@repo/config/redis';
@@ -11,8 +12,18 @@ import { db } from '@repo/db';
 import { codeGeneration, promptPlan } from '@repo/db/schema';
 import { and, desc, eq } from 'drizzle-orm';
 
-import type { CreatePlanPayload } from '@repo/types';
+import type {
+  CreatePlanPayload,
+  PlanCodeGenerationSummary,
+  PromptPlanWithCodeGeneration,
+  QueryMeaning,
+  QueryValidationResult,
+  TechStack,
+  PlanMode,
+  GeneratedPlan,
+} from '@repo/types';
 import { env } from '../../../config/env';
+import { isStoredArtifactReady } from './artifact-storage.service';
 
 export type CreateQueuedPlanOptions = {
   planId?: string;
@@ -79,6 +90,14 @@ class PlanRepository {
       .from(promptPlan)
       .where(eq(promptPlan.userId, userId))
       .orderBy(desc(promptPlan.createdAt));
+  }
+
+  getLatestCodeGenerationsForUser(userId: string) {
+    return this.database
+      .select()
+      .from(codeGeneration)
+      .where(eq(codeGeneration.userId, userId))
+      .orderBy(desc(codeGeneration.createdAt));
   }
 
   getPlanById(userId: string, planId: string) {
@@ -168,6 +187,19 @@ class PlanQueueService {
     });
   }
 
+  async enqueueCodeGenerationRestore(job: CodeGenerationRestoreWorkerJob) {
+    await this.enqueueJson(CODEGEN_RESTORE_QUEUE, job, {
+      startEvent: 'backend.codegen.restore.redis.push.start',
+      failureEvent: 'backend.codegen.restore.redis.push.failed',
+      successEvent: 'backend.codegen.restore.redis.push.success',
+      fields: {
+        jobId: job.jobId,
+        planId: job.planId,
+        codeGenerationId: job.codeGenerationId,
+      },
+    });
+  }
+
   private async enqueueJson<TJob>(
     queue: string,
     job: TJob,
@@ -223,6 +255,63 @@ export function getPlans(userId: string) {
   return planRepository.getPlans(userId);
 }
 
+function toPlanCodeGenerationSummary(record: {
+  id: string;
+  planId: string;
+  status: string;
+  artifactS3Key?: string | null;
+  artifactXml?: string | null;
+  files?: unknown;
+}): PlanCodeGenerationSummary {
+  return {
+    id: record.id,
+    status: record.status as PlanCodeGenerationSummary['status'],
+    artifactS3Key: record.artifactS3Key,
+    artifactReady: isStoredArtifactReady(record),
+  };
+}
+
+export async function getPlansWithLatestCodeGeneration(
+  userId: string
+): Promise<PromptPlanWithCodeGeneration[]> {
+  const [plans, codeGenerations] = await Promise.all([
+    planRepository.getPlans(userId),
+    planRepository.getLatestCodeGenerationsForUser(userId),
+  ]);
+
+  const latestByPlanId = new Map<string, PlanCodeGenerationSummary>();
+
+  for (const record of codeGenerations) {
+    if (latestByPlanId.has(record.planId)) {
+      continue;
+    }
+
+    latestByPlanId.set(record.planId, toPlanCodeGenerationSummary(record));
+  }
+
+  return plans.map(
+    (plan): PromptPlanWithCodeGeneration => ({
+      id: plan.id,
+      jobId: plan.jobId,
+      userId: plan.userId,
+      prompt: plan.prompt,
+      techStack: plan.techStack as TechStack,
+      mode: plan.mode as PlanMode,
+      status: plan.status,
+      workerId: plan.workerId,
+      queryValidation: plan.queryValidation as QueryValidationResult | null,
+      queryMeaning: plan.queryMeaning as QueryMeaning | null,
+      generatedPlan: plan.generatedPlan as GeneratedPlan | null,
+      errorMessage: plan.errorMessage,
+      startedAt: plan.startedAt?.toISOString() ?? null,
+      completedAt: plan.completedAt?.toISOString() ?? null,
+      createdAt: plan.createdAt.toISOString(),
+      updatedAt: plan.updatedAt.toISOString(),
+      latestCodeGeneration: latestByPlanId.get(plan.id) ?? null,
+    })
+  );
+}
+
 export function getPlanById(userId: string, planId: string) {
   return planRepository.getPlanById(userId, planId);
 }
@@ -256,4 +345,8 @@ export function enqueuePlanRequest(job: PlanRequestJob) {
 
 export function enqueueCodeGenerationRequest(job: CodeGenerationRequestJob) {
   return planQueueService.enqueueCodeGenerationRequest(job);
+}
+
+export function enqueueCodeGenerationRestore(job: CodeGenerationRestoreWorkerJob) {
+  return planQueueService.enqueueCodeGenerationRestore(job);
 }

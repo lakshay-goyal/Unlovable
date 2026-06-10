@@ -11,7 +11,8 @@
   "scripts": {
     "check-types": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:baseline": "bun run src/baseline-migrations.ts",
+    "db:migrate": "bun run src/baseline-migrations.ts && bun run src/run-migrate.ts",
     "db:push": "drizzle-kit push --force",
     "db:studio": "drizzle-kit studio",
     "db:test": "bun run src/test-connection.ts"

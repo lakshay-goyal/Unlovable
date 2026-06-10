@@ -1,29 +1,42 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 
-const architectureCards = [
+const architectureVersions = [
   {
-    tag: 'Legacy',
+    tag: 'V1',
     tagClassName: 'bg-red-50 text-red-700 border-red-100',
-    title: 'Single-process generation',
+    title: 'Self-hosted Kubernetes sandboxing',
+    imageSrc: '/architecture/UnlovableV1Architecture.png',
+    imageAlt:
+      'Unlovable V1 architecture diagram showing frontend, backend, plan generation LLM, and a Kubernetes sandbox cluster with load balancer, Nginx, sandboxes, LLM pods, and S3 storage.',
+    summary:
+      'Built from scratch with a custom Kubernetes sandbox layer, load-balanced Nginx routing, LLM pods, S3 storage, and live WebSocket streaming into each sandbox.',
     points: [
-      'Prompt and build handled in one service',
-      'Blocking requests with limited visibility',
-      'Hard to scale concurrent builds',
+      'Plan-generation LLM plus in-cluster LLM pods for XML code output',
+      'Load balancer and Nginx route work into isolated sandboxes',
+      'Kubernetes sandboxes handle parsing, codebase assembly, and previews',
+      'S3 bucket stores completed artifacts for later replay',
+      'Frontend WebSocket connection streams live sandbox progress',
     ],
-    diagram: ['Web', 'Backend', 'Database'],
   },
   {
-    tag: 'Current',
-    tagClassName: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-    title: 'Distributed build pipeline',
+    tag: 'V2',
+    tagClassName: 'bg-blue-50 text-blue-700 border-blue-100',
+    title: 'Dual pipelines with E2B previews',
+    imageSrc: '/architecture/UnlovableV2Architecture.png',
+    imageAlt:
+      'Unlovable V2 architecture diagram showing frontend, backend, Redis, database, and separate plan generation and code generation pipelines with orchestrators, workers, LLMs, and frontend WebSocket streams.',
+    summary:
+      'Current repo architecture with separate plan and code generation pipelines, Redis-backed orchestrators, worker pools, E2B previews, and WebSocket streaming to the frontend.',
     points: [
-      'Redis queues for plan and code jobs',
-      'Dedicated orchestrators with live streams',
-      'Isolated E2B sandboxes for previews',
+      'Plan pipeline: queue, orchestrator, workers, and plan LLM',
+      'Code pipeline: queue, orchestrator, workers, and codegen LLM',
+      'E2B replaces the self-managed Kubernetes sandbox layer',
+      'WebSockets stream queue, XML, and sandbox status updates',
+      'Completed XML artifacts persist to S3 for project history replay',
     ],
-    diagram: ['Web', 'Backend', 'Redis', 'Workers', 'E2B'],
   },
 ] as const;
 
@@ -31,17 +44,20 @@ const infrastructureCards = [
   {
     index: '01',
     title: 'Plan generation',
-    description: 'Prompt intelligence, validation, and structured plan output through dedicated AI workers.',
+    description:
+      'Prompt validation, query intelligence, and structured plan output through dedicated AI workers and a plan orchestrator.',
   },
   {
     index: '02',
     title: 'Code generation',
-    description: 'Approved plans are transformed into project artifacts and sandbox previews.',
+    description:
+      'Approved plans become Bolt XML artifacts, parsed files, S3-backed history, and E2B sandbox previews through a second worker pipeline.',
   },
   {
     index: '03',
     title: 'Realtime streaming',
-    description: 'WebSocket orchestrators expose queue progress without blocking the API layer.',
+    description:
+      'WebSocket orchestrators expose queue progress, XML chunks, and sandbox status without blocking the API layer.',
   },
 ] as const;
 
@@ -67,6 +83,7 @@ const apiGroups = [
     endpoints: [
       { method: 'POST', path: '/api/plans/:id/approve' },
       { method: 'GET', path: '/api/code-generations/:id' },
+      { method: 'POST', path: '/api/code-generations/:id/restore-preview' },
       { method: 'GET', path: '/api/plans/latest' },
     ],
   },
@@ -85,40 +102,39 @@ export const ArchitectureApiSection = () => (
       <h2 className="mt-3 text-[32px] font-semibold tracking-normal text-[#2b2b2b] sm:text-[42px]">
         Application architecture
       </h2>
-      <p className="mt-4 text-[16px] leading-[1.5] text-[#6f6f6f]">
-        Unlovable separates planning, generation, and preview into services you can observe,
-        queue, and scale independently.
+      <p className="mt-4 text-[16px] leading-normal text-[#6f6f6f]">
+        Compare the original self-hosted sandbox platform with the current dual-pipeline
+        architecture used in this repository.
       </p>
     </div>
 
     <div className="mt-12 grid gap-5 lg:grid-cols-2">
-      {architectureCards.map((card) => (
+      {architectureVersions.map((version) => (
         <article
-          className="rounded-[18px] border border-[#e6e6e4] bg-white p-6 shadow-[0_22px_55px_rgba(36,36,36,0.06)]"
-          key={card.title}
+          className="flex flex-col rounded-[18px] border border-[#e6e6e4] bg-white p-6 shadow-[0_22px_55px_rgba(36,36,36,0.06)]"
+          key={version.tag}
         >
           <span
-            className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${card.tagClassName}`}
+            className={`inline-flex w-fit rounded-full border px-2.5 py-1 text-xs font-semibold ${version.tagClassName}`}
           >
-            {card.tag}
+            {version.tag}
           </span>
-          <h3 className="mt-4 text-xl font-semibold text-[#2b2b2b]">{card.title}</h3>
-          <div className="mt-5 rounded-[14px] border border-[#eeeeec] bg-[#fafaf9] p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {card.diagram.map((node, index) => (
-                <div className="flex items-center gap-2" key={node}>
-                  <span className="rounded-md border border-[#e2e2df] bg-white px-3 py-2 text-xs font-medium text-[#252525]">
-                    {node}
-                  </span>
-                  {index < card.diagram.length - 1 ? (
-                    <span className="text-xs text-[#c8c8c6]">→</span>
-                  ) : null}
-                </div>
-              ))}
-            </div>
+          <h3 className="mt-4 text-xl font-semibold text-[#2b2b2b]">{version.title}</h3>
+          <p className="mt-3 text-sm leading-6 text-[#6f6f6f]">{version.summary}</p>
+
+          <div className="mt-5 overflow-hidden rounded-[14px] border border-[#2a2a2a] bg-[#0b0b0b]">
+            <Image
+              alt={version.imageAlt}
+              className="h-auto w-full"
+              height={540}
+              priority={version.tag === 'V2'}
+              src={version.imageSrc}
+              width={960}
+            />
           </div>
+
           <ul className="mt-5 space-y-2 text-sm leading-6 text-[#6f6f6f]">
-            {card.points.map((point) => (
+            {version.points.map((point) => (
               <li className="flex gap-2" key={point}>
                 <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#ff4b0a]" />
                 <span>{point}</span>

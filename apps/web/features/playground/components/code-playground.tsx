@@ -48,7 +48,8 @@ import { FolderExplorer, getLanguageFromPath } from './folder-explorer';
 
 import type { OnMount } from '@monaco-editor/react';
 
-import { getBackendUrl } from '@/shared/api/backend-api';
+import { getBackendUrl, fetchBackend } from '@/shared/api/backend-api';
+import { splitArtifactXmlIntoReplayChunks } from '../utils/replay-artifact-xml';
 
 const MonacoEditor = dynamic(async () => await import('@monaco-editor/react'), {
   ssr: false,
@@ -263,11 +264,13 @@ export const CodePlayground = ({
   initialSandboxControl,
   initialStarterFiles,
   jobId,
+  replayMode = false,
 }: {
   initialCodeGeneration: CodeGeneration | null;
   initialSandboxControl: CodeGenerationSandboxControl | null;
   initialStarterFiles: GeneratedCodeFile[];
   jobId: string | null;
+  replayMode?: boolean;
 }) => {
   const starterFiles = useMemo(() => initialStarterFiles, [initialStarterFiles]);
   const starterPaths = useMemo(
@@ -278,22 +281,24 @@ export const CodePlayground = ({
   const [status, setStatus] = useState(initialCodeGeneration?.status ?? 'saved');
   const [workerId, setWorkerId] = useState(initialCodeGeneration?.workerId ?? null);
   const [files, setFiles] = useState<GeneratedCodeFile[]>(
-    mergeTemplateAndGeneratedFiles(starterFiles, initialCodeGeneration?.files ?? [])
+    replayMode
+      ? starterFiles
+      : mergeTemplateAndGeneratedFiles(starterFiles, initialCodeGeneration?.files ?? [])
   );
   const [actions, setActions] = useState<GeneratedCodeAction[]>(
-    initialCodeGeneration?.actions ?? []
+    replayMode ? [] : (initialCodeGeneration?.actions ?? [])
   );
   const [artifactTitle, setArtifactTitle] = useState('Generated project');
-  const [liveXml, setLiveXml] = useState(initialCodeGeneration?.artifactXml ?? '');
+  const [liveXml, setLiveXml] = useState(replayMode ? '' : (initialCodeGeneration?.artifactXml ?? ''));
   const [selectedFilePath, setSelectedFilePath] = useState(
     initialCodeGeneration?.files?.[0]?.path ?? starterFiles[0]?.path ?? ''
   );
   const [streamError, setStreamError] = useState(initialCodeGeneration?.errorMessage ?? null);
   const [sandboxStatus, setSandboxStatus] = useState<CodeGenerationSandboxStatus | null>(
-    initialCodeGeneration?.sandboxStatus ?? null
+    replayMode ? 'creating' : (initialCodeGeneration?.sandboxStatus ?? null)
   );
   const [sandboxPreviewUrl, setSandboxPreviewUrl] = useState(
-    initialCodeGeneration?.sandboxPreviewUrl ?? null
+    replayMode ? null : (initialCodeGeneration?.sandboxPreviewUrl ?? null)
   );
   const [sandboxError, setSandboxError] = useState(
     initialCodeGeneration?.sandboxErrorMessage ?? null
@@ -322,7 +327,7 @@ export const CodePlayground = ({
   const [debugEvents, setDebugEvents] = useState<CodegenDebugEvent[]>([]);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const monacoEditorRef = useRef<Parameters<OnMount>[0] | null>(null);
-  const liveXmlRef = useRef(initialCodeGeneration?.artifactXml ?? '');
+  const liveXmlRef = useRef(replayMode ? '' : (initialCodeGeneration?.artifactXml ?? ''));
   const sandboxStatusRef = useRef<CodeGenerationSandboxStatus | null>(
     initialCodeGeneration?.sandboxStatus ?? null
   );
@@ -341,7 +346,7 @@ export const CodePlayground = ({
   }, [files, selectedFilePath]);
 
   useEffect(() => {
-    if (!initialCodeGeneration?.artifactXml || initialCodeGeneration.files?.length) {
+    if (replayMode || !initialCodeGeneration?.artifactXml || initialCodeGeneration.files?.length) {
       return;
     }
 
@@ -352,7 +357,68 @@ export const CodePlayground = ({
     if (parsed.activeFilePath) {
       setSelectedFilePath(parsed.activeFilePath);
     }
-  }, [initialCodeGeneration, starterFiles]);
+  }, [initialCodeGeneration, replayMode, starterFiles]);
+
+  useEffect(() => {
+    if (!replayMode || !initialCodeGeneration?.artifactXml) {
+      return;
+    }
+
+    const chunks = splitArtifactXmlIntoReplayChunks(initialCodeGeneration.artifactXml);
+    let chunkIndex = 0;
+    liveXmlRef.current = '';
+    setLiveXml('');
+    setActions([]);
+    setFiles(starterFiles);
+    setStatus('running');
+    setChatMessages([
+      {
+        id: 'assistant-replay',
+        role: 'assistant',
+        content:
+          'Restoring your saved project. I’ll replay the generated files and spin up a fresh preview sandbox.',
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+
+    const interval = window.setInterval(() => {
+      if (chunkIndex >= chunks.length) {
+        window.clearInterval(interval);
+        setStatus('completed');
+        return;
+      }
+
+      const nextXml = liveXmlRef.current + (chunks[chunkIndex] ?? '');
+      chunkIndex += 1;
+      liveXmlRef.current = nextXml;
+      setLiveXml(nextXml);
+
+      const parsed = parseLiveBoltXml(nextXml);
+      setActions(parsed.actions);
+      setFiles(mergeTemplateAndGeneratedFiles(starterFiles, parsed.files));
+
+      if (parsed.activeFilePath) {
+        setSelectedFilePath(parsed.activeFilePath);
+      }
+    }, 180);
+
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, [initialCodeGeneration?.artifactXml, replayMode, starterFiles]);
+
+  useEffect(() => {
+    if (!replayMode || !codeGeneration?.id) {
+      return;
+    }
+
+    void fetchBackend(
+      `/api/code-generations/${encodeURIComponent(codeGeneration.id)}/restore-preview`,
+      {
+        method: 'POST',
+      }
+    ).catch(() => null);
+  }, [codeGeneration?.id, replayMode]);
 
   useEffect(() => {
     if (sandboxStatus === 'ready' && sandboxPreviewUrl) {
@@ -412,12 +478,18 @@ export const CodePlayground = ({
   }, [selectedFile]);
 
   useEffect(() => {
-    if (!codeGeneration?.id || status === 'completed' || status === 'failed') {
+    const shouldConnectStream =
+      Boolean(codeGeneration?.id) &&
+      status !== 'failed' &&
+      (!replayMode ? status !== 'completed' : sandboxStatus !== 'ready');
+
+    if (!shouldConnectStream || !codeGeneration?.id) {
       return;
     }
 
+    const codeGenerationId = codeGeneration.id;
     const streamUrl = getBackendUrl(
-      `/api/code-generations/${encodeURIComponent(codeGeneration.id)}/events`
+      `/api/code-generations/${encodeURIComponent(codeGenerationId)}/events`
     );
     const source = new EventSource(streamUrl, { withCredentials: true });
     let intentionalClose = false;
@@ -436,7 +508,7 @@ export const CodePlayground = ({
       ]);
       logCodegenClient('web.stream.open', {
         jobId: effectiveJobId,
-        codeGenerationId: codeGeneration.id,
+        codeGenerationId,
       });
     };
 
@@ -640,7 +712,7 @@ export const CodePlayground = ({
       intentionalClose = true;
       source.close();
     };
-  }, [codeGeneration?.id, effectiveJobId, starterFiles, status]);
+  }, [codeGeneration?.id, effectiveJobId, replayMode, sandboxStatus, starterFiles, status]);
 
   const editorPath = selectedFile?.path ?? 'No file selected';
 

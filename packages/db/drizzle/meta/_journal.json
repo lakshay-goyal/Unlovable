@@ -50,6 +50,13 @@
       "when": 1780758846000,
       "tag": "0006_e2b_code_preview",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1780765000000,
+      "tag": "0007_artifact_s3_storage",
+      "breakpoints": true
     }
   ]
 }
