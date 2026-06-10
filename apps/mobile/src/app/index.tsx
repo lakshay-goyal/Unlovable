@@ -1,49 +1,25 @@
 import { useAuthStatus } from '@repo/state-management';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
-import { readOnboardingComplete } from '@/shared/storage/onboarding-storage';
 import { routes } from '@/shared/navigation/routes';
 
 export default function IndexScreen() {
   const router = useRouter();
   const authStatus = useAuthStatus();
-  const [hasCheckedOnboarding, setHasCheckedOnboarding] = useState(false);
-  const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
 
   useEffect(() => {
-    let mounted = true;
+    if (authStatus === 'pending') return;
 
-    void readOnboardingComplete().then((complete) => {
-      if (!mounted) return;
-      setHasCompletedOnboarding(complete);
-      setHasCheckedOnboarding(true);
-    });
-
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!hasCheckedOnboarding || authStatus === 'pending') return;
-
-    const nextRoute =
-      authStatus === 'authenticated'
-        ? routes.home
-        : hasCompletedOnboarding
-          ? routes.auth
-          : routes.onboarding;
-
-    if (!nextRoute) return;
+    const nextRoute = authStatus === 'authenticated' ? routes.home : routes.auth;
 
     const frame = requestAnimationFrame(() => {
       router.replace(nextRoute);
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [authStatus, hasCheckedOnboarding, hasCompletedOnboarding, router]);
+  }, [authStatus, router]);
 
   return (
     <View className="flex-1 items-center justify-center bg-white">

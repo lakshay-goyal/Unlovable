@@ -4,7 +4,13 @@ const os = require('node:os');
 const path = require('node:path');
 
 const repoRoot = path.resolve(__dirname, '..');
-const backendPort = process.env.PORT ?? process.env.EXPO_PUBLIC_BACKEND_PORT ?? '3002';
+const { loadMobileEnv } = require(path.join(repoRoot, 'apps/mobile/scripts/load-env'));
+const mobileEnv = loadMobileEnv(path.join(repoRoot, 'apps/mobile'));
+const backendPort =
+  process.env.PORT ??
+  process.env.EXPO_PUBLIC_BACKEND_PORT ??
+  mobileEnv.EXPO_PUBLIC_BACKEND_PORT ??
+  '3002';
 const childProcesses = new Set();
 
 function readRootEnv() {
@@ -234,9 +240,8 @@ async function main() {
   spawnChild('mobile', 'bun', ['run', 'dev'], {
     cwd: path.join(repoRoot, 'apps/mobile'),
     env: {
+      ...mobileEnv,
       ...env,
-      MOBILE_START_BACKEND: '0',
-      MOBILE_USE_NGROK: '0',
     },
   });
 }

@@ -1,20 +1,18 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import * as Linking from 'expo-linking';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useAuthStatus } from '@repo/state-management';
-import {
-  BrandBackground,
-  Button,
-  FormInput,
-  GlassSurface,
-  NativeBottomSheet,
-  Screen,
-  SegmentedControl,
-  Text,
-} from '@repo/ui-mobile';
+import { Button, Screen, Text } from '@repo/ui-mobile';
 
+import {
+  AuthDivider,
+  AuthIconInput,
+  AuthLegalFooter,
+  AuthSocialButtons,
+  AuthDecorBackground,
+} from '@/features/auth/components/auth-ui';
 import { authClient, authScheme } from '@/features/auth/auth-client';
 import { refreshAuthSnapshot } from '@/features/auth/auth-state-sync';
 import { MobileLogo } from '@/shared/brand/mobile-logo';
@@ -23,30 +21,34 @@ import { routes } from '@/shared/navigation/routes';
 type AuthMode = 'login' | 'signup';
 type SocialProvider = 'google' | 'github';
 
-const authModes = [
-  { label: 'Login', value: 'login' },
-  { label: 'Sign up', value: 'signup' },
-] satisfies { label: string; value: AuthMode }[];
 const socialCallbackPath = '/home';
 
 export default function AuthScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ mode?: string }>();
   const authStatus = useAuthStatus();
-  const [mode, setMode] = useState<AuthMode>('login');
+  const initialMode: AuthMode = params.mode === 'signup' ? 'signup' : 'login';
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [keepSignedIn, setKeepSignedIn] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
 
   useEffect(() => {
     if (authStatus === 'authenticated') {
       router.replace(routes.home);
     }
   }, [authStatus, router]);
+
+  useEffect(() => {
+    if (params.mode === 'signup' || params.mode === 'login') {
+      setMode(params.mode);
+    }
+  }, [params.mode]);
 
   async function onEmailSubmit() {
     setErrorMessage(null);
@@ -96,7 +98,6 @@ export default function AuthScreen() {
       }
 
       await refreshAuthSnapshot();
-      setSheetOpen(false);
       router.replace(routes.home);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Social login failed.');
@@ -105,46 +106,50 @@ export default function AuthScreen() {
     }
   }
 
+  const isLogin = mode === 'login';
+
   return (
-    <BrandBackground intensity="soft">
+    <View className="flex-1 bg-[#FFF9F6]">
+      <AuthDecorBackground />
       <Screen className="bg-transparent" contentClassName="px-6">
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           className="flex-1"
         >
           <ScrollView
-            contentContainerClassName="flex-grow justify-center py-8"
+            contentContainerClassName="flex-grow pb-8 pt-2"
             showsVerticalScrollIndicator={false}
           >
             <View className="gap-6">
-              <View className="items-center gap-4">
-                <View className="size-[86px] items-center justify-center rounded-[28px] bg-white shadow-sm">
+              <View className="items-center gap-3">
+                <View className="size-[88px] items-center justify-center rounded-[28px] bg-white shadow-sm">
                   <MobileLogo size={52} />
                 </View>
-                <View className="items-center gap-2">
-                  <Text className="text-center text-[38px] leading-[42px] font-bold text-[#15130f]">
-                    {mode === 'login' ? 'Welcome back' : 'Create account'}
-                  </Text>
-                  <Text className="max-w-[300px] text-center text-[18px] leading-6 font-medium text-[#6b625c]">
-                    Sign in to continue building with Unlovable.
-                  </Text>
-                </View>
+                <Text className="text-center text-[34px] font-bold text-[#15130F]">
+                  {isLogin ? 'Welcome back' : 'Create account'}
+                </Text>
+                <Text className="max-w-[300px] text-center text-[17px] leading-6 text-[#6B625C]">
+                  {isLogin
+                    ? 'Sign in to continue building amazing things.'
+                    : 'Create your account and start building in seconds.'}
+                </Text>
               </View>
 
-              <GlassSurface className="gap-5 p-5" tone="warm">
-                <SegmentedControl options={authModes} value={mode} onValueChange={setMode} />
-                {mode === 'signup' ? (
-                  <FormInput
+              <View className="gap-5 rounded-[24px] border border-[#EAD7CA] bg-white p-5 shadow-sm">
+                {isLogin ? null : (
+                  <AuthIconInput
                     autoComplete="name"
+                    icon="person"
                     label="Full name"
                     onChangeText={setName}
                     placeholder="Lakshay Goyal"
                     textContentType="name"
                     value={name}
                   />
-                ) : null}
-                <FormInput
+                )}
+                <AuthIconInput
                   autoComplete="email"
+                  icon="envelope"
                   keyboardType="email-address"
                   label="Email"
                   onChangeText={setEmail}
@@ -152,16 +157,25 @@ export default function AuthScreen() {
                   textContentType="emailAddress"
                   value={email}
                 />
-                <FormInput
+                <AuthIconInput
+                  icon="lock"
                   label="Password"
+                  labelRight={
+                    isLogin ? (
+                      <Pressable accessibilityRole="button">
+                        <Text className="text-[14px] font-semibold text-[#FF5C1A]">Forgot?</Text>
+                      </Pressable>
+                    ) : null
+                  }
                   onChangeText={setPassword}
                   placeholder="At least 8 characters"
                   secureTextEntry
-                  textContentType={mode === 'login' ? 'password' : 'newPassword'}
+                  textContentType={isLogin ? 'password' : 'newPassword'}
                   value={password}
                 />
-                {mode === 'signup' ? (
-                  <FormInput
+                {isLogin ? null : (
+                  <AuthIconInput
+                    icon="lock"
                     label="Confirm password"
                     onChangeText={setConfirmPassword}
                     placeholder="Repeat password"
@@ -169,125 +183,91 @@ export default function AuthScreen() {
                     textContentType="newPassword"
                     value={confirmPassword}
                   />
+                )}
+
+                {isLogin ? (
+                  <Pressable
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: keepSignedIn }}
+                    className="flex-row items-center gap-3"
+                    onPress={() => setKeepSignedIn((current) => !current)}
+                  >
+                    <View
+                      className={
+                        keepSignedIn
+                          ? 'size-5 items-center justify-center rounded-md bg-[#FF5C1A]'
+                          : 'size-5 rounded-md border border-[#EAD7CA] bg-white'
+                      }
+                    >
+                      {keepSignedIn ? (
+                        <SymbolView
+                          name={{ ios: 'checkmark', android: 'check', web: 'check' }}
+                          size={12}
+                          tintColor="#ffffff"
+                        />
+                      ) : null}
+                    </View>
+                    <Text className="text-[15px] font-medium text-[#15130F]">Keep me signed in</Text>
+                  </Pressable>
                 ) : null}
 
                 {errorMessage ? (
                   <View className="rounded-[16px] border border-red-200 bg-red-50 px-4 py-3">
-                    <Text
-                      className="text-sm font-medium text-red-700"
-                      accessibilityLiveRegion="polite"
-                    >
+                    <Text className="text-sm font-medium text-red-700" accessibilityLiveRegion="polite">
                       {errorMessage}
                     </Text>
                   </View>
                 ) : null}
 
                 <Button
+                  className="min-h-[56px] rounded-[18px] bg-[#FF5C1A]"
                   loading={isPending}
                   onPress={onEmailSubmit}
                   rightIcon={
                     <SymbolView
-                      name={{
-                        ios: 'arrow.right',
-                        android: 'arrow_forward',
-                        web: 'arrow_forward',
-                      }}
+                      name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }}
                       size={17}
                       tintColor="#ffffff"
                     />
                   }
                   size="lg"
                 >
-                  {mode === 'login' ? 'Login' : 'Create account'}
+                  {isLogin ? 'Sign in' : 'Create account'}
                 </Button>
-                <Button
-                  className="border-[#ead7ca] bg-white/80"
-                  disabled={isPending || pendingProvider !== null}
-                  leftIcon={
-                    <SymbolView
-                      name={{
-                        ios: 'person.crop.circle.badge.plus',
-                        android: 'person_add',
-                        web: 'person_add',
-                      }}
-                      size={18}
-                      tintColor="#15130f"
-                    />
-                  }
-                  onPress={() => setSheetOpen(true)}
-                  size="lg"
-                  variant="outline"
+              </View>
+
+              <View className="gap-4 rounded-[22px] bg-[#FFF5EF] px-5 py-5">
+                <Text className="text-center text-[15px] leading-6 text-[#6B625C]">
+                  {isLogin
+                    ? 'New to Unlovable? Create an account and start building in seconds.'
+                    : 'Already have an account? Sign in to continue where you left off.'}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  className="min-h-[52px] flex-row items-center justify-center gap-2 rounded-[18px] border border-[#EAD7CA] bg-white shadow-sm"
+                  onPress={() => setMode(isLogin ? 'signup' : 'login')}
                 >
-                  Google or GitHub
-                </Button>
-              </GlassSurface>
+                  <Text className="text-[16px] font-semibold text-[#15130F]">
+                    {isLogin ? 'Create account' : 'Sign in'}
+                  </Text>
+                  <SymbolView
+                    name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }}
+                    size={16}
+                    tintColor="#FF5C1A"
+                  />
+                </Pressable>
+              </View>
+
+              <AuthDivider />
+              <AuthSocialButtons
+                disabled={isPending || pendingProvider !== null}
+                onPress={onSocialSignIn}
+                pendingProvider={pendingProvider}
+              />
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
-
-        <NativeBottomSheet open={sheetOpen} onOpenChange={setSheetOpen} snapPoints={['42%']}>
-          <View className="gap-4">
-            <View className="items-center gap-2 pb-1">
-              <View className="h-1 w-10 rounded-full bg-[#d7c4b8]" />
-              <Text className="text-[28px] font-bold text-[#15130f]">Continue with</Text>
-              <Text className="text-center text-[16px] leading-5 font-medium text-[#6b625c]">
-                Choose Google or GitHub to sign in.
-              </Text>
-            </View>
-            <SocialButton
-              disabled={pendingProvider !== null}
-              iosIcon="person.crop.circle.fill"
-              label={pendingProvider === 'github' ? 'Connecting GitHub...' : 'Continue with GitHub'}
-              onPress={() => onSocialSignIn('github')}
-            />
-            <SocialButton
-              disabled={pendingProvider !== null}
-              iosIcon="globe"
-              label={pendingProvider === 'google' ? 'Connecting Google...' : 'Continue with Google'}
-              onPress={() => onSocialSignIn('google')}
-            />
-          </View>
-        </NativeBottomSheet>
       </Screen>
-    </BrandBackground>
-  );
-}
-
-function SocialButton({
-  disabled,
-  iosIcon,
-  label,
-  onPress,
-}: {
-  disabled: boolean;
-  iosIcon: 'globe' | 'person.crop.circle.fill';
-  label: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      className="min-h-16 flex-row items-center gap-4 rounded-[22px] border border-[#ead7ca] bg-white px-4 shadow-sm disabled:opacity-50"
-      disabled={disabled}
-      onPress={onPress}
-    >
-      <View className="size-10 items-center justify-center rounded-[14px] bg-[#fff0e8]">
-        <SymbolView
-          name={{ ios: iosIcon, android: 'public', web: 'globe' }}
-          size={21}
-          tintColor="#ff4b0a"
-        />
-      </View>
-      <Text className="flex-1 text-base font-semibold text-[#15130f]">{label}</Text>
-      <SymbolView
-        name={{
-          ios: 'chevron.right',
-          android: 'chevron_right',
-          web: 'chevron_right',
-        }}
-        size={17}
-        tintColor="#8a7c73"
-      />
-    </Pressable>
+    </View>
   );
 }

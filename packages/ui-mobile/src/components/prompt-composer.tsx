@@ -66,7 +66,7 @@ export const PromptComposer = ({
             disabled={loading}
             onPress={handleSubmit}
           >
-            <Text className="text-[22px] font-semibold text-white">↑</Text>
+            <Text className="text-[20px] font-semibold text-white">→</Text>
           </Pressable>
         </View>
       </View>

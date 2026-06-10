@@ -8,12 +8,32 @@ Run commands from the repository root.
 
 ```bash
 bun install
+cp apps/mobile/.env.example apps/mobile/.env
+cp apps/mobile/.env.local.example apps/mobile/.env.local
 bun run dev
 ```
 
-The root dev command starts ngrok, backend, web, docs, and mobile. For
-Google/GitHub OAuth on a physical device, do not use a `localhost`
-`BETTER_AUTH_URL`; add the printed Google redirect URL in the provider console.
+## Environment
+
+Mobile reads all runtime config from `apps/mobile/.env`. Copy
+`.env.example` to `.env` and adjust for your workflow.
+
+| Workflow | `MOBILE_START_BACKEND` | `EXPO_PUBLIC_AUTH_URL` |
+|----------|------------------------|-------------------------|
+| Docker (`docker compose up`) | `0` | `http://localhost:3002` |
+| Full local stack (`bun run dev:local`) | `0` | `http://localhost:3002` |
+| Mobile-only (`bun run dev:mobile`) | `1` | leave empty for LAN auto-detect |
+
+With Docker, start the backend stack first, then run:
+
+```bash
+bun run dev:mobile
+```
+
+The root `bun run dev` command starts ngrok, backend, web, docs, and mobile.
+For Google/GitHub OAuth on a physical device, set `MOBILE_USE_NGROK=1` and
+`MOBILE_EXPO_TUNNEL=1` (or run `bun run dev:mobile:tunnel`) instead of using a
+`localhost` auth URL.
 
 ## Scripts
 

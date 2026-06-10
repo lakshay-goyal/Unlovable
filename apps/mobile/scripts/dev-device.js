@@ -1,46 +1,22 @@
 const { spawn } = require('node:child_process');
-const fs = require('node:fs');
 const path = require('node:path');
 
-const backendPort = process.env.EXPO_PUBLIC_BACKEND_PORT ?? process.env.PORT ?? '3002';
-const repoRoot = path.resolve(__dirname, '../../..');
+const { loadMobileEnv } = require('./load-env');
+
 const mobileRoot = path.resolve(__dirname, '..');
-const shouldStartBackend = process.env.MOBILE_START_BACKEND !== '0';
-const shouldUseNgrok = process.env.MOBILE_USE_NGROK === '1';
+const repoRoot = path.resolve(mobileRoot, '../..');
+const mobileEnv = loadMobileEnv(mobileRoot);
+const runtimeEnv = {
+  ...mobileEnv,
+  ...process.env,
+};
+
+const backendPort =
+  runtimeEnv.EXPO_PUBLIC_BACKEND_PORT ?? runtimeEnv.PORT ?? '3002';
+const shouldStartBackend = runtimeEnv.MOBILE_START_BACKEND !== '0';
+const shouldUseNgrok = runtimeEnv.MOBILE_USE_NGROK === '1';
 
 const childProcesses = new Set();
-
-function readRootEnv() {
-  const envPath = path.join(repoRoot, '.env');
-
-  if (!fs.existsSync(envPath)) {
-    return {};
-  }
-
-  return Object.fromEntries(
-    fs
-      .readFileSync(envPath, 'utf8')
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line && !line.startsWith('#'))
-      .map((line) => {
-        const index = line.indexOf('=');
-
-        if (index === -1) {
-          return undefined;
-        }
-
-        const key = line.slice(0, index).trim();
-        const value = line
-          .slice(index + 1)
-          .trim()
-          .replace(/^(['"])(.*)\1$/, '$2');
-
-        return [key, value];
-      })
-      .filter(Boolean)
-  );
-}
 
 function mergeOrigins(...values) {
   return [
@@ -56,7 +32,7 @@ function mergeOrigins(...values) {
 function spawnChild(command, args, options = {}) {
   const child = spawn(command, args, {
     cwd: options.cwd ?? repoRoot,
-    env: options.env ?? process.env,
+    env: options.env ?? runtimeEnv,
     stdio: options.stdio ?? 'inherit',
   });
 
@@ -135,11 +111,7 @@ process.once('SIGTERM', () => {
 });
 
 async function main() {
-  const rootEnv = readRootEnv();
-  const env = {
-    ...rootEnv,
-    ...process.env,
-  };
+  const env = { ...runtimeEnv };
 
   if (shouldUseNgrok) {
     const ngrokURL = await getNgrokURL();
@@ -164,7 +136,7 @@ async function main() {
 
   const expoArgs = ['x', 'expo', 'start', '--dev-client'];
 
-  if (process.env.MOBILE_EXPO_TUNNEL === '1') {
+  if (runtimeEnv.MOBILE_EXPO_TUNNEL === '1') {
     expoArgs.push('--tunnel');
   }
 

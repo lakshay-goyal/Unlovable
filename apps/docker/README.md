@@ -2,11 +2,17 @@
 
 This directory contains Docker configurations for the backend, web, docs, workers, and infrastructure services in the Unlovable monorepo.
 
-The mobile app is **not** containerized. Run it locally with:
+The mobile app is **not** containerized. Configure `apps/mobile/.env` for the
+Docker workflow (`MOBILE_START_BACKEND=0`, `EXPO_PUBLIC_AUTH_URL=http://localhost:3002`),
+then run it locally with:
 
 ```bash
+cp apps/mobile/.env.example apps/mobile/.env
 bun run dev:mobile
 ```
+
+See `apps/docker/env/.env.Mobile.example` for a Docker-side reference copy of the
+same values.
 
 ## Services Overview
 

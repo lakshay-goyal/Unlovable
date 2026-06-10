@@ -20,6 +20,8 @@ apps/docker/env/
 ├── .env.CodegenOrchestrator.example
 ├── .env.CodeGeneration            # Code Generation credentials (gitignored)
 ├── .env.CodeGeneration.example
+├── .env.Mobile                    # Mobile reference (gitignored, not used by compose)
+├── .env.Mobile.example           # Mobile template (mirrors apps/mobile/.env)
 └── README.md                      # This file
 ```
 
@@ -59,6 +61,7 @@ Edit each `.env.*` file and replace placeholder values with your actual credenti
 | **PlanGeneration** | `OPENROUTER_API_KEY`, `DATABASE_URL` |
 | **CodegenOrchestrator** | `CODEGEN_STREAM_TOKEN_SECRET` (must match backend) |
 | **CodeGeneration** | `E2B_API_KEY`, `DATABASE_URL` |
+| **Mobile** | `EXPO_PUBLIC_AUTH_URL`, `MOBILE_START_BACKEND` (see `apps/mobile/.env`) |
 
 ### 3. Never Commit Real Credentials
 
@@ -109,6 +112,19 @@ When a new developer joins:
 | `OPENROUTER_QUERY_MODEL` | AI model for queries | `google/gemini-2.5-flash-lite` |
 | `DATABASE_URL` | PostgreSQL connection | Same as backend |
 | `REDIS_URL` | Redis connection | `redis://redis:6379` |
+
+### Mobile (`.env.Mobile` / `apps/mobile/.env`)
+
+The mobile app is not started by Docker Compose. Its canonical env file lives at
+`apps/mobile/.env`. The copy in this directory is a reference for the Docker
+workflow.
+
+| Variable | Description | Docker value |
+|----------|-------------|--------------|
+| `EXPO_PUBLIC_AUTH_URL` | Backend URL in the Expo bundle | `http://localhost:3002` |
+| `EXPO_PUBLIC_BACKEND_PORT` | Fallback port for LAN auto-detect | `3002` |
+| `MOBILE_START_BACKEND` | Start backend from mobile dev script | `0` |
+| `MOBILE_USE_NGROK` | Tunnel backend for device OAuth | `0` |
 
 ### CodeGeneration (`.env.CodeGeneration`)
 
