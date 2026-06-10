@@ -3,29 +3,71 @@ import type {
   CodeGenerationSandboxStatus,
   CodeGenerationStreamEvent,
 } from '@repo/api-client';
-import { BrandBackground, Button, GlassSurface, Screen, Text } from '@repo/ui-mobile';
+import { Screen, Text } from '@repo/ui-mobile';
 import {
-  getSandboxStatusLabel,
-  getStageDescription,
   isActiveStatus,
   isPreviewTerminal,
   isTerminalStatus,
-  stageToTitle,
 } from '@repo/product-formatters';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
-import Animated, { FadeInDown, Layout } from 'react-native-reanimated';
 
 import { mobileApiClient } from '@/shared/api/mobile-api';
-import { MobileLogo } from '@/shared/brand/mobile-logo';
 import { getParam } from '@/shared/navigation/params';
 import { routes } from '@/shared/navigation/routes';
-import { ProgressCard, StatusPill, type StageCard } from '@/shared/progress/progress-card';
+import { type StageCard } from '@/shared/progress/progress-card';
 import { readStoredStream, removeStoredStream } from '@/shared/storage/stream-storage';
+import { AppHeader } from '@/shared/ui/app-header';
+import {
+  BuildProcessStepper,
+  BuildTipBanner,
+  type BuildStepIndex,
+} from '@/shared/ui/build-process-stepper';
 
 const POLL_INTERVAL_MS = 2_500;
+
+function resolveActiveStep(
+  codegenStatus: string,
+  sandboxStatus: CodeGenerationSandboxStatus | null,
+  cards: StageCard[]
+): BuildStepIndex {
+  if (sandboxStatus === 'ready' || codegenStatus === 'completed') {
+    return 5;
+  }
+
+  if (
+    sandboxStatus === 'building' ||
+    sandboxStatus === 'starting' ||
+    sandboxStatus === 'installing'
+  ) {
+    return 5;
+  }
+
+  if (sandboxStatus === 'creating' || sandboxStatus === 'syncing') {
+    return 4;
+  }
+
+  const hasImplementation = cards.some(
+    (card) => card.id === 'implementation' || card.id.startsWith('stage-') || card.id === 'xml'
+  );
+  if (hasImplementation) {
+    return 3;
+  }
+
+  const hasArtifact = cards.some((card) => card.id === 'artifact');
+  if (hasArtifact) {
+    return 2;
+  }
+
+  const hasClaimed = cards.some((card) => card.id === 'build-claimed');
+  if (hasClaimed) {
+    return 1;
+  }
+
+  return 0;
+}
 
 export default function ProjectStatusScreen() {
   const router = useRouter();
@@ -59,17 +101,12 @@ export default function ProjectStatusScreen() {
   const codegenSocketRef = useRef<WebSocket | null>(null);
   const effectiveCodegenJobId = routeJobId ?? codeGeneration?.jobId ?? null;
 
-  const headline = useMemo(() => {
-    if (sandboxStatus === 'ready') {
-      return 'Opening preview';
-    }
+  const activeStepIndex = useMemo(
+    () => resolveActiveStep(codegenStatus, sandboxStatus, cards),
+    [cards, codegenStatus, sandboxStatus]
+  );
 
-    if (sandboxStatus === 'failed' && !isTerminalStatus(codegenStatus)) {
-      return 'Repairing preview';
-    }
-
-    return getSandboxStatusLabel(sandboxStatus);
-  }, [codegenStatus, sandboxStatus]);
+  const isComplete = sandboxStatus === 'ready' || codegenStatus === 'completed';
 
   const addCard = useCallback((card: StageCard) => {
     setCards((currentCards) => {
@@ -226,8 +263,8 @@ export default function ProjectStatusScreen() {
         }
         addCard({
           id: `stage-${event.stage}`,
-          title: stageToTitle(event.stage),
-          description: getStageDescription(event.stage, event.level),
+          title: event.stage,
+          description: event.stage,
           state: event.level === 'error' ? 'error' : 'running',
           icon: { ios: 'terminal.fill', android: 'terminal', web: 'terminal' },
         });
@@ -246,7 +283,7 @@ export default function ProjectStatusScreen() {
         }
         addCard({
           id: `sandbox-${event.status}`,
-          title: getSandboxStatusLabel(event.status),
+          title: event.status,
           description: event.message,
           state: event.status === 'failed' ? 'error' : 'running',
           icon: {
@@ -341,38 +378,12 @@ export default function ProjectStatusScreen() {
 
       if (!storedStream?.url) {
         setNeedsPolling(true);
-        addCard({
-          id: 'restore-build',
-          title: 'Restoring build progress',
-          description:
-            'Live build stream is unavailable, so mobile is reading saved backend status.',
-          state: 'running',
-          icon: {
-            ios: 'arrow.triangle.2.circlepath',
-            android: 'sync',
-            web: 'sync',
-          },
-        });
         return;
       }
 
       setNeedsPolling(false);
       const socket = new WebSocket(storedStream.url);
       codegenSocketRef.current = socket;
-
-      socket.onopen = () => {
-        addCard({
-          id: 'build-stream',
-          title: 'Build stream connected',
-          description: 'Watching implementation and E2B preview progress.',
-          state: 'running',
-          icon: {
-            ios: 'dot.radiowaves.left.and.right',
-            android: 'wifi',
-            web: 'wifi',
-          },
-        });
-      };
 
       socket.onmessage = (message) => {
         try {
@@ -385,17 +396,6 @@ export default function ProjectStatusScreen() {
 
       socket.onerror = () => {
         setNeedsPolling(true);
-        addCard({
-          id: 'build-stream-error',
-          title: 'Build stream interrupted',
-          description: 'Continuing from saved backend progress.',
-          state: 'running',
-          icon: {
-            ios: 'exclamationmark.arrow.triangle.2.circlepath',
-            android: 'sync_problem',
-            web: 'sync_problem',
-          },
-        });
       };
     }
 
@@ -453,23 +453,21 @@ export default function ProjectStatusScreen() {
 
   if (isLoading) {
     return (
-      <BrandBackground intensity="soft">
-        <Screen className="bg-transparent" contentClassName="items-center justify-center px-6">
-          <ActivityIndicator color="#ff4b0a" />
-          <Text className="mt-3 font-medium text-[#6b625c]">Loading project status</Text>
-        </Screen>
-      </BrandBackground>
+      <Screen className="bg-white" contentClassName="items-center justify-center px-6">
+        <ActivityIndicator color="#ff4b0a" />
+        <Text className="mt-3 font-medium text-[#6b625c]">Loading project status</Text>
+      </Screen>
     );
   }
 
   return (
-    <BrandBackground intensity="soft">
-      <Screen className="bg-transparent" contentClassName="px-5">
-        <View className="h-16 flex-row items-center justify-between">
+    <Screen className="bg-white" contentClassName="px-5">
+      <AppHeader
+        leftAccessory={
           <Pressable
             accessibilityLabel="Back to home"
             accessibilityRole="button"
-            className="size-11 items-center justify-center rounded-[16px] border border-white/80 bg-white/80"
+            className="size-11 items-center justify-center rounded-full"
             onPress={() => router.replace(routes.home)}
           >
             <SymbolView
@@ -478,88 +476,41 @@ export default function ProjectStatusScreen() {
                 android: 'chevron_left',
                 web: 'chevron_left',
               }}
-              size={20}
+              size={22}
               tintColor="#15130f"
             />
           </Pressable>
-          <View className="flex-row items-center gap-2">
-            <MobileLogo size={25} />
-            <Text className="text-[21px] font-bold text-[#15130f]">Unlovable</Text>
-          </View>
-          <View className="w-11" />
+        }
+        showLogo
+      />
+
+      <ScrollView
+        contentContainerClassName="gap-6 pb-8 pt-4"
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="gap-1.5">
+          <Text className="text-[26px] font-bold text-[#15130f]">
+            {isComplete ? 'Your app is ready!' : 'Building your app...'}
+          </Text>
+          <Text className="text-[15px] leading-[22px] text-[#6b625c]">
+            {isComplete
+              ? 'Opening your preview now.'
+              : 'Our AI is working its magic ✨'}
+          </Text>
         </View>
 
-        <ScrollView
-          contentContainerClassName="gap-5 pb-8 pt-4"
-          showsVerticalScrollIndicator={false}
-        >
-          <View className="gap-3">
-            <Text family="accent" variant="accent">
-              Project status
-            </Text>
-            <Text className="text-[34px] leading-[39px] font-bold text-[#15130f]">{headline}</Text>
-            <Text className="text-[16px] leading-6 text-[#6b625c]">
-              Mobile shows implementation and preview status only. Generated source code stays on
-              the backend.
+        <BuildProcessStepper activeStepIndex={activeStepIndex} allComplete={isComplete} />
+
+        {!isComplete ? <BuildTipBanner /> : null}
+
+        {errorMessage ? (
+          <View className="rounded-[16px] border border-red-200 bg-red-50 px-4 py-3">
+            <Text className="text-sm font-semibold text-red-700" accessibilityLiveRegion="polite">
+              {errorMessage}
             </Text>
           </View>
-
-          <GlassSurface className="gap-3" tone="light">
-            <View className="flex-row items-start justify-between gap-3">
-              <View className="flex-1 gap-1">
-                <Text className="text-[17px] font-bold text-[#15130f]">Code generation</Text>
-                <Text className="text-sm font-medium text-[#6b625c]">
-                  {codegenStatus} · {getSandboxStatusLabel(sandboxStatus)}
-                </Text>
-              </View>
-              <StatusPill
-                state={errorMessage ? 'error' : sandboxStatus === 'ready' ? 'done' : 'running'}
-              />
-            </View>
-          </GlassSurface>
-
-          <View className="gap-3">
-            {cards.map((card, index) => (
-              <Animated.View
-                entering={FadeInDown.delay(Math.min(index * 45, 260))}
-                key={card.id}
-                layout={Layout.springify().damping(18)}
-              >
-                <ProgressCard card={card} />
-              </Animated.View>
-            ))}
-          </View>
-
-          {errorMessage ? (
-            <View className="rounded-[18px] border border-red-200 bg-red-50 px-4 py-3">
-              <Text className="text-sm font-semibold text-red-700" accessibilityLiveRegion="polite">
-                {errorMessage}
-              </Text>
-            </View>
-          ) : null}
-
-          {sandboxPreviewUrl && codeGeneration?.id ? (
-            <Button
-              onPress={() => router.replace(routes.preview(codeGeneration.id))}
-              rightIcon={
-                <SymbolView
-                  name={{
-                    ios: 'arrow.right',
-                    android: 'arrow_forward',
-                    web: 'arrow_forward',
-                  }}
-                  size={17}
-                  tintColor="#ffffff"
-                />
-              }
-              size="lg"
-              variant="brand"
-            >
-              Open preview
-            </Button>
-          ) : null}
-        </ScrollView>
-      </Screen>
-    </BrandBackground>
+        ) : null}
+      </ScrollView>
+    </Screen>
   );
 }

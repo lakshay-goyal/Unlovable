@@ -12,7 +12,6 @@ export const mobileRoutes = {
       params: jobId ? { id, jobId } : { id },
     }) as unknown as Href,
   home: '/home' as Href,
-  onboarding: '/onboarding' as Href,
   plan: (id: string) =>
     ({
       pathname: '/plan',

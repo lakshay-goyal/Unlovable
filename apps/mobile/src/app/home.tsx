@@ -5,20 +5,14 @@ import {
   useAuthStatus,
   useAuthUser,
   usePromptDraftStore,
+  type BuildMode,
   type TechStack,
 } from '@repo/state-management';
 import type { PromptPlan } from '@repo/api-client';
-import {
-  BrandHeader,
-  BrandBackground,
-  NativePickerMenu,
-  PromptComposer,
-  Screen,
-  SegmentedControl,
-  Text,
-} from '@repo/ui-mobile';
+import { NativePickerMenu, PromptComposer, Screen, SegmentedControl, Text } from '@repo/ui-mobile';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -36,11 +30,36 @@ import { mobileApiClient } from '@/shared/api/mobile-api';
 import { MobileLogo } from '@/shared/brand/mobile-logo';
 import { routes } from '@/shared/navigation/routes';
 import { writeStoredStream } from '@/shared/storage/stream-storage';
+import { AppHeader } from '@/shared/ui/app-header';
 
 const techStackOptions = Object.entries(techStackLabels).map(([value, label]) => ({
   label,
   value: value as TechStack,
 }));
+
+const modeOptions = Object.entries(buildModeLabels).map(([value, label]) => ({
+  label,
+  value: value as BuildMode,
+}));
+
+const SUGGESTIONS = [
+  {
+    label: 'Habit tracker app',
+    icon: { ios: 'flame.fill', android: 'local_fire_department', web: 'local_fire_department' },
+  },
+  {
+    label: 'AI blog generator',
+    icon: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' },
+  },
+  {
+    label: 'SaaS landing page',
+    icon: { ios: 'globe', android: 'language', web: 'language' },
+  },
+  {
+    label: 'Task management tool',
+    icon: { ios: 'checklist', android: 'checklist', web: 'checklist' },
+  },
+] as const;
 
 type SidebarTab = 'profile' | 'projects';
 
@@ -49,6 +68,8 @@ const sidebarTabs = [
   { label: 'Projects', value: 'projects' },
 ] satisfies { label: string; value: SidebarTab }[];
 
+type SymbolName = ComponentProps<typeof SymbolView>['name'];
+
 export default function HomeScreen() {
   const router = useRouter();
   const authStatus = useAuthStatus();
@@ -56,14 +77,15 @@ export default function HomeScreen() {
   const clearAuthState = useAuthStore((state) => state.clearAuthState);
   const prompt = usePromptDraftStore((state) => state.prompt);
   const techStack = usePromptDraftStore((state) => state.techStack);
+  const mode = usePromptDraftStore((state) => state.mode);
   const isSubmitting = usePromptDraftStore((state) => state.isSubmitting);
   const errorMessage = usePromptDraftStore((state) => state.errorMessage);
   const setPrompt = usePromptDraftStore((state) => state.setPrompt);
   const setTechStack = usePromptDraftStore((state) => state.setTechStack);
+  const setMode = usePromptDraftStore((state) => state.setMode);
   const setSubmitting = usePromptDraftStore((state) => state.setSubmitting);
   const setErrorMessage = usePromptDraftStore((state) => state.setErrorMessage);
   const resetDraft = usePromptDraftStore((state) => state.resetDraft);
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarTab, setSidebarTab] = useState<SidebarTab>('projects');
   const [projects, setProjects] = useState<PromptPlan[]>([]);
@@ -75,20 +97,6 @@ export default function HomeScreen() {
       router.replace(routes.auth);
     }
   }, [authStatus, router]);
-
-  useEffect(() => {
-    const showSubscription = Keyboard.addListener('keyboardDidShow', () =>
-      setKeyboardVisible(true)
-    );
-    const hideSubscription = Keyboard.addListener('keyboardDidHide', () =>
-      setKeyboardVisible(false)
-    );
-
-    return () => {
-      showSubscription.remove();
-      hideSubscription.remove();
-    };
-  }, []);
 
   useEffect(() => {
     if (sidebarOpen && sidebarTab === 'projects') {
@@ -141,7 +149,7 @@ export default function HomeScreen() {
       const response = await mobileApiClient.createPlan({
         prompt: trimmedPrompt,
         techStack,
-        mode: 'build',
+        mode,
       });
 
       const planId = response.data.plan?.id;
@@ -166,119 +174,136 @@ export default function HomeScreen() {
     }
   }
 
-  return (
-    <BrandBackground intensity="soft">
-      <Screen className="bg-transparent" contentClassName="px-5">
-        <BrandHeader
-          leftAccessory={
-            <HeaderIconButton icon="line.3.horizontal" onPress={() => setSidebarOpen(true)} />
-          }
-          mark={<MobileLogo size={28} />}
-        />
+  function openHistory() {
+    setSidebarTab('projects');
+    setSidebarOpen(true);
+  }
 
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          className="flex-1"
+  return (
+    <Screen className="bg-white" contentClassName="px-5">
+      <AppHeader
+        onHistoryPress={openHistory}
+        onMenuPress={() => {
+          setSidebarTab('profile');
+          setSidebarOpen(true);
+        }}
+      />
+
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        className="flex-1"
+      >
+        <ScrollView
+          contentContainerClassName="flex-grow pb-8 pt-2"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <ScrollView
-            contentContainerClassName="flex-grow justify-center pb-8 pt-6"
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            <View className="gap-7">
-              <View className="items-center gap-5">
-                <View className="items-center gap-2">
-                  <Text family="accent" variant="accent">
-                    Mobile agent
+          <View className="gap-8">
+            <View className="items-center gap-4 pt-2">
+              <View className="flex-row items-center gap-1.5 rounded-full border border-[#f0e8e0] bg-[#fffaf6] px-3 py-1.5">
+                <SymbolView
+                  name={{ ios: 'wand.and.stars', android: 'auto_fix_high', web: 'auto_fix_high' }}
+                  size={13}
+                  tintColor="#ff4b0a"
+                />
+                <Text className="text-[13px] font-medium text-[#6b625c]">
+                  Build and ship faster with AI
+                </Text>
+              </View>
+
+              <View className="items-center gap-3 px-2">
+                <Text className="text-center text-[32px] leading-[38px] font-bold text-[#15130f]">
+                  Bring your{'\n'}
+                  <Text className="text-[32px] leading-[38px] font-bold text-[#ff4b0a]">
+                    ideas to life
                   </Text>
-                  <Text className="text-center text-[31px] leading-[37px] font-bold text-[#15130f]">
-                    What are we building today?
-                  </Text>
+                </Text>
+                <Text className="max-w-[300px] text-center text-[15px] leading-[22px] text-[#6b625c]">
+                  Describe what you want to build and watch it come to life. From idea to working
+                  app in minutes.
+                </Text>
+                <View className="flex-row items-center gap-1.5 rounded-full bg-[#f5f5f5] px-3 py-1">
+                  <SymbolView
+                    name={{ ios: 'chevron.left.forwardslash.chevron.right', android: 'code', web: 'code' }}
+                    size={12}
+                    tintColor="#6b625c"
+                  />
+                  <Text className="text-[12px] font-medium text-[#6b625c]">It's also open source</Text>
                 </View>
               </View>
+            </View>
 
-              <View className="gap-3">
-                <PromptComposer
-                  accessoryLeft={
-                    <>
-                      <NativePickerMenu
-                        className="min-w-[100px] flex-1"
-                        options={techStackOptions}
-                        size="compact"
-                        value={techStack}
-                        onValueChange={setTechStack}
-                      />
-                    </>
-                  }
-                  accessoryRight={
-                    <View className="flex-row items-center gap-2">
-                      {keyboardVisible ? (
-                        <SmallIconButton
-                          accessibilityLabel="Hide keyboard"
-                          icon="keyboard.chevron.compact.down"
-                          onPress={Keyboard.dismiss}
-                        />
-                      ) : null}
-                      <View className="size-10 items-center justify-center rounded-full border border-[#ead7ca] bg-[#fffaf6]">
-                        <SymbolView
-                          name={{
-                            ios: 'mic.fill',
-                            android: 'mic',
-                            web: 'mic',
-                          }}
-                          size={19}
-                          tintColor="#15130f"
-                        />
-                      </View>
-                    </View>
-                  }
-                  className="bg-white/95 shadow-md"
-                  errorMessage={errorMessage}
-                  loading={isSubmitting}
-                  onChangeText={setPrompt}
-                  onSubmit={onSubmit}
-                  placeholder="Ask Unlovable to build a dashboard, auth flow, mobile app..."
-                  value={prompt}
-                />
+            <View className="gap-3">
+              <PromptComposer
+                accessoryLeft={
+                  <>
+                    <NativePickerMenu
+                      className="min-w-[100px] flex-1"
+                      options={techStackOptions}
+                      size="compact"
+                      value={techStack}
+                      onValueChange={setTechStack}
+                    />
+                    <NativePickerMenu
+                      className="min-w-[80px] flex-1"
+                      options={modeOptions}
+                      size="compact"
+                      value={mode}
+                      onValueChange={setMode}
+                    />
+                  </>
+                }
+                className="border-[#e8e8e8] bg-white shadow-md"
+                errorMessage={errorMessage}
+                loading={isSubmitting}
+                onChangeText={setPrompt}
+                onSubmit={onSubmit}
+                placeholder="Describe your idea..."
+                value={prompt}
+              />
+            </View>
+
+            <View className="gap-3">
+              <Text className="text-[14px] font-semibold text-[#15130f]">Try these ideas</Text>
+              <View className="flex-row flex-wrap gap-2.5">
+                {SUGGESTIONS.map((suggestion) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    className="flex-row items-center gap-2 rounded-full border border-[#e8e8e8] bg-white px-3.5 py-2.5 shadow-sm"
+                    key={suggestion.label}
+                    onPress={() => setPrompt(suggestion.label)}
+                  >
+                    <SymbolView
+                      name={suggestion.icon as SymbolName}
+                      size={15}
+                      tintColor="#ff4b0a"
+                    />
+                    <Text className="text-[13px] font-medium text-[#15130f]">{suggestion.label}</Text>
+                  </Pressable>
+                ))}
               </View>
             </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
-        <Sidebar
-          activeTab={sidebarTab}
-          loading={projectsLoading}
-          onClose={() => setSidebarOpen(false)}
-          onProjectPress={(project) => {
-            setSidebarOpen(false);
-            router.push(routes.execution(project.id, project.jobId));
-          }}
-          onRefreshProjects={loadProjects}
-          onSignOut={onSignOut}
-          onTabChange={setSidebarTab}
-          open={sidebarOpen}
-          projects={projects}
-          projectsError={projectsError}
-          user={user}
-        />
-      </Screen>
-    </BrandBackground>
-  );
-}
-
-function HeaderIconButton({ icon, onPress }: { icon: 'line.3.horizontal'; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      className="size-12 items-center justify-center rounded-[18px] border border-white/80 bg-white/80 shadow-sm"
-      onPress={onPress}
-    >
-      <SymbolView
-        name={{ ios: icon, android: 'menu', web: 'menu' }}
-        size={22}
-        tintColor="#15130f"
+      <Sidebar
+        activeTab={sidebarTab}
+        loading={projectsLoading}
+        onClose={() => setSidebarOpen(false)}
+        onProjectPress={(project) => {
+          setSidebarOpen(false);
+          router.push(routes.execution(project.id, project.jobId));
+        }}
+        onRefreshProjects={loadProjects}
+        onSignOut={onSignOut}
+        onTabChange={setSidebarTab}
+        open={sidebarOpen}
+        projects={projects}
+        projectsError={projectsError}
+        user={user}
       />
-    </Pressable>
+    </Screen>
   );
 }
 
@@ -288,22 +313,18 @@ function SmallIconButton({
   onPress,
 }: {
   accessibilityLabel: string;
-  icon: 'keyboard.chevron.compact.down' | 'xmark';
+  icon: 'xmark';
   onPress: () => void;
 }) {
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
-      className="size-10 items-center justify-center rounded-full border border-[#ead7ca] bg-[#fffaf6]"
+      className="size-10 items-center justify-center rounded-full border border-[#e8e8e8] bg-white"
       onPress={onPress}
     >
       <SymbolView
-        name={{
-          ios: icon,
-          android: icon === 'xmark' ? 'close' : 'keyboard_hide',
-          web: icon === 'xmark' ? 'close' : 'keyboard_hide',
-        }}
+        name={{ ios: icon, android: 'close', web: 'close' }}
         size={19}
         tintColor="#15130f"
       />
@@ -339,7 +360,7 @@ function Sidebar({
   return (
     <Modal animationType="slide" onRequestClose={onClose} transparent visible={open}>
       <View className="flex-1 flex-row bg-black/35">
-        <View className="w-[84%] max-w-[360px] border-r border-[#ead7ca] bg-[#fffaf6] px-5 pt-14 pb-6 shadow-lg">
+        <View className="w-[84%] max-w-[360px] border-r border-[#e8e8e8] bg-white px-5 pt-14 pb-6 shadow-lg">
           <View className="mb-5 flex-row items-center justify-between">
             <View className="flex-row items-center gap-3">
               <MobileLogo size={27} />
@@ -389,7 +410,7 @@ function ProfileTab({
   return (
     <View className="flex-1 justify-between">
       <View className="gap-4">
-        <View className="items-center gap-3 rounded-[24px] border border-[#ead7ca] bg-white/80 p-5">
+        <View className="items-center gap-3 rounded-[20px] border border-[#e8e8e8] bg-[#fafafa] p-5">
           <View className="size-20 items-center justify-center rounded-[28px] bg-[#15130f]">
             <Text className="text-[26px] font-bold text-white">{initials}</Text>
           </View>
@@ -448,7 +469,7 @@ function ProjectsTab({
 
   if (projectsError) {
     return (
-      <View className="gap-4 rounded-[22px] border border-red-200 bg-red-50 p-4">
+      <View className="gap-4 rounded-[20px] border border-red-200 bg-red-50 p-4">
         <Text className="font-semibold text-red-700">{projectsError}</Text>
         <Pressable
           accessibilityRole="button"
@@ -463,7 +484,7 @@ function ProjectsTab({
 
   if (!projects.length) {
     return (
-      <View className="rounded-[22px] border border-[#ead7ca] bg-white/80 p-5">
+      <View className="rounded-[20px] border border-[#e8e8e8] bg-[#fafafa] p-5">
         <Text className="text-[18px] font-bold text-[#15130f]">No projects yet</Text>
         <Text className="mt-1 text-[15px] leading-5 text-[#6b625c]">
           Saved prompts will appear here after you create them.
@@ -485,7 +506,7 @@ function ProjectRow({ onPress, project }: { onPress: () => void; project: Prompt
   return (
     <Pressable
       accessibilityRole="button"
-      className="gap-2 rounded-[22px] border border-[#ead7ca] bg-white/85 p-4 shadow-sm"
+      className="gap-2 rounded-[18px] border border-[#e8e8e8] bg-white p-4 shadow-sm"
       onPress={onPress}
     >
       <View className="flex-row items-center justify-between gap-3">
@@ -503,7 +524,7 @@ function ProjectRow({ onPress, project }: { onPress: () => void; project: Prompt
         />
       </View>
       <Text className="text-sm font-medium text-[#6b625c]" numberOfLines={1}>
-        {techStackLabels[project.techStack]} - {buildModeLabels[project.mode]}
+        {techStackLabels[project.techStack]} · {buildModeLabels[project.mode]}
       </Text>
     </Pressable>
   );
