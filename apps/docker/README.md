@@ -1,11 +1,19 @@
 # Docker Setup for Unlovable Application
 
-This directory contains Docker configurations for all services in the Unlovable monorepo.
+This directory contains Docker configurations for the backend, web, docs, workers, and infrastructure services in the Unlovable monorepo.
+
+The mobile app is **not** containerized. Run it locally with:
+
+```bash
+bun run dev:mobile
+```
 
 ## Services Overview
 
 | Service | Dockerfile | Port | Description |
 |---------|------------|------|-------------|
+| `postgres` | (official image) | 5434 | PostgreSQL database |
+| `redis` | (official image) | 6379 | Redis for queues and caching |
 | `web` | Web.Dockerfile | 3001 | Next.js frontend application |
 | `docs` | Docs.Dockerfile | 3000 | Next.js documentation site |
 | `backend` | Backend.Dockerfile | 3002 | Express API server with auth |
@@ -13,8 +21,6 @@ This directory contains Docker configurations for all services in the Unlovable 
 | `plan-generation` | PlanGeneration.Dockerfile | - | AI worker for plan generation |
 | `codegen-orchestrator` | CodegenOrchestrator.Dockerfile | 3004 | WebSocket/Queue router for code |
 | `codegeneration` | CodeGeneration.Dockerfile | 3005 | AI worker with E2B sandboxes |
-| `mobile` | Mobile.Dockerfile | 8081 | Expo/React Native web |
-| `redis` | (official image) | 6379 | Redis for queues and caching |
 
 ## Quick Start
 
@@ -47,16 +53,16 @@ See [env/README.md](./env/README.md) for detailed environment configuration.
 cd ../..
 
 # Build and start all services in detached mode
-docker-compose up -d --build
+docker compose up -d --build
 
 # Or start specific services
-docker-compose up -d --build web backend redis
+docker compose up -d --build web backend redis postgres
 
 # View logs from all services
-docker-compose logs -f
+docker compose logs -f
 
 # View logs from a specific service
-docker-compose logs -f web
+docker compose logs -f web
 ```
 
 ### Development Mode
@@ -72,18 +78,19 @@ To switch to production mode, change the `target` in docker-compose.yml from `de
 
 ```bash
 # Stop all services
-docker-compose down
+docker compose down
 
-# Stop and remove volumes (clears Redis data)
-docker-compose down -v
+# Stop and remove volumes (clears Redis and Postgres data)
+docker compose down -v
 
 # Stop specific services
-docker-compose stop web backend
+docker compose stop web backend
 ```
 
 ## Service Dependencies
 
 ```
+postgres
 redis
   ├── plan-orchestrator
   │     └── plan-generation (worker)
@@ -91,8 +98,7 @@ redis
   │     └── codegeneration (worker)
   └── backend
         ├── web
-        ├── docs
-        └── mobile
+        └── docs
 ```
 
 ## Individual Service Usage
@@ -118,8 +124,8 @@ If you see "port already in use" errors, make sure no local services are running
 - 3003 (plan-orchestrator)
 - 3004 (codegen-orchestrator)
 - 3005 (codegeneration)
+- 5434 (postgres)
 - 6379 (redis)
-- 8081 (mobile)
 
 ### Environment Variables
 
@@ -128,9 +134,8 @@ Each service has its own environment file in `apps/docker/env/`:
 | Service | Env File | Key Variables |
 |---------|----------|---------------|
 | Backend | `.env.Backend` | `DATABASE_URL`, `BETTER_AUTH_SECRET`, OAuth credentials |
-| Web | `.env.Web` | `NEXT_PUBLIC_*` URLs |
+| Web | `.env.Web` | `NEXT_PUBLIC_*` URLs, `BACKEND_INTERNAL_URL` |
 | Docs | `.env.Docs` | `NEXT_PUBLIC_DOCS_URL` |
-| Mobile | `.env.Mobile` | `EXPO_PUBLIC_AUTH_URL` |
 | Plan Orchestrator | `.env.PlanOrchestrator` | `PLAN_STREAM_TOKEN_SECRET` |
 | Plan Generation | `.env.PlanGeneration` | `OPENROUTER_API_KEY`, `DATABASE_URL` |
 | Codegen Orchestrator | `.env.CodegenOrchestrator` | `CODEGEN_STREAM_TOKEN_SECRET` |
@@ -143,12 +148,19 @@ Required credentials from external services:
 - **GitHub OAuth**: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (GitHub Developer Settings)
 - **PostgreSQL**: `DATABASE_URL` connection string
 
+### Streaming / WebSocket Issues
+
+If plan or codegen logs show `orchestrator.event.no_clients`:
+- Ensure the backend returns browser-facing websocket URLs (`ws://localhost:3003` and `ws://localhost:3004`)
+- Ensure the web app uses `BACKEND_INTERNAL_URL=http://backend:3002` for server-side API calls
+- Reload the plan page after submitting a prompt so the client reconnects with a fresh stream token
+
 ### Health Checks
 
 All services include health checks. Check status with:
 
 ```bash
-docker-compose ps
+docker compose ps
 ```
 
 ## Architecture Notes
@@ -174,3 +186,5 @@ All services communicate through a custom Docker bridge network (`unlovable-netw
 - Backend: `http://backend:3002`
 - Redis: `redis://redis:6379`
 - Plan Orchestrator: `http://plan-orchestrator:3003`
+
+Browser-facing URLs should still use `localhost` ports for API and websocket access from your machine.

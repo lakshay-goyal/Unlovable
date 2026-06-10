@@ -1,15 +1,13 @@
+import { PLAN_EVENTS_CHANNEL, PLAN_REQUEST_QUEUE, PLAN_WORKER_QUEUE } from '@repo/config';
 import {
-  PLAN_EVENTS_CHANNEL,
-  PLAN_REQUEST_QUEUE,
-  PLAN_WORKER_QUEUE,
+  logPlanProcess,
+  verifyPlanStreamToken,
   type PlanRequestJob,
   type PlanStreamEvent,
   type PlanStreamTokenPayload,
   type PlanWorkerJob,
-  logPlanProcess,
-  redisJsonClient,
-  verifyPlanStreamToken,
-} from '@repo/config';
+} from '@repo/config/plans';
+import { redisJsonClient } from '@repo/config/redis';
 import {
   EventSubscriber,
   QueueRouter,

@@ -8,6 +8,7 @@ import {
   getLatestPlanController,
   getPlanByIdController,
   getPlansController,
+  streamCodeGenerationEventsController,
 } from '../controllers/plans.controller';
 import {
   CreatePlanSchema,
@@ -43,4 +44,10 @@ plansRouter.get(
   '/api/code-generations/:id',
   validateRequest(CodeGenerationIdParamSchema, 'params'),
   asyncHandler(getCodeGenerationByIdController)
+);
+
+plansRouter.get(
+  '/api/code-generations/:id/events',
+  validateRequest(CodeGenerationIdParamSchema, 'params'),
+  asyncHandler(streamCodeGenerationEventsController)
 );

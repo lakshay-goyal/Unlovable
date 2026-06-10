@@ -1,10 +1,11 @@
-import type { PlanResponse } from '@repo/types';
+import type { PlanResponse, StreamMetadata } from '@repo/types';
 
 import { fetchBackend } from '@/shared/api/backend-api';
 
 interface FetchPlanResult {
   response: Response;
   plan: PlanResponse['data']['plan'] | null;
+  stream: StreamMetadata | null;
 }
 
 export async function fetchPlanByPath(path: string, cookie: string): Promise<FetchPlanResult> {
@@ -15,9 +16,12 @@ export async function fetchPlanByPath(path: string, cookie: string): Promise<Fet
   });
 
   const payload = (await response.json().catch(() => null)) as PlanResponse | null;
+  const plan = payload?.data ? (payload.data.plan ?? null) : null;
+  const stream = payload?.data?.stream ?? null;
 
   return {
     response,
-    plan: payload?.data.plan ?? null,
+    plan,
+    stream,
   };
 }

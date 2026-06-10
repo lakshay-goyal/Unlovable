@@ -1,28 +1,26 @@
+import { PLAN_EVENTS_CHANNEL, PLAN_WORKER_QUEUE } from '@repo/config';
 import {
-  PLAN_EVENTS_CHANNEL,
-  PLAN_WORKER_QUEUE,
   createEmptyGeneratedPlan,
   createInvalidQueryPlan,
+  logPlanProcess,
   type GeneratedPlan,
   type PlanStreamEvent,
   type PlanWorkerJob,
   type QueryMeaning,
   type QueryValidationResult,
-  logPlanProcess,
-  redisJsonClient,
-} from '@repo/config';
+} from '@repo/config/plans';
+import { redisJsonClient } from '@repo/config/redis';
 import { db } from '@repo/db';
 import { promptPlan } from '@repo/db/schema';
 import { sleep } from '@repo/pipeline-runtime';
 import { eq } from 'drizzle-orm';
 
-import { analyzePlanQuery } from './query-intelligence';
+import { validatePlanQuery, extractPlanQueryMeaning } from './query-intelligence';
 
 const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';
 let workerClient = redisJsonClient(redisUrl);
 let eventClient = redisJsonClient(redisUrl);
 const redisRetryMs = Number(process.env.REDIS_RETRY_MS ?? 2_000);
-const meaningStreamDelayMs = Number(process.env.PLAN_MEANING_STREAM_DELAY_MS ?? 8);
 
 async function publish(event: PlanStreamEvent) {
   logPlanProcess('debug', 'worker.event.publish.start', {
@@ -143,37 +141,6 @@ async function markQueryMeaning(job: PlanWorkerJob, meaning: QueryMeaning) {
   });
 }
 
-async function streamEnhancedPrompt(job: PlanWorkerJob, enhancedPrompt: string) {
-  logPlanProcess('info', 'worker.meaning.stream.start', {
-    jobId: job.jobId,
-    planId: job.planId,
-    workerId: job.workerId,
-    characters: enhancedPrompt.length,
-  });
-
-  for (const delta of Array.from(enhancedPrompt)) {
-    await publishSafely({
-      type: 'query_meaning_delta',
-      jobId: job.jobId,
-      planId: job.planId,
-      workerId: job.workerId,
-      delta,
-      createdAt: new Date().toISOString(),
-    });
-
-    if (meaningStreamDelayMs > 0) {
-      await sleep(meaningStreamDelayMs);
-    }
-  }
-
-  logPlanProcess('info', 'worker.meaning.stream.success', {
-    jobId: job.jobId,
-    planId: job.planId,
-    workerId: job.workerId,
-    characters: enhancedPrompt.length,
-  });
-}
-
 async function markFailed(job: PlanWorkerJob, message: string) {
   logPlanProcess('warn', 'worker.db.mark_failed.start', {
     jobId: job.jobId,
@@ -216,27 +183,23 @@ async function processJob(job: PlanWorkerJob) {
     createdAt: new Date().toISOString(),
   });
 
-  const queryAnalysis = await analyzePlanQuery({
+  const queryValidation = await validatePlanQuery({
     query: job.prompt,
     techStack: job.techStack,
     mode: job.mode,
   });
 
-  if (!queryAnalysis.validation) {
-    throw new Error('Query validation did not return a result.');
-  }
-
-  await markQueryValidation(job, queryAnalysis.validation);
+  await markQueryValidation(job, queryValidation);
   await publishSafely({
     type: 'query_validation',
     jobId: job.jobId,
     planId: job.planId,
     workerId: job.workerId,
-    validation: queryAnalysis.validation,
+    validation: queryValidation,
     createdAt: new Date().toISOString(),
   });
 
-  if (!queryAnalysis.validation.isValid) {
+  if (!queryValidation.isValid) {
     const invalidPlan = createInvalidQueryPlan();
 
     await markCompleted(job, invalidPlan);
@@ -256,22 +219,47 @@ async function processJob(job: PlanWorkerJob) {
     return;
   }
 
-  if (!queryAnalysis.meaning) {
-    throw new Error('Query meaning extraction did not return a result.');
-  }
+  logPlanProcess('info', 'worker.meaning.stream.start', {
+    jobId: job.jobId,
+    planId: job.planId,
+    workerId: job.workerId,
+  });
 
-  await markQueryMeaning(job, queryAnalysis.meaning);
-  await streamEnhancedPrompt(job, queryAnalysis.meaning.enhancedPrompt);
+  const queryMeaning = await extractPlanQueryMeaning({
+    query: job.prompt,
+    techStack: job.techStack,
+    mode: job.mode,
+    validation: queryValidation,
+    onEnhancedPromptDelta: async (delta) => {
+      await publishSafely({
+        type: 'query_meaning_delta',
+        jobId: job.jobId,
+        planId: job.planId,
+        workerId: job.workerId,
+        delta,
+        createdAt: new Date().toISOString(),
+      });
+    },
+  });
+
+  logPlanProcess('info', 'worker.meaning.stream.success', {
+    jobId: job.jobId,
+    planId: job.planId,
+    workerId: job.workerId,
+    characters: queryMeaning.enhancedPrompt.length,
+  });
+
+  await markQueryMeaning(job, queryMeaning);
   await publishSafely({
     type: 'query_meaning',
     jobId: job.jobId,
     planId: job.planId,
     workerId: job.workerId,
-    meaning: queryAnalysis.meaning,
+    meaning: queryMeaning,
     createdAt: new Date().toISOString(),
   });
 
-  const plan = createEmptyGeneratedPlan(queryAnalysis.meaning.conciseSummary);
+  const plan = createEmptyGeneratedPlan(queryMeaning.conciseSummary);
   logPlanProcess('info', 'worker.plan.empty_created', {
     jobId: job.jobId,
     planId: job.planId,

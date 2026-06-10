@@ -18,7 +18,7 @@ const PlanPage = async ({ searchParams }: PlanPageProps) => {
   const requestHeaders = await headers();
   const { id, jobId } = await searchParams;
   const path = id ? `/api/plans/${encodeURIComponent(id)}` : '/api/plans/latest';
-  const { response, plan } = await fetchPlanByPath(path, requestHeaders.get('cookie') ?? '');
+  const { response, plan, stream } = await fetchPlanByPath(path, requestHeaders.get('cookie') ?? '');
 
   if (response.status === 401) {
     redirect('/signup');
@@ -34,7 +34,7 @@ const PlanPage = async ({ searchParams }: PlanPageProps) => {
             <h1 className="mt-2 text-3xl font-semibold tracking-normal">Your saved build request</h1>
           </div>
 
-          <PlanStreamDetails initialPlan={plan} jobId={jobId ?? null} />
+          <PlanStreamDetails initialPlan={plan} initialStream={stream} jobId={jobId ?? null} />
         </div>
       </main>
     </>

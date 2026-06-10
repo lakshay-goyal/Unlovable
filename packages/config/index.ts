@@ -1,6 +1,3 @@
-export * from './src/plans/index.js';
-export * from './src/redis/index.js';
-export * from './src/websocket/index.js';
-
-// Export all constants
-export * from './src/constants/index.js';
+// Client-safe constants only. Server utilities live in subpath exports:
+// @repo/config/plans, @repo/config/redis, @repo/config/websocket
+export * from './src/constants/index';

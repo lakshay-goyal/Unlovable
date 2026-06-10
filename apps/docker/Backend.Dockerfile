@@ -4,8 +4,11 @@
 # ==========================================
 # Base Stage - Install dependencies
 # ==========================================
-FROM oven/bun:1.3.0 AS base
+FROM oven/bun:1.3.0-alpine AS base
 WORKDIR /app
+
+# curl for healthchecks, libc6-compat for native modules on musl
+RUN apk add --no-cache curl libc6-compat
 
 # Copy root configuration files
 COPY package.json bun.lock bunfig.toml turbo.json .npmrc ./
@@ -23,17 +26,17 @@ RUN bun install --frozen-lockfile
 # ==========================================
 FROM base AS builder
 
-# Build shared packages first
+# Build shared packages first, then the backend app
 RUN bun run build --filter=@repo/auth --filter=@repo/db --filter=@repo/config --filter=@repo/types
-
-# Build the backend app
 RUN bun run build --filter=backend
 
 # ==========================================
 # Production Stage - Runtime image
 # ==========================================
-FROM oven/bun:1.3.0 AS production
+FROM oven/bun:1.3.0-alpine AS production
 WORKDIR /app
+
+RUN apk add --no-cache curl libc6-compat
 
 # Copy root files
 COPY package.json bun.lock bunfig.toml turbo.json .npmrc ./
@@ -46,22 +49,16 @@ COPY packages/db ./packages/db
 COPY packages/typescript-config ./packages/typescript-config
 
 # Copy built backend
-COPY apps/backend ./apps/backend
-
-# Copy .env file placeholder (will be overridden by docker-compose)
-RUN touch .env
+COPY --from=builder /app/apps/backend ./apps/backend
 
 # Install only production dependencies
-RUN bun install --frozen-lockfile --production
+RUN touch .env && bun install --production
 
-# Expose the port
 EXPOSE 3002
 
-# Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:3002/health || exit 1
 
-# Start the application (uses dist/index.js from build)
 CMD ["bun", "run", "--cwd", "apps/backend", "start"]
 
 # ==========================================

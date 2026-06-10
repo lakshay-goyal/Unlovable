@@ -8,6 +8,7 @@ config({ path: '.env.local', override: true, quiet: true });
 const nextConfig: NextConfig = {
   transpilePackages: [
     '@repo/auth',
+    '@repo/config',
     '@repo/types',
     '@repo/product-formatters',
     '@repo/state-management',

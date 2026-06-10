@@ -1,6 +1,6 @@
 import { ChatOpenRouter } from '@langchain/openrouter';
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph';
-import type { QueryMeaning, QueryValidationResult, TechStack, PlanMode } from '@repo/config';
+import type { PlanMode, QueryMeaning, QueryValidationResult, TechStack } from '@repo/types';
 import { z } from 'zod';
 
 const defaultModel = 'google/gemini-2.5-flash-lite';
@@ -215,12 +215,12 @@ function parseJsonObject(text: string) {
   return JSON.parse(jsonMatch[0]) as unknown;
 }
 
-function createMeaningMessages(state: typeof StateAnnotation.State) {
+function createEnhancedPromptMessages(state: typeof StateAnnotation.State) {
   return [
     {
       role: 'system' as const,
       content:
-        "You extract and enhance user prompts for a website, web app, and UI generation service. Return strict JSON only. Do not return a plan, steps, tasks, markdown, or prose. The JSON must contain exactly these keys: intent, conciseSummary, enhancedPrompt, targetAudience, requestedOutcome, constraints, assumptions, missingContext. enhancedPrompt must rewrite the user's short prompt into a richer generation brief for a frontend/web UI builder, preserving the user's intent and adding only reasonable context from the selected tech stack and mode. Stay within the provided context; do not invent brand names, pricing, product catalog data, images, or business claims.",
+        "You rewrite user prompts into richer generation briefs for a website, web app, and UI generation service. Output ONLY the enhanced prompt text. Do not return JSON, markdown fences, labels, or commentary. Preserve the user's intent and add only reasonable context from the selected tech stack and mode.",
     },
     {
       role: 'user' as const,
@@ -234,19 +234,115 @@ function createMeaningMessages(state: typeof StateAnnotation.State) {
   ];
 }
 
-async function extractMeaningWithJsonRepair(
+export async function streamPlanEnhancedPrompt(
+  state: Pick<typeof StateAnnotation.State, 'query' | 'techStack' | 'mode' | 'validation'>,
+  onDelta?: (delta: string) => void | Promise<void>
+) {
+  assertOpenRouterConfigured();
+
+  const model = createQueryModel();
+  let enhancedPrompt = '';
+
+  const stream = await model.stream(createEnhancedPromptMessages(state as typeof StateAnnotation.State));
+
+  for await (const chunk of stream) {
+    const delta = getMessageText(chunk);
+
+    if (!delta) {
+      continue;
+    }
+
+    enhancedPrompt += delta;
+
+    if (onDelta) {
+      await onDelta(delta);
+    }
+  }
+
+  const trimmedPrompt = enhancedPrompt.trim();
+
+  if (!trimmedPrompt) {
+    throw new Error('Query meaning extraction did not return an enhanced prompt.');
+  }
+
+  return trimmedPrompt;
+}
+
+async function buildQueryMeaningFromEnhancedPrompt(
   state: typeof StateAnnotation.State,
+  enhancedPrompt: string
+): Promise<QueryMeaning> {
+  const model = createQueryModel().withStructuredOutput(
+    meaningSchema.omit({ enhancedPrompt: true }).extend({
+      enhancedPrompt: z.string().optional(),
+    }),
+    {
+      method: 'jsonMode',
+    }
+  );
+
+  try {
+    const meaning = await model.invoke([
+      {
+        role: 'system',
+        content:
+          'You extract structured metadata for a website, web app, and UI generation service. Return strict JSON only with intent, conciseSummary, targetAudience, requestedOutcome, constraints, assumptions, and missingContext. Do not rewrite the enhanced prompt.',
+      },
+      {
+        role: 'user',
+        content: JSON.stringify({
+          query: state.query,
+          normalizedQuery: state.validation?.normalizedQuery ?? state.query,
+          techStack: state.techStack,
+          mode: state.mode,
+          enhancedPrompt,
+        }),
+      },
+    ]);
+
+    return meaningSchema.parse({
+      ...meaning,
+      enhancedPrompt,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Query meaning extraction failed.';
+
+    if (message.includes('Failed to parse') || message.includes('OUTPUT_PARSING_FAILURE')) {
+      return buildQueryMeaningFromEnhancedPromptWithRepair(state, enhancedPrompt, message);
+    }
+
+    throw error;
+  }
+}
+
+async function buildQueryMeaningFromEnhancedPromptWithRepair(
+  state: typeof StateAnnotation.State,
+  enhancedPrompt: string,
   failedOutputMessage: string
 ) {
   const model = createQueryModel();
   const message = await model.invoke(
     [
-      ...createMeaningMessages(state),
+      {
+        role: 'system',
+        content:
+          'You extract structured metadata for a website, web app, and UI generation service. Return strict JSON only with intent, conciseSummary, targetAudience, requestedOutcome, constraints, assumptions, and missingContext. Do not rewrite the enhanced prompt.',
+      },
+      {
+        role: 'user',
+        content: JSON.stringify({
+          query: state.query,
+          normalizedQuery: state.validation?.normalizedQuery ?? state.query,
+          techStack: state.techStack,
+          mode: state.mode,
+          enhancedPrompt,
+        }),
+      },
       {
         role: 'user',
         content: JSON.stringify({
           correction:
-            'The previous response did not match the required schema. Return only the required meaning/enhancedPrompt JSON object now.',
+            'The previous response did not match the required schema. Return only the required meaning metadata JSON object now.',
           previousFailure: failedOutputMessage.slice(0, 2_000),
         }),
       },
@@ -257,35 +353,63 @@ async function extractMeaningWithJsonRepair(
   );
   const parsed = parseJsonObject(getMessageText(message));
 
-  return meaningSchema.parse(parsed);
+  return meaningSchema.parse({
+    ...meaningSchema.omit({ enhancedPrompt: true }).parse(parsed),
+    enhancedPrompt,
+  });
+}
+
+export async function validatePlanQuery(input: {
+  query: string;
+  techStack: TechStack;
+  mode: PlanMode;
+}): Promise<QueryValidationResult> {
+  const result = await validateQueryNode({
+    query: input.query,
+    techStack: input.techStack,
+    mode: input.mode,
+    validation: undefined,
+    meaning: undefined,
+  });
+
+  if (!result.validation) {
+    throw new Error('Query validation did not return a result.');
+  }
+
+  return result.validation;
+}
+
+export async function extractPlanQueryMeaning(input: {
+  query: string;
+  techStack: TechStack;
+  mode: PlanMode;
+  validation: QueryValidationResult;
+  onEnhancedPromptDelta?: (delta: string) => void | Promise<void>;
+}) {
+  const state = {
+    query: input.query,
+    techStack: input.techStack,
+    mode: input.mode,
+    validation: input.validation,
+  };
+
+  const enhancedPrompt = await streamPlanEnhancedPrompt(state, input.onEnhancedPromptDelta);
+
+  return buildQueryMeaningFromEnhancedPrompt(
+    {
+      ...state,
+      meaning: undefined,
+    },
+    enhancedPrompt
+  );
 }
 
 async function extractMeaningNode(
   state: typeof StateAnnotation.State
 ): Promise<typeof StateAnnotation.Update> {
-  assertOpenRouterConfigured();
-
-  const model = createQueryModel().withStructuredOutput(meaningSchema, {
-    method: 'jsonMode',
-  });
-
-  let meaning: QueryMeaning;
-
-  try {
-    meaning = await model.invoke([...createMeaningMessages(state)]);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Query meaning extraction failed.';
-
-    if (message.includes('Failed to parse') || message.includes('OUTPUT_PARSING_FAILURE')) {
-      return {
-        meaning: await extractMeaningWithJsonRepair(state, message),
-      };
-    }
-
-    throw error;
-  }
-
-  return { meaning };
+  return {
+    meaning: await buildQueryMeaningFromEnhancedPrompt(state, await streamPlanEnhancedPrompt(state)),
+  };
 }
 
 function routeAfterValidation(state: typeof StateAnnotation.State) {
