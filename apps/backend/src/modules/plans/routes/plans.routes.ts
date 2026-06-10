@@ -8,6 +8,7 @@ import {
   getLatestPlanController,
   getPlanByIdController,
   getPlansController,
+  restoreCodeGenerationPreviewController,
   streamCodeGenerationEventsController,
 } from '../controllers/plans.controller';
 import {
@@ -50,4 +51,10 @@ plansRouter.get(
   '/api/code-generations/:id/events',
   validateRequest(CodeGenerationIdParamSchema, 'params'),
   asyncHandler(streamCodeGenerationEventsController)
+);
+
+plansRouter.post(
+  '/api/code-generations/:id/restore-preview',
+  validateRequest(CodeGenerationIdParamSchema, 'params'),
+  asyncHandler(restoreCodeGenerationPreviewController)
 );

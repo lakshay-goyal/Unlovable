@@ -6,7 +6,7 @@ import {
   getPlanStatusShortLabel,
   getTechStackLabel,
 } from '@repo/product-formatters';
-import type { PlansResponse, PromptPlan } from '@repo/types';
+import type { PlansResponse, PromptPlanWithCodeGeneration } from '@repo/types';
 import { ArrowRightIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
@@ -14,7 +14,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { fetchBackend } from '@/shared/api/backend-api';
 
 export const ProjectHistorySection = () => {
-  const [projects, setProjects] = useState<PromptPlan[]>([]);
+  const [projects, setProjects] = useState<PromptPlanWithCodeGeneration[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -102,11 +102,9 @@ export const ProjectHistorySection = () => {
   );
 };
 
-const ProjectCard = ({ project }: { project: PromptPlan }) => {
+const ProjectCard = ({ project }: { project: PromptPlanWithCodeGeneration }) => {
   const title = project.generatedPlan?.title?.trim() || project.prompt;
-  const href = project.jobId
-    ? `/plan?id=${encodeURIComponent(project.id)}&jobId=${encodeURIComponent(project.jobId)}`
-    : `/plan?id=${encodeURIComponent(project.id)}`;
+  const href = getProjectHref(project);
 
   return (
     <Link
@@ -144,3 +142,26 @@ const ProjectCard = ({ project }: { project: PromptPlan }) => {
     </Link>
   );
 };
+
+function getProjectHref(project: PromptPlanWithCodeGeneration) {
+  const codegen = project.latestCodeGeneration;
+
+  if (codegen?.artifactReady) {
+    const params = new URLSearchParams({
+      id: codegen.id,
+      replay: '1',
+    });
+
+    if (project.jobId) {
+      params.set('jobId', project.jobId);
+    }
+
+    return `/playground?${params.toString()}`;
+  }
+
+  if (project.jobId) {
+    return `/plan?id=${encodeURIComponent(project.id)}&jobId=${encodeURIComponent(project.jobId)}`;
+  }
+
+  return `/plan?id=${encodeURIComponent(project.id)}`;
+}

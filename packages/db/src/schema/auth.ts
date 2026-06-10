@@ -96,6 +96,7 @@ export const codeGeneration = pgTable('code_generation', {
   status: text('status').default('queued').notNull(),
   workerId: text('worker_id'),
   artifactXml: text('artifact_xml'),
+  artifactS3Key: text('artifact_s3_key'),
   files: jsonb('files'),
   actions: jsonb('actions'),
   sandboxStatus: text('sandbox_status'),

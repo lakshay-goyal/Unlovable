@@ -3,7 +3,6 @@ import { redirect } from 'next/navigation';
 
 import { PlanStreamDetails } from '@/features/plan/components/plan-stream-details';
 import { fetchPlanByPath } from '@/features/plan/utils/fetch-plan';
-import { Navbar } from '@/shared/components/layout/navbar';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,9 +24,7 @@ const PlanPage = async ({ searchParams }: PlanPageProps) => {
   }
 
   return (
-    <>
-      <Navbar />
-      <main className="min-h-[calc(100svh-7rem)] bg-[#f7f7f6] px-4 py-10 text-[#252525]">
+    <main className="min-h-svh bg-[#f7f7f6] px-4 py-10 text-[#252525]">
         <div className="mx-auto flex w-full max-w-[960px] flex-col gap-6">
           <div>
             <p className="text-sm font-medium text-[#ff4b0a]">Plan</p>
@@ -36,8 +33,7 @@ const PlanPage = async ({ searchParams }: PlanPageProps) => {
 
           <PlanStreamDetails initialPlan={plan} initialStream={stream} jobId={jobId ?? null} />
         </div>
-      </main>
-    </>
+    </main>
   );
 };
 

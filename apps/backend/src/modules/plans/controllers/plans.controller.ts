@@ -22,20 +22,26 @@ import { getAuthSession } from '../../../utils/auth-session';
 import { codeGenerationEventsService } from '../services/code-generation-events.service';
 import { codeGenerationResponseService } from '../services/code-generation-response.service';
 import {
+  hydrateCodeGenerationArtifact,
+  isStoredArtifactReady,
+} from '../services/artifact-storage.service';
+import {
   createCodeGeneration,
   createPlan,
   enqueueCodeGenerationRequest,
+  enqueueCodeGenerationRestore,
   enqueuePlanRequest,
   getCodeGenerationById,
   getLatestCodeGenerationForPlan,
   getLatestPlan,
   getPlanById,
-  getPlans,
+  getPlansWithLatestCodeGeneration,
   markCodeGenerationQueueFailed,
   markPlanQueueFailed,
 } from '../services/plans.service';
 import { planStreamUrlService } from '../services/stream-url.service';
 import type { PromptPlan, StreamMetadata } from '@repo/types';
+import { createWorkerId } from '@repo/pipeline-runtime';
 
 import type {
   CreatePlanInput,
@@ -223,7 +229,7 @@ export const getPlansController: RequestHandler = async (request: Request, respo
     throw new UnauthorizedError();
   }
 
-  const plans = await getPlans(session.user.id);
+  const plans = await getPlansWithLatestCodeGeneration(session.user.id);
 
   ResponseWriter.success(response, { plans }, 'Plans loaded.');
 };
@@ -461,14 +467,71 @@ export const getCodeGenerationByIdController: RequestHandler = async (
 
   const { id: codeGenerationId } = request.params as unknown as CodeGenerationIdParam;
 
-  const [codeGeneration] = await getCodeGenerationById(session.user.id, codeGenerationId);
-  const [plan] = codeGeneration
-    ? await getPlanById(session.user.id, codeGeneration.planId)
+  const [codeGenerationRecord] = await getCodeGenerationById(session.user.id, codeGenerationId);
+  const [plan] = codeGenerationRecord
+    ? await getPlanById(session.user.id, codeGenerationRecord.planId)
     : [null];
+
+  const hydratedCodeGeneration = await hydrateCodeGenerationArtifact(codeGenerationRecord ?? null);
 
   ResponseWriter.success(
     response,
-    codeGenerationResponseService.enrichForResponse(codeGeneration ?? null, plan),
+    codeGenerationResponseService.enrichForResponse(hydratedCodeGeneration ?? null, plan),
     'Code generation loaded.'
+  );
+};
+
+export const restoreCodeGenerationPreviewController: RequestHandler = async (
+  request: Request,
+  response: Response
+) => {
+  const session = (await getAuthSession(request)) as Session | null;
+
+  if (session?.user === null || session?.user === undefined) {
+    throw new UnauthorizedError();
+  }
+
+  const { id: codeGenerationId } = request.params as unknown as CodeGenerationIdParam;
+  const [record] = await getCodeGenerationById(session.user.id, codeGenerationId);
+
+  if (!record) {
+    throw new NotFoundError('Code generation not found.');
+  }
+
+  if (!isStoredArtifactReady(record)) {
+    ResponseWriter.badRequest(response, 'Stored project artifact is not ready yet.');
+    return;
+  }
+
+  if (!record.jobId) {
+    ResponseWriter.badRequest(response, 'Code generation job metadata is unavailable.');
+    return;
+  }
+
+  const restoreJob = {
+    type: 'restore' as const,
+    codeGenerationId: record.id,
+    planId: record.planId,
+    jobId: record.jobId,
+    userId: session.user.id,
+    workerId: createWorkerId('codegen-restore', record.jobId),
+    assignedAt: new Date().toISOString(),
+  };
+
+  try {
+    await enqueueCodeGenerationRestore(restoreJob);
+  } catch {
+    throw new ServiceUnavailableError(
+      'Preview restore queue is unavailable. Start Redis and try again.'
+    );
+  }
+
+  const [plan] = await getPlanById(session.user.id, record.planId);
+  const hydratedCodeGeneration = await hydrateCodeGenerationArtifact(record);
+
+  ResponseWriter.accepted(
+    response,
+    codeGenerationResponseService.enrichForResponse(hydratedCodeGeneration, plan),
+    'Preview restore queued.'
   );
 };

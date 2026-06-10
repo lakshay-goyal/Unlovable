@@ -179,6 +179,7 @@ export type CodeGeneration = {
   status: string;
   workerId?: string | null;
   artifactXml?: string | null;
+  artifactS3Key?: string | null;
   files?: GeneratedCodeFile[] | null;
   actions?: GeneratedCodeAction[] | null;
   sandboxStatus?: CodeGenerationSandboxStatus | null;
@@ -205,7 +206,7 @@ export type PlanResponse = ApiResponse<{
 }>;
 
 export type PlansResponse = ApiResponse<{
-  plans: PromptPlan[];
+  plans: PromptPlanWithCodeGeneration[];
 }>;
 
 export type CodeGenerationResponse = ApiResponse<{
@@ -326,6 +327,31 @@ export type CodeGenerationRequestJob = {
 export type CodeGenerationWorkerJob = CodeGenerationRequestJob & {
   workerId: string;
   assignedAt: string;
+};
+
+export type CodeGenerationRestoreWorkerJob = {
+  type: 'restore';
+  codeGenerationId: string;
+  planId: string;
+  jobId: string;
+  userId: string;
+  workerId: string;
+  assignedAt: string;
+};
+
+export type CodeGenerationWorkerQueueJob =
+  | CodeGenerationWorkerJob
+  | CodeGenerationRestoreWorkerJob;
+
+export type PlanCodeGenerationSummary = {
+  id: string;
+  status: CodeGenerationStatus;
+  artifactS3Key?: string | null;
+  artifactReady: boolean;
+};
+
+export type PromptPlanWithCodeGeneration = PromptPlan & {
+  latestCodeGeneration?: PlanCodeGenerationSummary | null;
 };
 
 export type CodeGenerationStreamEvent =

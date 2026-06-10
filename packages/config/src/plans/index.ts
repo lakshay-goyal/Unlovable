@@ -3,11 +3,13 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 export * from './logger';
 export type {
   CodeGenerationRequestJob,
+  CodeGenerationRestoreWorkerJob,
   CodeGenerationSandboxControlTokenPayload,
   CodeGenerationSandboxStatus,
   CodeGenerationStreamEvent,
   CodeGenerationStreamTokenPayload,
   CodeGenerationWorkerJob,
+  CodeGenerationWorkerQueueJob,
   GeneratedCodeAction,
   GeneratedCodeFile,
   GeneratedPlan,
@@ -33,6 +35,7 @@ import type {
 import {
   CODEGEN_EVENTS_CHANNEL,
   CODEGEN_REQUEST_QUEUE,
+  CODEGEN_RESTORE_QUEUE,
   CODEGEN_SANDBOX_CONTROL_TOKEN_TTL_MS,
   CODEGEN_STREAM_TOKEN_TTL_MS,
   CODEGEN_WORKER_QUEUE,
@@ -48,6 +51,7 @@ import {
 export {
   CODEGEN_EVENTS_CHANNEL,
   CODEGEN_REQUEST_QUEUE,
+  CODEGEN_RESTORE_QUEUE,
   CODEGEN_SANDBOX_CONTROL_TOKEN_TTL_MS,
   CODEGEN_STREAM_TOKEN_TTL_MS,
   CODEGEN_WORKER_QUEUE,
