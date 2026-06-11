@@ -1,71 +1,201 @@
-# Turborepo Tailwind CSS starter
+# Unlovable
 
-This Turborepo starter is maintained by the Turborepo core team.
+An AI-powered app-building platform built as a Turborepo monorepo — web and mobile clients, dual Redis-backed AI pipelines (plan + code generation), E2B sandbox previews, and a Docker Compose stack for local development.
 
-## Using this example
+## System Architecture
 
-Run the following command:
+![Unlovable V2 Architecture](packages/assets/architecture/UnlovableV2Architecture.png)
 
-```sh
-npx create-turbo@latest -e with-tailwind
+**How a prompt becomes a live preview:**
+
+1. **Prompt submission** — the user enters a natural-language idea on web or mobile; the Backend API validates auth and persists the request to PostgreSQL.
+2. **Plan generation** — the Backend enqueues a job on Redis; the Plan Orchestrator routes it to Plan Generation workers, which call an LLM (OpenRouter) to produce a structured plan.
+3. **Live plan streaming** — the client opens a WebSocket to the Plan Orchestrator (`:3003`) and receives progress events in real time.
+4. **Plan approval** — once the user approves, the Backend triggers the code-generation pipeline through the same queue → orchestrator → worker pattern.
+5. **Code generation** — the Code Generation worker parses Bolt XML, assembles files, uploads artifacts to S3, and spins up an E2B sandbox for a live preview (Vite or Next.js).
+6. **Live codegen streaming** — the client connects to the Codegen Orchestrator (`:3004`) for XML chunks, queue status, and sandbox heartbeat updates.
+
+```text
+┌─────────────┐     ┌─────────────┐
+│  Web :3001  │     │ Mobile Expo │
+└──────┬──────┘     └──────┬──────┘
+       │                   │
+       └─────────┬─────────┘
+                 ▼
+         ┌───────────────┐
+         │ Backend :3002 │  Auth · Plans · Code generations
+         └───────┬───────┘
+                 │
+    ┌────────────┼────────────┐
+    ▼            ▼            ▼
+ Postgres    Redis         S3 (artifacts)
+ :5434       :6379
+    │            │
+    │    ┌───────┴───────┐
+    │    ▼               ▼
+    │ Plan Orchestrator  Codegen Orchestrator
+    │    :3003               :3004
+    │    │ WS /ws/plans      │ WS /ws/codegen
+    │    ▼                   ▼
+    │ Plan Generation        Code Generation :3005
+    │ (AI worker)            (AI worker + E2B sandbox)
+    └────────────────────────┘
 ```
 
-## What's inside?
 
-This Turborepo includes the following packages/apps:
 
-### Apps and Packages
+## Web UI
 
-- `web`: a [Next.js](https://nextjs.org/) app with
-  [Tailwind CSS](https://tailwindcss.com/)
-- `ui`: a stub React component library with
-  [Tailwind CSS](https://tailwindcss.com/) shared by the `web` application
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next`
-  and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+<p align="center">
+  <img src="packages/assets/images/WebImage1.png" alt="Web UI — landing and prompt form" width="49%" />
+  <img src="packages/assets/images/WebImage2.png" alt="Web UI — plan and code preview" width="49%" />
+</p>
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+## Mobile UI
 
-### Building packages/ui
+<p align="center">
+  <img src="packages/assets/images/MobileImage1.png" alt="Mobile UI — home screen" width="32%" />
+  <img src="packages/assets/images/MobileImage2.png" alt="Mobile UI — project detail" width="32%" />
+  <img src="packages/assets/images/MobileImage3.png" alt="Mobile UI — auth and settings" width="32%" />
+</p>
 
-This example is set up to produce compiled styles for `ui` components into the
-`dist` directory. The component `.tsx` files are consumed by the Next.js apps
-directly using `transpilePackages` in `next.config.ts`. This was chosen for
-several reasons:
+## Demo Video
 
-- Make sharing one `tailwind.config.ts` to apps and packages as easy as
-  possible.
-- Make package compilation simple by only depending on the Next.js Compiler and
-  `tailwindcss`.
-- Ensure Tailwind classes do not overwrite each other. The `ui` package uses a
-  `ui-` prefix for it's classes.
-- Maintain clear package export boundaries.
+<table>
+  <tr>
+    <th>Web demo</th>
+    <th>Mobile demo</th>
+  </tr>
+  <tr>
+    <td width="50%">
+      <video src="https://raw.githubusercontent.com/lakshay-goyal/UnlovableV2/main/packages/assets/video/UnlovableWeb.mp4" controls width="100%"></video>
+    </td>
+    <td width="50%">
+      <video src="https://raw.githubusercontent.com/lakshay-goyal/UnlovableV2/main/packages/assets/video/UnlovableMobile.mp4" controls width="100%"></video>
+    </td>
+  </tr>
+</table>
 
-Another option is to consume `packages/ui` directly from source without
-building. If using this option, you will need to update the `tailwind.config.ts`
-in your apps to be aware of your package locations, so it can find all usages of
-the `tailwindcss` class names for CSS compilation.
+<!-- The <video> players above stream from raw.githubusercontent.com.
+     If a player shows blank, drag each .mp4 into the GitHub web editor
+     and swap the src for the generated user-attachments URL. -->
 
-For example, in
-[tailwind.config.ts](packages/tailwind-config/tailwind.config.ts):
+Direct links: [web demo](packages/assets/video/UnlovableWeb.mp4) · [mobile demo](packages/assets/video/UnlovableMobile.mp4)
 
-```js
-  content: [
-    // app content
-    `src/**/*.{js,ts,jsx,tsx}`,
-    // include packages if not transpiling
-    "../../packages/ui/*.{js,ts,jsx,tsx}",
-  ],
+## Getting Started
+
+### Prerequisites
+
+- [Bun](https://bun.sh) ≥ 1.3
+- [Docker](https://docs.docker.com/get-docker/) (for the containerized stack)
+- API keys: OpenRouter (plan/codegen LLM), E2B (sandbox previews), AWS S3 (artifact storage)
+
+### Local development (recommended)
+
+```bash
+bun install
+
+# Copy env templates
+cp apps/mobile/.env.example apps/mobile/.env
+cp apps/docker/env/.env.Backend.example apps/docker/env/.env.Backend
+# … repeat for other services — see apps/docker/env/README.md
+
+# Full stack: ngrok + backend + workers + web + mobile
+bun run dev
+
+# Without ngrok (backend + workers + web + mobile)
+bun run dev:local
+
+# Mobile only (backend must already be running)
+bun run dev:mobile
 ```
 
-If you choose this strategy, you can remove the `tailwindcss` and `autoprefixer`
-dependencies from the `ui` package.
+| Service | Port |
+|---|---|
+| Web (Next.js) | 3001 |
+| Backend API | 3002 |
+| Plan Orchestrator | 3003 |
+| Codegen Orchestrator | 3004 |
+| Code Generation (E2B control) | 3005 |
+| PostgreSQL | 5434 |
+| Redis | 6379 |
 
-### Utilities
+Open [http://localhost:3001](http://localhost:3001) for the web app.
 
-This Turborepo has some additional tools already setup for you:
+### Docker Compose
 
-- [Tailwind CSS](https://tailwindcss.com/) for styles
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+```bash
+# Create env files from templates (see apps/docker/env/README.md)
+cd apps/docker/env && for f in *.example; do cp "$f" "${f%.example}"; done
+
+# Start the full stack (mobile runs separately via Expo)
+docker compose up -d --build
+```
+
+See [`apps/docker/env/README.md`](apps/docker/env/README.md) for per-service credential setup.
+
+### E2B sandbox templates
+
+Build the preview templates used by the code generation worker:
+
+```bash
+bun run e2b:build:dev    # dev templates (Vite + Next.js)
+bun run e2b:build:prod   # production templates
+```
+
+See [`unlovable/README.md`](unlovable/README.md) for template details.
+
+## Monorepo Layout
+
+### Apps
+
+| App | Description |
+|---|---|
+| [`apps/web`](apps/web) | Next.js 16 frontend — landing, auth, plan/code workflows |
+| [`apps/mobile`](apps/mobile) | Expo SDK 56 mobile client |
+| [`apps/backend`](apps/backend) | Express 5 API — auth, plans, code generations |
+| [`apps/planOrchestrator`](apps/planOrchestrator) | Plan pipeline WebSocket + Redis queue router |
+| [`apps/planGeneration`](apps/planGeneration) | Plan AI worker (LangChain + OpenRouter) |
+| [`apps/codegenOrchestrator`](apps/codegenOrchestrator) | Codegen pipeline WebSocket + Redis queue router |
+| [`apps/codeGeneration`](apps/codeGeneration) | Codegen AI worker + E2B sandbox control |
+| [`apps/docker`](apps/docker) | Dockerfiles and env templates |
+
+### Packages
+
+| Package | Description |
+|---|---|
+| [`packages/auth`](packages/auth) | Better Auth server + web/Expo clients |
+| [`packages/db`](packages/db) | Drizzle ORM schema and migrations |
+| [`packages/config`](packages/config) | Queues, env constants, tech stack config |
+| [`packages/pipeline-runtime`](packages/pipeline-runtime) | Queue router, WebSocket registry |
+| [`packages/api-client`](packages/api-client) | Typed Axios API client |
+| [`packages/state-management`](packages/state-management) | Zustand stores |
+| [`packages/ui-web`](packages/ui-web) / [`packages/ui-mobile`](packages/ui-mobile) | Shared UI component libraries |
+| [`packages/assets`](packages/assets) | Architecture diagrams, screenshots, demo videos |
+
+## Technology Stack
+
+- **Frontend**: Next.js 16, React 19, Tailwind CSS 4, Monaco Editor
+- **Mobile**: Expo SDK 56, Expo Router, NativeWind, React Native
+- **Backend**: Express 5, TypeScript, Better Auth (email + Google/GitHub OAuth)
+- **Database**: PostgreSQL 16 (Drizzle ORM)
+- **Messaging**: Redis 7 (job queues + event streams)
+- **AI**: LangChain + OpenRouter (plan and code generation)
+- **Sandboxes**: E2B (Vite and Next.js live previews)
+- **Storage**: AWS S3 (generated artifact persistence)
+- **Monorepo**: Turborepo + Bun workspaces
+- **Infrastructure**: Docker Compose
+
+## API Reference
+
+The landing page embeds an interactive OpenAPI reference. The spec is served at `GET /api/openapi` when the web app is running.
+
+Key endpoint groups:
+
+| Group | Paths |
+|---|---|
+| Authentication | `/api/auth/sign-up/email`, `/api/auth/sign-in/email`, `/api/auth/sign-in/social`, `/api/auth/get-session` |
+| Plans | `POST /api/plans`, `GET /api/plans/latest`, `GET /api/plans/:id`, `POST /api/plans/:id/approve` |
+| Code generations | `GET /api/code-generations/:id`, `/events`, `/restore-preview` |
+| Streaming | `WS /ws/plans` (:3003), `WS /ws/codegen` (:3004) |
+| Sandbox control | `POST /sandbox/heartbeat`, `POST /sandbox/stop` (:3005) |
