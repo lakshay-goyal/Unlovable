@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { config } from 'dotenv';
@@ -15,7 +15,11 @@ export function resolveDatabaseUrl() {
     return 'postgresql://unlovable:unlovable@localhost:5434/unlovable';
   }
 
-  if (raw.includes('@postgres:5432')) {
+  // On the host (local dev) the compose Postgres is published on localhost:5434,
+  // while the baked-in URL targets the in-network `postgres:5432`. Only rewrite
+  // when NOT running inside a container — otherwise the in-container migration
+  // would wrongly dial localhost:5434 and fail with ECONNREFUSED.
+  if (raw.includes('@postgres:5432') && !existsSync('/.dockerenv')) {
     return raw.replace('@postgres:5432', '@localhost:5434');
   }
 
