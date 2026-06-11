@@ -1,6 +1,6 @@
 # Docker Setup for Unlovable Application
 
-This directory contains Docker configurations for the backend, web, docs, workers, and infrastructure services in the Unlovable monorepo.
+This directory contains Docker configurations for the backend, web, workers, and infrastructure services in the Unlovable monorepo.
 
 The mobile app is **not** containerized. Configure `apps/mobile/.env` for the
 Docker workflow (`MOBILE_START_BACKEND=0`, `EXPO_PUBLIC_AUTH_URL=http://localhost:3002`),
@@ -21,7 +21,6 @@ same values.
 | `postgres` | (official image) | 5434 | PostgreSQL database |
 | `redis` | (official image) | 6379 | Redis for queues and caching |
 | `web` | Web.Dockerfile | 3001 | Next.js frontend application |
-| `docs` | Docs.Dockerfile | 3000 | Next.js documentation site |
 | `backend` | Backend.Dockerfile | 3002 | Express API server with auth |
 | `plan-orchestrator` | PlanOrchestrator.Dockerfile | 3003 | WebSocket/Queue router for plans |
 | `plan-generation` | PlanGeneration.Dockerfile | - | AI worker for plan generation |
@@ -103,8 +102,7 @@ redis
   ├── codegen-orchestrator
   │     └── codegeneration (worker)
   └── backend
-        ├── web
-        └── docs
+        └── web
 ```
 
 ## Individual Service Usage
@@ -124,7 +122,6 @@ docker run -p 3002:3002 --env-file .env unlovable-backend
 ### Port Conflicts
 
 If you see "port already in use" errors, make sure no local services are running on these ports:
-- 3000 (docs)
 - 3001 (web)
 - 3002 (backend)
 - 3003 (plan-orchestrator)
@@ -141,7 +138,6 @@ Each service has its own environment file in `apps/docker/env/`:
 |---------|----------|---------------|
 | Backend | `.env.Backend` | `DATABASE_URL`, `BETTER_AUTH_SECRET`, OAuth credentials |
 | Web | `.env.Web` | `NEXT_PUBLIC_*` URLs, `BACKEND_INTERNAL_URL` |
-| Docs | `.env.Docs` | `NEXT_PUBLIC_DOCS_URL` |
 | Plan Orchestrator | `.env.PlanOrchestrator` | `PLAN_STREAM_TOKEN_SECRET` |
 | Plan Generation | `.env.PlanGeneration` | `OPENROUTER_API_KEY`, `DATABASE_URL` |
 | Codegen Orchestrator | `.env.CodegenOrchestrator` | `CODEGEN_STREAM_TOKEN_SECRET` |

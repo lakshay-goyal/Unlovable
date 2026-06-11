@@ -79,29 +79,6 @@
         "typescript": "^5",
       },
     },
-    "apps/docs": {
-      "name": "docs",
-      "version": "1.0.0",
-      "dependencies": {
-        "@repo/ui-web": "*",
-        "geist": "^1.7.1",
-        "next": "16.2.0",
-        "react": "^19.2.0",
-        "react-dom": "^19.1.0",
-      },
-      "devDependencies": {
-        "@repo/eslint-config": "*",
-        "@repo/tailwind-config": "*",
-        "@repo/typescript-config": "*",
-        "@tailwindcss/postcss": "^4.1.5",
-        "@types/node": "^22.15.30",
-        "@types/react": "^19.1.0",
-        "@types/react-dom": "^19.1.1",
-        "eslint": "^9.39.1",
-        "postcss": "^8.5.3",
-        "typescript": "5.9.2",
-      },
-    },
     "apps/mobile": {
       "name": "mobile",
       "version": "1.0.0",
@@ -1804,8 +1781,6 @@
     "dnssd-advertise": ["dnssd-advertise@1.1.4", "", {}, "sha512-AmGyK9WpNf06WeP5TjHZq/wNzP76OuEeaiTlKr9E/EEelYLczywUKoqRz+DPRq/ErssjT4lU+/W7wzJW+7K/ZA=="],
 
     "dockerfile-ast": ["dockerfile-ast@0.7.1", "", { "dependencies": { "vscode-languageserver-textdocument": "^1.0.8", "vscode-languageserver-types": "^3.17.3" } }, "sha512-oX/A4I0EhSkGqrFv0YuvPkBUSYp1XiY8O8zAKc8Djglx8ocz+JfOr8gP0ryRMC2myqvDLagmnZaU9ot1vG2ijw=="],
-
-    "docs": ["docs@workspace:apps/docs"],
 
     "doctrine": ["doctrine@2.1.0", "", { "dependencies": { "esutils": "^2.0.2" } }, "sha512-35mSku4ZXK0vfCuHEDAwt55dg2jNajHZ1odvF+8SSr82EsZY4QmXfuWso8oEd8zRhVObSN18aM0CjSdoBX7zIw=="],
 

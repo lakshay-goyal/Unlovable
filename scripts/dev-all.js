@@ -202,9 +202,7 @@ async function main() {
       process.env.BACKEND_ALLOWED_ORIGINS,
       rootEnv.NEXT_PUBLIC_WEB_URL,
       process.env.NEXT_PUBLIC_WEB_URL,
-      'http://localhost:3000',
       'http://localhost:3001',
-      'http://127.0.0.1:3000',
       'http://127.0.0.1:3001'
     ),
   };
@@ -231,10 +229,6 @@ async function main() {
   });
   spawnChild('web', 'bun', ['run', 'dev'], {
     cwd: path.join(repoRoot, 'apps/web'),
-    env,
-  });
-  spawnChild('docs', 'bun', ['run', 'dev'], {
-    cwd: path.join(repoRoot, 'apps/docs'),
     env,
   });
   spawnChild('mobile', 'bun', ['run', 'dev'], {

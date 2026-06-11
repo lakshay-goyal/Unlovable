@@ -10,8 +10,6 @@ apps/docker/env/
 ├── .env.Backend.example          # Backend template (safe to commit)
 ├── .env.Web                       # Web service credentials (gitignored)
 ├── .env.Web.example              # Web template (safe to commit)
-├── .env.Docs                      # Docs service credentials (gitignored)
-├── .env.Docs.example             # Docs template (safe to commit)
 ├── .env.PlanOrchestrator          # Plan Orchestrator credentials (gitignored)
 ├── .env.PlanOrchestrator.example # Plan Orchestrator template (safe to commit)
 ├── .env.PlanGeneration            # Plan Generation credentials (gitignored)
@@ -41,7 +39,6 @@ for file in *.example; do cp "$file" "${file%.example}"; done
 # Or individually:
 cp .env.Backend.example .env.Backend
 cp .env.Web.example .env.Web
-cp .env.Docs.example .env.Docs
 cp .env.PlanOrchestrator.example .env.PlanOrchestrator
 cp .env.PlanGeneration.example .env.PlanGeneration
 cp .env.CodegenOrchestrator.example .env.CodegenOrchestrator
@@ -56,7 +53,6 @@ Edit each `.env.*` file and replace placeholder values with your actual credenti
 |---------|---------------|
 | **Backend** | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `PLAN_STREAM_TOKEN_SECRET`, `CODEGEN_STREAM_TOKEN_SECRET`, OAuth credentials |
 | **Web** | `NEXT_PUBLIC_WEB_URL`, `NEXT_PUBLIC_AUTH_URL`, `BACKEND_INTERNAL_URL` |
-| **Docs** | `NEXT_PUBLIC_DOCS_URL` |
 | **PlanOrchestrator** | `PLAN_STREAM_TOKEN_SECRET` (must match backend) |
 | **PlanGeneration** | `OPENROUTER_API_KEY`, `DATABASE_URL` |
 | **CodegenOrchestrator** | `CODEGEN_STREAM_TOKEN_SECRET` (must match backend) |
