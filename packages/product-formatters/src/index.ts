@@ -132,6 +132,63 @@ export function stageToTitle(stage: string) {
     .join(' ');
 }
 
+export type CodegenFileProgress = {
+  completedFilePaths: string[];
+  activeFilePath: string | null;
+};
+
+function parseBoltActionAttributes(value: string) {
+  const attrs: Record<string, string> = {};
+  // eslint-disable-next-line prefer-named-capture-group
+  const regex = /([A-Za-z_:][-A-Za-z0-9_:.]*)="([^"]*)"/g;
+  let match: RegExpExecArray | null;
+
+  while ((match = regex.exec(value))) {
+    attrs[match[1] ?? ''] = (match[2] ?? '')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&apos;', "'")
+      .replaceAll('&gt;', '>')
+      .replaceAll('&lt;', '<')
+      .replaceAll('&amp;', '&');
+  }
+
+  return attrs;
+}
+
+export function parseCodegenFileProgress(xml: string): CodegenFileProgress {
+  const completedFilePaths: string[] = [];
+  const seenPaths = new Set<string>();
+  // eslint-disable-next-line prefer-named-capture-group
+  const actionRegex = /<boltAction\b([^>]*)>\s*<!\[CDATA\[[\s\S]*?\]\]>\s*<\/boltAction>/g;
+  let lastCompleteActionEnd = 0;
+  let match: RegExpExecArray | null;
+  let activeFilePath: string | null = null;
+
+  while ((match = actionRegex.exec(xml))) {
+    const attrs = parseBoltActionAttributes(match[1] ?? '');
+    lastCompleteActionEnd = actionRegex.lastIndex;
+
+    if (attrs.type === 'file' && attrs.filePath && !seenPaths.has(attrs.filePath)) {
+      seenPaths.add(attrs.filePath);
+      completedFilePaths.push(attrs.filePath);
+    }
+  }
+
+  const tail = xml.slice(lastCompleteActionEnd);
+  // eslint-disable-next-line prefer-named-capture-group
+  const activeMatch = /<boltAction\b([^>]*)>/.exec(tail);
+
+  if (activeMatch) {
+    const attrs = parseBoltActionAttributes(activeMatch[1] ?? '');
+
+    if (attrs.type === 'file' && attrs.filePath) {
+      activeFilePath = attrs.filePath;
+    }
+  }
+
+  return { completedFilePaths, activeFilePath };
+}
+
 export function getStageDescription(stage: string, level: 'debug' | 'info' | 'warn' | 'error') {
   if (level === 'error') {
     return 'The backend reported a build-stage error.';

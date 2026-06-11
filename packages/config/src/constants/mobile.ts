@@ -6,6 +6,7 @@ import type { Href } from 'expo-router';
 // Mobile routes
 export const mobileRoutes = {
   auth: '/auth' as Href,
+  onboarding: '/onboarding' as Href,
   execution: (id: string, jobId?: string | null) =>
     ({
       pathname: '/execution',

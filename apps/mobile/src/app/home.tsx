@@ -44,19 +44,19 @@ const modeOptions = Object.entries(buildModeLabels).map(([value, label]) => ({
 
 const SUGGESTIONS = [
   {
-    label: 'Habit tracker app',
+    label: 'Build a TODO website.',
     icon: { ios: 'flame.fill', android: 'local_fire_department', web: 'local_fire_department' },
   },
   {
-    label: 'AI blog generator',
+    label: 'Build an E-commerce website.',
     icon: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' },
   },
   {
-    label: 'SaaS landing page',
+    label: 'Build a SaaS landing page website.',
     icon: { ios: 'globe', android: 'language', web: 'language' },
   },
   {
-    label: 'Task management tool',
+    label: 'Build a Task management website.',
     icon: { ios: 'checklist', android: 'checklist', web: 'checklist' },
   },
 ] as const;
