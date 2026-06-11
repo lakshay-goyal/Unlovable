@@ -1,0 +1,118 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+# OIDC: GitHub exchanges a short-lived token for AWS credentials,
+# so no AWS keys are stored in repo secrets.
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-south-1
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  # Build and push every backend-side image, tagged :latest and :<git-sha>.
+  build-services:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - service: backend
+            dockerfile: apps/docker/Backend.Dockerfile
+          - service: plan-orchestrator
+            dockerfile: apps/docker/PlanOrchestrator.Dockerfile
+          - service: codegen-orchestrator
+            dockerfile: apps/docker/CodegenOrchestrator.Dockerfile
+          - service: plan-generation
+            dockerfile: apps/docker/PlanGeneration.Dockerfile
+          - service: codegeneration
+            dockerfile: apps/docker/CodeGeneration.Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/unlovable/${{ matrix.service }}
+        run: |
+          docker build -f ${{ matrix.dockerfile }} --target production \
+            -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
+          docker push --all-tags "$IMAGE"
+
+  # The web image needs public URLs baked in at build time, then gets
+  # wrapped with the Lambda Web Adapter.
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push Lambda image
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/unlovable/web
+        run: |
+          docker build -f apps/docker/Web.Dockerfile --target production \
+            --build-arg NEXT_PUBLIC_WEB_URL="${{ vars.WEB_URL }}" \
+            --build-arg NEXT_PUBLIC_AUTH_URL="${{ vars.API_URL }}" \
+            --build-arg NEXT_PUBLIC_BETTER_AUTH_URL="${{ vars.API_URL }}" \
+            -t web-base .
+          docker build -f apps/docker/WebLambda.Dockerfile \
+            --build-arg BASE_IMAGE=web-base \
+            -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
+          docker push --all-tags "$IMAGE"
+
+  # Apply infrastructure with the new image tag, then roll services:
+  # - Lambda picks up the new image via terraform (image_uri changes)
+  # - the worker ASG rolls automatically (launch template change triggers
+  #   an instance refresh)
+  # - the core box re-pulls :latest via SSM Run Command
+  deploy:
+    runs-on: ubuntu-latest
+    needs: [build-services, build-web]
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform apply
+        run: |
+          terraform init -input=false
+          terraform apply -auto-approve -input=false \
+            -var "image_tag=${{ github.sha }}"
+
+      - name: Redeploy core services
+        run: |
+          aws ssm send-command \
+            --document-name AWS-RunShellScript \
+            --targets "Key=tag:Name,Values=unlovable-core" \
+            --parameters 'commands=["/opt/unlovable/redeploy.sh"]' \
+            --comment "deploy ${{ github.sha }}"
