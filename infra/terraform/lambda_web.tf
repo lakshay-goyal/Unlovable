@@ -32,6 +32,17 @@ resource "aws_lambda_permission" "public_url" {
   function_url_auth_type = "NONE"
 }
 
+# Accounts created after ~2024 block public function URLs unless
+# lambda:InvokeFunction is also granted publicly. The FunctionUrlAuthType
+# condition is not supported on this action, so the grant is unconditional —
+# acceptable here because the function only serves the public website.
+resource "aws_lambda_permission" "public_invoke" {
+  statement_id  = "AllowPublicInvokeViaUrl"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.web.function_name
+  principal     = "*"
+}
+
 data "aws_cloudfront_cache_policy" "caching_optimized" {
   name = "Managed-CachingOptimized"
 }

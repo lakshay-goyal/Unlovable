@@ -34,10 +34,15 @@ resource "aws_iam_role_policy" "ec2_app" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "ReadAppSecrets"
-        Effect   = "Allow"
-        Action   = ["ssm:GetParameter", "ssm:GetParametersByPath"]
-        Resource = "arn:aws:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter/${var.project}/*"
+        Sid    = "ReadAppSecrets"
+        Effect = "Allow"
+        Action = ["ssm:GetParameter", "ssm:GetParametersByPath"]
+        # GetParametersByPath authorizes against the bare path (no trailing
+        # slash), so both forms are required.
+        Resource = [
+          "arn:aws:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter/${var.project}",
+          "arn:aws:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter/${var.project}/*",
+        ]
       },
       {
         # SecureString parameters are encrypted with the AWS-managed SSM key.

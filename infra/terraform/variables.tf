@@ -16,10 +16,13 @@ variable "github_repo" {
   default     = "lakshay-goyal/Unlovable"
 }
 
+# Free-plan AWS accounts can only launch free-tier-eligible instance types.
+# c7i-flex.large is the eligible x86 type with the most memory after
+# m7i-flex.large (the workers' t3.micro is also eligible).
 variable "core_instance_type" {
   description = "Instance type for the core box (backend, orchestrators, Postgres, Redis)"
   type        = string
-  default     = "t3.medium"
+  default     = "c7i-flex.large"
 }
 
 # t3.micro (1 GiB RAM) is the smallest instance that can reliably run the two
