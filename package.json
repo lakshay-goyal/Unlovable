@@ -4,7 +4,7 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "node scripts/dev-all.js",
-    "dev:local": "turbo run dev --filter=backend --filter=plan-orchestrator --filter=plangeneration --filter=codegen-orchestrator --filter=codegeneration --filter=web --filter=docs --filter=mobile",
+    "dev:local": "turbo run dev --filter=backend --filter=plan-orchestrator --filter=plangeneration --filter=codegen-orchestrator --filter=codegeneration --filter=web --filter=mobile",
     "dev:mobile": "bun run --cwd apps/mobile dev",
     "dev:mobile:tunnel": "MOBILE_USE_NGROK=1 MOBILE_EXPO_TUNNEL=1 MOBILE_START_BACKEND=1 bun run --cwd apps/mobile dev",
     "lint": "turbo run lint",

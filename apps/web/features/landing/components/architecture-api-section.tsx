@@ -3,6 +3,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { ApiReferenceSection } from './api-reference-section';
+
 const architectureVersions = [
   {
     tag: 'V1',
@@ -60,40 +62,6 @@ const infrastructureCards = [
       'WebSocket orchestrators expose queue progress, XML chunks, and sandbox status without blocking the API layer.',
   },
 ] as const;
-
-const apiGroups = [
-  {
-    title: 'Authentication',
-    endpoints: [
-      { method: 'POST', path: '/api/auth/sign-in/email' },
-      { method: 'POST', path: '/api/auth/sign-up/email' },
-      { method: 'GET', path: '/api/auth/get-session' },
-    ],
-  },
-  {
-    title: 'Plans',
-    endpoints: [
-      { method: 'POST', path: '/api/plans' },
-      { method: 'GET', path: '/api/plans' },
-      { method: 'GET', path: '/api/plans/:id' },
-    ],
-  },
-  {
-    title: 'Build pipeline',
-    endpoints: [
-      { method: 'POST', path: '/api/plans/:id/approve' },
-      { method: 'GET', path: '/api/code-generations/:id' },
-      { method: 'POST', path: '/api/code-generations/:id/restore-preview' },
-      { method: 'GET', path: '/api/plans/latest' },
-    ],
-  },
-  {
-    title: 'Platform health',
-    endpoints: [{ method: 'GET', path: '/health' }],
-  },
-] as const;
-
-const docsUrl = process.env.NEXT_PUBLIC_DOCS_URL ?? 'http://localhost:3000';
 
 export const ArchitectureApiSection = () => (
   <section className="relative z-10 mx-auto w-full max-w-[1110px] px-4 pb-24 pt-8">
@@ -170,54 +138,15 @@ export const ArchitectureApiSection = () => (
       </div>
     </div>
 
-    <div className="mt-16">
-      <div className="mx-auto max-w-[760px] text-center">
-        <h3 className="text-[28px] font-semibold text-[#2b2b2b] sm:text-[34px]">
-          Developer API reference
-        </h3>
-        <p className="mt-3 text-[15px] leading-6 text-[#6f6f6f]">
-          Explore the backend endpoints that power authentication, planning, and code generation.
-        </p>
-      </div>
-      <div className="mt-10 grid gap-4 sm:grid-cols-2">
-        {apiGroups.map((group) => (
-          <article
-            className="rounded-[18px] border border-[#e6e6e4] bg-white p-5 shadow-[0_22px_55px_rgba(36,36,36,0.06)]"
-            key={group.title}
-          >
-            <h4 className="text-lg font-semibold text-[#2b2b2b]">{group.title}</h4>
-            <ul className="mt-4 space-y-3">
-              {group.endpoints.map((endpoint) => (
-                <li
-                  className="font-mono text-[13px] text-[#252525]"
-                  key={`${endpoint.method}-${endpoint.path}`}
-                >
-                  <span className="mr-2 rounded-md bg-[#f1f1ef] px-2 py-1 text-[11px] font-semibold text-[#ff4b0a]">
-                    {endpoint.method}
-                  </span>
-                  {endpoint.path}
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))}
-      </div>
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <a
-          className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#ff4b0a] px-5 text-sm font-medium text-white transition-colors hover:bg-[#e64205]"
-          href={docsUrl}
-          rel="noreferrer"
-          target="_blank"
-        >
-          Explore documentation
-        </a>
-        <Link
-          className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#e6e6e4] bg-white px-5 text-sm font-medium text-[#252525] transition-colors hover:bg-[#f7f7f6]"
-          href="/signup"
-        >
-          Create an account
-        </Link>
-      </div>
+    <ApiReferenceSection />
+
+    <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+      <Link
+        className="inline-flex h-11 items-center justify-center rounded-[10px] border border-[#e6e6e4] bg-white px-5 text-sm font-medium text-[#252525] transition-colors hover:bg-[#f7f7f6]"
+        href="/signup"
+      >
+        Create an account
+      </Link>
     </div>
   </section>
 );
