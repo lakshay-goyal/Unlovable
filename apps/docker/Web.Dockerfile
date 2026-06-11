@@ -27,6 +27,15 @@ RUN bun install --frozen-lockfile
 # ==========================================
 FROM base AS builder
 
+# Public URLs are inlined into the client bundle at build time,
+# so CI passes them as build args for cloud deploys.
+ARG NEXT_PUBLIC_WEB_URL
+ARG NEXT_PUBLIC_AUTH_URL
+ARG NEXT_PUBLIC_BETTER_AUTH_URL
+ENV NEXT_PUBLIC_WEB_URL=$NEXT_PUBLIC_WEB_URL \
+    NEXT_PUBLIC_AUTH_URL=$NEXT_PUBLIC_AUTH_URL \
+    NEXT_PUBLIC_BETTER_AUTH_URL=$NEXT_PUBLIC_BETTER_AUTH_URL
+
 # Build shared packages first, then the web app
 RUN bun run build --filter=@repo/ui-web
 RUN bun run build --filter=web
