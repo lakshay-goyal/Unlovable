@@ -75,11 +75,11 @@ const ChartContainer = ({
       </div>
     </ChartContext.Provider>
   );
-}
+};
 
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
-  const colorConfig = Object.entries(config).filter(([, itemConfig]) => 
-    itemConfig.theme !== undefined || itemConfig.color !== undefined
+  const colorConfig = Object.entries(config).filter(
+    ([, itemConfig]) => itemConfig.theme !== undefined || itemConfig.color !== undefined
   );
 
   if (colorConfig.length === 0) {
@@ -147,7 +147,9 @@ const ChartTooltipContent = ({
     const key = String(labelKey ?? item?.dataKey ?? item?.name ?? 'value');
     const itemConfig = getPayloadConfigFromPayload(config, item, key);
     const value =
-      labelKey === undefined && typeof label === 'string' ? (config[label]?.label ?? label) : itemConfig?.label;
+      labelKey === undefined && typeof label === 'string'
+        ? (config[label]?.label ?? label)
+        : itemConfig?.label;
 
     if (labelFormatter) {
       return (
@@ -251,7 +253,7 @@ const ChartTooltipContent = ({
       </div>
     </div>
   );
-}
+};
 
 const ChartLegend = RechartsPrimitive.Legend;
 
@@ -308,7 +310,7 @@ const ChartLegendContent = ({
         })}
     </div>
   );
-}
+};
 
 function getPayloadConfigFromPayload(config: ChartConfig, payload: unknown, key: string) {
   if (typeof payload !== 'object' || payload === null) {

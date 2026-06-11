@@ -4,7 +4,6 @@ import { cn } from '@repo/ui-web/lib/utils';
 import { Slider as SliderPrimitive } from 'radix-ui';
 import * as React from 'react';
 
-
 const Slider = ({
   className,
   defaultValue,
@@ -49,6 +48,6 @@ const Slider = ({
       ))}
     </SliderPrimitive.Root>
   );
-}
+};
 
 export { Slider };

@@ -1,38 +1,40 @@
 # Docker Setup for Unlovable Application
 
-This directory contains Docker configurations for the backend, web, workers, and infrastructure services in the Unlovable monorepo.
+This directory contains Docker configurations for the backend, web, workers, and
+infrastructure services in the Unlovable monorepo.
 
 The mobile app is **not** containerized. Configure `apps/mobile/.env` for the
-Docker workflow (`MOBILE_START_BACKEND=0`, `EXPO_PUBLIC_AUTH_URL=http://localhost:3002`),
-then run it locally with:
+Docker workflow (`MOBILE_START_BACKEND=0`,
+`EXPO_PUBLIC_AUTH_URL=http://localhost:3002`), then run it locally with:
 
 ```bash
 cp apps/mobile/.env.example apps/mobile/.env
 bun run dev:mobile
 ```
 
-See `apps/docker/env/.env.Mobile.example` for a Docker-side reference copy of the
-same values.
+See `apps/docker/env/.env.Mobile.example` for a Docker-side reference copy of
+the same values.
 
 ## Services Overview
 
-| Service | Dockerfile | Port | Description |
-|---------|------------|------|-------------|
-| `postgres` | (official image) | 5434 | PostgreSQL database |
-| `redis` | (official image) | 6379 | Redis for queues and caching |
-| `web` | Web.Dockerfile | 3001 | Next.js frontend application |
-| `backend` | Backend.Dockerfile | 3002 | Express API server with auth |
-| `plan-orchestrator` | PlanOrchestrator.Dockerfile | 3003 | WebSocket/Queue router for plans |
-| `plan-generation` | PlanGeneration.Dockerfile | - | AI worker for plan generation |
-| `codegen-orchestrator` | CodegenOrchestrator.Dockerfile | 3004 | WebSocket/Queue router for code |
-| `codegeneration` | CodeGeneration.Dockerfile | 3005 | AI worker with E2B sandboxes |
+| Service                | Dockerfile                     | Port | Description                      |
+| ---------------------- | ------------------------------ | ---- | -------------------------------- |
+| `postgres`             | (official image)               | 5434 | PostgreSQL database              |
+| `redis`                | (official image)               | 6379 | Redis for queues and caching     |
+| `web`                  | Web.Dockerfile                 | 3001 | Next.js frontend application     |
+| `backend`              | Backend.Dockerfile             | 3002 | Express API server with auth     |
+| `plan-orchestrator`    | PlanOrchestrator.Dockerfile    | 3003 | WebSocket/Queue router for plans |
+| `plan-generation`      | PlanGeneration.Dockerfile      | -    | AI worker for plan generation    |
+| `codegen-orchestrator` | CodegenOrchestrator.Dockerfile | 3004 | WebSocket/Queue router for code  |
+| `codegeneration`       | CodeGeneration.Dockerfile      | 3005 | AI worker with E2B sandboxes     |
 
 ## Quick Start
 
 ### Prerequisites
 
 1. Docker and Docker Compose installed
-2. Environment files set up in `apps/docker/env/` (see [Environment Setup](#environment-setup))
+2. Environment files set up in `apps/docker/env/` (see
+   [Environment Setup](#environment-setup))
 
 ### Environment Setup
 
@@ -73,11 +75,13 @@ docker compose logs -f web
 ### Development Mode
 
 All Dockerfiles include a `development` target that enables:
+
 - Hot reload for code changes
 - Volume mounting for live editing
 - Debug-friendly settings
 
-To switch to production mode, change the `target` in docker-compose.yml from `development` to `production`.
+To switch to production mode, change the `target` in docker-compose.yml from
+`development` to `production`.
 
 ### Stopping Services
 
@@ -121,7 +125,9 @@ docker run -p 3002:3002 --env-file .env unlovable-backend
 
 ### Port Conflicts
 
-If you see "port already in use" errors, make sure no local services are running on these ports:
+If you see "port already in use" errors, make sure no local services are running
+on these ports:
+
 - 3001 (web)
 - 3002 (backend)
 - 3003 (plan-orchestrator)
@@ -134,28 +140,36 @@ If you see "port already in use" errors, make sure no local services are running
 
 Each service has its own environment file in `apps/docker/env/`:
 
-| Service | Env File | Key Variables |
-|---------|----------|---------------|
-| Backend | `.env.Backend` | `DATABASE_URL`, `BETTER_AUTH_SECRET`, OAuth credentials |
-| Web | `.env.Web` | `NEXT_PUBLIC_*` URLs, `BACKEND_INTERNAL_URL` |
-| Plan Orchestrator | `.env.PlanOrchestrator` | `PLAN_STREAM_TOKEN_SECRET` |
-| Plan Generation | `.env.PlanGeneration` | `OPENROUTER_API_KEY`, `DATABASE_URL` |
-| Codegen Orchestrator | `.env.CodegenOrchestrator` | `CODEGEN_STREAM_TOKEN_SECRET` |
-| Code Generation | `.env.CodeGeneration` | `E2B_API_KEY`, `DATABASE_URL` |
+| Service              | Env File                   | Key Variables                                           |
+| -------------------- | -------------------------- | ------------------------------------------------------- |
+| Backend              | `.env.Backend`             | `DATABASE_URL`, `BETTER_AUTH_SECRET`, OAuth credentials |
+| Web                  | `.env.Web`                 | `NEXT_PUBLIC_*` URLs, `BACKEND_INTERNAL_URL`            |
+| Plan Orchestrator    | `.env.PlanOrchestrator`    | `PLAN_STREAM_TOKEN_SECRET`                              |
+| Plan Generation      | `.env.PlanGeneration`      | `OPENROUTER_API_KEY`, `DATABASE_URL`                    |
+| Codegen Orchestrator | `.env.CodegenOrchestrator` | `CODEGEN_STREAM_TOKEN_SECRET`                           |
+| Code Generation      | `.env.CodeGeneration`      | `E2B_API_KEY`, `DATABASE_URL`                           |
 
 Required credentials from external services:
-- **OpenRouter**: `OPENROUTER_API_KEY` (get from [openrouter.ai](https://openrouter.ai))
+
+- **OpenRouter**: `OPENROUTER_API_KEY` (get from
+  [openrouter.ai](https://openrouter.ai))
 - **E2B**: `E2B_API_KEY` (get from [e2b.dev](https://e2b.dev))
-- **Google OAuth**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (Google Cloud Console)
-- **GitHub OAuth**: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (GitHub Developer Settings)
+- **Google OAuth**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (Google Cloud
+  Console)
+- **GitHub OAuth**: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (GitHub Developer
+  Settings)
 - **PostgreSQL**: `DATABASE_URL` connection string
 
 ### Streaming / WebSocket Issues
 
 If plan or codegen logs show `orchestrator.event.no_clients`:
-- Ensure the backend returns browser-facing websocket URLs (`ws://localhost:3003` and `ws://localhost:3004`)
-- Ensure the web app uses `BACKEND_INTERNAL_URL=http://backend:3002` for server-side API calls
-- Reload the plan page after submitting a prompt so the client reconnects with a fresh stream token
+
+- Ensure the backend returns browser-facing websocket URLs
+  (`ws://localhost:3003` and `ws://localhost:3004`)
+- Ensure the web app uses `BACKEND_INTERNAL_URL=http://backend:3002` for
+  server-side API calls
+- Reload the plan page after submitting a prompt so the client reconnects with a
+  fresh stream token
 
 ### Health Checks
 
@@ -170,6 +184,7 @@ docker compose ps
 ### Multi-Stage Builds
 
 Each Dockerfile uses multi-stage builds:
+
 1. **Base stage**: Install all dependencies
 2. **Builder stage**: Build shared packages and the app
 3. **Production stage**: Optimized runtime image
@@ -178,15 +193,19 @@ Each Dockerfile uses multi-stage builds:
 ### Monorepo Considerations
 
 Since this is a Bun/Turbo monorepo:
+
 - The entire project is copied during build
 - Shared packages (`@repo/*`) are built before apps
 - Turborepo pipeline ensures correct build order
 
 ### Network
 
-All services communicate through a custom Docker bridge network (`unlovable-network`). Services can reach each other by their service names:
+All services communicate through a custom Docker bridge network
+(`unlovable-network`). Services can reach each other by their service names:
+
 - Backend: `http://backend:3002`
 - Redis: `redis://redis:6379`
 - Plan Orchestrator: `http://plan-orchestrator:3003`
 
-Browser-facing URLs should still use `localhost` ports for API and websocket access from your machine.
+Browser-facing URLs should still use `localhost` ports for API and websocket
+access from your machine.

@@ -72,22 +72,14 @@ export function AppHeader({
       <View className="w-11 items-start">{left}</View>
       <View className="flex-row items-center gap-2">
         {showLogo && !centerTitle ? <MobileLogo size={24} /> : null}
-        <Text className="text-[20px] font-bold text-[#15130f]">
-          {centerTitle ?? 'Unlovable'}
-        </Text>
+        <Text className="text-[20px] font-bold text-[#15130f]">{centerTitle ?? 'Unlovable'}</Text>
       </View>
       <View className="w-11 items-end">{right}</View>
     </View>
   );
 }
 
-export function PreviewHeader({
-  onClose,
-  onShare,
-}: {
-  onClose: () => void;
-  onShare?: () => void;
-}) {
+export function PreviewHeader({ onClose, onShare }: { onClose: () => void; onShare?: () => void }) {
   return (
     <View className="h-14 flex-row items-center justify-between px-1">
       <HeaderIconButton

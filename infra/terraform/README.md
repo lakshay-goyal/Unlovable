@@ -17,8 +17,8 @@ Worker ASG (t3.micro, 1–3 instances)
 ```
 
 Deploys are driven by `.github/workflows/deploy.yml`: every push to `main`
-builds all Docker images, pushes them to ECR, runs `terraform apply`, and
-rolls the Lambda, the worker ASG, and the core box.
+builds all Docker images, pushes them to ECR, runs `terraform apply`, and rolls
+the Lambda, the worker ASG, and the core box.
 
 ## One-time setup
 
@@ -32,9 +32,9 @@ Put the bucket name in `versions.tf` (`backend "s3"` block).
 
 ### 2. First apply (locally, with your own AWS credentials)
 
-The first apply must run locally because the GitHub deploy role doesn't
-exist yet — and only partially, because the Lambda needs an image that CI
-hasn't built yet:
+The first apply must run locally because the GitHub deploy role doesn't exist
+yet — and only partially, because the Lambda needs an image that CI hasn't built
+yet:
 
 ```bash
 cd infra/terraform
@@ -47,8 +47,8 @@ terraform apply -target=aws_ecr_repository.repos \
 
 ### 3. Set the real secret values
 
-Each parameter was created as `CHANGE_ME`. Set real values (no quotes or
-spaces inside values — they're sourced by shell scripts):
+Each parameter was created as `CHANGE_ME`. Set real values (no quotes or spaces
+inside values — they're sourced by shell scripts):
 
 ```bash
 aws ssm put-parameter --name /unlovable/DB_PASSWORD --type SecureString --overwrite --value '<value>'
@@ -63,8 +63,8 @@ aws ssm put-parameter --name /unlovable/BETTER_AUTH_SECRET --type SecureString -
 
 ### 5. First deploy
 
-Push to `main`. CI builds and pushes all images, then `terraform apply`
-creates everything else (Lambda, CloudFront, EC2, ASG, ALB).
+Push to `main`. CI builds and pushes all images, then `terraform apply` creates
+everything else (Lambda, CloudFront, EC2, ASG, ALB).
 
 ### 6. Bake the real URLs into the frontend
 
@@ -76,14 +76,14 @@ terraform output web_url   # → GitHub variable WEB_URL
 terraform output api_url   # → GitHub variable API_URL
 ```
 
-Set both repo variables and push again (or re-run the workflow). The
-frontend now points at the right API.
+Set both repo variables and push again (or re-run the workflow). The frontend
+now points at the right API.
 
 ### 7. Database schema
 
-Nothing to do — every deploy runs `db:migrate` in a one-off backend
-container on the core box (see `redeploy.sh` in `core-init.sh.tpl`) before
-restarting services, so the schema is always up to date.
+Nothing to do — every deploy runs `db:migrate` in a one-off backend container on
+the core box (see `redeploy.sh` in `core-init.sh.tpl`) before restarting
+services, so the schema is always up to date.
 
 ## Day-to-day
 
@@ -91,21 +91,21 @@ restarting services, so the schema is always up to date.
   core box re-pulls `:latest`, Lambda gets the SHA-tagged image.
 - **Scale knobs**: `worker_min_size` / `worker_max_size` /
   `worker_instance_type` in `variables.tf`.
-- **Logs**: `aws ssm start-session --target <id>` then `docker logs ...`;
-  Lambda logs are in CloudWatch.
+- **Logs**: `aws ssm start-session --target <id>` then `docker logs ...`; Lambda
+  logs are in CloudWatch.
 
 ## Deliberate tradeoffs (interview talking points)
 
 - **Public subnets only** — no NAT Gateway (~$35/mo saved); security groups
-  restrict everything (CloudFront prefix list for port 80, SG-to-SG rules
-  for Redis/Postgres/sandbox).
-- **Self-hosted Postgres/Redis on EC2** instead of RDS/ElastiCache — cheap,
-  data survives on a dedicated EBS volume; managed services are the obvious
+  restrict everything (CloudFront prefix list for port 80, SG-to-SG rules for
+  Redis/Postgres/sandbox).
+- **Self-hosted Postgres/Redis on EC2** instead of RDS/ElastiCache — cheap, data
+  survives on a dedicated EBS volume; managed services are the obvious
   production upgrade.
 - **CloudFront in front of EC2** solves HTTPS/mixed-content without owning a
   domain or an ACM cert.
 - **Two scaling signals** on the worker ASG: CPU target tracking as the
-  baseline, plus queue-depth alarms fed by a custom CloudWatch metric so
-  scaling follows the actual job backlog.
-- **OIDC for CI** — no long-lived AWS keys in GitHub; **SSM everywhere** —
-  no SSH keys or open port 22.
+  baseline, plus queue-depth alarms fed by a custom CloudWatch metric so scaling
+  follows the actual job backlog.
+- **OIDC for CI** — no long-lived AWS keys in GitHub; **SSM everywhere** — no
+  SSH keys or open port 22.

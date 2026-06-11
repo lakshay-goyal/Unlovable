@@ -102,9 +102,7 @@ export function PlanStreamEditor({
           </Text>
         )}
 
-        {isStreaming && hasContent ? (
-          <View className="mt-1 h-[18px] w-[2px] bg-[#ff4b0a]" />
-        ) : null}
+        {isStreaming && hasContent ? <View className="mt-1 h-[18px] w-[2px] bg-[#ff4b0a]" /> : null}
       </ScrollView>
     </View>
   );

@@ -1,4 +1,3 @@
-
 import { authClient } from '@repo/auth/client';
 import { Button } from '@repo/ui-web/components/button';
 import { cn } from '@repo/ui-web/lib/utils';
@@ -7,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
 import { getAuthCallbackURL } from '../utils/auth-callback-url';
+
 import {
   AuthBrandMark,
   AuthDivider,
@@ -24,32 +24,39 @@ export const LoginForm = ({ className, ...props }: React.ComponentProps<'div'>) 
   const [pendingProvider, setPendingProvider] = useState<'google' | 'github' | null>(null);
   const [keepSignedIn, setKeepSignedIn] = useState(true);
 
-  const handleSubmit = useCallback(async (event: React.SyntheticEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setErrorMessage(null);
-    setIsPending(true);
+  const handleSubmit = useCallback(
+    async (event: React.SyntheticEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setErrorMessage(null);
+      setIsPending(true);
 
-    const formData = new FormData(event.currentTarget);
-    const emailValue = formData.get('email');
-    const email = typeof emailValue === 'string' ? emailValue : '';
-    const passwordValue = formData.get('password');
-    const password = typeof passwordValue === 'string' ? passwordValue : '';
+      const formData = new FormData(event.currentTarget);
+      const emailValue = formData.get('email');
+      const email = typeof emailValue === 'string' ? emailValue : '';
+      const passwordValue = formData.get('password');
+      const password = typeof passwordValue === 'string' ? passwordValue : '';
 
-    const { error } = await authClient.signIn.email({
-      email,
-      password,
-    });
+      const { error } = await authClient.signIn.email({
+        email,
+        password,
+      });
 
-    setIsPending(false);
+      setIsPending(false);
 
-    if (error) {
-      setErrorMessage(error.message ?? 'Unable to sign in.');
-      return;
-    }
+      if (error) {
+        setErrorMessage(error.message ?? 'Unable to sign in.');
+        return;
+      }
 
-    router.push('/');
-    router.refresh();
-  }, [router]);
+      router.push('/');
+      router.refresh();
+    },
+    [router]
+  );
+
+  const handleKeepSignedInChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    setKeepSignedIn(event.target.checked);
+  }, []);
 
   const handleSocialSignIn = useCallback(async (provider: 'google' | 'github') => {
     setErrorMessage(null);
@@ -77,9 +84,12 @@ export const LoginForm = ({ className, ...props }: React.ComponentProps<'div'>) 
     void handleSocialSignIn('google');
   }, [handleSocialSignIn]);
 
-  const handleSubmitForm = useCallback((event: React.SyntheticEvent<HTMLFormElement>) => {
-    void handleSubmit(event);
-  }, [handleSubmit]);
+  const handleSubmitForm = useCallback(
+    (event: React.SyntheticEvent<HTMLFormElement>) => {
+      void handleSubmit(event);
+    },
+    [handleSubmit]
+  );
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
@@ -134,14 +144,17 @@ export const LoginForm = ({ className, ...props }: React.ComponentProps<'div'>) 
             <input
               checked={keepSignedIn}
               className="size-5 rounded-md border-[#EAD7CA] accent-[#FF5C1A]"
-              onChange={(event) => setKeepSignedIn(event.target.checked)}
+              onChange={handleKeepSignedInChange}
               type="checkbox"
             />
             <span className="text-[15px] font-medium text-[#15130F]">Keep me signed in</span>
           </label>
 
           {errorMessage ? (
-            <p aria-live="polite" className="rounded-[16px] border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+            <p
+              aria-live="polite"
+              className="rounded-[16px] border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+            >
               {errorMessage}
             </p>
           ) : null}

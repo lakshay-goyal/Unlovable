@@ -77,12 +77,14 @@ const authOptions: BetterAuthOptions = {
         ...(jwtIssuer ? { issuer: jwtIssuer } : {}),
         audience: jwtAudience,
         expirationTime: '15m',
-        definePayload: ({ user, session }) => {return {
-          sub: user.id,
-          email: user.email,
-          name: user.name,
-          sid: session.id,
-        }},
+        definePayload: ({ user, session }) => {
+          return {
+            sub: user.id,
+            email: user.email,
+            name: user.name,
+            sid: session.id,
+          };
+        },
       },
     }),
   ],

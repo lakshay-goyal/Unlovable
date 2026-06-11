@@ -6,7 +6,6 @@ import { useCallback, useMemo, useState } from 'react';
 
 import type { ReactNode } from 'react';
 
-
 export interface ExplorerFile {
   path: string;
   content: string;
@@ -181,7 +180,7 @@ export const FolderExplorer = ({ files = [], onFileSelect, selectedFile }: Folde
       </div>
     </div>
   );
-}
+};
 
 function buildExplorerTree(files: ExplorerFile[]) {
   const parsedFiles = files.filter((file) => file.path);

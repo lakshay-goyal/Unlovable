@@ -1,11 +1,11 @@
 import { cn } from '@repo/ui-web/lib/utils';
 
 const Skeleton = ({ className, ...props }: React.ComponentProps<'div'>) => (
-    <div
-      data-slot="skeleton"
-      className={cn('bg-muted animate-pulse rounded-md', className)}
-      {...props}
-    />
-  )
+  <div
+    data-slot="skeleton"
+    className={cn('bg-muted animate-pulse rounded-md', className)}
+    {...props}
+  />
+);
 
 export { Skeleton };

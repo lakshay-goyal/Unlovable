@@ -6,10 +6,11 @@ import {
   getPlanStatusShortLabel,
   getTechStackLabel,
 } from '@repo/product-formatters';
-import type { PlansResponse, PromptPlanWithCodeGeneration } from '@repo/types';
 import { ArrowRightIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
+
+import type { PlansResponse, PromptPlanWithCodeGeneration } from '@repo/types';
 
 import { fetchBackend } from '@/shared/api/backend-api';
 
@@ -25,7 +26,7 @@ export const ProjectHistorySection = () => {
     const response = await fetchBackend('/api/plans');
     const payload = (await response.json().catch(() => {
       return {};
-    })) as PlansResponse;
+    })) as Partial<PlansResponse>;
 
     if (!response.ok) {
       setErrorMessage(payload.message ?? 'Unable to load your projects.');
@@ -38,12 +39,16 @@ export const ProjectHistorySection = () => {
     setIsLoading(false);
   }, []);
 
+  const handleRetryClick = useCallback(() => {
+    void loadProjects();
+  }, [loadProjects]);
+
   useEffect(() => {
     void loadProjects();
   }, [loadProjects]);
 
   return (
-    <section className="relative z-10 mx-auto w-full max-w-[1110px] px-4 pb-24 pt-8">
+    <section className="relative z-10 mx-auto w-full max-w-[1110px] px-4 pt-8 pb-24">
       <div className="mx-auto max-w-[760px] text-center">
         <p className="text-sm font-medium text-[#ff4b0a]">Your workspace</p>
         <h2 className="mt-3 text-[32px] font-semibold tracking-normal text-[#2b2b2b] sm:text-[42px]">
@@ -71,9 +76,7 @@ export const ProjectHistorySection = () => {
             <p className="font-medium text-red-700">{errorMessage}</p>
             <button
               className="mt-4 rounded-[10px] border border-[#e6e6e4] bg-white px-4 py-2 text-sm font-medium text-[#252525] transition-colors hover:bg-[#f7f7f6]"
-              onClick={() => {
-                void loadProjects();
-              }}
+              onClick={handleRetryClick}
               type="button"
             >
               Try again
@@ -103,7 +106,7 @@ export const ProjectHistorySection = () => {
 };
 
 const ProjectCard = ({ project }: { project: PromptPlanWithCodeGeneration }) => {
-  const title = project.generatedPlan?.title?.trim() || project.prompt;
+  const title = project.generatedPlan?.title.trim() || project.prompt;
   const href = getProjectHref(project);
 
   return (
@@ -136,9 +139,7 @@ const ProjectCard = ({ project }: { project: PromptPlanWithCodeGeneration }) => 
         </span>
       </div>
 
-      <p className="mt-4 text-xs font-medium text-[#a4a4a4]">
-        {formatPlanDate(project.createdAt)}
-      </p>
+      <p className="mt-4 text-xs font-medium text-[#a4a4a4]">{formatPlanDate(project.createdAt)}</p>
     </Link>
   );
 };

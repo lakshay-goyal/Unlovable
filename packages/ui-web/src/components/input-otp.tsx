@@ -12,28 +12,28 @@ const InputOTP = ({
 }: React.ComponentProps<typeof OTPInput> & {
   containerClassName?: string;
 }) => (
-    <OTPInput
-      data-slot="input-otp"
-      containerClassName={cn(
-        'cn-input-otp flex items-center has-disabled:opacity-50',
-        containerClassName
-      )}
-      spellCheck={false}
-      className={cn('disabled:cursor-not-allowed', className)}
-      {...props}
-    />
-  )
+  <OTPInput
+    data-slot="input-otp"
+    containerClassName={cn(
+      'cn-input-otp flex items-center has-disabled:opacity-50',
+      containerClassName
+    )}
+    spellCheck={false}
+    className={cn('disabled:cursor-not-allowed', className)}
+    {...props}
+  />
+);
 
 const InputOTPGroup = ({ className, ...props }: React.ComponentProps<'div'>) => (
-    <div
-      data-slot="input-otp-group"
-      className={cn(
-        'has-aria-invalid:border-destructive has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40 flex items-center rounded-lg has-aria-invalid:ring-3',
-        className
-      )}
-      {...props}
-    />
-  )
+  <div
+    data-slot="input-otp-group"
+    className={cn(
+      'has-aria-invalid:border-destructive has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40 flex items-center rounded-lg has-aria-invalid:ring-3',
+      className
+    )}
+    {...props}
+  />
+);
 
 const InputOTPSlot = ({
   index,
@@ -43,8 +43,7 @@ const InputOTPSlot = ({
   index: number;
 }) => {
   const inputOTPContext = React.useContext(OTPInputContext);
-  const { char, hasFakeCaret, isActive } =
-    inputOTPContext.slots[index] ?? {};
+  const { char, hasFakeCaret, isActive } = inputOTPContext.slots[index] ?? {};
 
   return (
     <div
@@ -64,17 +63,17 @@ const InputOTPSlot = ({
       )}
     </div>
   );
-}
+};
 
 const InputOTPSeparator = ({ ...props }: React.ComponentProps<'div'>) => (
-    <div
-      data-slot="input-otp-separator"
-      className="flex items-center [&_svg:not([class*='size-'])]:size-4"
-      role="separator"
-      {...props}
-    >
-      <MinusIcon />
-    </div>
-  )
+  <div
+    data-slot="input-otp-separator"
+    className="flex items-center [&_svg:not([class*='size-'])]:size-4"
+    role="separator"
+    {...props}
+  >
+    <MinusIcon />
+  </div>
+);
 
 export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator };

@@ -34,7 +34,7 @@ export const BrandBackground = ({
       {children}
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   hero: {

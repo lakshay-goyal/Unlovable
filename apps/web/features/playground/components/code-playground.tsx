@@ -42,14 +42,13 @@ import type {
   GeneratedCodeFile,
 } from '@repo/types';
 
-
+import { splitArtifactXmlIntoReplayChunks } from '../utils/replay-artifact-xml';
 
 import { FolderExplorer, getLanguageFromPath } from './folder-explorer';
 
 import type { OnMount } from '@monaco-editor/react';
 
 import { getBackendUrl, fetchBackend } from '@/shared/api/backend-api';
-import { splitArtifactXmlIntoReplayChunks } from '../utils/replay-artifact-xml';
 
 const MonacoEditor = dynamic(async () => await import('@monaco-editor/react'), {
   ssr: false,
@@ -289,7 +288,9 @@ export const CodePlayground = ({
     replayMode ? [] : (initialCodeGeneration?.actions ?? [])
   );
   const [artifactTitle, setArtifactTitle] = useState('Generated project');
-  const [liveXml, setLiveXml] = useState(replayMode ? '' : (initialCodeGeneration?.artifactXml ?? ''));
+  const [liveXml, setLiveXml] = useState(
+    replayMode ? '' : (initialCodeGeneration?.artifactXml ?? '')
+  );
   const [selectedFilePath, setSelectedFilePath] = useState(
     initialCodeGeneration?.files?.[0]?.path ?? starterFiles[0]?.path ?? ''
   );
@@ -727,32 +728,35 @@ export const CodePlayground = ({
     }
   }, []);
 
-  const handleSubmitChatMessage = useCallback((event: React.SyntheticEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const value = composerValue.trim();
+  const handleSubmitChatMessage = useCallback(
+    (event: React.SyntheticEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      const value = composerValue.trim();
 
-    if (!value) {
-      return;
-    }
+      if (!value) {
+        return;
+      }
 
-    const createdAt = new Date().toISOString();
-    setChatMessages((currentMessages) => [
-      ...currentMessages,
-      {
-        id: `user-${createdAt}`,
-        role: 'user',
-        content: value,
-        createdAt,
-      },
-      {
-        id: `assistant-${createdAt}`,
-        role: 'assistant',
-        content: value,
-        createdAt: new Date().toISOString(),
-      },
-    ]);
-    setComposerValue('');
-  }, [composerValue]);
+      const createdAt = new Date().toISOString();
+      setChatMessages((currentMessages) => [
+        ...currentMessages,
+        {
+          id: `user-${createdAt}`,
+          role: 'user',
+          content: value,
+          createdAt,
+        },
+        {
+          id: `assistant-${createdAt}`,
+          role: 'assistant',
+          content: value,
+          createdAt: new Date().toISOString(),
+        },
+      ]);
+      setComposerValue('');
+    },
+    [composerValue]
+  );
 
   const handleTabChange = useCallback((value: string) => {
     setActiveWorkspaceTab(value === 'preview' ? 'preview' : 'code');
@@ -905,7 +909,10 @@ export const CodePlayground = ({
                   <div ref={chatEndRef} />
                 </div>
               </ScrollArea>
-              <form className="border-t border-[#eeeeec] bg-white p-3" onSubmit={handleSubmitChatMessage}>
+              <form
+                className="border-t border-[#eeeeec] bg-white p-3"
+                onSubmit={handleSubmitChatMessage}
+              >
                 <div className="flex items-end gap-2 rounded-lg border border-[#e6e6e4] bg-[#fbfbfa] p-2">
                   <Textarea
                     className="max-h-28 min-h-10 resize-none border-0 bg-transparent p-2 shadow-none focus-visible:ring-0"
@@ -1085,4 +1092,4 @@ export const CodePlayground = ({
       </Card>
     </div>
   );
-}
+};

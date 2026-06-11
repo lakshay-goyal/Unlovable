@@ -21,15 +21,15 @@ export function AuthDecorBackground() {
     <>
       <View
         pointerEvents="none"
-        className="absolute -right-16 -top-10 size-56 rounded-full bg-[#FFE8DC] opacity-70"
+        className="absolute -top-10 -right-16 size-56 rounded-full bg-[#FFE8DC] opacity-70"
       />
       <View
         pointerEvents="none"
-        className="absolute -left-20 top-[38%] size-72 rounded-full bg-[#FFE5D8] opacity-50"
+        className="absolute top-[38%] -left-20 size-72 rounded-full bg-[#FFE5D8] opacity-50"
       />
       <View
         pointerEvents="none"
-        className="absolute -bottom-24 right-[-40px] size-80 rounded-full bg-[#FFD9C8] opacity-40"
+        className="absolute right-[-40px] -bottom-24 size-80 rounded-full bg-[#FFD9C8] opacity-40"
       />
     </>
   );

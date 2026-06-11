@@ -2,24 +2,19 @@ import pg from 'pg';
 
 import { readMigrationHashes, resolveDatabaseUrl } from './migration-utils';
 
-async function shouldBaselineMigration(
-  pool: pg.Pool,
-  tag: string
-): Promise<boolean> {
+async function shouldBaselineMigration(pool: pg.Pool, tag: string): Promise<boolean> {
   if (tag === '0007_artifact_s3_storage') {
-    const [{ exists }] = (
-      await pool.query<{ exists: boolean }>(
-        `SELECT EXISTS (
-          SELECT 1
-          FROM information_schema.columns
-          WHERE table_schema = 'public'
-            AND table_name = 'code_generation'
-            AND column_name = 'artifact_s3_key'
-        ) AS exists`
-      )
-    ).rows;
+    const result = await pool.query<{ exists: boolean }>(
+      `SELECT EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'code_generation'
+          AND column_name = 'artifact_s3_key'
+      ) AS exists`
+    );
 
-    return exists;
+    return result.rows[0]?.exists ?? false;
   }
 
   return true;
@@ -29,11 +24,10 @@ async function main() {
   const pool = new pg.Pool({ connectionString: resolveDatabaseUrl() });
 
   try {
-    const [{ exists: hasUserTable }] = (
-      await pool.query<{ exists: boolean }>(
-        `SELECT to_regclass('public.user') IS NOT NULL AS exists`
-      )
-    ).rows;
+    const userTableResult = await pool.query<{ exists: boolean }>(
+      `SELECT to_regclass('public.user') IS NOT NULL AS exists`
+    );
+    const hasUserTable = userTableResult.rows[0]?.exists ?? false;
 
     if (!hasUserTable) {
       console.info('No existing schema detected. Skipping migration baseline.');
@@ -50,9 +44,9 @@ async function main() {
     `);
 
     const appliedHashes = new Set(
-      (await pool.query<{ hash: string }>('SELECT hash FROM drizzle.__drizzle_migrations')).rows.map(
-        (row) => row.hash
-      )
+      (
+        await pool.query<{ hash: string }>('SELECT hash FROM drizzle.__drizzle_migrations')
+      ).rows.map((row) => row.hash)
     );
 
     const migrations = readMigrationHashes();

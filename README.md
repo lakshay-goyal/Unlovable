@@ -1,6 +1,8 @@
 # Unlovable
 
-An AI-powered app-building platform built as a Turborepo monorepo — web and mobile clients, dual Redis-backed AI pipelines (plan + code generation), E2B sandbox previews, and a Docker Compose stack for local development.
+An AI-powered app-building platform built as a Turborepo monorepo — web and
+mobile clients, dual Redis-backed AI pipelines (plan + code generation), E2B
+sandbox previews, and a Docker Compose stack for local development.
 
 ## System Architecture
 
@@ -8,12 +10,22 @@ An AI-powered app-building platform built as a Turborepo monorepo — web and mo
 
 **How a prompt becomes a live preview:**
 
-1. **Prompt submission** — the user enters a natural-language idea on web or mobile; the Backend API validates auth and persists the request to PostgreSQL.
-2. **Plan generation** — the Backend enqueues a job on Redis; the Plan Orchestrator routes it to Plan Generation workers, which call an LLM (OpenRouter) to produce a structured plan.
-3. **Live plan streaming** — the client opens a WebSocket to the Plan Orchestrator (`:3003`) and receives progress events in real time.
-4. **Plan approval** — once the user approves, the Backend triggers the code-generation pipeline through the same queue → orchestrator → worker pattern.
-5. **Code generation** — the Code Generation worker parses Bolt XML, assembles files, uploads artifacts to S3, and spins up an E2B sandbox for a live preview (Vite or Next.js).
-6. **Live codegen streaming** — the client connects to the Codegen Orchestrator (`:3004`) for XML chunks, queue status, and sandbox heartbeat updates.
+1. **Prompt submission** — the user enters a natural-language idea on web or
+   mobile; the Backend API validates auth and persists the request to
+   PostgreSQL.
+2. **Plan generation** — the Backend enqueues a job on Redis; the Plan
+   Orchestrator routes it to Plan Generation workers, which call an LLM
+   (OpenRouter) to produce a structured plan.
+3. **Live plan streaming** — the client opens a WebSocket to the Plan
+   Orchestrator (`:3003`) and receives progress events in real time.
+4. **Plan approval** — once the user approves, the Backend triggers the
+   code-generation pipeline through the same queue → orchestrator → worker
+   pattern.
+5. **Code generation** — the Code Generation worker parses Bolt XML, assembles
+   files, uploads artifacts to S3, and spins up an E2B sandbox for a live
+   preview (Vite or Next.js).
+6. **Live codegen streaming** — the client connects to the Codegen Orchestrator
+   (`:3004`) for XML chunks, queue status, and sandbox heartbeat updates.
 
 ```text
 ┌─────────────┐     ┌─────────────┐
@@ -41,8 +53,6 @@ An AI-powered app-building platform built as a Turborepo monorepo — web and mo
     │ (AI worker)            (AI worker + E2B sandbox)
     └────────────────────────┘
 ```
-
-
 
 ## Web UI
 
@@ -80,7 +90,8 @@ An AI-powered app-building platform built as a Turborepo monorepo — web and mo
      If a player shows blank, drag each .mp4 into the GitHub web editor
      and swap the src for the generated user-attachments URL. -->
 
-Direct links: [web demo](packages/assets/video/UnlovableWeb.mp4) · [mobile demo](packages/assets/video/UnlovableMobile.mp4)
+Direct links: [web demo](packages/assets/video/UnlovableWeb.mp4) ·
+[mobile demo](packages/assets/video/UnlovableMobile.mp4)
 
 ## Getting Started
 
@@ -88,7 +99,8 @@ Direct links: [web demo](packages/assets/video/UnlovableWeb.mp4) · [mobile demo
 
 - [Bun](https://bun.sh) ≥ 1.3
 - [Docker](https://docs.docker.com/get-docker/) (for the containerized stack)
-- API keys: OpenRouter (plan/codegen LLM), E2B (sandbox previews), AWS S3 (artifact storage)
+- API keys: OpenRouter (plan/codegen LLM), E2B (sandbox previews), AWS S3
+  (artifact storage)
 
 ### Local development (recommended)
 
@@ -110,15 +122,15 @@ bun run dev:local
 bun run dev:mobile
 ```
 
-| Service | Port |
-|---|---|
-| Web (Next.js) | 3001 |
-| Backend API | 3002 |
-| Plan Orchestrator | 3003 |
-| Codegen Orchestrator | 3004 |
+| Service                       | Port |
+| ----------------------------- | ---- |
+| Web (Next.js)                 | 3001 |
+| Backend API                   | 3002 |
+| Plan Orchestrator             | 3003 |
+| Codegen Orchestrator          | 3004 |
 | Code Generation (E2B control) | 3005 |
-| PostgreSQL | 5434 |
-| Redis | 6379 |
+| PostgreSQL                    | 5434 |
+| Redis                         | 6379 |
 
 Open [http://localhost:3001](http://localhost:3001) for the web app.
 
@@ -132,7 +144,8 @@ cd apps/docker/env && for f in *.example; do cp "$f" "${f%.example}"; done
 docker compose up -d --build
 ```
 
-See [`apps/docker/env/README.md`](apps/docker/env/README.md) for per-service credential setup.
+See [`apps/docker/env/README.md`](apps/docker/env/README.md) for per-service
+credential setup.
 
 ### E2B sandbox templates
 
@@ -149,29 +162,29 @@ See [`unlovable/README.md`](unlovable/README.md) for template details.
 
 ### Apps
 
-| App | Description |
-|---|---|
-| [`apps/web`](apps/web) | Next.js 16 frontend — landing, auth, plan/code workflows |
-| [`apps/mobile`](apps/mobile) | Expo SDK 56 mobile client |
-| [`apps/backend`](apps/backend) | Express 5 API — auth, plans, code generations |
-| [`apps/planOrchestrator`](apps/planOrchestrator) | Plan pipeline WebSocket + Redis queue router |
-| [`apps/planGeneration`](apps/planGeneration) | Plan AI worker (LangChain + OpenRouter) |
-| [`apps/codegenOrchestrator`](apps/codegenOrchestrator) | Codegen pipeline WebSocket + Redis queue router |
-| [`apps/codeGeneration`](apps/codeGeneration) | Codegen AI worker + E2B sandbox control |
-| [`apps/docker`](apps/docker) | Dockerfiles and env templates |
+| App                                                    | Description                                              |
+| ------------------------------------------------------ | -------------------------------------------------------- |
+| [`apps/web`](apps/web)                                 | Next.js 16 frontend — landing, auth, plan/code workflows |
+| [`apps/mobile`](apps/mobile)                           | Expo SDK 56 mobile client                                |
+| [`apps/backend`](apps/backend)                         | Express 5 API — auth, plans, code generations            |
+| [`apps/planOrchestrator`](apps/planOrchestrator)       | Plan pipeline WebSocket + Redis queue router             |
+| [`apps/planGeneration`](apps/planGeneration)           | Plan AI worker (LangChain + OpenRouter)                  |
+| [`apps/codegenOrchestrator`](apps/codegenOrchestrator) | Codegen pipeline WebSocket + Redis queue router          |
+| [`apps/codeGeneration`](apps/codeGeneration)           | Codegen AI worker + E2B sandbox control                  |
+| [`apps/docker`](apps/docker)                           | Dockerfiles and env templates                            |
 
 ### Packages
 
-| Package | Description |
-|---|---|
-| [`packages/auth`](packages/auth) | Better Auth server + web/Expo clients |
-| [`packages/db`](packages/db) | Drizzle ORM schema and migrations |
-| [`packages/config`](packages/config) | Queues, env constants, tech stack config |
-| [`packages/pipeline-runtime`](packages/pipeline-runtime) | Queue router, WebSocket registry |
-| [`packages/api-client`](packages/api-client) | Typed Axios API client |
-| [`packages/state-management`](packages/state-management) | Zustand stores |
-| [`packages/ui-web`](packages/ui-web) / [`packages/ui-mobile`](packages/ui-mobile) | Shared UI component libraries |
-| [`packages/assets`](packages/assets) | Architecture diagrams, screenshots, demo videos |
+| Package                                                                           | Description                                     |
+| --------------------------------------------------------------------------------- | ----------------------------------------------- |
+| [`packages/auth`](packages/auth)                                                  | Better Auth server + web/Expo clients           |
+| [`packages/db`](packages/db)                                                      | Drizzle ORM schema and migrations               |
+| [`packages/config`](packages/config)                                              | Queues, env constants, tech stack config        |
+| [`packages/pipeline-runtime`](packages/pipeline-runtime)                          | Queue router, WebSocket registry                |
+| [`packages/api-client`](packages/api-client)                                      | Typed Axios API client                          |
+| [`packages/state-management`](packages/state-management)                          | Zustand stores                                  |
+| [`packages/ui-web`](packages/ui-web) / [`packages/ui-mobile`](packages/ui-mobile) | Shared UI component libraries                   |
+| [`packages/assets`](packages/assets)                                              | Architecture diagrams, screenshots, demo videos |
 
 ## Technology Stack
 
@@ -188,14 +201,15 @@ See [`unlovable/README.md`](unlovable/README.md) for template details.
 
 ## API Reference
 
-The landing page embeds an interactive OpenAPI reference. The spec is served at `GET /api/openapi` when the web app is running.
+The landing page embeds an interactive OpenAPI reference. The spec is served at
+`GET /api/openapi` when the web app is running.
 
 Key endpoint groups:
 
-| Group | Paths |
-|---|---|
-| Authentication | `/api/auth/sign-up/email`, `/api/auth/sign-in/email`, `/api/auth/sign-in/social`, `/api/auth/get-session` |
-| Plans | `POST /api/plans`, `GET /api/plans/latest`, `GET /api/plans/:id`, `POST /api/plans/:id/approve` |
-| Code generations | `GET /api/code-generations/:id`, `/events`, `/restore-preview` |
-| Streaming | `WS /ws/plans` (:3003), `WS /ws/codegen` (:3004) |
-| Sandbox control | `POST /sandbox/heartbeat`, `POST /sandbox/stop` (:3005) |
+| Group            | Paths                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| Authentication   | `/api/auth/sign-up/email`, `/api/auth/sign-in/email`, `/api/auth/sign-in/social`, `/api/auth/get-session` |
+| Plans            | `POST /api/plans`, `GET /api/plans/latest`, `GET /api/plans/:id`, `POST /api/plans/:id/approve`           |
+| Code generations | `GET /api/code-generations/:id`, `/events`, `/restore-preview`                                            |
+| Streaming        | `WS /ws/plans` (:3003), `WS /ws/codegen` (:3004)                                                          |
+| Sandbox control  | `POST /sandbox/heartbeat`, `POST /sandbox/stop` (:3005)                                                   |

@@ -7,4 +7,6 @@ export type CardProps = ViewProps & {
   className?: string;
 };
 
-export const Card = ({ className, ...props }: CardProps) => <View className={cn(mobileTheme.surface, className)} {...props} />
+export const Card = ({ className, ...props }: CardProps) => (
+  <View className={cn(mobileTheme.surface, className)} {...props} />
+);

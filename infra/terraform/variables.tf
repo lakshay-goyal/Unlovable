@@ -13,7 +13,7 @@ variable "aws_region" {
 variable "github_repo" {
   description = "GitHub repository (owner/name) allowed to deploy via OIDC"
   type        = string
-  default     = "lakshay-goyal/unlovable"
+  default     = "lakshay-goyal/Unlovable"
 }
 
 variable "core_instance_type" {
