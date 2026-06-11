@@ -36,3 +36,6 @@ pnpm-lock.yaml
 
 # Next.js generated
 next-env.d.ts
+
+# Mobile app (Expo) — excluded from CI; ships via EAS, not this pipeline
+apps/mobile/
