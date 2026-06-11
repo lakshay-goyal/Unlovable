@@ -8,6 +8,8 @@ import {
   isActiveStatus,
   isPreviewTerminal,
   isTerminalStatus,
+  parseCodegenFileProgress,
+  type CodegenFileProgress,
 } from '@repo/product-formatters';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
@@ -97,8 +99,14 @@ export default function ProjectStatusScreen() {
       },
     },
   ]);
+  const [fileProgress, setFileProgress] = useState<CodegenFileProgress>({
+    completedFilePaths: [],
+    activeFilePath: null,
+  });
   const previewOpenedRef = useRef(false);
   const codegenSocketRef = useRef<WebSocket | null>(null);
+  const xmlBufferRef = useRef('');
+  const lastChunkIndexRef = useRef(-1);
   const effectiveCodegenJobId = routeJobId ?? codeGeneration?.jobId ?? null;
 
   const activeStepIndex = useMemo(
@@ -243,10 +251,26 @@ export default function ProjectStatusScreen() {
 
       if (event.type === 'xml_chunk') {
         setCodegenStatus('running');
+
+        // The orchestrator replays buffered chunks on connect; skip any chunk
+        // we already appended so the XML buffer never doubles up.
+        if (event.chunkIndex <= lastChunkIndexRef.current) {
+          return;
+        }
+
+        lastChunkIndexRef.current = event.chunkIndex;
+        xmlBufferRef.current += event.delta;
+
+        const progress = parseCodegenFileProgress(xmlBufferRef.current);
+        setFileProgress(progress);
+
+        const completedCount = progress.completedFilePaths.length;
         addCard({
           id: 'implementation',
           title: 'Generating implementation',
-          description: `${event.chunkIndex + 1} build chunks processed.`,
+          description: progress.activeFilePath
+            ? `Writing ${progress.activeFilePath}`
+            : `${completedCount} file${completedCount === 1 ? '' : 's'} generated.`,
           state: 'running',
           icon: {
             ios: 'shippingbox.fill',
@@ -264,7 +288,7 @@ export default function ProjectStatusScreen() {
         addCard({
           id: `stage-${event.stage}`,
           title: event.stage,
-          description: event.stage,
+          description: event.message,
           state: event.level === 'error' ? 'error' : 'running',
           icon: { ios: 'terminal.fill', android: 'terminal', web: 'terminal' },
         });
@@ -328,6 +352,14 @@ export default function ProjectStatusScreen() {
 
       if (event.type === 'completed') {
         setCodegenStatus('completed');
+        setFileProgress((progress) => ({
+          completedFilePaths:
+            progress.activeFilePath &&
+            !progress.completedFilePaths.includes(progress.activeFilePath)
+              ? [...progress.completedFilePaths, progress.activeFilePath]
+              : progress.completedFilePaths,
+          activeFilePath: null,
+        }));
         addCard({
           id: 'build-completed',
           title: 'Implementation complete',
@@ -460,6 +492,7 @@ export default function ProjectStatusScreen() {
     );
   }
 
+
   return (
     <Screen className="bg-white" contentClassName="px-5">
       <AppHeader
@@ -501,6 +534,10 @@ export default function ProjectStatusScreen() {
 
         <BuildProcessStepper activeStepIndex={activeStepIndex} allComplete={isComplete} />
 
+        {fileProgress.completedFilePaths.length > 0 || fileProgress.activeFilePath ? (
+          <GeneratedFilesList fileProgress={fileProgress} />
+        ) : null}
+
         {!isComplete ? <BuildTipBanner /> : null}
 
         {errorMessage ? (
@@ -512,5 +549,42 @@ export default function ProjectStatusScreen() {
         ) : null}
       </ScrollView>
     </Screen>
+  );
+}
+
+function GeneratedFilesList({ fileProgress }: { fileProgress: CodegenFileProgress }) {
+  return (
+    <View className="gap-3 rounded-[22px] border border-[#ead7ca] bg-white/90 p-4 shadow-sm">
+      <Text className="text-[17px] font-bold text-[#15130f]">Generated files</Text>
+      <View className="gap-2">
+        {fileProgress.completedFilePaths.map((filePath) => (
+          <View key={filePath} className="flex-row items-center gap-2.5">
+            <SymbolView
+              name={{
+                ios: 'checkmark.circle.fill',
+                android: 'check_circle',
+                web: 'check_circle',
+              }}
+              size={16}
+              tintColor="#168a4a"
+            />
+            <Text className="flex-1 text-[14px] leading-5 text-[#6b625c]" numberOfLines={1}>
+              {filePath}
+            </Text>
+          </View>
+        ))}
+        {fileProgress.activeFilePath ? (
+          <View className="flex-row items-center gap-2.5">
+            <ActivityIndicator color="#ff4b0a" size="small" />
+            <Text
+              className="flex-1 text-[14px] leading-5 font-semibold text-[#15130f]"
+              numberOfLines={1}
+            >
+              {fileProgress.activeFilePath}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+    </View>
   );
 }

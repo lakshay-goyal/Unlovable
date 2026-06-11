@@ -12,7 +12,7 @@ export default function IndexScreen() {
   useEffect(() => {
     if (authStatus === 'pending') return;
 
-    const nextRoute = authStatus === 'authenticated' ? routes.home : routes.auth;
+    const nextRoute = authStatus === 'authenticated' ? routes.home : routes.onboarding;
 
     const frame = requestAnimationFrame(() => {
       router.replace(nextRoute);
