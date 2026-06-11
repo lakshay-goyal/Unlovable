@@ -26,9 +26,7 @@ export const SegmentedControl = <TValue extends string>({
     options.findIndex((option) => option.value === value)
   );
 
-  const handleChange = (event: {
-    nativeEvent: { selectedSegmentIndex: number };
-  }): void => {
+  const handleChange = (event: { nativeEvent: { selectedSegmentIndex: number } }): void => {
     const option = options[event.nativeEvent.selectedSegmentIndex];
     if (option) {
       onValueChange(option.value);

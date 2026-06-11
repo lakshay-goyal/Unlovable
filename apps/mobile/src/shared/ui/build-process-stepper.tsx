@@ -76,7 +76,7 @@ function StepRow({
     <View className="flex-row gap-3">
       <View className="items-center">
         <StepIndicator state={state} />
-        {!isLast ? <View className="my-1 w-[2px] flex-1 min-h-[28px] bg-[#e8e8e8]" /> : null}
+        {!isLast ? <View className="my-1 min-h-[28px] w-[2px] flex-1 bg-[#e8e8e8]" /> : null}
       </View>
 
       <View className={`mb-5 flex-1 ${isActive ? '-mt-1' : ''}`}>
@@ -143,7 +143,7 @@ export function BuildTipBanner() {
         />
       </View>
       <Text className="flex-1 text-[14px] leading-5 text-[#6b625c]">
-        This might take a few minutes. You'll get a notification when it's ready!
+        This might take a few minutes. You&apos;ll get a notification when it&apos;s ready!
       </Text>
     </View>
   );

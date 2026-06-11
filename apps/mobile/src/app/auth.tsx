@@ -37,18 +37,22 @@ export default function AuthScreen() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(null);
+  const [prevParamMode, setPrevParamMode] = useState(params.mode);
+
+  // Sync mode with the route param during render instead of in an effect,
+  // so switching login/signup doesn't trigger a cascading re-render.
+  if (params.mode !== prevParamMode) {
+    setPrevParamMode(params.mode);
+    if (params.mode === 'signup' || params.mode === 'login') {
+      setMode(params.mode);
+    }
+  }
 
   useEffect(() => {
     if (authStatus === 'authenticated') {
       router.replace(routes.home);
     }
   }, [authStatus, router]);
-
-  useEffect(() => {
-    if (params.mode === 'signup' || params.mode === 'login') {
-      setMode(params.mode);
-    }
-  }, [params.mode]);
 
   async function onEmailSubmit() {
     setErrorMessage(null);
@@ -207,13 +211,18 @@ export default function AuthScreen() {
                         />
                       ) : null}
                     </View>
-                    <Text className="text-[15px] font-medium text-[#15130F]">Keep me signed in</Text>
+                    <Text className="text-[15px] font-medium text-[#15130F]">
+                      Keep me signed in
+                    </Text>
                   </Pressable>
                 ) : null}
 
                 {errorMessage ? (
                   <View className="rounded-[16px] border border-red-200 bg-red-50 px-4 py-3">
-                    <Text className="text-sm font-medium text-red-700" accessibilityLiveRegion="polite">
+                    <Text
+                      className="text-sm font-medium text-red-700"
+                      accessibilityLiveRegion="polite"
+                    >
                       {errorMessage}
                     </Text>
                   </View>

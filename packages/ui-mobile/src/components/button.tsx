@@ -1,6 +1,5 @@
 import { ActivityIndicator, Pressable, type PressableProps } from 'react-native';
 
-
 import { cn } from '../lib/cn';
 import { mobileTheme } from '../theme';
 
@@ -34,25 +33,25 @@ export const Button = ({
   variant = 'primary',
   ...props
 }: ButtonProps) => (
-    <Pressable
-      accessibilityRole="button"
-      className={cn(
-        mobileTheme.button.base,
-        mobileTheme.button.size[size],
-        mobileTheme.button.variant[variant],
-        className
-      )}
-      disabled={disabled || loading}
-      {...props}
-    >
-      {loading ? (
-        <ActivityIndicator />
-      ) : (
-        <>
-          {leftIcon}
-          <Text className={cn(mobileTheme.button.text[variant], textClassName)}>{children}</Text>
-          {rightIcon}
-        </>
-      )}
-    </Pressable>
-  )
+  <Pressable
+    accessibilityRole="button"
+    className={cn(
+      mobileTheme.button.base,
+      mobileTheme.button.size[size],
+      mobileTheme.button.variant[variant],
+      className
+    )}
+    disabled={disabled || loading}
+    {...props}
+  >
+    {loading ? (
+      <ActivityIndicator />
+    ) : (
+      <>
+        {leftIcon}
+        <Text className={cn(mobileTheme.button.text[variant], textClassName)}>{children}</Text>
+        {rightIcon}
+      </>
+    )}
+  </Pressable>
+);

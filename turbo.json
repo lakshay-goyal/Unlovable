@@ -2,7 +2,9 @@
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
   "globalEnv": [
+    "AUTH_URL",
     "BACKEND_ALLOWED_ORIGINS",
+    "BACKEND_INTERNAL_URL",
     "BETTER_AUTH_SECRET",
     "BETTER_AUTH_JWT_AUDIENCE",
     "BETTER_AUTH_JWT_ISSUER",

@@ -64,7 +64,7 @@ const infrastructureCards = [
 ] as const;
 
 export const ArchitectureApiSection = () => (
-  <section className="relative z-10 mx-auto w-full max-w-[1110px] px-4 pb-24 pt-8">
+  <section className="relative z-10 mx-auto w-full max-w-[1110px] px-4 pt-8 pb-24">
     <div className="mx-auto max-w-[760px] text-center">
       <p className="text-sm font-medium text-[#ff4b0a]">Platform overview</p>
       <h2 className="mt-3 text-[32px] font-semibold tracking-normal text-[#2b2b2b] sm:text-[42px]">

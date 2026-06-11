@@ -1,8 +1,4 @@
-import {
-  CODEGEN_EVENTS_CHANNEL,
-  CODEGEN_REQUEST_QUEUE,
-  CODEGEN_WORKER_QUEUE,
-} from '@repo/config';
+import { CODEGEN_EVENTS_CHANNEL, CODEGEN_REQUEST_QUEUE, CODEGEN_WORKER_QUEUE } from '@repo/config';
 import {
   logPlanProcess,
   verifyCodeGenerationStreamToken,

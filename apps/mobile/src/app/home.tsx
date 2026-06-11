@@ -224,11 +224,17 @@ export default function HomeScreen() {
                 </Text>
                 <View className="flex-row items-center gap-1.5 rounded-full bg-[#f5f5f5] px-3 py-1">
                   <SymbolView
-                    name={{ ios: 'chevron.left.forwardslash.chevron.right', android: 'code', web: 'code' }}
+                    name={{
+                      ios: 'chevron.left.forwardslash.chevron.right',
+                      android: 'code',
+                      web: 'code',
+                    }}
                     size={12}
                     tintColor="#6b625c"
                   />
-                  <Text className="text-[12px] font-medium text-[#6b625c]">It's also open source</Text>
+                  <Text className="text-[12px] font-medium text-[#6b625c]">
+                    It&apos;s also open source
+                  </Text>
                 </View>
               </View>
             </View>
@@ -278,7 +284,9 @@ export default function HomeScreen() {
                       size={15}
                       tintColor="#ff4b0a"
                     />
-                    <Text className="text-[13px] font-medium text-[#15130f]">{suggestion.label}</Text>
+                    <Text className="text-[13px] font-medium text-[#15130f]">
+                      {suggestion.label}
+                    </Text>
                   </Pressable>
                 ))}
               </View>

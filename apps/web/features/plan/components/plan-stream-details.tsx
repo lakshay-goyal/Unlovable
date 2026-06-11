@@ -14,7 +14,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-
 import type {
   GeneratedPlan,
   GeneratedPlanSection,
@@ -147,7 +146,7 @@ export const PlanStreamDetails = ({
     }
 
     const planData = responsePlan;
-    const stream = payload?.data?.stream;
+    const stream = payload?.data.stream;
 
     if (stream?.url && planData.jobId) {
       sessionStorage.setItem(`plan-stream:${planData.jobId}`, JSON.stringify(stream));
@@ -177,7 +176,7 @@ export const PlanStreamDetails = ({
     if (terminalStatusRef.current === 'completed' || terminalStatusRef.current === 'failed') {
       logPlanClient('web.stream.skip', {
         jobId: effectiveJobId,
-        planId: plan?.id,
+        planId: plan.id,
         status: terminalStatusRef.current,
       });
       return;
@@ -393,7 +392,7 @@ export const PlanStreamDetails = ({
 
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     const approvalJobId = payloadData?.jobId ?? codeGeneration?.jobId ?? null;
-    const stream = payloadData?.stream;
+    const stream = payloadData.stream;
 
     if (approvalJobId !== null && stream?.url !== undefined) {
       sessionStorage.setItem(
@@ -602,4 +601,4 @@ export const PlanStreamDetails = ({
       </Card>
     </div>
   );
-}
+};

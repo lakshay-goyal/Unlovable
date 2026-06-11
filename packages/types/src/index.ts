@@ -339,9 +339,7 @@ export type CodeGenerationRestoreWorkerJob = {
   assignedAt: string;
 };
 
-export type CodeGenerationWorkerQueueJob =
-  | CodeGenerationWorkerJob
-  | CodeGenerationRestoreWorkerJob;
+export type CodeGenerationWorkerQueueJob = CodeGenerationWorkerJob | CodeGenerationRestoreWorkerJob;
 
 export type PlanCodeGenerationSummary = {
   id: string;

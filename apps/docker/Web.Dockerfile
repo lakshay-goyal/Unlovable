@@ -55,12 +55,15 @@ COPY package.json bun.lock bunfig.toml turbo.json .npmrc ./
 COPY packages ./packages
 
 # Copy built web app
+COPY apps/web ./apps/web
 COPY --from=builder /app/apps/web/.next ./apps/web/.next
 COPY --from=builder /app/apps/web/public ./apps/web/public
-COPY apps/web ./apps/web
 
-# Install only production dependencies
-RUN touch .env && bun install --production
+# Reuse the fully-resolved node_modules from the builder (a partial
+# workspace can't be reinstalled against the frozen lockfile).
+COPY --from=builder /app/node_modules ./node_modules
+
+RUN touch .env
 
 EXPOSE 3001
 

@@ -21,12 +21,12 @@ export const BrandHeader = ({
   rightAccessory,
   ...props
 }: BrandHeaderProps) => (
-    <View className={cn('h-16 flex-row items-center justify-between', className)} {...props}>
-      <View className="w-12 items-start">{leftAccessory}</View>
-      <View className="flex-row items-center gap-2">
-        {mark}
-        <Text className="text-[24px] font-bold tracking-normal text-[#15130f]">{name}</Text>
-      </View>
-      <View className="w-12 items-end">{rightAccessory}</View>
+  <View className={cn('h-16 flex-row items-center justify-between', className)} {...props}>
+    <View className="w-12 items-start">{leftAccessory}</View>
+    <View className="flex-row items-center gap-2">
+      {mark}
+      <Text className="text-[24px] font-bold tracking-normal text-[#15130f]">{name}</Text>
     </View>
-  )
+    <View className="w-12 items-end">{rightAccessory}</View>
+  </View>
+);

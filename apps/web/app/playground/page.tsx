@@ -37,13 +37,13 @@ const PlaygroundPage = async ({ searchParams }: PlaygroundPageProps) => {
 
   return (
     <main className="h-svh overflow-hidden bg-[#f7f7f6] px-4 py-4 text-[#252525]">
-        <CodePlayground
-          initialCodeGeneration={codeGeneration}
-          initialSandboxControl={sandboxControl ?? null}
-          initialStarterFiles={starterFiles}
-          jobId={jobId ?? null}
-          replayMode={replayMode}
-        />
+      <CodePlayground
+        initialCodeGeneration={codeGeneration}
+        initialSandboxControl={sandboxControl ?? null}
+        initialStarterFiles={starterFiles}
+        jobId={jobId ?? null}
+        replayMode={replayMode}
+      />
     </main>
   );
 };

@@ -492,7 +492,6 @@ export default function ProjectStatusScreen() {
     );
   }
 
-
   return (
     <Screen className="bg-white" contentClassName="px-5">
       <AppHeader
@@ -517,18 +516,13 @@ export default function ProjectStatusScreen() {
         showLogo
       />
 
-      <ScrollView
-        contentContainerClassName="gap-6 pb-8 pt-4"
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerClassName="gap-6 pb-8 pt-4" showsVerticalScrollIndicator={false}>
         <View className="gap-1.5">
           <Text className="text-[26px] font-bold text-[#15130f]">
             {isComplete ? 'Your app is ready!' : 'Building your app...'}
           </Text>
           <Text className="text-[15px] leading-[22px] text-[#6b625c]">
-            {isComplete
-              ? 'Opening your preview now.'
-              : 'Our AI is working its magic ✨'}
+            {isComplete ? 'Opening your preview now.' : 'Our AI is working its magic ✨'}
           </Text>
         </View>
 

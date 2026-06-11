@@ -82,128 +82,143 @@ export const HeroPromptForm = () => {
     });
   }, []);
 
-  const handlePromptChange = useCallback((event: React.ChangeEvent<HTMLTextAreaElement>) => {
-    updateDraft({ prompt: event.target.value });
-  }, [updateDraft]);
+  const handlePromptChange = useCallback(
+    (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+      updateDraft({ prompt: event.target.value });
+    },
+    [updateDraft]
+  );
 
-  const handleTechStackChange = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {
-    updateDraft({ techStack: event.target.value as TechStack });
-  }, [updateDraft]);
+  const handleTechStackChange = useCallback(
+    (event: React.ChangeEvent<HTMLSelectElement>) => {
+      updateDraft({ techStack: event.target.value as TechStack });
+    },
+    [updateDraft]
+  );
 
-  const handleModeChange = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {
-    updateDraft({ mode: event.target.value as BuildMode });
-  }, [updateDraft]);
+  const handleModeChange = useCallback(
+    (event: React.ChangeEvent<HTMLSelectElement>) => {
+      updateDraft({ mode: event.target.value as BuildMode });
+    },
+    [updateDraft]
+  );
 
-  const handleSubmit = useCallback(async (event: React.SyntheticEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setErrorMessage(null);
-    logPlanClient('web.submit.start');
+  const handleSubmit = useCallback(
+    async (event: React.SyntheticEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setErrorMessage(null);
+      logPlanClient('web.submit.start');
 
-    const nextDraft = {
-      ...draft,
-      prompt: draft.prompt.trim(),
-    };
+      const nextDraft = {
+        ...draft,
+        prompt: draft.prompt.trim(),
+      };
 
-    if (!nextDraft.prompt) {
-      logPlanClient('web.submit.validation_failed', {
-        reason: 'empty_prompt',
+      if (!nextDraft.prompt) {
+        logPlanClient('web.submit.validation_failed', {
+          reason: 'empty_prompt',
+        });
+        setErrorMessage('Enter what you want to build.');
+        return;
+      }
+
+      writeStoredLandingDraft(nextDraft);
+
+      if (authStatus === 'pending') {
+        logPlanClient('web.submit.auth_pending');
+        setErrorMessage('Checking your session. Try again in a moment.');
+        return;
+      }
+
+      if (authStatus !== 'authenticated') {
+        logPlanClient('web.submit.unauthenticated');
+        router.push('/signup');
+        return;
+      }
+
+      setIsSubmitting(true);
+      logPlanClient('web.submit.request', {
+        techStack: nextDraft.techStack,
+        mode: nextDraft.mode,
       });
-      setErrorMessage('Enter what you want to build.');
-      return;
-    }
 
-    writeStoredLandingDraft(nextDraft);
+      const response = await fetchBackend('/api/plans', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(nextDraft),
+      });
+      const payload = (await response.json().catch(() => {
+        return {};
+      })) as CreatePlanResponse;
 
-    if (authStatus === 'pending') {
-      logPlanClient('web.submit.auth_pending');
-      setErrorMessage('Checking your session. Try again in a moment.');
-      return;
-    }
-
-    if (authStatus !== 'authenticated') {
-      logPlanClient('web.submit.unauthenticated');
-      router.push('/signup');
-      return;
-    }
-
-    setIsSubmitting(true);
-    logPlanClient('web.submit.request', {
-      techStack: nextDraft.techStack,
-      mode: nextDraft.mode,
-    });
-
-    const response = await fetchBackend('/api/plans', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(nextDraft),
-    });
-    const payload = (await response.json().catch(() => {
-      return {};
-    })) as CreatePlanResponse;
-
-    setIsSubmitting(false);
-    logPlanClient('web.submit.response', {
-      status: response.status,
-      ok: response.ok,
-      jobId: payload.data?.jobId,
-      planId: payload.data?.plan?.id ?? payload.data?.planId,
-    });
-
-    if (response.status === 401) {
-      logPlanClient('web.submit.unauthorized_response');
-      router.push('/signup');
-      return;
-    }
-
-    const planId = payload.data?.plan?.id;
-    const jobId = payload.data?.jobId;
-    const stream = payload.data?.stream;
-
-    if (!response.ok || !planId) {
-      logPlanClient('web.submit.failed', {
+      setIsSubmitting(false);
+      logPlanClient('web.submit.response', {
         status: response.status,
-        error: payload.error ?? payload.message ?? 'Missing plan id',
+        ok: response.ok,
+        jobId: payload.data?.jobId,
+        planId: payload.data?.plan?.id ?? payload.data?.planId,
       });
-      setErrorMessage(payload.error ?? payload.message ?? 'Unable to create your plan.');
-      return;
-    }
 
-    if (jobId && stream?.url) {
-      logPlanClient('web.stream.store', {
+      if (response.status === 401) {
+        logPlanClient('web.submit.unauthorized_response');
+        router.push('/signup');
+        return;
+      }
+
+      const planId = payload.data?.plan?.id;
+      const jobId = payload.data?.jobId;
+      const stream = payload.data?.stream;
+
+      if (!response.ok || !planId) {
+        logPlanClient('web.submit.failed', {
+          status: response.status,
+          error: payload.error ?? payload.message ?? 'Missing plan id',
+        });
+        setErrorMessage(payload.error ?? payload.message ?? 'Unable to create your plan.');
+        return;
+      }
+
+      if (jobId && stream?.url) {
+        logPlanClient('web.stream.store', {
+          jobId,
+          planId,
+          expiresAt: stream.expiresAt,
+        });
+        sessionStorage.setItem(
+          `plan-stream:${jobId}`,
+          JSON.stringify({
+            url: stream.url,
+            token: stream.token,
+            expiresAt: stream.expiresAt,
+          })
+        );
+      }
+
+      clearStoredLandingDraft();
+      logPlanClient('web.submit.navigate', {
         jobId,
         planId,
-        expiresAt: stream.expiresAt,
       });
-      sessionStorage.setItem(
-        `plan-stream:${jobId}`,
-        JSON.stringify({
-          url: stream.url,
-          token: stream.token,
-          expiresAt: stream.expiresAt,
-        })
-      );
-    }
+      const planUrl = new URL('/plan', window.location.origin);
+      planUrl.searchParams.set('id', planId);
 
-    clearStoredLandingDraft();
-    logPlanClient('web.submit.navigate', {
-      jobId,
-      planId,
-    });
-    const planUrl = new URL('/plan', window.location.origin);
-    planUrl.searchParams.set('id', planId);
+      if (jobId) {
+        planUrl.searchParams.set('jobId', jobId);
+      }
 
-    if (jobId) {
-      planUrl.searchParams.set('jobId', jobId);
-    }
+      router.push(`${planUrl.pathname}${planUrl.search}`);
+    },
+    [authStatus, draft, router]
+  );
 
-    router.push(`${planUrl.pathname}${planUrl.search}`);
-  }, [authStatus, draft, router]);
-
-  const handleFormSubmit = useCallback((event: React.SyntheticEvent<HTMLFormElement>): void => {
-    void handleSubmit(event);
-  }, [handleSubmit]);
+  const handleFormSubmit = useCallback(
+    (event: React.SyntheticEvent<HTMLFormElement>): void => {
+      void handleSubmit(event);
+    },
+    [handleSubmit]
+  );
 
   return (
     <form
@@ -302,4 +317,4 @@ export const HeroPromptForm = () => {
       ) : null}
     </form>
   );
-}
+};

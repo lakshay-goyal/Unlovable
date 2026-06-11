@@ -17,7 +17,7 @@ export async function fetchPlanByPath(path: string, cookie: string): Promise<Fet
 
   const payload = (await response.json().catch(() => null)) as PlanResponse | null;
   const plan = payload?.data ? (payload.data.plan ?? null) : null;
-  const stream = payload?.data?.stream ?? null;
+  const stream = payload?.data.stream ?? null;
 
   return {
     response,

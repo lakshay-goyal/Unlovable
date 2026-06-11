@@ -1449,10 +1449,7 @@ async function startWorker() {
       );
 
       if (!job) {
-        job = await workerClient.blockingPopJson<CodeGenerationWorkerJob>(
-          CODEGEN_WORKER_QUEUE,
-          0
-        );
+        job = await workerClient.blockingPopJson<CodeGenerationWorkerJob>(CODEGEN_WORKER_QUEUE, 0);
       }
     } catch (error) {
       logPlanProcess('error', 'codegen.worker.redis.queue_unavailable', {
@@ -1503,9 +1500,7 @@ async function startWorker() {
             jobId: job.jobId,
             codeGenerationId: job.codeGenerationId,
             error:
-              markFailedError instanceof Error
-                ? markFailedError.message
-                : 'Unknown database error',
+              markFailedError instanceof Error ? markFailedError.message : 'Unknown database error',
           });
         }
 

@@ -1,4 +1,3 @@
-
 import { authClient } from '@repo/auth/client';
 import { Button } from '@repo/ui-web/components/button';
 import { cn } from '@repo/ui-web/lib/utils';
@@ -7,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
 import { getAuthCallbackURL } from '../utils/auth-callback-url';
+
 import {
   AuthBrandMark,
   AuthDivider,
@@ -24,43 +24,46 @@ export const SignupForm = ({ className, ...props }: React.ComponentProps<'div'>)
   const [isPending, setIsPending] = useState(false);
   const [pendingProvider, setPendingProvider] = useState<'google' | 'github' | null>(null);
 
-  const handleSubmit = useCallback(async (event: React.SyntheticEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setErrorMessage(null);
+  const handleSubmit = useCallback(
+    async (event: React.SyntheticEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setErrorMessage(null);
 
-    const formData = new FormData(event.currentTarget);
-    const nameValue = formData.get('name');
-    const name = typeof nameValue === 'string' ? nameValue : '';
-    const emailValue = formData.get('email');
-    const email = typeof emailValue === 'string' ? emailValue : '';
-    const passwordValue = formData.get('password');
-    const password = typeof passwordValue === 'string' ? passwordValue : '';
-    const confirmPasswordValue = formData.get('confirm-password');
-    const confirmPassword = typeof confirmPasswordValue === 'string' ? confirmPasswordValue : '';
+      const formData = new FormData(event.currentTarget);
+      const nameValue = formData.get('name');
+      const name = typeof nameValue === 'string' ? nameValue : '';
+      const emailValue = formData.get('email');
+      const email = typeof emailValue === 'string' ? emailValue : '';
+      const passwordValue = formData.get('password');
+      const password = typeof passwordValue === 'string' ? passwordValue : '';
+      const confirmPasswordValue = formData.get('confirm-password');
+      const confirmPassword = typeof confirmPasswordValue === 'string' ? confirmPasswordValue : '';
 
-    if (password !== confirmPassword) {
-      setErrorMessage('Passwords do not match.');
-      return;
-    }
+      if (password !== confirmPassword) {
+        setErrorMessage('Passwords do not match.');
+        return;
+      }
 
-    setIsPending(true);
+      setIsPending(true);
 
-    const { error } = await authClient.signUp.email({
-      name,
-      email,
-      password,
-    });
+      const { error } = await authClient.signUp.email({
+        name,
+        email,
+        password,
+      });
 
-    setIsPending(false);
+      setIsPending(false);
 
-    if (error) {
-      setErrorMessage(error.message ?? 'Unable to create your account.');
-      return;
-    }
+      if (error) {
+        setErrorMessage(error.message ?? 'Unable to create your account.');
+        return;
+      }
 
-    router.push('/');
-    router.refresh();
-  }, [router]);
+      router.push('/');
+      router.refresh();
+    },
+    [router]
+  );
 
   const handleSocialSignIn = useCallback(async (provider: 'google' | 'github') => {
     setErrorMessage(null);
@@ -88,9 +91,12 @@ export const SignupForm = ({ className, ...props }: React.ComponentProps<'div'>)
     void handleSocialSignIn('google');
   }, [handleSocialSignIn]);
 
-  const handleSubmitForm = useCallback((event: React.SyntheticEvent<HTMLFormElement>) => {
-    void handleSubmit(event);
-  }, [handleSubmit]);
+  const handleSubmitForm = useCallback(
+    (event: React.SyntheticEvent<HTMLFormElement>) => {
+      void handleSubmit(event);
+    },
+    [handleSubmit]
+  );
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
@@ -169,7 +175,10 @@ export const SignupForm = ({ className, ...props }: React.ComponentProps<'div'>)
           </label>
 
           {errorMessage ? (
-            <p aria-live="polite" className="rounded-[16px] border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+            <p
+              aria-live="polite"
+              className="rounded-[16px] border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+            >
               {errorMessage}
             </p>
           ) : null}

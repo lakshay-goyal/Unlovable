@@ -1,7 +1,4 @@
-import {
-  downloadArtifactXml,
-  isS3ArtifactStorageConfigured,
-} from '@repo/config/storage';
+import { downloadArtifactXml, isS3ArtifactStorageConfigured } from '@repo/config/storage';
 
 type ArtifactRecord = {
   artifactXml?: string | null;

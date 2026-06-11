@@ -30,7 +30,13 @@ function resolveFont(className: string | undefined, variant: TextVariant, family
   return weights.regular;
 }
 
-export const Text = ({ className, family = 'body', style, variant = 'body', ...props }: TextProps) => {
+export const Text = ({
+  className,
+  family = 'body',
+  style,
+  variant = 'body',
+  ...props
+}: TextProps) => {
   const resolvedFamily = variant === 'accent' ? 'accent' : family;
 
   return (
@@ -46,4 +52,4 @@ export const Text = ({ className, family = 'body', style, variant = 'body', ...p
       {...props}
     />
   );
-}
+};

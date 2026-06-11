@@ -243,7 +243,9 @@ export async function streamPlanEnhancedPrompt(
   const model = createQueryModel();
   let enhancedPrompt = '';
 
-  const stream = await model.stream(createEnhancedPromptMessages(state as typeof StateAnnotation.State));
+  const stream = await model.stream(
+    createEnhancedPromptMessages(state as typeof StateAnnotation.State)
+  );
 
   for await (const chunk of stream) {
     const delta = getMessageText(chunk);
@@ -408,7 +410,10 @@ async function extractMeaningNode(
   state: typeof StateAnnotation.State
 ): Promise<typeof StateAnnotation.Update> {
   return {
-    meaning: await buildQueryMeaningFromEnhancedPrompt(state, await streamPlanEnhancedPrompt(state)),
+    meaning: await buildQueryMeaningFromEnhancedPrompt(
+      state,
+      await streamPlanEnhancedPrompt(state)
+    ),
   };
 }
 

@@ -41,18 +41,16 @@ RUN apk add --no-cache curl libc6-compat
 # Copy root files
 COPY package.json bun.lock bunfig.toml turbo.json .npmrc ./
 
-# Copy only necessary packages
-COPY packages/auth ./packages/auth
-COPY packages/config ./packages/config
-COPY packages/types ./packages/types
-COPY packages/db ./packages/db
-COPY packages/typescript-config ./packages/typescript-config
+# Copy all workspace packages: bun links workspace deps as symlinks into
+# node_modules, so every package referenced by the app must exist on disk.
+COPY packages ./packages
 
-# Copy built backend
+# Copy built backend and the fully-resolved node_modules from the builder
+# (a partial workspace can't be reinstalled against the frozen lockfile).
 COPY --from=builder /app/apps/backend ./apps/backend
+COPY --from=builder /app/node_modules ./node_modules
 
-# Install only production dependencies
-RUN touch .env && bun install --production
+RUN touch .env
 
 EXPOSE 3002
 

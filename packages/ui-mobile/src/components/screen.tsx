@@ -28,4 +28,4 @@ export const Screen = ({ children, className, contentClassName, style, ...props 
       <View className={cn('flex-1 px-4', contentClassName)}>{children}</View>
     </View>
   );
-}
+};

@@ -32,34 +32,34 @@ export const OptionPillGroup = <TValue extends string>({
   value,
   ...props
 }: OptionPillGroupProps<TValue>) => (
-    <ScrollView
-      horizontal
-      className={className}
-      contentContainerClassName={cn('gap-2', contentContainerClassName)}
-      showsHorizontalScrollIndicator={false}
-      {...props}
-    >
-      {options.map((option) => {
-        const selected = option.value === value;
+  <ScrollView
+    horizontal
+    className={className}
+    contentContainerClassName={cn('gap-2', contentContainerClassName)}
+    showsHorizontalScrollIndicator={false}
+    {...props}
+  >
+    {options.map((option) => {
+      const selected = option.value === value;
 
-        return (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            className={cn(
-              'min-h-9 justify-center rounded-full border px-4',
-              selected ? 'border-[#ff4b0a] bg-[#fff0eb]' : 'border-zinc-200 bg-white'
-            )}
-            key={option.value}
-            onPress={handlePressFactory(onValueChange, option.value)}
+      return (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected }}
+          className={cn(
+            'min-h-9 justify-center rounded-full border px-4',
+            selected ? 'border-[#ff4b0a] bg-[#fff0eb]' : 'border-zinc-200 bg-white'
+          )}
+          key={option.value}
+          onPress={handlePressFactory(onValueChange, option.value)}
+        >
+          <Text
+            className={cn('text-sm font-semibold', selected ? 'text-[#ff4b0a]' : 'text-zinc-700')}
           >
-            <Text
-              className={cn('text-sm font-semibold', selected ? 'text-[#ff4b0a]' : 'text-zinc-700')}
-            >
-              {option.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
-  );
+            {option.label}
+          </Text>
+        </Pressable>
+      );
+    })}
+  </ScrollView>
+);
