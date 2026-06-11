@@ -116,3 +116,16 @@ jobs:
             --targets "Key=tag:Name,Values=unlovable-core" \
             --parameters 'commands=["/opt/unlovable/redeploy.sh"]' \
             --comment "deploy ${{ github.sha }}"
+
+      # Surface the public endpoints in the run log and the job summary so
+      # the deployment can be checked by hand.
+      - name: Show deployed URLs
+        run: |
+          {
+            echo "## Deployed endpoints"
+            echo "| Endpoint | Value |"
+            echo "| --- | --- |"
+            echo "| Web | $(terraform output -raw web_url) |"
+            echo "| API | $(terraform output -raw api_url) |"
+            echo "| Core public IP | $(terraform output -raw core_public_ip) |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
