@@ -57,6 +57,7 @@ resource "aws_cloudfront_distribution" "web" {
   enabled     = true
   comment     = "${var.project} web frontend (Next.js on Lambda)"
   price_class = "PriceClass_200"
+  aliases     = [var.web_domain]
 
   origin {
     origin_id = "web-lambda"
@@ -100,6 +101,8 @@ resource "aws_cloudfront_distribution" "web" {
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = true
+    acm_certificate_arn      = aws_acm_certificate_validation.web.certificate_arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
   }
 }

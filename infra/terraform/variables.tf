@@ -16,6 +16,12 @@ variable "github_repo" {
   default     = "lakshay-goyal/Unlovable"
 }
 
+variable "web_domain" {
+  description = "Custom domain served by the web CloudFront distribution. DNS for this name is managed externally at Hostinger (CNAME -> the distribution)."
+  type        = string
+  default     = "unlovable.lakshaygoyal.in"
+}
+
 # Free-plan AWS accounts can only launch free-tier-eligible instance types.
 # c7i-flex.large is the eligible x86 type with the most memory after
 # m7i-flex.large (the workers' t3.micro is also eligible).
