@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  // Behind CloudFront the Next.js image optimizer (`/_next/image`) returns 400:
+  // the CDN does not forward the `url`/`w`/`q` query string to the origin. Serve
+  // images as-is from /public so CloudFront can cache and deliver them directly.
+  images: {
+    unoptimized: true,
+  },
 };
 
 export default nextConfig;

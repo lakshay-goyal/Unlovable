@@ -17,6 +17,16 @@ const githubClientSecret = process.env.GITHUB_CLIENT_SECRET;
 const jwtIssuer = process.env.BETTER_AUTH_JWT_ISSUER ?? baseURL;
 const jwtAudience = process.env.BETTER_AUTH_JWT_AUDIENCE ?? 'unlovable';
 
+// In production the web app and the auth/backend service live on different
+// origins (e.g. CloudFront web domain calling the API domain). Browsers only
+// send the session cookie on those cross-site requests when it is marked
+// SameSite=None; Secure (and Partitioned/CHIPS for modern Chrome). The default
+// SameSite=Lax silently drops the cookie, which makes login appear to succeed
+// but every subsequent request is unauthenticated. Gate on an https baseURL
+// (not NODE_ENV, which the backend container does not set) so local dev over
+// http://localhost keeps Lax cookies — Secure cookies are rejected over http.
+const useCrossSiteCookies = baseURL?.startsWith('https://') ?? false;
+
 function getSocialProviders(): BetterAuthOptions['socialProviders'] {
   return {
     ...(googleClientId && googleClientSecret
@@ -45,6 +55,18 @@ const authOptions: BetterAuthOptions = {
   ...(baseURL ? { baseURL } : {}),
   ...(secret ? { secret } : {}),
   trustedOrigins: getTrustedOrigins(),
+  advanced: {
+    useSecureCookies: useCrossSiteCookies,
+    ...(useCrossSiteCookies
+      ? {
+          defaultCookieAttributes: {
+            sameSite: 'none',
+            secure: true,
+            partitioned: true,
+          },
+        }
+      : {}),
+  },
   database: drizzleAdapter(db, {
     provider: 'pg',
     schema,
