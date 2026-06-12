@@ -123,8 +123,8 @@ services:
       REDIS_URL: redis://redis:6379
       AWS_REGION: ${aws_region}
       BETTER_AUTH_URL: ${api_url}
-      BETTER_AUTH_TRUSTED_ORIGINS: ${web_url}
-      BACKEND_ALLOWED_ORIGINS: ${web_url}
+      BETTER_AUTH_TRUSTED_ORIGINS: ${web_origins}
+      BACKEND_ALLOWED_ORIGINS: ${web_origins}
       PLAN_ORCHESTRATOR_URL: http://plan-orchestrator:3003
       PLAN_ORCHESTRATOR_WS_URL: ${api_url}
       CODEGEN_ORCHESTRATOR_URL: http://codegen-orchestrator:3004

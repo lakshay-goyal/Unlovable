@@ -27,11 +27,15 @@ resource "aws_instance" "core" {
   iam_instance_profile   = aws_iam_instance_profile.ec2.name
 
   user_data = templatefile("${path.module}/templates/core-init.sh.tpl", {
-    aws_region      = var.aws_region
-    project         = var.project
-    ecr_registry    = local.ecr_registry
-    api_url         = "https://${aws_cloudfront_distribution.api.domain_name}"
-    web_url         = "https://${aws_cloudfront_distribution.web.domain_name}"
+    aws_region   = var.aws_region
+    project      = var.project
+    ecr_registry = local.ecr_registry
+    api_url      = "https://${aws_cloudfront_distribution.api.domain_name}"
+    web_url      = "https://${aws_cloudfront_distribution.web.domain_name}"
+    # Both the CloudFront default domain and the custom domain are valid web
+    # origins; better-auth and CORS must trust both or auth breaks on whichever
+    # one the user actually visits.
+    web_origins     = "https://${aws_cloudfront_distribution.web.domain_name},https://${var.web_domain}"
     sandbox_alb_url = "http://${aws_lb.sandbox.dns_name}"
   })
 
