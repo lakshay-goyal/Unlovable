@@ -29,3 +29,18 @@ provider "aws" {
     }
   }
 }
+
+# CloudFront only accepts ACM certificates issued in us-east-1, regardless of
+# where the rest of the stack lives. This aliased provider exists solely to mint
+# the web custom-domain certificate.
+provider "aws" {
+  alias  = "us_east_1"
+  region = "us-east-1"
+
+  default_tags {
+    tags = {
+      Project   = var.project
+      ManagedBy = "terraform"
+    }
+  }
+}
