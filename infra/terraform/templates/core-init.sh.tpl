@@ -194,7 +194,11 @@ docker compose pull --quiet
 # Apply any pending DB migrations before rolling the services. The backend
 # image ships packages/db, so a one-off container does the job.
 docker compose run --rm backend bun run --cwd packages/db db:migrate
-docker compose up -d --remove-orphans
+# --force-recreate: the image tag is :latest, so a new push leaves the tag
+# string unchanged and `up -d` alone will NOT replace a running container
+# whose only change is the underlying digest. Without this, deploys silently
+# keep stale code running (e.g. the cross-site auth-cookie fix never shipped).
+docker compose up -d --remove-orphans --force-recreate
 REDEPLOY_EOF
 chmod +x /opt/unlovable/redeploy.sh
 
