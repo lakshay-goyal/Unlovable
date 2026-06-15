@@ -1,25 +1,37 @@
 'use client';
 
+import { FlameIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import { LoginForm } from '@/shared/components/login-form';
 
 const LoginPage = () => (
-  <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
-    <div className="flex w-full max-w-sm flex-col gap-6">
-      <Link href="/" className="flex items-center gap-2 self-center font-semibold">
-        <div className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-          <svg aria-hidden viewBox="0 0 24 24" fill="none" className="size-4">
-            <path
-              d="M12 2C10.5 6.5 7 9 4 10c3 1 5.5 3.5 6.5 7 1-3.5 3.5-6 6.5-7-3-1-6.5-3.5-8-8Z"
-              fill="currentColor"
-            />
-          </svg>
-        </div>
-        Unlovable
+  <main
+    className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden px-4 py-10"
+    style={{ backgroundColor: '#f7f7f6', color: '#2b2b2b' }}
+  >
+    <AuthGrid />
+    <div className="relative z-10 flex w-full max-w-[420px] flex-col gap-6">
+      <Link href="/" className="flex items-center gap-2 self-center text-xl font-semibold">
+        <FlameIcon className="size-6 fill-[#ff4b0a] text-[#ff4b0a]" aria-hidden="true" />
+        <span>Unlovable</span>
       </Link>
       <LoginForm />
     </div>
+  </main>
+);
+
+const AuthGrid = () => (
+  <div
+    className="pointer-events-none absolute inset-0"
+    style={{
+      backgroundImage:
+        'linear-gradient(to right, rgba(226,226,224,0.9) 1px, transparent 1px), linear-gradient(to bottom, rgba(226,226,224,0.9) 1px, transparent 1px)',
+      backgroundPosition: 'center top',
+      backgroundSize: '101px 101px',
+    }}
+  >
+    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(247,247,246,0)_0,rgba(247,247,246,0)_30%,rgba(247,247,246,0.82)_60%,rgba(247,247,246,1)_85%)]" />
   </div>
 );
 
