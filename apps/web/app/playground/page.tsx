@@ -23,14 +23,14 @@ const PlaygroundPage = async ({ searchParams }: PlaygroundPageProps) => {
     redirect('/plan');
   }
 
-  const { response, codeGeneration, sandboxControl } = await fetchCodeGenerationById(
+  // The session cookie is set on the API origin (cross-site, Partitioned) and is
+  // invisible to a web-origin server render, so an SSR 401 gate would redirect
+  // authenticated users. Render the shell; CodePlayground loads the
+  // backend-protected data client-side with credentials.
+  const { codeGeneration, sandboxControl } = await fetchCodeGenerationById(
     id,
     requestHeaders.get('cookie') ?? ''
   );
-
-  if (response.status === 401) {
-    redirect('/signup');
-  }
 
   const starterFiles = await readStarterFilesForTechStack(codeGeneration?.techStack);
   const replayMode = replay === '1';
