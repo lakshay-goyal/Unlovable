@@ -114,31 +114,48 @@ export const LoginForm = ({ className, ...props }: React.ComponentProps<'div'>) 
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
-      <Card>
-        <CardHeader className="text-center">
-          <CardTitle className="text-xl">Welcome back</CardTitle>
-          <CardDescription>Sign in to continue building amazing things.</CardDescription>
+      <Card className="gap-0 rounded-[19px] border-[#e6e6e4] bg-white p-0 shadow-[0_22px_55px_rgba(36,36,36,0.12)]">
+        <CardHeader className="px-7 pt-7 pb-2 text-center">
+          <CardTitle className="text-2xl font-semibold text-[#2b2b2b]">Welcome back</CardTitle>
+          <CardDescription className="text-[#6f6f6f]">
+            Sign in to continue building amazing things.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-7 pt-4 pb-7">
           <form onSubmit={handleSubmitForm}>
             <FieldGroup>
               <Field>
-                <Button disabled={busy} onClick={handleGoogleClick} type="button" variant="outline">
+                <Button
+                  className="h-10 rounded-[10px] border-[#e6e6e4] bg-white text-[#2b2b2b] hover:bg-[#f1f1ef] hover:text-[#2b2b2b]"
+                  disabled={busy}
+                  onClick={handleGoogleClick}
+                  type="button"
+                  variant="outline"
+                >
                   <GoogleIcon />
                   {pendingProvider === 'google' ? 'Connecting Google…' : 'Continue with Google'}
                 </Button>
-                <Button disabled={busy} onClick={handleGitHubClick} type="button" variant="outline">
+                <Button
+                  className="h-10 rounded-[10px] border-[#e6e6e4] bg-white text-[#2b2b2b] hover:bg-[#f1f1ef] hover:text-[#2b2b2b]"
+                  disabled={busy}
+                  onClick={handleGitHubClick}
+                  type="button"
+                  variant="outline"
+                >
                   <GitHubIcon />
                   {pendingProvider === 'github' ? 'Connecting GitHub…' : 'Continue with GitHub'}
                 </Button>
               </Field>
-              <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
+              <FieldSeparator className="text-[#a4a4a4] *:data-[slot=field-separator-content]:bg-white">
                 Or continue with
               </FieldSeparator>
               <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <FieldLabel className="text-[#2b2b2b]" htmlFor="email">
+                  Email
+                </FieldLabel>
                 <Input
                   autoComplete="email"
+                  className="h-10 rounded-[10px] border-[#e6e6e4] bg-[#fafaf9] focus-visible:border-[#ff4b0a] focus-visible:ring-[#ff4b0a]/25"
                   id="email"
                   name="email"
                   placeholder="you@company.com"
@@ -148,13 +165,19 @@ export const LoginForm = ({ className, ...props }: React.ComponentProps<'div'>) 
               </Field>
               <Field>
                 <div className="flex items-center">
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <Link className="ml-auto text-sm underline-offset-4 hover:underline" href="#">
+                  <FieldLabel className="text-[#2b2b2b]" htmlFor="password">
+                    Password
+                  </FieldLabel>
+                  <Link
+                    className="ml-auto text-sm text-[#ff4b0a] underline-offset-4 hover:underline"
+                    href="#"
+                  >
                     Forgot your password?
                   </Link>
                 </div>
                 <Input
                   autoComplete="current-password"
+                  className="h-10 rounded-[10px] border-[#e6e6e4] bg-[#fafaf9] focus-visible:border-[#ff4b0a] focus-visible:ring-[#ff4b0a]/25"
                   id="password"
                   name="password"
                   placeholder="••••••••"
@@ -171,20 +194,34 @@ export const LoginForm = ({ className, ...props }: React.ComponentProps<'div'>) 
                 </p>
               ) : null}
               <Field>
-                <Button disabled={busy} type="submit">
+                <Button
+                  className="h-10 rounded-[10px] bg-[#ff4b0a] text-white shadow-sm hover:bg-[#e64205]"
+                  disabled={busy}
+                  type="submit"
+                >
                   {isPending ? 'Signing in…' : 'Sign in'}
                 </Button>
-                <FieldDescription className="text-center">
-                  Don&apos;t have an account? <Link href="/signup">Sign up</Link>
+                <FieldDescription className="text-center text-[#6f6f6f]">
+                  Don&apos;t have an account?{' '}
+                  <Link className="font-medium text-[#ff4b0a] hover:underline" href="/signup">
+                    Sign up
+                  </Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>
           </form>
         </CardContent>
       </Card>
-      <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <Link href="#">Terms of Service</Link> and{' '}
-        <Link href="#">Privacy Policy</Link>.
+      <FieldDescription className="px-6 text-center text-[#a4a4a4]">
+        By clicking continue, you agree to our{' '}
+        <Link className="text-[#6f6f6f] underline underline-offset-2" href="#">
+          Terms of Service
+        </Link>{' '}
+        and{' '}
+        <Link className="text-[#6f6f6f] underline underline-offset-2" href="#">
+          Privacy Policy
+        </Link>
+        .
       </FieldDescription>
     </div>
   );

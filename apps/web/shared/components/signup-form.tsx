@@ -124,31 +124,50 @@ export const SignupForm = ({ className, ...props }: React.ComponentProps<'div'>)
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
-      <Card>
-        <CardHeader className="text-center">
-          <CardTitle className="text-xl">Create your account</CardTitle>
-          <CardDescription>Create your account and start building in seconds.</CardDescription>
+      <Card className="gap-0 rounded-[19px] border-[#e6e6e4] bg-white p-0 shadow-[0_22px_55px_rgba(36,36,36,0.12)]">
+        <CardHeader className="px-7 pt-7 pb-2 text-center">
+          <CardTitle className="text-2xl font-semibold text-[#2b2b2b]">
+            Create your account
+          </CardTitle>
+          <CardDescription className="text-[#6f6f6f]">
+            Create your account and start building in seconds.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-7 pt-4 pb-7">
           <form onSubmit={handleSubmitForm}>
             <FieldGroup>
               <Field>
-                <Button disabled={busy} onClick={handleGoogleClick} type="button" variant="outline">
+                <Button
+                  className="h-10 rounded-[10px] border-[#e6e6e4] bg-white text-[#2b2b2b] hover:bg-[#f1f1ef] hover:text-[#2b2b2b]"
+                  disabled={busy}
+                  onClick={handleGoogleClick}
+                  type="button"
+                  variant="outline"
+                >
                   <GoogleIcon />
                   {pendingProvider === 'google' ? 'Connecting Google…' : 'Continue with Google'}
                 </Button>
-                <Button disabled={busy} onClick={handleGitHubClick} type="button" variant="outline">
+                <Button
+                  className="h-10 rounded-[10px] border-[#e6e6e4] bg-white text-[#2b2b2b] hover:bg-[#f1f1ef] hover:text-[#2b2b2b]"
+                  disabled={busy}
+                  onClick={handleGitHubClick}
+                  type="button"
+                  variant="outline"
+                >
                   <GitHubIcon />
                   {pendingProvider === 'github' ? 'Connecting GitHub…' : 'Continue with GitHub'}
                 </Button>
               </Field>
-              <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
+              <FieldSeparator className="text-[#a4a4a4] *:data-[slot=field-separator-content]:bg-white">
                 Or continue with
               </FieldSeparator>
               <Field>
-                <FieldLabel htmlFor="name">Full name</FieldLabel>
+                <FieldLabel className="text-[#2b2b2b]" htmlFor="name">
+                  Full name
+                </FieldLabel>
                 <Input
                   autoComplete="name"
+                  className="h-10 rounded-[10px] border-[#e6e6e4] bg-[#fafaf9] focus-visible:border-[#ff4b0a] focus-visible:ring-[#ff4b0a]/25"
                   id="name"
                   name="name"
                   placeholder="John Doe"
@@ -157,9 +176,12 @@ export const SignupForm = ({ className, ...props }: React.ComponentProps<'div'>)
                 />
               </Field>
               <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <FieldLabel className="text-[#2b2b2b]" htmlFor="email">
+                  Email
+                </FieldLabel>
                 <Input
                   autoComplete="email"
+                  className="h-10 rounded-[10px] border-[#e6e6e4] bg-[#fafaf9] focus-visible:border-[#ff4b0a] focus-visible:ring-[#ff4b0a]/25"
                   id="email"
                   name="email"
                   placeholder="you@company.com"
@@ -170,9 +192,12 @@ export const SignupForm = ({ className, ...props }: React.ComponentProps<'div'>)
               <Field>
                 <Field className="grid grid-cols-2 gap-4">
                   <Field>
-                    <FieldLabel htmlFor="password">Password</FieldLabel>
+                    <FieldLabel className="text-[#2b2b2b]" htmlFor="password">
+                      Password
+                    </FieldLabel>
                     <Input
                       autoComplete="new-password"
+                      className="h-10 rounded-[10px] border-[#e6e6e4] bg-[#fafaf9] focus-visible:border-[#ff4b0a] focus-visible:ring-[#ff4b0a]/25"
                       id="password"
                       name="password"
                       required
@@ -180,9 +205,12 @@ export const SignupForm = ({ className, ...props }: React.ComponentProps<'div'>)
                     />
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor="confirm-password">Confirm</FieldLabel>
+                    <FieldLabel className="text-[#2b2b2b]" htmlFor="confirm-password">
+                      Confirm
+                    </FieldLabel>
                     <Input
                       autoComplete="new-password"
+                      className="h-10 rounded-[10px] border-[#e6e6e4] bg-[#fafaf9] focus-visible:border-[#ff4b0a] focus-visible:ring-[#ff4b0a]/25"
                       id="confirm-password"
                       name="confirm-password"
                       required
@@ -190,7 +218,9 @@ export const SignupForm = ({ className, ...props }: React.ComponentProps<'div'>)
                     />
                   </Field>
                 </Field>
-                <FieldDescription>Must be at least 8 characters long.</FieldDescription>
+                <FieldDescription className="text-[#a4a4a4]">
+                  Must be at least 8 characters long.
+                </FieldDescription>
               </Field>
               {errorMessage ? (
                 <p
@@ -201,20 +231,34 @@ export const SignupForm = ({ className, ...props }: React.ComponentProps<'div'>)
                 </p>
               ) : null}
               <Field>
-                <Button disabled={busy} type="submit">
+                <Button
+                  className="h-10 rounded-[10px] bg-[#ff4b0a] text-white shadow-sm hover:bg-[#e64205]"
+                  disabled={busy}
+                  type="submit"
+                >
                   {isPending ? 'Creating account…' : 'Create account'}
                 </Button>
-                <FieldDescription className="text-center">
-                  Already have an account? <Link href="/login">Sign in</Link>
+                <FieldDescription className="text-center text-[#6f6f6f]">
+                  Already have an account?{' '}
+                  <Link className="font-medium text-[#ff4b0a] hover:underline" href="/login">
+                    Sign in
+                  </Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>
           </form>
         </CardContent>
       </Card>
-      <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <Link href="#">Terms of Service</Link> and{' '}
-        <Link href="#">Privacy Policy</Link>.
+      <FieldDescription className="px-6 text-center text-[#a4a4a4]">
+        By clicking continue, you agree to our{' '}
+        <Link className="text-[#6f6f6f] underline underline-offset-2" href="#">
+          Terms of Service
+        </Link>{' '}
+        and{' '}
+        <Link className="text-[#6f6f6f] underline underline-offset-2" href="#">
+          Privacy Policy
+        </Link>
+        .
       </FieldDescription>
     </div>
   );
