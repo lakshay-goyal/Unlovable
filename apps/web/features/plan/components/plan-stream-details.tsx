@@ -146,7 +146,8 @@ export const PlanStreamDetails = ({
     }
 
     const planData = responsePlan;
-    const stream = payload?.data.stream;
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    const stream = payload?.data?.stream;
 
     if (stream?.url && planData.jobId) {
       sessionStorage.setItem(`plan-stream:${planData.jobId}`, JSON.stringify(stream));
@@ -392,7 +393,8 @@ export const PlanStreamDetails = ({
 
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     const approvalJobId = payloadData?.jobId ?? codeGeneration?.jobId ?? null;
-    const stream = payloadData.stream;
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    const stream = payloadData?.stream;
 
     if (approvalJobId !== null && stream?.url !== undefined) {
       sessionStorage.setItem(
