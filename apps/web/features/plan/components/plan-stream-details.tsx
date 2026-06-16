@@ -11,7 +11,7 @@ import {
 } from '@repo/ui-web/components/card';
 import { HammerIcon } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type {
@@ -94,6 +94,7 @@ export const PlanStreamDetails = ({
   jobId: string | null;
 }) => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [plan, setPlan] = useState(initialPlan);
   const [status, setStatus] = useState(initialPlan?.status ?? 'saved');
   const [workerId, setWorkerId] = useState(initialPlan?.workerId ?? null);
@@ -163,6 +164,60 @@ export const PlanStreamDetails = ({
     setQueryMeaning(planData.queryMeaning ?? null);
     setStreamedEnhancedPrompt(planData.queryMeaning?.enhancedPrompt ?? '');
   }, []);
+
+  // In prod the web origin and API origin are cross-site, so the session cookie
+  // (Partitioned, set on the API origin) is invisible to the web-origin SSR fetch
+  // — `initialPlan` arrives null even for authenticated users. Recover by loading
+  // the plan client-side with credentials when SSR produced nothing.
+  useEffect(() => {
+    if (initialPlan) {
+      return;
+    }
+
+    const urlId = searchParams.get('id');
+    const path = urlId ? `/api/plans/${encodeURIComponent(urlId)}` : '/api/plans/latest';
+    let cancelled = false;
+
+    logPlanClient('web.plan.hydrate.start', { planId: urlId });
+
+    void (async () => {
+      const response = await fetchBackend(path);
+      const payload = (await response.json().catch(() => null)) as PlanResponse | null;
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      const planData = payload?.data?.plan;
+
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- reassigned by cleanup
+      if (cancelled) {
+        return;
+      }
+
+      if (planData === null || planData === undefined) {
+        logPlanClient('web.plan.hydrate.empty', { planId: urlId, status: response.status });
+        return;
+      }
+
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      const stream = payload?.data?.stream;
+      if (stream?.url && planData.jobId) {
+        sessionStorage.setItem(`plan-stream:${planData.jobId}`, JSON.stringify(stream));
+      }
+
+      logPlanClient('web.plan.hydrate.success', { planId: planData.id, status: planData.status });
+      setPlan(planData);
+      setStatus(planData.status ?? 'completed');
+      setWorkerId(planData.workerId ?? null);
+      setQueryValidation(planData.queryValidation ?? null);
+      setQueryMeaning(planData.queryMeaning ?? null);
+      setStreamedEnhancedPrompt(planData.queryMeaning?.enhancedPrompt ?? '');
+      setSections(planData.generatedPlan?.sections ?? []);
+      setGeneratedPlan(planData.generatedPlan ?? null);
+      setStreamError(planData.errorMessage ?? null);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialPlan, searchParams]);
 
   useLayoutEffect(() => {
     if (!effectiveJobId || !plan?.id) {
