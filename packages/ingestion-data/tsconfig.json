@@ -1,0 +1,5 @@
+{
+  "extends": "@repo/typescript-config/bun-app.json",
+  "include": ["src", "bin"],
+  "exclude": ["node_modules", "dist"]
+}

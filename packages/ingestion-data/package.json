@@ -1,0 +1,27 @@
+{
+  "name": "@repo/ingestion-data",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./vector-store": "./src/vector-store/index.ts"
+  },
+  "scripts": {
+    "ingest": "bun --env-file=../../.env bin/ingest.ts",
+    "ingest:recreate": "bun --env-file=../../.env bin/ingest.ts --recreate",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@qdrant/js-client-rest": "^1.15.0",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "*",
+    "@types/bun": "latest",
+    "typescript": "5.9.2"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
