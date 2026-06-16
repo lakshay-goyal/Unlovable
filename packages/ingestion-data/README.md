@@ -1,0 +1,61 @@
+# @repo/ingestion-data
+
+Loads the markdown corpus in [`data/`](./data), sentence-chunks it, embeds the
+chunks with **Gemini embeddings via OpenRouter**, and stores them in **Qdrant**
+(cosine) — one collection per top-level data folder, with keyword payload
+indexes for easy filtered retrieval.
+
+## Pipeline
+
+```
+data/**/*.md → load → sentence-chunk → embed → upsert to Qdrant
+```
+
+| Stage  | Module                              | Notes                                                        |
+| ------ | ----------------------------------- | ----------------------------------------------------------- |
+| load   | `src/loader/markdown-loader.ts`     | Recursive `.md` walk; folder layout read at runtime         |
+| chunk  | `src/chunking/sentence-chunker.ts`  | Sentence-aware; fenced code blocks preserved, not word-split |
+| embed  | `src/embeddings/gemini-embeddings.ts` | Batched, OpenAI-compatible `/embeddings`                   |
+| store  | `src/vector-store/`                 | One cosine collection per top-level folder                  |
+| run    | `src/pipeline/ingest.ts`, `bin/ingest.ts` | Orchestration + CLI                                   |
+
+## Folder → collection mapping
+
+`data/Components/HeroSection/1.md` becomes:
+
+- **collection**: `unlovable_components` (top-level folder, normalized)
+- **payload**: `category=Components`, `subcategory=HeroSection`, `source`,
+  `fileName`, `title`, `kind` (`text`/`code`), `chunkIndex`, `content`
+
+Keyword payload indexes on `category`, `subcategory`, `source`, `fileName`,
+`kind` make filtered fetches fast. Adding new folders/sub-folders/files needs no
+code changes — taxonomy is derived from the path.
+
+## Usage (from repo root)
+
+```bash
+bun run vectordb:up        # start Qdrant in docker
+bun run vectordb:ingest    # chunk + embed + push to Qdrant (idempotent)
+bun run vectordb:reingest  # drop + rebuild collections
+bun run vectordb           # start Qdrant, then ingest
+```
+
+Point ids are deterministic (`sha1(source#chunkIndex)` → UUID), so re-ingesting
+upserts in place rather than duplicating.
+
+## Environment
+
+| Variable                   | Default                          | Purpose                          |
+| -------------------------- | -------------------------------- | -------------------------------- |
+| `OPENROUTER_API_KEY`       | —                                | **Required** for embeddings      |
+| `OPENROUTER_EMBEDDING_MODEL` | `google/gemini-embedding-001`  | Embedding model                  |
+| `EMBEDDINGS_BASE_URL`      | `https://openrouter.ai/api/v1`   | OpenAI-compatible embeddings base |
+| `QDRANT_URL`               | `http://localhost:6333`          | Qdrant REST endpoint             |
+| `QDRANT_API_KEY`           | —                                | Required for Qdrant Cloud only   |
+| `QDRANT_COLLECTION_PREFIX` | `unlovable_`                     | Collection name prefix           |
+| `CHUNK_MAX_CHARS`          | `1200`                           | Max chars per prose chunk        |
+| `CHUNK_OVERLAP_SENTENCES`  | `2`                              | Sentence overlap between chunks  |
+| `INGESTION_DATA_DIR`       | `./data`                         | Override corpus location         |
+
+Vector size is detected from the first embedding, so the collection always
+matches the model's dimensionality.
