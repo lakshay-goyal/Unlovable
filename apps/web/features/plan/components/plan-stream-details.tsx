@@ -507,8 +507,13 @@ export const PlanStreamDetails = ({
       playgroundUrl.searchParams.set('jobId', approvalJobId);
     }
 
+    // Forward the plan's tech stack so the playground SSR can render the matching
+    // starter template immediately — the cross-site SSR fetch can't read it from
+    // the (null) code-generation record, so without this it defaults to vite.
+    playgroundUrl.searchParams.set('stack', plan.techStack);
+
     router.push(`${playgroundUrl.pathname}${playgroundUrl.search}`);
-  }, [plan?.id, router]);
+  }, [plan?.id, plan?.techStack, router]);
 
   const handleApprove = useCallback(() => {
     void approvePlan();

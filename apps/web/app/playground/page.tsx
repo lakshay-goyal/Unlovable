@@ -12,11 +12,12 @@ interface PlaygroundPageProps {
     id?: string;
     jobId?: string;
     replay?: string;
+    stack?: string;
   }>;
 }
 
 const PlaygroundPage = async ({ searchParams }: PlaygroundPageProps) => {
-  const { id, jobId, replay } = await searchParams;
+  const { id, jobId, replay, stack } = await searchParams;
   const requestHeaders = await headers();
 
   if (!id) {
@@ -32,7 +33,11 @@ const PlaygroundPage = async ({ searchParams }: PlaygroundPageProps) => {
     requestHeaders.get('cookie') ?? ''
   );
 
-  const starterFiles = await readStarterFilesForTechStack(codeGeneration?.techStack);
+  // `codeGeneration` is null on the cross-site SSR fetch, so its techStack is
+  // unknown here — the approve flow forwards the plan's stack via `?stack=` so
+  // the correct starter template renders immediately (before codegen streams)
+  // instead of always defaulting to vite.
+  const starterFiles = await readStarterFilesForTechStack(stack ?? codeGeneration?.techStack);
   const replayMode = replay === '1';
 
   return (

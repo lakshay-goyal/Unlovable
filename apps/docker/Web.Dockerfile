@@ -59,6 +59,14 @@ COPY apps/web ./apps/web
 COPY --from=builder /app/apps/web/.next ./apps/web/.next
 COPY --from=builder /app/apps/web/public ./apps/web/public
 
+# Starter codebases rendered in the playground before code generation streams.
+# The playground SSR (readStarterFilesForTechStack) reads these from
+# `process.cwd()/../../unlovable/starters`; cwd is /app/apps/web, so they must
+# live at /app/unlovable/starters. Without this the prod image has no starters
+# and the playground shows nothing until codegen finishes (dev works only
+# because the path resolves inside the monorepo).
+COPY unlovable/starters ./unlovable/starters
+
 # Reuse the fully-resolved node_modules from the builder (a partial
 # workspace can't be reinstalled against the frozen lockfile).
 COPY --from=builder /app/node_modules ./node_modules
