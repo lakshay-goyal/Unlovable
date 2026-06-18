@@ -20,9 +20,16 @@ export async function fetchCodeGenerationById(
 
   const payload = (await response.json().catch(() => null)) as CodeGenerationResponse | null;
 
-  return {
-    response,
-    codeGeneration: payload?.data.codeGeneration ?? null,
-    sandboxControl: payload?.data.sandboxControl ?? null,
-  };
+  // Error responses use the envelope `{ success, statusCode, message }` with no
+  // `data` key (see backend ResponseWriter.error). In prod the session cookie is
+  // cross-site/Partitioned and invisible to this web-origin SSR fetch, so it gets
+  // a 401 error body — guard `data` too or `.codeGeneration` throws and crashes
+  // the Server Components render. Nulls here let CodePlayground load client-side.
+  // The success type marks `data` required, so the chain trips no-unnecessary-condition.
+  /* eslint-disable @typescript-eslint/no-unnecessary-condition */
+  const codeGeneration = payload?.data?.codeGeneration ?? null;
+  const sandboxControl = payload?.data?.sandboxControl ?? null;
+  /* eslint-enable @typescript-eslint/no-unnecessary-condition */
+
+  return { response, codeGeneration, sandboxControl };
 }
