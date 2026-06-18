@@ -184,6 +184,7 @@ services:
     environment:
       - REDIS_URL=redis://redis:6379
       - DATABASE_URL=postgresql://unlovable:unlovable@postgres:5432/unlovable
+      - QDRANT_URL=http://qdrant:6333
     volumes:
       - .:/app
       - /app/node_modules
@@ -194,6 +195,8 @@ services:
       redis:
         condition: service_healthy
       backend:
+        condition: service_healthy
+      qdrant:
         condition: service_healthy
     networks:
       - unlovable-network

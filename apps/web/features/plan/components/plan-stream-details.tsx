@@ -23,10 +23,13 @@ import type {
   PromptPlan,
   QueryMeaning,
   QueryValidationResult,
+  RetrievedComponent,
   StreamMetadata,
 } from '@repo/types';
 
 import { formatPlanDate, getBuildModeLabel, getTechStackLabel } from '../utils/plan-formatters';
+
+import { DesignDocumentView } from './design-document-view';
 
 import { fetchBackend } from '@/shared/api/backend-api';
 
@@ -112,6 +115,12 @@ export const PlanStreamDetails = ({
   );
   const [generatedPlan, setGeneratedPlan] = useState<GeneratedPlan | null>(
     initialPlan?.generatedPlan ?? null
+  );
+  const [retrievedComponents, setRetrievedComponents] = useState<RetrievedComponent[]>(
+    initialPlan?.generatedPlan?.components ?? []
+  );
+  const [designMarkdown, setDesignMarkdown] = useState(
+    initialPlan?.generatedPlan?.designMarkdown ?? ''
   );
   const [streamError, setStreamError] = useState<string | null>(initialPlan?.errorMessage ?? null);
   const [isApproving, setIsApproving] = useState(false);
@@ -321,6 +330,29 @@ export const PlanStreamDetails = ({
         return;
       }
 
+      if (event.type === 'components_retrieved') {
+        setStatus('running');
+        setWorkerId(event.workerId);
+        setRetrievedComponents(event.components);
+        setDesignMarkdown('');
+        return;
+      }
+
+      if (event.type === 'design_doc_delta') {
+        setStatus('running');
+        setWorkerId(event.workerId);
+        setDesignMarkdown((current) => current + event.delta);
+        return;
+      }
+
+      if (event.type === 'design_doc') {
+        setStatus('running');
+        setWorkerId(event.workerId);
+        setRetrievedComponents(event.design.components);
+        setDesignMarkdown((current) => current || event.design.markdown);
+        return;
+      }
+
       if (event.type === 'chunk') {
         setStreamError(null);
         setStatus('running');
@@ -340,6 +372,12 @@ export const PlanStreamDetails = ({
         setWorkerId(event.workerId);
         setGeneratedPlan(event.plan);
         setSections(event.plan.sections);
+        if (event.plan.components?.length) {
+          setRetrievedComponents(event.plan.components);
+        }
+        if (event.plan.designMarkdown) {
+          setDesignMarkdown(event.plan.designMarkdown);
+        }
         setStreamError(null);
         sessionStorage.removeItem(`plan-stream:${effectiveJobId}`);
         logPlanClient('web.stream.completed', {
@@ -574,7 +612,7 @@ export const PlanStreamDetails = ({
               </div>
             ) : null}
 
-            {sections.length > 0 ? (
+            {sections.length > 0 && !designMarkdown ? (
               sections.map((section) => (
                 <section className="rounded-lg border border-[#eeeeec] p-4" key={section.title}>
                   <h2 className="text-base font-semibold">{section.title}</h2>
@@ -585,17 +623,15 @@ export const PlanStreamDetails = ({
                   </ul>
                 </section>
               ))
-            ) : (
+            ) : isLive && !designMarkdown && retrievedComponents.length === 0 ? (
               <div className="rounded-lg border border-dashed border-[#d8d8d4] p-6 text-sm text-[#6f6f68]">
-                {isLive
-                  ? streamedEnhancedPrompt
-                    ? 'Enhanced prompt is streaming from the LLM worker...'
-                    : queryValidation?.isValid
-                      ? 'Extracting query meaning from the LLM worker...'
-                      : 'Waiting for query validation...'
-                  : 'No generated plan sections were produced for this request.'}
+                {streamedEnhancedPrompt
+                  ? 'Enhanced prompt is streaming from the LLM worker...'
+                  : queryValidation?.isValid
+                    ? 'Extracting query meaning from the LLM worker...'
+                    : 'Waiting for query validation...'}
               </div>
-            )}
+            ) : null}
 
             {streamError ? (
               <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
@@ -604,6 +640,14 @@ export const PlanStreamDetails = ({
             ) : null}
           </CardContent>
         </Card>
+
+        {designMarkdown || retrievedComponents.length > 0 ? (
+          <DesignDocumentView
+            components={retrievedComponents}
+            isStreaming={isLive && !generatedPlan}
+            markdown={designMarkdown}
+          />
+        ) : null}
       </div>
 
       <Card className="h-fit rounded-lg bg-white">

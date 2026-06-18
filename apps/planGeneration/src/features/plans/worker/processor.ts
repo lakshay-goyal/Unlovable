@@ -1,10 +1,10 @@
 import {
-  createEmptyGeneratedPlan,
   createInvalidQueryPlan,
   logPlanProcess,
   type PlanWorkerJob,
 } from '@repo/config/plans';
 
+import { buildDesignPlan } from '../design';
 import { extractPlanQueryMeaning, validatePlanQuery } from '../query-intelligence';
 import { publishSafely } from './events';
 import {
@@ -116,11 +116,58 @@ export async function processJob(job: PlanWorkerJob) {
     createdAt: now(),
   });
 
-  const plan = createEmptyGeneratedPlan(queryMeaning.conciseSummary);
-  logPlanProcess('info', 'worker.plan.empty_created', {
+  logPlanProcess('info', 'worker.design.start', {
     jobId: job.jobId,
     planId: job.planId,
     workerId: job.workerId,
+  });
+
+  const plan = await buildDesignPlan({
+    meaning: queryMeaning,
+    techStack: job.techStack,
+    mode: job.mode,
+    callbacks: {
+      onComponentsRetrieved: async (components) => {
+        await publishSafely({
+          type: 'components_retrieved',
+          jobId: job.jobId,
+          planId: job.planId,
+          workerId: job.workerId,
+          components,
+          createdAt: now(),
+        });
+      },
+      onDesignDocDelta: async (delta) => {
+        await publishSafely({
+          type: 'design_doc_delta',
+          jobId: job.jobId,
+          planId: job.planId,
+          workerId: job.workerId,
+          delta,
+          createdAt: now(),
+        });
+      },
+    },
+  });
+
+  await publishSafely({
+    type: 'design_doc',
+    jobId: job.jobId,
+    planId: job.planId,
+    workerId: job.workerId,
+    design: {
+      markdown: plan.designMarkdown ?? '',
+      components: plan.components ?? [],
+    },
+    createdAt: now(),
+  });
+
+  logPlanProcess('info', 'worker.design.success', {
+    jobId: job.jobId,
+    planId: job.planId,
+    workerId: job.workerId,
+    components: plan.components?.length ?? 0,
+    designCharacters: plan.designMarkdown?.length ?? 0,
   });
 
   await markCompleted(job, plan);

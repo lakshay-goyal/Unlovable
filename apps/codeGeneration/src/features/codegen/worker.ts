@@ -49,6 +49,40 @@ const sandboxBuildTimeoutMs = Number(process.env.E2B_BUILD_TIMEOUT_MS ?? 240_000
 const sandboxStartTimeoutMs = Number(process.env.E2B_START_TIMEOUT_MS ?? 180_000);
 const sandboxInitialTimeoutMs = Number(process.env.E2B_SANDBOX_INITIAL_TIMEOUT_MS ?? 900_000);
 const sandboxHeartbeatTimeoutMs = Number(process.env.E2B_SANDBOX_HEARTBEAT_TIMEOUT_MS ?? 180_000);
+// Server-side keepalive cadence used while building (no browser client attached
+// to send heartbeats). Must be well under the sandbox timeout.
+const sandboxKeepAliveIntervalMs = Number(process.env.E2B_SANDBOX_HEARTBEAT_INTERVAL_MS ?? 30_000);
+// Max codegen repair passes for a failing production build (compile/type/import
+// errors only — OOM/SIGKILL/sandbox-loss are not code-fixable and are skipped).
+const sandboxBuildRepairAttempts = Number(process.env.CODEGEN_BUILD_REPAIR_ATTEMPTS ?? 2);
+// Char budget for the build error + files bundled into a repair re-prompt.
+const buildRepairErrorChars = Number(process.env.CODEGEN_BUILD_REPAIR_ERROR_CHARS ?? 6_000);
+const buildRepairFilesChars = Number(process.env.CODEGEN_BUILD_REPAIR_FILES_CHARS ?? 60_000);
+// Max dev-server stderr lines republished per (re)start. A panicking app logs on
+// every request; without a cap the SSE/Redis fan-out floods and rotates logs.
+const startStderrPublishCap = Number(process.env.CODEGEN_START_STDERR_PUBLISH_CAP ?? 50);
+
+/** Flatten an e2b command failure (message + stderr/stdout) into one string. */
+function buildErrorText(error: unknown): string {
+  if (error && typeof error === 'object') {
+    const e = error as { message?: string; stderr?: string; stdout?: string };
+    const text = [e.message, e.stderr, e.stdout].filter(Boolean).join('\n').trim();
+    if (text) {
+      return text.slice(-buildRepairErrorChars);
+    }
+  }
+  return error instanceof Error ? error.message : 'Build failed.';
+}
+
+/**
+ * True when a build failure is an infra/resource problem (OOM, SIGKILL, lost
+ * sandbox), not a code error — re-prompting codegen cannot fix these.
+ */
+function isUnfixableBuildError(message: string): boolean {
+  return /signal:\s*killed|SIGKILL|Forced quit|out of memory|heap out of memory|JavaScript heap|\bKilled\b|Sandbox\s+\S+\s+not found/i.test(
+    message
+  );
+}
 const sandboxControlPort = Number(process.env.CODEGENERATION_CONTROL_PORT ?? 3005);
 const sandboxControlAllowedOrigins = (
   process.env.CODEGENERATION_ALLOWED_ORIGINS ??
@@ -109,6 +143,9 @@ async function publishStageLog(
     planId: job.planId,
     codeGenerationId: job.codeGenerationId,
     workerId: job.workerId,
+    // Persist the message to the worker log too (previously only streamed over
+    // SSE), so build/install stderr is recoverable for post-mortem debugging.
+    ...(input.message ? { message: input.message.slice(-1_000) } : {}),
     ...(input.metadata ?? {}),
   });
   await publishSafely({
@@ -653,6 +690,10 @@ class SandboxPreviewRunner {
   private hasSyncedStarter = false;
   private pendingXml: string | null = null;
   private lastIncrementalSyncAt = 0;
+  /** Last non-fatal production build error, surfaced after a successful preview. */
+  private lastBuildError: string | null = null;
+  /** Rolling buffer of the dev-server stderr, used to drive the repair loop. */
+  private startStderr = '';
   readonly templateAlias: string;
 
   constructor(
@@ -906,66 +947,123 @@ class SandboxPreviewRunner {
       throw new Error('Unable to create E2B sandbox.');
     }
 
-    await this.syncStarterFiles();
-    const buildFiles = await this.prepareGeneratedFilesForBuild(files);
-    await this.syncFiles(buildFiles, 'final');
-    await this.restoreStarterInfrastructure();
-    await this.runCommand(
-      'installing',
-      this.template.installCommand,
-      'Installing generated app dependencies in E2B.',
-      sandboxInstallTimeoutMs
-    );
-    await this.runCommand(
-      'building',
-      this.template.buildCommand,
-      'Building generated app in E2B.',
-      sandboxBuildTimeoutMs
-    );
+    const sandbox = this.sandbox;
 
-    const previewHost = this.sandbox.getHost(this.template.port);
-    const commandEnvs =
-      this.template.kind === 'vite'
-        ? {
-            __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: previewHost,
-          }
-        : undefined;
-
-    await this.markStatus('starting', 'Starting generated app preview in E2B.');
-    await this.sandbox.commands.run(this.template.startCommand, {
-      background: true,
-      cwd: this.template.appDir,
-      envs: commandEnvs,
-      requestTimeoutMs: sandboxRequestTimeoutMs,
-      timeoutMs: sandboxCommandTimeoutMs,
-      onStdout: async (data) => {
+    // The sandbox timeout is normally refreshed by client heartbeats from the
+    // playground. During a server-side build no client is attached, so without a
+    // server-side keepalive the sandbox is reaped mid-build and every following
+    // call fails with "Sandbox not found". Re-assert the timeout on an interval
+    // for the whole install→build→start sequence.
+    const refreshSandboxTimeout = async () => {
+      try {
+        await sandbox.setTimeout(sandboxInitialTimeoutMs, { requestTimeoutMs: 30_000 });
+      } catch (error) {
         await publishStageLog(this.job, {
-          stage: 'sandbox.starting.stdout',
-          level: 'debug',
-          message: data.slice(-1_000),
-        });
-      },
-      onStderr: async (data) => {
-        await publishStageLog(this.job, {
-          stage: 'sandbox.starting.stderr',
+          stage: 'sandbox.keepalive.failed',
           level: 'warn',
-          message: data.slice(-1_000),
+          message: error instanceof Error ? error.message : 'Unable to refresh sandbox timeout.',
         });
-      },
-    });
-
-    await this.sandbox.commands.run(
-      `for i in $(seq 1 90); do curl -fsS http://127.0.0.1:${this.template.port} >/dev/null && exit 0; sleep 2; done; exit 1`,
-      {
-        cwd: this.template.appDir,
-        requestTimeoutMs: sandboxRequestTimeoutMs,
-        timeoutMs: sandboxStartTimeoutMs,
       }
-    );
+    };
 
+    await refreshSandboxTimeout();
+    const keepAlive = setInterval(() => {
+      void refreshSandboxTimeout();
+    }, sandboxKeepAliveIntervalMs);
+
+    try {
+      await this.syncStarterFiles();
+      const buildFiles = await this.prepareGeneratedFilesForBuild(files);
+      await this.syncFiles(buildFiles, 'final');
+      await this.restoreStarterInfrastructure();
+      await this.runCommand(
+        'installing',
+        this.template.installCommand,
+        'Installing generated app dependencies in E2B.',
+        sandboxInstallTimeoutMs
+      );
+
+      const previewHost = sandbox.getHost(this.template.port);
+      const commandEnvs =
+        this.template.kind === 'vite'
+          ? { __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: previewHost }
+          : undefined;
+
+      // Build + start with a self-repair loop. The dev server serves directly
+      // from source, so a failed production build (often an OOM on heavy apps)
+      // is non-fatal. A *code* error — a failed build or a dev server that boots
+      // but errors on every request — is fed back to codegen to patch the files,
+      // then rebuilt/restarted, up to a cap. When the server is reachable but
+      // still erroring after repairs, the URL is emitted anyway so the preview
+      // (with its in-app error overlay) is viewable.
+      for (let attempt = 0; attempt <= sandboxBuildRepairAttempts; attempt += 1) {
+        this.lastBuildError = null;
+        try {
+          await this.runCommand(
+            'building',
+            this.template.buildCommand,
+            attempt === 0
+              ? 'Building generated app in E2B.'
+              : `Rebuilding generated app after repair (attempt ${attempt}).`,
+            sandboxBuildTimeoutMs
+          );
+        } catch (error) {
+          this.lastBuildError = buildErrorText(error);
+          await publishStageLog(this.job, {
+            stage: 'sandbox.building.skipped',
+            level: 'warn',
+            message: `Production build failed; continuing with dev server. ${this.lastBuildError}`,
+          });
+        }
+
+        await this.restartDevServer(sandbox, commandEnvs, attempt);
+        const verdict = await this.probeDevServer(sandbox);
+
+        if (verdict === 'healthy') {
+          await this.emitReady(sandbox, previewHost);
+          return;
+        }
+
+        const errorText = [this.startStderr, this.lastBuildError]
+          .filter(Boolean)
+          .join('\n')
+          .slice(-buildRepairErrorChars);
+        const codeFixable = errorText.length > 0 && !isUnfixableBuildError(errorText);
+
+        if (attempt < sandboxBuildRepairAttempts && codeFixable) {
+          const repaired = await this.repairBuildErrors(
+            errorText || 'The generated app failed to start.'
+          );
+          if (repaired) {
+            continue;
+          }
+        }
+
+        // No further repair: emit the URL if the server is at least reachable
+        // (so the running app + its error overlay are viewable); otherwise fail.
+        if (verdict === 'up') {
+          await this.emitReady(
+            sandbox,
+            previewHost,
+            'Preview started with runtime errors; open it to see the in-app error overlay.'
+          );
+          return;
+        }
+
+        throw new Error(
+          `Preview failed to start. ${errorText || 'Dev server did not respond.'}`.slice(0, 2_000)
+        );
+      }
+    } finally {
+      clearInterval(keepAlive);
+    }
+  }
+
+  /** Mark the sandbox ready and publish the preview URL. */
+  private async emitReady(sandbox: Sandbox, previewHost: string, note?: string) {
     const previewUrl = `https://${previewHost}`;
     const readyAt = new Date();
-    await this.markStatus('ready', 'Generated app preview is ready.', {
+    await this.markStatus('ready', note ?? 'Generated app preview is ready.', {
       previewUrl,
       readyAt,
     });
@@ -975,12 +1073,179 @@ class SandboxPreviewRunner {
       codeGenerationId: this.job.codeGenerationId,
       planId: this.job.planId,
       workerId: this.job.workerId,
-      sandboxId: this.sandbox.sandboxId,
+      sandboxId: sandbox.sandboxId,
       template: this.templateAlias,
       previewUrl,
       port: this.template.port,
       createdAt: readyAt.toISOString(),
     });
+  }
+
+  /** Kill any running dev server, then (re)start it in the background. */
+  private async restartDevServer(
+    sandbox: Sandbox,
+    envs: Record<string, string> | undefined,
+    attempt: number
+  ) {
+    await sandbox.commands
+      .run('pkill -f vite || true; pkill -f "next dev" || true; pkill -f next-server || true', {
+        cwd: this.template.appDir,
+        requestTimeoutMs: sandboxRequestTimeoutMs,
+        timeoutMs: 30_000,
+      })
+      .catch(() => {});
+
+    this.startStderr = '';
+    let stderrEvents = 0;
+    await this.markStatus(
+      'starting',
+      attempt === 0
+        ? 'Starting generated app preview in E2B.'
+        : `Restarting preview after repair (attempt ${attempt}).`
+    );
+    // Long-running dev server: disable the command timeout (a finite timeoutMs
+    // rejects later, off the await, as an unhandled rejection that crashes the
+    // worker). Don't await completion; swallow any late error. A misbehaving app
+    // can panic on every request, so cap how many stderr lines we republish
+    // while still accumulating the full tail for the repair re-prompt.
+    void sandbox.commands
+      .run(this.template.startCommand, {
+        background: true,
+        cwd: this.template.appDir,
+        envs,
+        requestTimeoutMs: sandboxRequestTimeoutMs,
+        timeoutMs: 0,
+        onStdout: async (data) => {
+          await publishStageLog(this.job, {
+            stage: 'sandbox.starting.stdout',
+            level: 'debug',
+            message: data.slice(-1_000),
+          });
+        },
+        onStderr: async (data) => {
+          this.startStderr = (this.startStderr + data).slice(-buildRepairErrorChars);
+          stderrEvents += 1;
+          if (stderrEvents <= startStderrPublishCap) {
+            await publishStageLog(this.job, {
+              stage: 'sandbox.starting.stderr',
+              level: 'warn',
+              message: data.slice(-1_000),
+            });
+          }
+        },
+      })
+      .catch(() => {});
+  }
+
+  /**
+   * Probe the dev server: `healthy` = responds 2xx/3xx, `up` = responds but
+   * errors (e.g. 500), `down` = no response within the window.
+   */
+  private async probeDevServer(sandbox: Sandbox): Promise<'healthy' | 'up' | 'down'> {
+    const port = this.template.port;
+    const script = `verdict=DOWN; for i in $(seq 1 60); do code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:${port} 2>/dev/null || echo 000); if [ "$code" != "000" ]; then verdict=UP; fi; case "$code" in 2*|3*) echo HEALTHY; exit 0;; esac; sleep 2; done; echo "$verdict"; exit 0`;
+    const result = await sandbox.commands.run(script, {
+      cwd: this.template.appDir,
+      requestTimeoutMs: sandboxRequestTimeoutMs,
+      timeoutMs: sandboxStartTimeoutMs,
+    });
+    const out = (result.stdout ?? '').trim();
+    return out.includes('HEALTHY') ? 'healthy' : out.includes('UP') ? 'up' : 'down';
+  }
+
+  /**
+   * Feed a build/start error and the current files back to codegen, apply the
+   * returned patch, and report whether any files changed.
+   */
+  private async repairBuildErrors(errorText: string): Promise<boolean> {
+    const files: { path: string; content: string }[] = [];
+    let budget = buildRepairFilesChars;
+    for (const [path, content] of this.writtenFiles) {
+      if (budget <= 0) {
+        break;
+      }
+      const clipped = content.length > budget ? content.slice(0, budget) : content;
+      files.push({ path, content: clipped });
+      budget -= clipped.length;
+    }
+
+    if (!files.length) {
+      return false;
+    }
+
+    await publishStageLog(this.job, {
+      stage: 'preview.repair.start',
+      level: 'warn',
+      message: 'Sending preview error back to codegen for repair.',
+      metadata: { files: files.length, errorChars: errorText.length },
+    });
+
+    let xml = '';
+    try {
+      const response = await fetch(openRouterUrl, {
+        method: 'POST',
+        headers: getOpenRouterHeaders(),
+        body: JSON.stringify({
+          model: process.env.OPENROUTER_CODEGEN_MODEL ?? defaultCodegenModel,
+          messages: [
+            {
+              role: 'system',
+              content: `${getCodeGenerationSystemPrompt(this.job.techStack)}\n\nREPAIR MODE: The generated project failed to build or start in the preview sandbox. Fix the reported error (compile/type/import/CSS/config). Return the SAME Bolt XML format containing ONLY the files that must change, each with full corrected content. Keep changes minimal and targeted; do not add backend services or new features.`,
+            },
+            {
+              role: 'user',
+              content: JSON.stringify({
+                task: 'fix-preview-errors',
+                techStack: this.job.techStack,
+                error: errorText,
+                files,
+              }),
+            },
+          ],
+          stream: false,
+        }),
+      });
+
+      if (!response.ok) {
+        await publishStageLog(this.job, {
+          stage: 'preview.repair.failed',
+          level: 'warn',
+          message: `Repair request failed: HTTP ${response.status}.`,
+        });
+        return false;
+      }
+
+      const data = (await response.json()) as {
+        choices?: { message?: { content?: string } }[];
+      };
+      xml = data.choices?.[0]?.message?.content ?? '';
+    } catch (error) {
+      await publishStageLog(this.job, {
+        stage: 'preview.repair.failed',
+        level: 'warn',
+        message: error instanceof Error ? error.message : 'Repair request error.',
+      });
+      return false;
+    }
+
+    const { files: patched } = parseCompletedActions(xml);
+
+    if (!patched.length) {
+      await publishStageLog(this.job, {
+        stage: 'preview.repair.no_changes',
+        level: 'warn',
+        message: 'Repair returned no file changes.',
+      });
+      return false;
+    }
+
+    await this.syncFiles(patched, 'incremental');
+    await publishStageLog(this.job, {
+      stage: 'preview.repair.applied',
+      message: 'Applied codegen repair patch; rebuilding.',
+      metadata: { files: patched.length },
+    });
+    return true;
   }
 
   async fail(message: string) {
