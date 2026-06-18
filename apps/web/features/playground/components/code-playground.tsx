@@ -31,10 +31,12 @@ import {
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type {
   CodeGeneration,
+  CodeGenerationResponse,
   CodeGenerationSandboxControl,
   CodeGenerationSandboxStatus,
   CodeGenerationStreamEvent,
@@ -334,6 +336,63 @@ export const CodePlayground = ({
   );
   const receivedRawChunkIndexesRef = useRef(new Set<number>());
   const effectiveJobId = jobId ?? codeGeneration?.jobId ?? null;
+  const searchParams = useSearchParams();
+
+  // In prod the session cookie is cross-site/Partitioned and invisible to the
+  // web-origin SSR fetch, so `initialCodeGeneration` arrives null even for
+  // authenticated users. Recover by loading the record client-side (with
+  // credentials) from the URL `id` so the events stream and preview can attach.
+  useEffect(() => {
+    if (initialCodeGeneration || replayMode) {
+      return;
+    }
+
+    const id = searchParams.get('id');
+    if (!id) {
+      return;
+    }
+
+    let cancelled = false;
+
+    void (async () => {
+      const response = await fetchBackend(`/api/code-generations/${encodeURIComponent(id)}`);
+      const payload = (await response.json().catch(() => null)) as CodeGenerationResponse | null;
+      // Error envelopes omit `data`; the success type marks it required, so the
+      // chain trips no-unnecessary-condition despite being needed at runtime.
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      const hydrated = payload?.data?.codeGeneration ?? null;
+
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- reassigned by cleanup
+      if (cancelled || !hydrated) {
+        return;
+      }
+
+      setCodeGeneration(hydrated);
+      setStatus(hydrated.status);
+      setWorkerId(hydrated.workerId ?? null);
+      setFiles(mergeTemplateAndGeneratedFiles(starterFiles, hydrated.files ?? []));
+      setActions(hydrated.actions ?? []);
+      setLiveXml(hydrated.artifactXml ?? '');
+      liveXmlRef.current = hydrated.artifactXml ?? '';
+      setSelectedFilePath(
+        (current) => current || hydrated.files?.[0]?.path || starterFiles[0]?.path || ''
+      );
+      setStreamError(hydrated.errorMessage ?? null);
+      setSandboxStatus(hydrated.sandboxStatus ?? null);
+      sandboxStatusRef.current = hydrated.sandboxStatus ?? null;
+      setSandboxPreviewUrl(hydrated.sandboxPreviewUrl ?? null);
+      setSandboxError(hydrated.sandboxErrorMessage ?? null);
+      setSandboxTemplate(hydrated.sandboxTemplate ?? null);
+      setSandboxId(hydrated.sandboxId ?? null);
+      if (hydrated.sandboxStatus === 'ready' && hydrated.sandboxPreviewUrl) {
+        setActiveWorkspaceTab('preview');
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialCodeGeneration, replayMode, searchParams, starterFiles]);
 
   const selectedFile = useMemo(
     () => files.find((file) => file.path === selectedFilePath) ?? files[0] ?? null,
