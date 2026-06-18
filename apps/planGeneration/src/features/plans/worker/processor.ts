@@ -1,18 +1,9 @@
-import {
-  createInvalidQueryPlan,
-  logPlanProcess,
-  type PlanWorkerJob,
-} from '@repo/config/plans';
+import { createInvalidQueryPlan, logPlanProcess, type PlanWorkerJob } from '@repo/config/plans';
 
 import { buildDesignPlan } from '../design';
 import { extractPlanQueryMeaning, validatePlanQuery } from '../query-intelligence';
 import { publishSafely } from './events';
-import {
-  markCompleted,
-  markQueryMeaning,
-  markQueryValidation,
-  markRunning,
-} from './repository';
+import { markCompleted, markQueryMeaning, markQueryValidation, markRunning } from './repository';
 
 const now = () => new Date().toISOString();
 

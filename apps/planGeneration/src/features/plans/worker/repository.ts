@@ -60,10 +60,7 @@ export async function markCompleted(job: PlanWorkerJob, plan: GeneratedPlan) {
 }
 
 /** Store the query validation result on the plan row. */
-export async function markQueryValidation(
-  job: PlanWorkerJob,
-  validation: QueryValidationResult
-) {
+export async function markQueryValidation(job: PlanWorkerJob, validation: QueryValidationResult) {
   logPlanProcess('info', 'worker.db.query_validation.start', {
     jobId: job.jobId,
     planId: job.planId,

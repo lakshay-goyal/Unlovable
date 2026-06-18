@@ -6,13 +6,7 @@ import { log } from '../util/logger';
 import { collectionNameForCategory, getQdrantClient } from './qdrant-client';
 
 /** Payload fields indexed as keywords so chunks are filterable by taxonomy. */
-const KEYWORD_PAYLOAD_FIELDS = [
-  'category',
-  'subcategory',
-  'source',
-  'fileName',
-  'kind',
-] as const;
+const KEYWORD_PAYLOAD_FIELDS = ['category', 'subcategory', 'source', 'fileName', 'kind'] as const;
 
 async function collectionExists(client: QdrantClient, name: string): Promise<boolean> {
   try {

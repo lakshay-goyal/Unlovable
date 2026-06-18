@@ -29,8 +29,7 @@ async function handleJobFailure(job: PlanWorkerJob, error: unknown) {
       jobId: job.jobId,
       planId: job.planId,
       workerId: job.workerId,
-      error:
-        markFailedError instanceof Error ? markFailedError.message : 'Unknown database error',
+      error: markFailedError instanceof Error ? markFailedError.message : 'Unknown database error',
     });
   }
 

@@ -1,11 +1,7 @@
 import { ChatOpenRouter } from '@langchain/openrouter';
 import type { PlanMode, QueryMeaning, RetrievedComponent, TechStack } from '@repo/types';
 
-import {
-  OPENROUTER_API_KEY,
-  OPENROUTER_SITE_NAME,
-  OPENROUTER_SITE_URL,
-} from '../config';
+import { OPENROUTER_API_KEY, OPENROUTER_SITE_NAME, OPENROUTER_SITE_URL } from '../config';
 import { getMessageText } from '../query-intelligence/model';
 import { DESIGN_MAX_TOKENS, DESIGN_MODEL, DESIGN_TEMPERATURE } from './config';
 
