@@ -87,6 +87,11 @@ services:
     image: postgres:16-alpine
     container_name: unlovable-postgres
     restart: unless-stopped
+    # Published to the host so worker-ASG instances can reach Postgres at the
+    # core private IP. Internet exposure is blocked by the core security group
+    # (ingress 5432 only from the worker SG).
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_USER: unlovable
       POSTGRES_PASSWORD: $${DB_PASSWORD}
@@ -103,6 +108,11 @@ services:
     image: redis:7-alpine
     container_name: unlovable-redis
     restart: unless-stopped
+    # Published to the host so worker-ASG instances can reach the queues at the
+    # core private IP. Internet exposure is blocked by the core security group
+    # (ingress 6379 only from the worker SG).
+    ports:
+      - "6379:6379"
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - /data/redis:/data
