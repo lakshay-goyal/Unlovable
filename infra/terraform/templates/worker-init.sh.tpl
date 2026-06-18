@@ -23,6 +23,7 @@ docker run -d --name plan-generation --restart always \
   --env-file /opt/unlovable/secrets.env \
   -e REDIS_URL="redis://${core_private_ip}:6379" \
   -e DATABASE_URL="$${DB_URL}" \
+  -e QDRANT_URL="http://${core_private_ip}:6333" \
   ${ecr_registry}/${project}/plan-generation:${image_tag}
 
 # Sandbox control API on 3005 receives traffic through the internal ALB.

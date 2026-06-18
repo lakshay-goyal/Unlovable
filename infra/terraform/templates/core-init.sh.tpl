@@ -122,6 +122,23 @@ services:
       timeout: 5s
       retries: 3
 
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: unlovable-qdrant
+    restart: unless-stopped
+    # REST 6333 published to the host so worker-ASG instances reach the vector
+    # store at the core private IP. Internet exposure blocked by the core SG
+    # (ingress 6333 only from the worker SG).
+    ports:
+      - "6333:6333"
+    volumes:
+      - /data/qdrant:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   backend:
     image: ${ecr_registry}/${project}/backend:$${IMAGE_TAG}
     container_name: unlovable-backend
@@ -209,6 +226,22 @@ docker compose run --rm backend bun run --cwd packages/db db:migrate
 # whose only change is the underlying digest. Without this, deploys silently
 # keep stale code running (e.g. the cross-site auth-cookie fix never shipped).
 docker compose up -d --remove-orphans --force-recreate
+# Seed the Qdrant vector store from the markdown corpus bundled in the
+# plan-generation image (RAG component library). Idempotent incremental
+# upsert; non-fatal so a transient embeddings/API hiccup can't block a deploy.
+for i in $(seq 1 30); do
+  if bash -c ':> /dev/tcp/127.0.0.1/6333' 2>/dev/null; then break; fi
+  sleep 2
+done
+docker run --rm --network host \
+  --env-file secrets.env \
+  -e QDRANT_URL=http://127.0.0.1:6333 \
+  ${ecr_registry}/${project}/plan-generation:latest \
+  bun packages/ingestion-data/bin/ingest.ts || echo "ingestion failed (non-fatal)"
+# Reclaim disk from old :latest digests left dangling by this deploy's pulls;
+# without this the 16G root fills over successive deploys (esp. the large
+# plan-generation image pulled for ingestion).
+docker image prune -f
 REDEPLOY_EOF
 chmod +x /opt/unlovable/redeploy.sh
 
