@@ -124,6 +124,15 @@ resource "aws_vpc_security_group_ingress_rule" "core_postgres_from_workers" {
   ip_protocol                  = "tcp"
 }
 
+# Workers query the Qdrant vector store (RAG component library) on the core box.
+resource "aws_vpc_security_group_ingress_rule" "core_qdrant_from_workers" {
+  security_group_id            = aws_security_group.core.id
+  referenced_security_group_id = aws_security_group.worker.id
+  from_port                    = 6333
+  to_port                      = 6333
+  ip_protocol                  = "tcp"
+}
+
 # The sandbox ALB forwards browser/backend requests to port 3005 on workers.
 resource "aws_vpc_security_group_ingress_rule" "worker_sandbox_from_alb" {
   security_group_id            = aws_security_group.worker.id
