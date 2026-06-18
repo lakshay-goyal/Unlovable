@@ -126,7 +126,7 @@ const ComponentInventory = ({ components }: { components: RetrievedComponent[] }
       </ul>
     </div>
   );
-}
+};
 
 /**
  * Renders the streamed `design.md`: a structured component inventory plus a
@@ -223,4 +223,4 @@ export const DesignDocumentView = ({
       </CardContent>
     </Card>
   );
-}
+};

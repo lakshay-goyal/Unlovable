@@ -26,8 +26,7 @@ export const QDRANT_API_KEY = process.env.QDRANT_API_KEY;
  * Prefix applied to every collection name. Collections are created per
  * top-level data folder, e.g. `data/Components` → `unlovable_components`.
  */
-export const QDRANT_COLLECTION_PREFIX =
-  process.env.QDRANT_COLLECTION_PREFIX ?? 'unlovable_';
+export const QDRANT_COLLECTION_PREFIX = process.env.QDRANT_COLLECTION_PREFIX ?? 'unlovable_';
 
 /** Distance metric for vector search — cosine as requested. */
 export const QDRANT_DISTANCE = 'Cosine' as const;
@@ -49,8 +48,7 @@ export const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 
 /** OpenRouter attribution headers. */
 export const OPENROUTER_SITE_NAME = process.env.OPENROUTER_SITE_NAME ?? 'Unlovable';
-export const OPENROUTER_SITE_URL =
-  process.env.OPENROUTER_SITE_URL ?? 'https://unlovable.local';
+export const OPENROUTER_SITE_URL = process.env.OPENROUTER_SITE_URL ?? 'https://unlovable.local';
 
 /** Number of chunks embedded per request to the embeddings API. */
 export const EMBEDDING_BATCH_SIZE = Number(process.env.EMBEDDING_BATCH_SIZE ?? 32);

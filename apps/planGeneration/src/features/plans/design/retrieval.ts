@@ -11,11 +11,7 @@ import {
 import { rankComponents, type RankingCandidate } from './ranking';
 
 /** Read a string field from a Qdrant payload, falling back when absent. */
-function payloadString(
-  payload: Record<string, unknown>,
-  key: string,
-  fallback = ''
-): string {
+function payloadString(payload: Record<string, unknown>, key: string, fallback = ''): string {
   const value = payload[key];
   return typeof value === 'string' ? value : fallback;
 }
@@ -119,8 +115,7 @@ async function searchCollection(name: string, vector: number[]): Promise<Ranking
     const payload = (hit.payload ?? {}) as Record<string, unknown>;
     const subcategory = payloadString(payload, 'subcategory');
     const title = payloadString(payload, 'title');
-    const componentType =
-      subcategory || title || payloadString(payload, 'fileName') || 'Component';
+    const componentType = subcategory || title || payloadString(payload, 'fileName') || 'Component';
 
     return {
       componentType,
@@ -181,8 +176,9 @@ export async function retrieveRankedComponents(
 
   logPlanProcess('info', 'design.retrieval.documents', {
     components: enriched.length,
-    withFullContent: enriched.filter((component) => component.content.length > component.excerpt.length)
-      .length,
+    withFullContent: enriched.filter(
+      (component) => component.content.length > component.excerpt.length
+    ).length,
   });
 
   return enriched;
