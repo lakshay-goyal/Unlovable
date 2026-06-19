@@ -84,6 +84,111 @@ function hasGeneratedPlan(value: unknown): value is GeneratedPlan {
   );
 }
 
+/**
+ * Build mode skips plan generation entirely: no validation, query-meaning, or
+ * design doc. We persist a parent plan record (for the codegen FK), enqueue the
+ * code generation directly with a stub plan, and hand the client a codegen
+ * stream so it can navigate straight to the playground.
+ */
+async function handleBuildModeSubmission(
+  response: Response,
+  userId: string,
+  payload: CreatePlanInput
+) {
+  const planId = randomUUID();
+  const jobId = randomUUID();
+  const codeGenerationId = randomUUID();
+  const createdAt = new Date().toISOString();
+
+  logPlanProcess('info', 'backend.build.skip_plan.start', {
+    userId,
+    planId,
+    jobId,
+    codeGenerationId,
+    techStack: payload.techStack,
+  });
+
+  // Parent plan record exists only to satisfy the codegen foreign key; it never
+  // runs through the plan worker, so it stays in the 'saved' state (no jobId).
+  await createPlan(userId, payload, { planId });
+
+  const [createdCodeGeneration] = await createCodeGeneration(userId, planId, {
+    codeGenerationId,
+    jobId,
+  });
+
+  const stubPlan: GeneratedPlan = {
+    title: payload.prompt.slice(0, 80) || 'Build request',
+    summary: 'Build mode: code generated directly from the prompt without a plan.',
+    sections: [],
+  };
+
+  const { token, expiresAt } = createCodeGenerationStreamToken({
+    jobId,
+    codeGenerationId,
+    planId,
+    userId,
+  });
+
+  const job: CodeGenerationRequestJob = {
+    jobId,
+    codeGenerationId,
+    planId,
+    userId,
+    prompt: payload.prompt,
+    techStack: payload.techStack as CodeGenerationRequestJob['techStack'],
+    mode: payload.mode as CodeGenerationRequestJob['mode'],
+    generatedPlan: stubPlan,
+    queryMeaning: null,
+    createdAt,
+  };
+
+  try {
+    await enqueueCodeGenerationRequest(job);
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Redis queue unavailable.';
+
+    logPlanProcess('error', 'backend.build.skip_plan.enqueue.failed', {
+      userId,
+      planId,
+      jobId,
+      codeGenerationId,
+      error: errorMessage,
+    });
+
+    await markCodeGenerationQueueFailed(codeGenerationId, errorMessage);
+    throw new ServiceUnavailableError(
+      'Code generation queue is unavailable. Start Redis and try again.'
+    );
+  }
+
+  logPlanProcess('info', 'backend.build.skip_plan.queued', {
+    userId,
+    planId,
+    jobId,
+    codeGenerationId,
+  });
+
+  ResponseWriter.accepted(
+    response,
+    {
+      ...codeGenerationResponseService.enrichForResponse(createdCodeGeneration, {
+        id: planId,
+        techStack: payload.techStack,
+        userId,
+      }),
+      jobId,
+      planId,
+      stream: {
+        url: planStreamUrlService.getCodeGenerationStreamUrl(jobId, token),
+        token,
+        expiresAt,
+      },
+    },
+    'Code generation queued.'
+  );
+}
+
 export const createPlanController: RequestHandler = async (
   request: Request,
   response: Response
@@ -107,6 +212,11 @@ export const createPlanController: RequestHandler = async (
   });
 
   const payload = request.body as CreatePlanInput;
+
+  if (payload.mode === 'build') {
+    await handleBuildModeSubmission(response, session.user.id, payload);
+    return;
+  }
 
   const jobId = randomUUID();
   const planId = randomUUID();
