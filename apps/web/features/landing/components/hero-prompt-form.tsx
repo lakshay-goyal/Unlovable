@@ -32,6 +32,10 @@ interface CreatePlanResponse {
     plan?: {
       id?: string;
     };
+    codeGeneration?: {
+      id?: string;
+      jobId?: string | null;
+    };
     jobId?: string;
     planId?: string;
     stream?: {
@@ -164,6 +168,51 @@ export const HeroPromptForm = () => {
       if (response.status === 401) {
         logPlanClient('web.submit.unauthorized_response');
         router.push('/signup');
+        return;
+      }
+
+      // Build mode skips plan generation on the backend and queues code
+      // generation directly, so jump straight to the playground codegen stream.
+      if (nextDraft.mode === 'build') {
+        const codeGenId = payload.data?.codeGeneration?.id;
+        const buildJobId = payload.data?.jobId ?? payload.data?.codeGeneration?.jobId ?? null;
+        const buildStream = payload.data?.stream;
+
+        if (!response.ok || !codeGenId) {
+          logPlanClient('web.submit.failed', {
+            status: response.status,
+            error: payload.error ?? payload.message ?? 'Missing code generation id',
+          });
+          setErrorMessage(payload.error ?? payload.message ?? 'Unable to start code generation.');
+          return;
+        }
+
+        if (buildJobId && buildStream?.url) {
+          sessionStorage.setItem(
+            `codegen-stream:${buildJobId}`,
+            JSON.stringify({
+              url: buildStream.url,
+              token: buildStream.token,
+              expiresAt: buildStream.expiresAt,
+            })
+          );
+        }
+
+        clearStoredLandingDraft();
+        logPlanClient('web.submit.navigate.build', { jobId: buildJobId, codeGenId });
+
+        const playgroundUrl = new URL('/playground', window.location.origin);
+        playgroundUrl.searchParams.set('id', codeGenId);
+
+        if (buildJobId) {
+          playgroundUrl.searchParams.set('jobId', buildJobId);
+        }
+
+        // Forward tech stack so the playground SSR renders the matching starter
+        // template immediately (the codegen record is still empty at this point).
+        playgroundUrl.searchParams.set('stack', nextDraft.techStack);
+
+        router.push(`${playgroundUrl.pathname}${playgroundUrl.search}`);
         return;
       }
 
