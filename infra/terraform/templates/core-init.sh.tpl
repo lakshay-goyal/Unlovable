@@ -217,6 +217,12 @@ aws ssm get-parameters-by-path --path "/${project}" --with-decryption \
   | sed 's|^/${project}/||' | awk -F'\t' '{print $1"="$2}' > secrets.env
 echo "IMAGE_TAG=latest" >> secrets.env
 cp secrets.env .env
+# Reclaim disk BEFORE pulling. Old :latest digests left dangling by previous
+# deploys can fill the 16G root, making `docker compose pull` fail with
+# "no space left on device". Under `set -e` that aborts the whole redeploy
+# before `up -d` runs, so the box silently keeps stale code. Pruning unused
+# images first guarantees headroom; images backing running containers are kept.
+docker image prune -af
 docker compose pull --quiet
 # Apply any pending DB migrations before rolling the services. The backend
 # image ships packages/db, so a one-off container does the job.
