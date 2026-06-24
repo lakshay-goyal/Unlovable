@@ -1,14 +1,19 @@
 import { RedisClient } from 'bun';
 import {
   DEFAULT_REDIS_URL,
+  REDIS_BLOCKING_POP_GUARD_MS,
   REDIS_CONNECTION_TIMEOUT_MS,
   REDIS_OPERATION_TIMEOUT_MS,
 } from '../constants/index';
+
+/** Sentinel resolved by the client-side guard when a BLPOP overruns its cap. */
+const BLOCKING_POP_TIMED_OUT = Symbol('redis.blpop.timeout');
 
 export class RedisJsonClient {
   private readonly client: RedisClient;
   private readonly subscriber: RedisClient;
   private readonly operationTimeoutMs: number;
+  private readonly blockingPopGuardMs: number;
 
   constructor(url = process.env.REDIS_URL ?? DEFAULT_REDIS_URL) {
     const connectionTimeout = Number(
@@ -16,6 +21,9 @@ export class RedisJsonClient {
     );
     this.operationTimeoutMs = Number(
       process.env.REDIS_OPERATION_TIMEOUT_MS ?? REDIS_OPERATION_TIMEOUT_MS
+    );
+    this.blockingPopGuardMs = Number(
+      process.env.REDIS_BLOCKING_POP_GUARD_MS ?? REDIS_BLOCKING_POP_GUARD_MS
     );
     this.client = new RedisClient(url, { connectionTimeout });
     this.subscriber = new RedisClient(url, { connectionTimeout });
@@ -62,9 +70,33 @@ export class RedisJsonClient {
 
   async blockingPopJson<TValue>(queue: string, timeoutSeconds = 0) {
     await this.connect();
-    const result = await this.client.blpop(queue, timeoutSeconds);
 
-    if (!result) {
+    // Cap how long a single BLPOP may block. Bun's RedisClient silently
+    // reconnects a dropped socket (e.g. when Redis restarts on redeploy) but the
+    // BLPOP issued on the old socket is orphaned and never settles, deadlocking
+    // the caller's pop loop. Racing against a guard lets the loop return null and
+    // re-issue a fresh BLPOP on the reconnected socket. For a finite server-side
+    // timeout the guard sits just above it so Redis still returns first normally.
+    const guardMs =
+      timeoutSeconds > 0
+        ? timeoutSeconds * 1000 + this.operationTimeoutMs
+        : this.blockingPopGuardMs;
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const guard = new Promise<typeof BLOCKING_POP_TIMED_OUT>((resolve) => {
+      timer = setTimeout(() => resolve(BLOCKING_POP_TIMED_OUT), guardMs);
+    });
+
+    let result: Awaited<ReturnType<RedisClient['blpop']>> | typeof BLOCKING_POP_TIMED_OUT;
+    try {
+      result = await Promise.race([this.client.blpop(queue, timeoutSeconds), guard]);
+    } finally {
+      if (timer) {
+        clearTimeout(timer);
+      }
+    }
+
+    if (result === BLOCKING_POP_TIMED_OUT || !result) {
       return null;
     }
 
