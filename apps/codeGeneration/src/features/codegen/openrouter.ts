@@ -1,0 +1,144 @@
+/**
+ * OpenRouter client: auth headers + the streaming code-generation request.
+ *
+ * `streamCodeGeneration` consumes the SSE response delta-by-delta. Each chunk is
+ * (a) appended to the full artifact XML, (b) republished as an `xml_chunk` event,
+ * (c) fed to `ArtifactMetadataParser` so the title is emitted early, and (d)
+ * synced incrementally into the preview sandbox so files appear while streaming.
+ * `getOpenRouterHeaders` is reused by the sandbox repair re-prompt.
+ */
+
+import { defaultCodegenModel, openRouterUrl } from './config';
+import {
+  type CodeGenerationWorkerJob,
+} from '@repo/config/plans';
+import { ArtifactMetadataParser } from './artifact-parser';
+import { publishSafely, publishStageLog } from './events';
+import { createMessages } from './prompts';
+import type { SandboxPreviewRunner } from './sandbox-preview-runner';
+
+export function getOpenRouterHeaders() {
+  const apiKey = process.env.OPENROUTER_API_KEY;
+
+  if (!apiKey) {
+    throw new Error('OPENROUTER_API_KEY is required for code generation.');
+  }
+
+  return {
+    Authorization: `Bearer ${apiKey}`,
+    'Content-Type': 'application/json',
+    'HTTP-Referer': process.env.OPENROUTER_SITE_URL ?? 'https://unlovable.local',
+    'X-Title': process.env.OPENROUTER_SITE_NAME ?? 'Unlovable',
+  };
+}
+
+export async function streamCodeGeneration(
+  job: CodeGenerationWorkerJob,
+  sandboxPreview: SandboxPreviewRunner | null
+) {
+  await publishStageLog(job, {
+    stage: 'openrouter.request.start',
+    message: 'Sending approved plan to OpenRouter.',
+    metadata: {
+      model: process.env.OPENROUTER_CODEGEN_MODEL ?? defaultCodegenModel,
+    },
+  });
+  const response = await fetch(openRouterUrl, {
+    method: 'POST',
+    headers: getOpenRouterHeaders(),
+    body: JSON.stringify({
+      model: process.env.OPENROUTER_CODEGEN_MODEL ?? defaultCodegenModel,
+      messages: createMessages(job),
+      temperature: Number(process.env.OPENROUTER_CODEGEN_TEMPERATURE ?? 0.2),
+      stream: true,
+    }),
+  });
+
+  if (!response.ok || !response.body) {
+    const body = await response.text().catch(() => '');
+    await publishStageLog(job, {
+      stage: 'openrouter.request.failed',
+      level: 'error',
+      message: 'OpenRouter request failed before streaming.',
+      metadata: {
+        status: response.status,
+      },
+    });
+    throw new Error(
+      `OpenRouter code generation failed with ${response.status}: ${body.slice(0, 500)}`
+    );
+  }
+
+  const decoder = new TextDecoder();
+  const parser = new ArtifactMetadataParser(job, publishSafely);
+  let sseBuffer = '';
+  let artifactXml = '';
+  let rawChunkIndex = 0;
+  let hasReceivedFirstChunk = false;
+
+  for await (const chunk of response.body) {
+    sseBuffer += decoder.decode(chunk, { stream: true });
+    const lines = sseBuffer.split(/\r?\n/);
+    sseBuffer = lines.pop() ?? '';
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+
+      if (!trimmed.startsWith('data:')) {
+        continue;
+      }
+
+      const data = trimmed.slice(5).trim();
+
+      if (!data || data === '[DONE]') {
+        continue;
+      }
+
+      const parsed = JSON.parse(data) as {
+        choices?: Array<{ delta?: { content?: string } }>;
+      };
+      const delta = parsed.choices?.[0]?.delta?.content ?? '';
+
+      if (!delta) {
+        continue;
+      }
+
+      artifactXml += delta;
+      if (!hasReceivedFirstChunk) {
+        hasReceivedFirstChunk = true;
+        await publishStageLog(job, {
+          stage: 'openrouter.first_chunk',
+          message: 'Received first XML chunk from OpenRouter.',
+          metadata: {
+            chunkIndex: rawChunkIndex,
+            chunkLength: delta.length,
+          },
+        });
+      }
+      await publishSafely({
+        type: 'xml_chunk',
+        jobId: job.jobId,
+        codeGenerationId: job.codeGenerationId,
+        planId: job.planId,
+        workerId: job.workerId,
+        chunkIndex: rawChunkIndex,
+        delta,
+        createdAt: new Date().toISOString(),
+      });
+      rawChunkIndex += 1;
+      await parser.push(delta);
+      await sandboxPreview?.syncXml(artifactXml);
+    }
+  }
+
+  await publishStageLog(job, {
+    stage: 'openrouter.stream.completed',
+    message: 'OpenRouter XML stream completed.',
+    metadata: {
+      chunks: rawChunkIndex,
+      characters: artifactXml.length,
+    },
+  });
+
+  return artifactXml;
+}
