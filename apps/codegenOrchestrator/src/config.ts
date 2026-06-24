@@ -7,9 +7,7 @@
  * cadence) and the per-socket auth payload shape are defined here.
  */
 
-import {
-  type CodeGenerationStreamTokenPayload,
-} from '@repo/config/plans';
+import { type CodeGenerationStreamTokenPayload } from '@repo/config/plans';
 import { redisJsonClient } from '@repo/config/redis';
 
 /** Auth context attached to each upgraded WebSocket, taken from the stream token. */

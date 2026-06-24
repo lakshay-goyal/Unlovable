@@ -8,10 +8,7 @@
  * action is taken.
  */
 
-import {
-  logPlanProcess,
-  verifyCodeGenerationSandboxControlToken,
-} from '@repo/config/plans';
+import { logPlanProcess, verifyCodeGenerationSandboxControlToken } from '@repo/config/plans';
 import { db } from '@repo/db';
 import { codeGeneration } from '@repo/db/schema';
 import { eq } from 'drizzle-orm';
