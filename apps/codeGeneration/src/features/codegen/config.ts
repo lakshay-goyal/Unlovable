@@ -18,7 +18,9 @@ export const sandboxCommandTimeoutMs = Number(process.env.E2B_COMMAND_TIMEOUT_MS
 export const sandboxInstallTimeoutMs = Number(process.env.E2B_INSTALL_TIMEOUT_MS ?? 180_000);
 export const sandboxBuildTimeoutMs = Number(process.env.E2B_BUILD_TIMEOUT_MS ?? 240_000);
 export const sandboxStartTimeoutMs = Number(process.env.E2B_START_TIMEOUT_MS ?? 180_000);
-export const sandboxInitialTimeoutMs = Number(process.env.E2B_SANDBOX_INITIAL_TIMEOUT_MS ?? 900_000);
+export const sandboxInitialTimeoutMs = Number(
+  process.env.E2B_SANDBOX_INITIAL_TIMEOUT_MS ?? 900_000
+);
 export const sandboxHeartbeatTimeoutMs = Number(
   process.env.E2B_SANDBOX_HEARTBEAT_TIMEOUT_MS ?? 180_000
 );

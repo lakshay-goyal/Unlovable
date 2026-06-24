@@ -9,9 +9,7 @@
  */
 
 import { defaultCodegenModel, openRouterUrl } from './config';
-import {
-  type CodeGenerationWorkerJob,
-} from '@repo/config/plans';
+import { type CodeGenerationWorkerJob } from '@repo/config/plans';
 import { ArtifactMetadataParser } from './artifact-parser';
 import { publishSafely, publishStageLog } from './events';
 import { createMessages } from './prompts';

@@ -16,10 +16,7 @@ import {
   type GeneratedCodeFile,
 } from '@repo/config/plans';
 import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
-import {
-  downloadArtifactXml,
-  isS3ArtifactStorageConfigured,
-} from '@repo/config/storage';
+import { downloadArtifactXml, isS3ArtifactStorageConfigured } from '@repo/config/storage';
 import { db } from '@repo/db';
 import { codeGeneration, promptPlan } from '@repo/db/schema';
 import { eq } from 'drizzle-orm';
