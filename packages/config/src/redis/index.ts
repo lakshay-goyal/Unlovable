@@ -115,16 +115,40 @@ export class RedisJsonClient {
     channel: string,
     listener: (value: TValue, channel: string) => void | Promise<void>
   ) {
+    const handler = (message: string, messageChannel: string) => {
+      void listener(JSON.parse(message) as TValue, messageChannel);
+    };
+
+    let subscribed = false;
+
+    // SUBSCRIBE is per-connection state. Bun's RedisClient silently reconnects a
+    // dropped socket (e.g. Redis restarting on a redeploy) but does NOT replay
+    // the subscription, so the channel goes permanently silent with no error
+    // thrown to the original caller — the caller's subscribe promise resolved
+    // long ago. Re-issue SUBSCRIBE on every reconnect so pub/sub survives a
+    // Redis restart instead of dead-ending the codegen SSE/WS stream.
+    this.subscriber.onconnect = () => {
+      if (!subscribed) {
+        return;
+      }
+      console.info(`[redis] subscriber reconnected; re-subscribing to ${channel}`);
+      void this.subscriber.subscribe(channel, handler).catch((error: unknown) => {
+        console.error(
+          `[redis] re-subscribe to ${channel} failed:`,
+          error instanceof Error ? error.message : error
+        );
+      });
+    };
+    this.subscriber.onclose = (error) => {
+      console.warn(`[redis] subscriber socket closed for ${channel}:`, error?.message ?? error);
+    };
+
     if (!this.subscriber.connected) {
       await this.withTimeout(this.subscriber.connect(), 'subscriber.connect');
     }
 
-    await this.withTimeout(
-      this.subscriber.subscribe(channel, (message, messageChannel) => {
-        void listener(JSON.parse(message) as TValue, messageChannel);
-      }),
-      `subscribe:${channel}`
-    );
+    await this.withTimeout(this.subscriber.subscribe(channel, handler), `subscribe:${channel}`);
+    subscribed = true;
   }
 }
 

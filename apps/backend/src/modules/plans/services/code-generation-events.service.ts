@@ -39,6 +39,17 @@ class CodeGenerationEventsService {
       .subscribeJson<CodeGenerationStreamEvent>(CODEGEN_EVENTS_CHANNEL, (event) => {
         const eventListeners = this.listeners.get(event.codeGenerationId);
 
+        // Diagnostic: confirms the backend Redis subscription is alive and shows
+        // how many SSE clients are attached for this codeGenerationId. If these
+        // lines stop after a redeploy the subscription died; if they appear with
+        // listeners > 0 but the browser sees nothing, the break is downstream
+        // (SSE write / proxy buffering).
+        logPlanProcess(event.type === 'xml_chunk' ? 'debug' : 'info', 'backend.codegen.sse.redis.event', {
+          eventType: event.type,
+          codeGenerationId: event.codeGenerationId,
+          listeners: eventListeners?.size ?? 0,
+        });
+
         if (!eventListeners?.size) {
           return;
         }
