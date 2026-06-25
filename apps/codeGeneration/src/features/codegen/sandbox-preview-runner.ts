@@ -564,6 +564,10 @@ export class SandboxPreviewRunner {
             },
           ],
           stream: false,
+          // Disable reasoning for the same reason as the main codegen request:
+          // kimi-k2.5 otherwise burns the budget on reasoning and returns empty
+          // content. We consume only the XML in `message.content`.
+          reasoning: { enabled: false },
         }),
       });
 
