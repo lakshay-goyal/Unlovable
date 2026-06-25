@@ -80,9 +80,7 @@ export class RedisJsonClient {
     // completes, so a value is only ever delivered to a BLPOP we are still
     // awaiting, and the loop self-recovers after a Redis restart.
     const serverTimeoutSeconds =
-      timeoutSeconds > 0
-        ? timeoutSeconds
-        : Math.max(1, Math.ceil(this.blockingPopGuardMs / 1000));
+      timeoutSeconds > 0 ? timeoutSeconds : Math.max(1, Math.ceil(this.blockingPopGuardMs / 1000));
 
     // The guard only fires if the socket is wedged — no reply even after the
     // server-side timeout should have returned. In that case close the

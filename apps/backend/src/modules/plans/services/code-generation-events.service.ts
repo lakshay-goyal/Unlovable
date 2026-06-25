@@ -44,11 +44,15 @@ class CodeGenerationEventsService {
         // lines stop after a redeploy the subscription died; if they appear with
         // listeners > 0 but the browser sees nothing, the break is downstream
         // (SSE write / proxy buffering).
-        logPlanProcess(event.type === 'xml_chunk' ? 'debug' : 'info', 'backend.codegen.sse.redis.event', {
-          eventType: event.type,
-          codeGenerationId: event.codeGenerationId,
-          listeners: eventListeners?.size ?? 0,
-        });
+        logPlanProcess(
+          event.type === 'xml_chunk' ? 'debug' : 'info',
+          'backend.codegen.sse.redis.event',
+          {
+            eventType: event.type,
+            codeGenerationId: event.codeGenerationId,
+            listeners: eventListeners?.size ?? 0,
+          }
+        );
 
         if (!eventListeners?.size) {
           return;
