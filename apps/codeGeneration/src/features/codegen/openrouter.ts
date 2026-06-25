@@ -49,6 +49,14 @@ export async function streamCodeGeneration(
       messages: createMessages(job),
       temperature: Number(process.env.OPENROUTER_CODEGEN_TEMPERATURE ?? 0.2),
       stream: true,
+      // The default codegen model (moonshotai/kimi-k2.5) is a reasoning model.
+      // With reasoning on it streams a long `delta.reasoning` phase while
+      // `delta.content` stays empty; on a large codegen prompt it can spend the
+      // entire generation budget reasoning and emit ZERO content — the stream
+      // completes with 0 chunks and the artifact has no file actions. This
+      // pipeline only consumes `delta.content` (the Bolt XML), so disable
+      // reasoning to make the model emit the artifact directly.
+      reasoning: { enabled: false },
     }),
   });
 
