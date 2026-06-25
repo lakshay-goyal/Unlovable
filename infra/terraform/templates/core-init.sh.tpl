@@ -143,6 +143,13 @@ services:
     image: ${ecr_registry}/${project}/backend:$${IMAGE_TAG}
     container_name: unlovable-backend
     restart: unless-stopped
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${aws_region}
+        awslogs-group: /${project}/prod
+        awslogs-create-group: "true"
+        awslogs-stream: backend
     env_file: secrets.env
     environment:
       PORT: "3002"
@@ -168,6 +175,13 @@ services:
     image: ${ecr_registry}/${project}/plan-orchestrator:$${IMAGE_TAG}
     container_name: unlovable-plan-orchestrator
     restart: unless-stopped
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${aws_region}
+        awslogs-group: /${project}/prod
+        awslogs-create-group: "true"
+        awslogs-stream: plan-orchestrator
     env_file: secrets.env
     environment:
       PLAN_ORCHESTRATOR_PORT: "3003"
@@ -181,6 +195,13 @@ services:
     image: ${ecr_registry}/${project}/codegen-orchestrator:$${IMAGE_TAG}
     container_name: unlovable-codegen-orchestrator
     restart: unless-stopped
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${aws_region}
+        awslogs-group: /${project}/prod
+        awslogs-create-group: "true"
+        awslogs-stream: codegen-orchestrator
     env_file: secrets.env
     environment:
       CODEGEN_ORCHESTRATOR_PORT: "3004"
@@ -194,6 +215,13 @@ services:
     image: nginx:1.27-alpine
     container_name: unlovable-gateway
     restart: unless-stopped
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${aws_region}
+        awslogs-group: /${project}/prod
+        awslogs-create-group: "true"
+        awslogs-stream: gateway
     ports:
       - "80:80"
     volumes:

@@ -20,6 +20,11 @@ source /opt/unlovable/secrets.env
 DB_URL="postgresql://unlovable:$${DB_PASSWORD}@${core_private_ip}:5432/unlovable"
 
 docker run -d --name plan-generation --restart always \
+  --log-driver awslogs \
+  --log-opt awslogs-region=${aws_region} \
+  --log-opt awslogs-group=/${project}/prod \
+  --log-opt awslogs-create-group=true \
+  --log-opt awslogs-stream=plan-generation \
   --env-file /opt/unlovable/secrets.env \
   -e REDIS_URL="redis://${core_private_ip}:6379" \
   -e DATABASE_URL="$${DB_URL}" \
@@ -28,6 +33,11 @@ docker run -d --name plan-generation --restart always \
 
 # Sandbox control API on 3005 receives traffic through the internal ALB.
 docker run -d --name codegeneration --restart always -p 3005:3005 \
+  --log-driver awslogs \
+  --log-opt awslogs-region=${aws_region} \
+  --log-opt awslogs-group=/${project}/prod \
+  --log-opt awslogs-create-group=true \
+  --log-opt awslogs-stream=codegeneration \
   --env-file /opt/unlovable/secrets.env \
   -e REDIS_URL="redis://${core_private_ip}:6379" \
   -e DATABASE_URL="$${DB_URL}" \
