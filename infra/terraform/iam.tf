@@ -58,6 +58,18 @@ resource "aws_iam_role_policy" "ec2_app" {
         Resource = "*"
       },
       {
+        # The awslogs Docker log driver ships container stdout/stderr to
+        # CloudWatch Logs so codegen SSE / pub-sub failures are observable
+        # off-box. awslogs-create-group=true lets the driver lazily create the
+        # group on first container start, so CreateLogGroup is required too.
+        Sid    = "ContainerLogs"
+        Effect = "Allow"
+        Action = ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"]
+        Resource = [
+          "arn:aws:logs:${var.aws_region}:${data.aws_caller_identity.current.account_id}:log-group:/${var.project}/prod*",
+        ]
+      },
+      {
         # Backend persists generated XML to S3 using the instance role.
         Sid      = "AppS3Access"
         Effect   = "Allow"
