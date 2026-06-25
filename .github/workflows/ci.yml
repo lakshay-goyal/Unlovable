@@ -71,6 +71,18 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Free disk space
+        # The full compose stack (web + workers + orchestrators + pg/redis/qdrant)
+        # overruns the ~14 GB ubuntu-latest runner — `docker compose build` then
+        # `up` fails with "no space left on device". Reclaim the preinstalled
+        # toolchains we don't use to free ~25 GB before building.
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android \
+            /usr/local/share/boost /usr/local/share/powershell \
+            /usr/lib/jvm "$AGENT_TOOLSDIRECTORY" || true
+          sudo docker image prune --all --force || true
+          df -h /
+
       - name: Create CI Docker environment files
         run: bash scripts/ci-setup-docker-env.sh
 
