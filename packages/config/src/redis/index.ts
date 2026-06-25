@@ -71,16 +71,24 @@ export class RedisJsonClient {
   async blockingPopJson<TValue>(queue: string, timeoutSeconds = 0) {
     await this.connect();
 
-    // Cap how long a single BLPOP may block. Bun's RedisClient silently
-    // reconnects a dropped socket (e.g. when Redis restarts on redeploy) but the
-    // BLPOP issued on the old socket is orphaned and never settles, deadlocking
-    // the caller's pop loop. Racing against a guard lets the loop return null and
-    // re-issue a fresh BLPOP on the reconnected socket. For a finite server-side
-    // timeout the guard sits just above it so Redis still returns first normally.
-    const guardMs =
+    // Always give BLPOP a FINITE server-side timeout. With timeoutSeconds=0 the
+    // command blocks forever server-side; if we then abandon it client-side (the
+    // guard below) the orphaned BLPOP stays live on the socket and consumes —
+    // then silently drops — the next value pushed to the queue, stalling the
+    // worker permanently (jobs vanish, nothing is logged or processed). A finite
+    // timeout makes each loop iteration issue a BLPOP that Redis itself
+    // completes, so a value is only ever delivered to a BLPOP we are still
+    // awaiting, and the loop self-recovers after a Redis restart.
+    const serverTimeoutSeconds =
       timeoutSeconds > 0
-        ? timeoutSeconds * 1000 + this.operationTimeoutMs
-        : this.blockingPopGuardMs;
+        ? timeoutSeconds
+        : Math.max(1, Math.ceil(this.blockingPopGuardMs / 1000));
+
+    // The guard only fires if the socket is wedged — no reply even after the
+    // server-side timeout should have returned. In that case close the
+    // connection so the stuck BLPOP dies with it instead of lingering to swallow
+    // a future job; the next call reconnects.
+    const guardMs = serverTimeoutSeconds * 1000 + this.operationTimeoutMs;
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     const guard = new Promise<typeof BLOCKING_POP_TIMED_OUT>((resolve) => {
@@ -89,14 +97,19 @@ export class RedisJsonClient {
 
     let result: Awaited<ReturnType<RedisClient['blpop']>> | typeof BLOCKING_POP_TIMED_OUT;
     try {
-      result = await Promise.race([this.client.blpop(queue, timeoutSeconds), guard]);
+      result = await Promise.race([this.client.blpop(queue, serverTimeoutSeconds), guard]);
     } finally {
       if (timer) {
         clearTimeout(timer);
       }
     }
 
-    if (result === BLOCKING_POP_TIMED_OUT || !result) {
+    if (result === BLOCKING_POP_TIMED_OUT) {
+      this.client.close();
+      return null;
+    }
+
+    if (!result) {
       return null;
     }
 
