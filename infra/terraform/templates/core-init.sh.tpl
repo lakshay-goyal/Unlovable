@@ -253,8 +253,9 @@ cp secrets.env .env
 docker image prune -af
 docker compose pull --quiet
 # Apply any pending DB migrations before rolling the services. The backend
-# image ships packages/db, so a one-off container does the job.
-docker compose run --rm backend bun run --cwd packages/db db:migrate
+# image ships the bundled migration scripts + the drizzle/ SQL folder, so a
+# one-off container does the job.
+docker compose run --rm backend sh -c "cd packages/db && bun dist/baseline-migrations.js && bun dist/run-migrate.js"
 # --force-recreate: the image tag is :latest, so a new push leaves the tag
 # string unchanged and `up -d` alone will NOT replace a running container
 # whose only change is the underlying digest. Without this, deploys silently
@@ -298,5 +299,5 @@ echo "* * * * * root /opt/unlovable/publish-queue-depth.sh" > /etc/cron.d/unlova
 aws ecr get-login-password --region ${aws_region} \
   | docker login --username AWS --password-stdin ${ecr_registry}
 docker compose pull --quiet || true # images may not exist before first CI run
-docker compose run --rm backend bun run --cwd packages/db db:migrate || true
+docker compose run --rm backend sh -c "cd packages/db && bun dist/baseline-migrations.js && bun dist/run-migrate.js" || true
 docker compose up -d || true

@@ -33,6 +33,13 @@ FROM base AS builder
 RUN bun build apps/backend/src/index.ts \
     --outdir apps/backend/dist --target bun --sourcemap
 
+# Bundle the DB migration scripts too. Deploys run a one-off migration in the
+# backend container (see core-init.sh.tpl). Drizzle's migrate() reads the SQL
+# files from ./drizzle at runtime, so the bundle is shipped alongside that
+# folder (drizzle-orm/pg are inlined into these bundles).
+RUN bun build packages/db/src/baseline-migrations.ts packages/db/src/run-migrate.ts \
+    --outdir packages/db/dist --target bun
+
 # ==========================================
 # Production Stage - Runtime image
 # ==========================================
@@ -44,6 +51,12 @@ RUN apk add --no-cache curl libc6-compat
 # Only the self-contained bundle is needed at runtime. Env is injected by the
 # container platform (compose env_file / ECS task env / Lambda), not a file.
 COPY --from=builder /app/apps/backend/dist ./apps/backend/dist
+
+# Migration runner: the bundled scripts + the Drizzle SQL folder (with its
+# meta/_journal.json) they apply at runtime. Tiny (~MB); keeps the one-off
+# `docker compose run backend ... db:migrate` deploy step working.
+COPY --from=builder /app/packages/db/dist ./packages/db/dist
+COPY packages/db/drizzle ./packages/db/drizzle
 
 EXPOSE 3002
 
