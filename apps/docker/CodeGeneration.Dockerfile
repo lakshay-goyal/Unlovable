@@ -24,13 +24,14 @@ COPY unlovable ./unlovable
 RUN bun install --frozen-lockfile
 
 # ==========================================
-# Build Stage - Build the application
+# Build Stage - Bundle the application
 # ==========================================
 FROM base AS builder
 
-# Build shared packages first, then the code generation worker
-RUN bun run build --filter=@repo/config --filter=@repo/db --filter=@repo/pipeline-runtime
-RUN bun run build --filter=codegeneration
+# Bundle entry + all deps (incl. the E2B SDK) into one file so the runtime
+# image needs no node_modules (see Backend.Dockerfile for rationale).
+RUN bun build apps/codeGeneration/src/index.ts \
+    --outdir apps/codeGeneration/dist --target bun --sourcemap
 
 # ==========================================
 # Production Stage - Runtime image
@@ -40,21 +41,11 @@ WORKDIR /app
 
 RUN apk add --no-cache curl libc6-compat
 
-# Copy root files
-COPY package.json bun.lock bunfig.toml turbo.json .npmrc ./
+COPY --from=builder /app/apps/codeGeneration/dist ./apps/codeGeneration/dist
 
-# Copy all workspace packages: bun links workspace deps as symlinks into
-# node_modules, so every package referenced by the app must exist on disk.
-COPY packages ./packages
-
-# Copy built app, E2B templates, and the fully-resolved node_modules from
-# the builder (a partial workspace can't be reinstalled against the frozen
-# lockfile).
-COPY --from=builder /app/apps/codeGeneration ./apps/codeGeneration
+# E2B sandbox templates are data files read from disk at runtime (not imported),
+# so they are not part of the bundle and must be shipped alongside it.
 COPY unlovable ./unlovable
-COPY --from=builder /app/node_modules ./node_modules
-
-RUN touch .env
 
 # Control port for sandbox communication
 EXPOSE 3005
@@ -62,7 +53,7 @@ EXPOSE 3005
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
     CMD pgrep -f "bun" || exit 1
 
-CMD ["bun", "run", "--cwd", "apps/codeGeneration", "start"]
+CMD ["bun", "apps/codeGeneration/dist/index.js"]
 
 # ==========================================
 # Development Stage - For local development
