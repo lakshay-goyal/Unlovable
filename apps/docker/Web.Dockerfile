@@ -36,7 +36,8 @@ ENV NEXT_PUBLIC_WEB_URL=$NEXT_PUBLIC_WEB_URL \
     NEXT_PUBLIC_AUTH_URL=$NEXT_PUBLIC_AUTH_URL \
     NEXT_PUBLIC_BETTER_AUTH_URL=$NEXT_PUBLIC_BETTER_AUTH_URL
 
-# Build shared packages first, then the web app
+# Build shared packages first, then the web app. `next build` emits a
+# standalone server (see next.config.ts: output: 'standalone').
 RUN bun run build --filter=@repo/ui-web
 RUN bun run build --filter=web
 
@@ -48,37 +49,32 @@ WORKDIR /app
 
 RUN apk add --no-cache curl libc6-compat
 
-# Copy root files
-COPY package.json bun.lock bunfig.toml turbo.json .npmrc ./
-
-# Copy workspace packages needed at runtime
-COPY packages ./packages
-
-# Copy built web app
-COPY apps/web ./apps/web
-COPY --from=builder /app/apps/web/.next ./apps/web/.next
+# Next.js standalone output: a minimal server.js plus only the node_modules it
+# actually traced. Static assets and /public are emitted separately and must be
+# placed next to the server. outputFileTracingRoot=<repo root> makes the
+# standalone tree mirror the monorepo layout (apps/web/server.js, node_modules
+# hoisted at the root).
+COPY --from=builder /app/apps/web/.next/standalone ./
+COPY --from=builder /app/apps/web/.next/static ./apps/web/.next/static
 COPY --from=builder /app/apps/web/public ./apps/web/public
 
 # Starter codebases rendered in the playground before code generation streams.
 # The playground SSR (readStarterFilesForTechStack) reads these from
-# `process.cwd()/../../unlovable/starters`; cwd is /app/apps/web, so they must
-# live at /app/unlovable/starters. Without this the prod image has no starters
-# and the playground shows nothing until codegen finishes (dev works only
-# because the path resolves inside the monorepo).
+# `process.cwd()/../../unlovable/starters`; the server runs with cwd
+# /app/apps/web, so they must live at /app/unlovable/starters.
 COPY unlovable/starters ./unlovable/starters
 
-# Reuse the fully-resolved node_modules from the builder (a partial
-# workspace can't be reinstalled against the frozen lockfile).
-COPY --from=builder /app/node_modules ./node_modules
-
-RUN touch .env
+# Run the standalone server from the app dir so the starters path above resolves.
+WORKDIR /app/apps/web
 
 EXPOSE 3001
+ENV PORT=3001 \
+    HOSTNAME=0.0.0.0
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:3001/api/health || exit 1
 
-CMD ["bun", "run", "--cwd", "apps/web", "start"]
+CMD ["bun", "server.js"]
 
 # ==========================================
 # Development Stage - For local development
