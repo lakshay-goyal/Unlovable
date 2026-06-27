@@ -1,3 +1,6 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { config } from 'dotenv';
 
 import type { NextConfig } from 'next';
@@ -5,7 +8,15 @@ import type { NextConfig } from 'next';
 config({ path: '../../.env', quiet: true });
 config({ path: '.env.local', override: true, quiet: true });
 
+const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../');
+
 const nextConfig: NextConfig = {
+  // Emit a self-contained server (server.js + only the traced node_modules) so
+  // the Docker runtime image ships ~200 MB instead of the whole hoisted
+  // monorepo. outputFileTracingRoot points at the repo root so tracing follows
+  // the workspace (@repo/*) symlinks correctly.
+  output: 'standalone',
+  outputFileTracingRoot: repoRoot,
   transpilePackages: [
     '@repo/auth',
     '@repo/config',

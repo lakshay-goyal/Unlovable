@@ -22,13 +22,16 @@ COPY scripts ./scripts
 RUN bun install --frozen-lockfile
 
 # ==========================================
-# Build Stage - Build the application
+# Build Stage - Bundle the application
 # ==========================================
 FROM base AS builder
 
-# Build shared packages first, then the backend app
-RUN bun run build --filter=@repo/auth --filter=@repo/db --filter=@repo/config --filter=@repo/types
-RUN bun run build --filter=backend
+# Bundle the entry point and every dependency (workspace + npm) into a single
+# file. Unlike `--packages external`, this inlines node_modules into the bundle
+# so the runtime image needs no node_modules at all — the production image drops
+# from ~2.6 GB (the whole hoisted monorepo, incl. web + mobile deps) to ~170 MB.
+RUN bun build apps/backend/src/index.ts \
+    --outdir apps/backend/dist --target bun --sourcemap
 
 # ==========================================
 # Production Stage - Runtime image
@@ -38,26 +41,16 @@ WORKDIR /app
 
 RUN apk add --no-cache curl libc6-compat
 
-# Copy root files
-COPY package.json bun.lock bunfig.toml turbo.json .npmrc ./
-
-# Copy all workspace packages: bun links workspace deps as symlinks into
-# node_modules, so every package referenced by the app must exist on disk.
-COPY packages ./packages
-
-# Copy built backend and the fully-resolved node_modules from the builder
-# (a partial workspace can't be reinstalled against the frozen lockfile).
-COPY --from=builder /app/apps/backend ./apps/backend
-COPY --from=builder /app/node_modules ./node_modules
-
-RUN touch .env
+# Only the self-contained bundle is needed at runtime. Env is injected by the
+# container platform (compose env_file / ECS task env / Lambda), not a file.
+COPY --from=builder /app/apps/backend/dist ./apps/backend/dist
 
 EXPOSE 3002
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:3002/health || exit 1
 
-CMD ["bun", "run", "--cwd", "apps/backend", "start"]
+CMD ["bun", "apps/backend/dist/index.js"]
 
 # ==========================================
 # Development Stage - For local development

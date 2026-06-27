@@ -23,13 +23,14 @@ COPY scripts ./scripts
 RUN bun install --frozen-lockfile
 
 # ==========================================
-# Build Stage - Build the application
+# Build Stage - Bundle the application
 # ==========================================
 FROM base AS builder
 
-# Build shared packages first, then the plan generation worker
-RUN bun run build --filter=@repo/config --filter=@repo/db --filter=@repo/pipeline-runtime
-RUN bun run build --filter=plangeneration
+# Bundle entry + all deps (incl. LangChain/LangGraph) into one file so the
+# runtime image needs no node_modules (see Backend.Dockerfile for rationale).
+RUN bun build apps/planGeneration/src/index.ts \
+    --outdir apps/planGeneration/dist --target bun --sourcemap
 
 # ==========================================
 # Production Stage - Runtime image
@@ -39,26 +40,14 @@ WORKDIR /app
 
 RUN apk add --no-cache curl libc6-compat
 
-# Copy root files
-COPY package.json bun.lock bunfig.toml turbo.json .npmrc ./
-
-# Copy all workspace packages: bun links workspace deps as symlinks into
-# node_modules, so every package referenced by the app must exist on disk.
-COPY packages ./packages
-
-# Copy built app and the fully-resolved node_modules from the builder
-# (a partial workspace can't be reinstalled against the frozen lockfile).
-COPY --from=builder /app/apps/planGeneration ./apps/planGeneration
-COPY --from=builder /app/node_modules ./node_modules
-
-RUN touch .env
+COPY --from=builder /app/apps/planGeneration/dist ./apps/planGeneration/dist
 
 # Worker process: no external port, consumes jobs from Redis
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
     CMD pgrep -f "bun" || exit 1
 
-CMD ["bun", "run", "--cwd", "apps/planGeneration", "start"]
+CMD ["bun", "apps/planGeneration/dist/index.js"]
 
 # ==========================================
 # Development Stage - For local development
