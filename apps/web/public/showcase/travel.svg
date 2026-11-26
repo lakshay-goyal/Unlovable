@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E6FB8"/>
+      <stop offset="0.45" stop-color="#7DB6E3"/>
+      <stop offset="0.72" stop-color="#FFC9A0"/>
+      <stop offset="0.8" stop-color="#FFB58A"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3D9CC4"/>
+      <stop offset="1" stop-color="#0F4F7A"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFF4D6"/>
+      <stop offset="0.5" stop-color="#FFE0A8"/>
+      <stop offset="1" stop-color="#FFC48A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9FB4E0"/>
+      <stop offset="1" stop-color="#C7C9E6"/>
+    </linearGradient>
+    <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5E78C2"/>
+      <stop offset="1" stop-color="#8196D0"/>
+    </linearGradient>
+    <linearGradient id="m3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2D4687"/>
+      <stop offset="1" stop-color="#3C5A9E"/>
+    </linearGradient>
+    <linearGradient id="cliff" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E3A5E"/>
+      <stop offset="1" stop-color="#0F2440"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0B2A4F" stop-opacity="0.45"/>
+      <stop offset="0.6" stop-color="#0B2A4F" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="hero"><rect x="20" y="20" width="1160" height="590" rx="28"/></clipPath>
+    <filter id="sh" x="-10%" y="-40%" width="120%" height="200%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0B2A4F" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="800" fill="#F4F1EA"/>
+
+  <g clip-path="url(#hero)">
+    <rect x="20" y="20" width="1160" height="590" fill="url(#sky)"/>
+    <circle cx="880" cy="400" r="150" fill="url(#sun)"/>
+    <circle cx="880" cy="400" r="46" fill="#FFF1D2"/>
+
+    <!-- clouds -->
+    <g fill="#FFFFFF" opacity="0.85">
+      <path d="M640 170 a26 26 0 0 1 46 -14 a34 34 0 0 1 62 8 a22 22 0 0 1 20 30 h-138 a20 20 0 0 1 10 -24 Z"/>
+      <path d="M980 120 a20 20 0 0 1 36 -10 a28 28 0 0 1 50 6 a18 18 0 0 1 16 24 h-112 a16 16 0 0 1 10 -20 Z" opacity="0.7"/>
+    </g>
+    <!-- birds -->
+    <g stroke="#2D4687" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M760 250 q8 -8 16 0 q8 -8 16 0"/>
+      <path d="M800 230 q6 -6 12 0 q6 -6 12 0"/>
+      <path d="M735 275 q5 -5 10 0 q5 -5 10 0"/>
+    </g>
+
+    <!-- far mountains -->
+    <path d="M380 440 L520 330 L590 380 L700 280 L800 360 L860 330 L980 420 L1060 340 L1180 400 L1180 460 L380 460 Z" fill="url(#m1)"/>
+    <!-- mid mountains -->
+    <path d="M520 450 L640 340 L700 390 L790 300 L900 420 L960 380 L1060 460 Z" fill="url(#m2)"/>
+    <path d="M770 318 L790 300 L812 326 L800 322 L790 334 L780 322 Z" fill="#FFFFFF"/>
+    <!-- near mountain right -->
+    <path d="M940 460 L1050 290 L1100 340 L1140 300 L1180 330 L1180 470 Z" fill="url(#m3)"/>
+    <path d="M1026 326 L1050 290 L1074 326 L1062 320 L1050 336 L1038 320 Z" fill="#FFFFFF"/>
+    <path d="M1130 312 L1140 300 L1152 312 L1146 318 L1140 312 L1134 318 Z" fill="#FFFFFF"/>
+
+    <!-- sea -->
+    <rect x="20" y="450" width="1160" height="170" fill="url(#sea)"/>
+    <g fill="#FFE7C2" opacity="0.8">
+      <rect x="830" y="462" width="100" height="5" rx="2.5"/>
+      <rect x="850" y="478" width="60" height="4" rx="2"/>
+      <rect x="815" y="494" width="130" height="4" rx="2"/>
+      <rect x="860" y="510" width="40" height="3" rx="1.5"/>
+      <rect x="840" y="526" width="80" height="3" rx="1.5"/>
+    </g>
+    <g stroke="#FFFFFF" stroke-width="2" opacity="0.35" stroke-linecap="round">
+      <line x1="600" y1="500" x2="660" y2="500"/>
+      <line x1="1000" y1="540" x2="1080" y2="540"/>
+      <line x1="700" y1="570" x2="740" y2="570"/>
+    </g>
+
+    <!-- sailboat -->
+    <g transform="translate(700 470)">
+      <path d="M-30 18 L34 18 L24 30 L-20 30 Z" fill="#F4F1EA"/>
+      <path d="M2 14 L2 -60 L34 14 Z" fill="#FFFFFF"/>
+      <path d="M-2 14 L-2 -44 L-26 14 Z" fill="#FFE0BF"/>
+      <path d="M-24 40 L30 40" stroke="#FFFFFF" stroke-width="2" opacity="0.4"/>
+    </g>
+
+    <!-- left cliff with trees -->
+    <path d="M20 450 C120 440 220 462 300 492 C360 515 400 560 420 620 L20 620 Z" fill="url(#cliff)"/>
+    <g fill="#163357">
+      <path d="M250 482 L266 430 L282 482 Z"/>
+      <path d="M284 494 L302 436 L320 494 Z"/>
+      <path d="M216 476 L230 438 L244 476 Z"/>
+    </g>
+
+    <rect x="20" y="20" width="1160" height="590" fill="url(#shade)"/>
+
+    <!-- nav -->
+    <g font-family="Helvetica Neue, Arial, sans-serif">
+      <circle cx="74" cy="72" r="16" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+      <path d="M74 60 L80 72 L74 84 L68 72 Z" fill="#FFFFFF"/>
+      <text x="100" y="80" font-size="24" font-weight="700" fill="#FFFFFF" letter-spacing="-0.5">Wanderlust</text>
+      <g font-size="15" fill="#FFFFFF" opacity="0.92">
+        <text x="470" y="78">Destinations</text>
+        <text x="580" y="78">Journeys</text>
+        <text x="666" y="78">Stays</text>
+        <text x="728" y="78">Stories</text>
+      </g>
+      <text x="960" y="78" font-size="15" fill="#FFFFFF">Sign in</text>
+      <rect x="1030" y="50" width="120" height="42" rx="21" fill="#FFFFFF"/>
+      <text x="1090" y="76" text-anchor="middle" font-size="15" font-weight="700" fill="#1E3A5E">Plan a trip</text>
+    </g>
+
+    <!-- headline -->
+    <g font-family="Helvetica Neue, Arial, sans-serif" fill="#FFFFFF">
+      <rect x="70" y="140" width="210" height="30" rx="15" fill="#FFFFFF" fill-opacity="0.22"/>
+      <text x="88" y="160" font-size="13" font-weight="700" letter-spacing="1.5">✈  412 TRIPS THIS SPRING</text>
+      <text font-size="80" font-weight="800" letter-spacing="-3">
+        <tspan x="66" y="250">Go where the</tspan>
+        <tspan x="66" y="336">map runs out.</tspan>
+      </text>
+      <rect x="70" y="370" width="380" height="11" rx="5.5" fill="#FFFFFF" fill-opacity="0.75"/>
+      <rect x="70" y="392" width="300" height="11" rx="5.5" fill="#FFFFFF" fill-opacity="0.75"/>
+    </g>
+  </g>
+
+  <!-- search bar -->
+  <g filter="url(#sh)" font-family="Helvetica Neue, Arial, sans-serif">
+    <rect x="70" y="560" width="820" height="96" rx="48" fill="#FFFFFF"/>
+    <text x="124" y="598" font-size="13" font-weight="700" fill="#1E3A5E">Where to?</text>
+    <text x="124" y="624" font-size="17" fill="#8A93A6">Amalfi Coast, Italy</text>
+    <line x1="360" y1="580" x2="360" y2="636" stroke="#E4E6EC" stroke-width="2"/>
+    <text x="392" y="598" font-size="13" font-weight="700" fill="#1E3A5E">When</text>
+    <text x="392" y="624" font-size="17" fill="#8A93A6">May 12 – 19</text>
+    <line x1="560" y1="580" x2="560" y2="636" stroke="#E4E6EC" stroke-width="2"/>
+    <text x="592" y="598" font-size="13" font-weight="700" fill="#1E3A5E">Travelers</text>
+    <text x="592" y="624" font-size="17" fill="#8A93A6">2 adults</text>
+    <rect x="726" y="574" width="150" height="68" rx="34" fill="#FF7A59"/>
+    <circle cx="768" cy="604" r="10" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+    <line x1="775" y1="611" x2="783" y2="619" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+    <text x="796" y="614" font-size="17" font-weight="700" fill="#FFFFFF">Search</text>
+  </g>
+
+  <!-- second section -->
+  <g font-family="Helvetica Neue, Arial, sans-serif">
+    <text x="70" y="712" font-size="30" font-weight="800" fill="#13294B" letter-spacing="-1">Trending escapes</text>
+    <text x="1150" y="710" text-anchor="end" font-size="15" font-weight="600" fill="#FF7A59">View all →</text>
+    <!-- card peeks -->
+    <rect x="70" y="740" width="250" height="80" rx="20" fill="#E9C8A8"/>
+    <path d="M70 790 L150 752 L210 780 L260 760 L320 790 L320 820 L70 820 Z" fill="#C88F6A"/>
+    <rect x="340" y="740" width="250" height="80" rx="20" fill="#9FD3C7"/>
+    <path d="M340 800 C400 770 460 790 590 770 L590 820 L340 820 Z" fill="#3E9C8C"/>
+    <rect x="610" y="740" width="250" height="80" rx="20" fill="#B9C3EE"/>
+    <path d="M610 800 L680 750 L740 790 L790 758 L860 800 L860 820 L610 820 Z" fill="#5E78C2"/>
+    <rect x="880" y="740" width="250" height="80" rx="20" fill="#FFD3A1"/>
+    <circle cx="1060" cy="770" r="18" fill="#FFF1D2"/>
+  </g>
+</svg>

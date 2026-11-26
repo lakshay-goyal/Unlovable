@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs>
+<linearGradient id="tp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5e"/><stop offset="1" stop-color="#ec5530"/></linearGradient>
+<linearGradient id="tl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5cf88"/><stop offset="1" stop-color="#6fa456"/></linearGradient>
+</defs>
+<path d="M100 104C101 134 98 164 96 194" fill="none" stroke="#6fa456" stroke-width="7" stroke-linecap="round"/>
+<path d="M96 192C78 172 62 140 66 112C82 128 94 160 96 192Z" fill="url(#tl)"/>
+<path d="M98 192C112 168 134 150 150 146C146 166 124 184 98 192Z" fill="url(#tl)"/>
+<path d="M96 186C88 164 78 140 70 122" fill="none" stroke="#5d9447" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+<path d="M70 52C64 70 66 96 82 108C92 114 110 114 120 108C136 98 138 72 130 52C122 60 114 64 110 68C106 56 100 46 100 40C94 48 92 58 90 68C86 62 78 56 70 52Z" fill="url(#tp)"/>
+<path d="M100 40C88 56 84 82 90 110C96 112 106 112 112 110C118 84 112 56 100 40Z" fill="#ff9d76"/>
+<path d="M100 48C94 62 92 80 94 96" fill="none" stroke="#ffc2a6" stroke-width="4" stroke-linecap="round"/>
+<path d="M76 66C74 78 76 92 84 102" fill="none" stroke="#ffb08f" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+<circle cx="138" cy="44" r="4" fill="#f7c548"/><circle cx="56" cy="80" r="3" fill="#f59ab9"/>
+</svg>

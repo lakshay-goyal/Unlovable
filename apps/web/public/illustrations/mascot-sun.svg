@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs>
+<radialGradient id="ub" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#f7c548"/><stop offset="1" stop-color="#eaa233"/></radialGradient>
+</defs>
+<ellipse cx="96" cy="188" rx="46" ry="6" fill="#2b2420" opacity=".1"/>
+<!-- rays -->
+<g transform="translate(96 108)" fill="#ffb347" stroke="#ffb347" stroke-width="8" stroke-linejoin="round">
+<path id="r" d="M-8 -60L0 -74 8 -60Z"/>
+<use href="#r" transform="rotate(40)"/><use href="#r" transform="rotate(80)"/><use href="#r" transform="rotate(120)"/>
+<use href="#r" transform="rotate(240)"/><use href="#r" transform="rotate(280)"/><use href="#r" transform="rotate(320)"/>
+</g>
+<!-- legs -->
+<path d="M80 156V176M112 156V176" stroke="#e39a26" stroke-width="10" stroke-linecap="round"/>
+<ellipse cx="76" cy="180" rx="10" ry="6" fill="#d68a1c"/><ellipse cx="116" cy="180" rx="10" ry="6" fill="#d68a1c"/>
+<!-- left arm down -->
+<path d="M46 122C36 128 30 138 28 148" fill="none" stroke="#f0b43c" stroke-width="10" stroke-linecap="round"/>
+<!-- waving arm -->
+<path d="M146 104C158 96 166 82 170 66" fill="none" stroke="#f0b43c" stroke-width="10" stroke-linecap="round"/>
+<circle cx="171" cy="60" r="9" fill="#f7c548"/>
+<path d="M184 44C188 48 190 54 190 60M156 42C158 38 162 35 166 34" fill="none" stroke="#ff6a3d" stroke-width="4" stroke-linecap="round"/>
+<!-- body -->
+<circle cx="96" cy="108" r="54" fill="url(#ub)"/>
+<path d="M62 86C68 72 80 64 94 62" fill="none" stroke="#fff4cf" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+<!-- face -->
+<ellipse cx="66" cy="120" rx="11" ry="7" fill="#ff8a5e" opacity=".55"/>
+<ellipse cx="126" cy="120" rx="11" ry="7" fill="#ff8a5e" opacity=".55"/>
+<path d="M70 104C73 96 83 96 86 104M106 104C109 96 119 96 122 104" fill="none" stroke="#2b2420" stroke-width="5" stroke-linecap="round"/>
+<path d="M82 116C84 132 108 132 110 116Z" fill="#2b2420" stroke="#2b2420" stroke-width="4" stroke-linejoin="round"/>
+<path d="M89 125C93 121 99 121 103 125C100 129 92 129 89 125Z" fill="#ff8a5e"/>
+</svg>

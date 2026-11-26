@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#CFE3C2"/>
+      <stop offset="1" stop-color="#A9CC97"/>
+    </linearGradient>
+    <linearGradient id="pot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E39A6A"/>
+      <stop offset="1" stop-color="#C47448"/>
+    </linearGradient>
+    <linearGradient id="leafA" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#1F5E3A"/>
+      <stop offset="1" stop-color="#3F8F55"/>
+    </linearGradient>
+    <linearGradient id="leafB" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#2E7444"/>
+      <stop offset="1" stop-color="#5DAE6A"/>
+    </linearGradient>
+    <g id="monstera">
+      <path d="M0 0 C-58 -8 -74 -78 -30 -118 C-12 -132 12 -132 30 -118 C74 -78 58 -8 0 0 Z"/>
+      <g stroke="#173F27" stroke-opacity="0.45" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M0 -4 V-120"/>
+        <path d="M0 -30 L-38 -50 M0 -55 L-44 -80 M0 -82 L-34 -108 M0 -30 L38 -50 M0 -55 L44 -80 M0 -82 L34 -108"/>
+      </g>
+      <g fill="#A9CC97">
+        <ellipse cx="-24" cy="-62" rx="5" ry="9" transform="rotate(-30 -24 -62)"/>
+        <ellipse cx="26" cy="-92" rx="5" ry="8" transform="rotate(30 26 -92)"/>
+      </g>
+    </g>
+    <path id="snake" d="M0 0 C-16 -60 -12 -150 0 -190 C12 -150 16 -60 0 0 Z"/>
+    <path id="heart" d="M0 0 C-16 -6 -20 -24 -9 -29 C-4 -31 0 -27 0 -22 C0 -27 4 -31 9 -29 C20 -24 16 -6 0 0 Z"/>
+    <path id="fiddle" d="M0 0 C-26 -6 -30 -30 -18 -44 C-26 -60 -14 -80 0 -84 C14 -80 26 -60 18 -44 C30 -30 26 -6 0 0 Z"/>
+    <g id="potShape">
+      <path d="M-44 0 H44 L36 66 C36 72 32 76 26 76 H-26 C-32 76 -36 72 -36 66 Z" fill="url(#pot)"/>
+      <rect x="-50" y="-10" width="100" height="18" rx="6" fill="#D98856"/>
+    </g>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#1F3D2B" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="800" fill="#F3F5EE"/>
+
+  <!-- nav -->
+  <g font-family="Helvetica Neue, Arial, sans-serif">
+    <path d="M70 70 C62 50 72 34 94 30 C96 52 88 66 70 70 Z" fill="#2E7444"/>
+    <path d="M70 70 C80 56 86 46 92 34" stroke="#F3F5EE" stroke-width="2" fill="none"/>
+    <text x="102" y="66" font-size="28" font-weight="800" fill="#1F3D2B" letter-spacing="-1">leafy.</text>
+    <g font-size="15" font-weight="500" fill="#41594A">
+      <text x="300" y="62">Shop all</text>
+      <text x="378" y="62">Easy care</text>
+      <text x="464" y="62">Pet-safe</text>
+      <text x="542" y="62">Pots</text>
+    </g>
+    <rect x="770" y="36" width="250" height="42" rx="21" fill="#FFFFFF" stroke="#DDE5D5"/>
+    <circle cx="796" cy="56" r="7" fill="none" stroke="#6F8676" stroke-width="2"/>
+    <line x1="801" y1="61" x2="806" y2="66" stroke="#6F8676" stroke-width="2" stroke-linecap="round"/>
+    <text x="816" y="62" font-size="14" fill="#8FA295">Search plants…</text>
+    <rect x="1038" y="36" width="42" height="42" rx="21" fill="#FFFFFF" stroke="#DDE5D5"/>
+    <path d="M1050 50 H1068 L1066 66 H1052 Z" fill="none" stroke="#1F3D2B" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M1054 50 C1054 44 1064 44 1064 50" fill="none" stroke="#1F3D2B" stroke-width="2"/>
+    <circle cx="1074" cy="40" r="10" fill="#D98856"/>
+    <text x="1074" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">2</text>
+    <circle cx="1119" cy="57" r="21" fill="#1F3D2B"/>
+    <circle cx="1119" cy="52" r="6" fill="#F3F5EE"/>
+    <path d="M1108 68 C1110 60 1128 60 1130 68" fill="#F3F5EE"/>
+  </g>
+
+  <!-- hero copy -->
+  <g font-family="Helvetica Neue, Arial, sans-serif">
+    <rect x="60" y="120" width="200" height="30" rx="15" fill="#DCEBD2"/>
+    <path d="M80 142 C76 134 80 128 88 127 C89 135 86 140 80 142 Z" fill="#2E7444"/><text x="96" y="140" font-size="13" font-weight="700" fill="#2E7444" letter-spacing="0.5">Free delivery over $50</text>
+    <text font-size="70" font-weight="800" letter-spacing="-3" fill="#1F3D2B">
+      <tspan x="56" y="232">Grow a little</tspan>
+      <tspan x="56" y="310">jungle at <tspan fill="#2E7444" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="400" letter-spacing="-1">home.</tspan></tspan>
+    </text>
+    <rect x="60" y="340" width="400" height="11" rx="5.5" fill="#D3DDCD"/>
+    <rect x="60" y="361" width="320" height="11" rx="5.5" fill="#D3DDCD"/>
+    <rect x="60" y="398" width="170" height="54" rx="27" fill="#1F3D2B"/>
+    <text x="145" y="431" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">Shop plants</text>
+    <rect x="244" y="398" width="160" height="54" rx="27" fill="none" stroke="#1F3D2B" stroke-width="2"/>
+    <text x="324" y="431" text-anchor="middle" font-size="17" font-weight="700" fill="#1F3D2B">Take the quiz</text>
+  </g>
+
+  <!-- hero panel -->
+  <g>
+    <rect x="640" y="110" width="500" height="360" rx="32" fill="url(#panel)"/>
+    <circle cx="1010" cy="200" r="70" fill="#E9F2E1" opacity="0.7"/>
+    <!-- window shadow -->
+    <g fill="#FFFFFF" opacity="0.22">
+      <rect x="700" y="140" width="60" height="120" rx="8"/>
+      <rect x="770" y="140" width="60" height="120" rx="8"/>
+    </g>
+    <!-- big monstera -->
+    <g transform="translate(890 370)">
+      <g transform="scale(0.8)">
+      <path d="M0 0 C-10 -60 -50 -110 -90 -140" stroke="#2E5E3B" stroke-width="5" fill="none"/>
+      <path d="M0 0 C10 -70 50 -120 100 -150" stroke="#2E5E3B" stroke-width="5" fill="none"/>
+      <path d="M0 0 C-2 -80 -4 -140 -10 -200" stroke="#2E5E3B" stroke-width="5" fill="none"/>
+      <path d="M0 0 C-30 -40 -80 -60 -130 -60" stroke="#2E5E3B" stroke-width="5" fill="none"/>
+      <path d="M0 0 C30 -40 90 -50 140 -50" stroke="#2E5E3B" stroke-width="5" fill="none"/>
+      <use href="#monstera" xlink:href="#monstera" fill="url(#leafA)" transform="translate(-130 -60) rotate(-70) scale(0.8)"/>
+      <use href="#monstera" xlink:href="#monstera" fill="url(#leafB)" transform="translate(140 -50) rotate(72) scale(0.8)"/>
+      <use href="#monstera" xlink:href="#monstera" fill="url(#leafA)" transform="translate(-90 -140) rotate(-36) scale(0.9)"/>
+      <use href="#monstera" xlink:href="#monstera" fill="url(#leafB)" transform="translate(100 -150) rotate(36) scale(0.9)"/>
+      <use href="#monstera" xlink:href="#monstera" fill="url(#leafA)" transform="translate(-10 -200) rotate(-4) scale(0.85)"/>
+      </g>
+      <use href="#potShape" xlink:href="#potShape" transform="translate(0 2) scale(1.15)"/>
+    </g>
+    <!-- floating chips -->
+    <g font-family="Helvetica Neue, Arial, sans-serif" filter="url(#sh)">
+      <rect x="664" y="390" width="150" height="48" rx="24" fill="#FFFFFF"/>
+      <circle cx="690" cy="414" r="13" fill="#DCEBD2"/>
+      <path d="M684 414 L689 419 L697 409" stroke="#2E7444" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="712" y="419" font-size="14" font-weight="700" fill="#1F3D2B">Pet-safe</text>
+      <rect x="1000" y="140" width="120" height="70" rx="18" fill="#FFFFFF"/>
+      <text x="1016" y="168" font-size="12" fill="#6F8676">Light</text>
+      <text x="1016" y="192" font-size="15" font-weight="800" fill="#1F3D2B">Bright ☀︎</text>
+    </g>
+  </g>
+
+  <!-- section title -->
+  <g font-family="Helvetica Neue, Arial, sans-serif">
+    <text x="60" y="530" font-size="28" font-weight="800" fill="#1F3D2B" letter-spacing="-1">Bestsellers</text>
+    <g font-size="14" font-weight="600">
+      <rect x="840" y="506" width="60" height="34" rx="17" fill="#1F3D2B"/>
+      <text x="870" y="528" text-anchor="middle" fill="#FFFFFF">All</text>
+      <rect x="908" y="506" width="104" height="34" rx="17" fill="#FFFFFF" stroke="#DDE5D5"/>
+      <text x="960" y="528" text-anchor="middle" fill="#41594A">Low light</text>
+      <rect x="1020" y="506" width="120" height="34" rx="17" fill="#FFFFFF" stroke="#DDE5D5"/>
+      <text x="1080" y="528" text-anchor="middle" fill="#41594A">Beginner</text>
+    </g>
+  </g>
+
+  <!-- product cards -->
+  <g font-family="Helvetica Neue, Arial, sans-serif">
+    <!-- card 1: snake plant -->
+    <g transform="translate(60 560)">
+      <rect width="255" height="260" rx="22" fill="#FFFFFF" filter="url(#sh)"/>
+      <rect x="10" y="10" width="235" height="150" rx="16" fill="#F4E7D7"/>
+      <g transform="translate(128 136) scale(0.88)">
+        <use href="#snake" xlink:href="#snake" fill="#3C7A4A" stroke="#C9D66A" stroke-width="2" transform="rotate(-16) scale(0.55)"/>
+        <use href="#snake" xlink:href="#snake" fill="#2E6A3E" stroke="#C9D66A" stroke-width="2" transform="rotate(14) scale(0.5)"/>
+        <use href="#snake" xlink:href="#snake" fill="#4B8A56" stroke="#C9D66A" stroke-width="2" transform="scale(0.62)"/>
+        <use href="#potShape" xlink:href="#potShape" transform="scale(0.5)"/>
+      </g>
+      <text x="16" y="188" font-size="17" font-weight="800" fill="#1F3D2B">Snake plant</text>
+      <text x="16" y="210" font-size="15" font-weight="600" fill="#6F8676">$32</text>
+      <circle cx="221" cy="196" r="18" fill="#1F3D2B"/>
+      <path d="M214 196 H228 M221 189 V203" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <!-- card 2: pothos -->
+    <g transform="translate(335 560)">
+      <rect width="255" height="260" rx="22" fill="#FFFFFF" filter="url(#sh)"/>
+      <rect x="10" y="10" width="235" height="150" rx="16" fill="#E2EEDB"/>
+      <g transform="translate(128 80)">
+        <use href="#heart" xlink:href="#heart" fill="#3F8F55" transform="translate(-22 -4) rotate(-50) scale(1.3)"/>
+        <use href="#heart" xlink:href="#heart" fill="#5DAE6A" transform="translate(22 -4) rotate(50) scale(1.3)"/>
+        <use href="#heart" xlink:href="#heart" fill="#2E7444" transform="translate(-8 -10) rotate(-15) scale(1.4)"/>
+        <use href="#heart" xlink:href="#heart" fill="#5DAE6A" transform="translate(10 -12) rotate(18) scale(1.3)"/>
+        <use href="#potShape" xlink:href="#potShape" transform="scale(0.55)"/>
+        <path d="M-24 -4 C-50 0 -64 20 -66 50" stroke="#2E6A3E" stroke-width="2.5" fill="none"/>
+        <path d="M24 -4 C52 0 68 22 70 46" stroke="#2E6A3E" stroke-width="2.5" fill="none"/>
+        <use href="#heart" xlink:href="#heart" fill="#5DAE6A" transform="translate(-46 2) rotate(-110)"/>
+        <use href="#heart" xlink:href="#heart" fill="#3F8F55" transform="translate(-62 24) rotate(-160)"/>
+        <use href="#heart" xlink:href="#heart" fill="#5DAE6A" transform="translate(-66 50) rotate(170)"/>
+        <use href="#heart" xlink:href="#heart" fill="#3F8F55" transform="translate(48 2) rotate(110)"/>
+        <use href="#heart" xlink:href="#heart" fill="#5DAE6A" transform="translate(66 24) rotate(160)"/>
+        <use href="#heart" xlink:href="#heart" fill="#3F8F55" transform="translate(70 46) rotate(-170)"/>
+      </g>
+      <text x="16" y="188" font-size="17" font-weight="800" fill="#1F3D2B">Golden pothos</text>
+      <text x="16" y="210" font-size="15" font-weight="600" fill="#6F8676">$24</text>
+      <circle cx="221" cy="196" r="18" fill="#1F3D2B"/>
+      <path d="M214 196 H228 M221 189 V203" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <!-- card 3: fiddle leaf -->
+    <g transform="translate(610 560)">
+      <rect width="255" height="260" rx="22" fill="#FFFFFF" filter="url(#sh)"/>
+      <rect x="10" y="10" width="235" height="150" rx="16" fill="#F6E3E0"/>
+      <g transform="translate(128 136) scale(0.82)">
+        <path d="M0 0 V-100" stroke="#5B4632" stroke-width="4"/>
+        <use href="#fiddle" xlink:href="#fiddle" fill="#2E6A3E" transform="translate(0 -30) rotate(-60) scale(0.55)"/>
+        <use href="#fiddle" xlink:href="#fiddle" fill="#3F8F55" transform="translate(0 -45) rotate(55) scale(0.55)"/>
+        <use href="#fiddle" xlink:href="#fiddle" fill="#3F8F55" transform="translate(0 -65) rotate(-40) scale(0.5)"/>
+        <use href="#fiddle" xlink:href="#fiddle" fill="#2E6A3E" transform="translate(0 -78) rotate(38) scale(0.5)"/>
+        <use href="#fiddle" xlink:href="#fiddle" fill="#5DAE6A" transform="translate(0 -96) scale(0.48)"/>
+        <use href="#potShape" xlink:href="#potShape" transform="scale(0.45)"/>
+      </g>
+      <text x="16" y="188" font-size="17" font-weight="800" fill="#1F3D2B">Fiddle leaf fig</text>
+      <text x="16" y="210" font-size="15" font-weight="600" fill="#6F8676">$56</text>
+      <circle cx="221" cy="196" r="18" fill="#1F3D2B"/>
+      <path d="M214 196 H228 M221 189 V203" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <!-- card 4: cactus -->
+    <g transform="translate(885 560)">
+      <rect width="255" height="260" rx="22" fill="#FFFFFF" filter="url(#sh)"/>
+      <rect x="10" y="10" width="235" height="150" rx="16" fill="#E6E2F4"/>
+      <rect x="24" y="22" width="56" height="24" rx="12" fill="#D98856"/>
+      <text x="52" y="39" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">-20%</text>
+      <g transform="translate(128 128)">
+        <rect x="-16" y="-96" width="32" height="100" rx="16" fill="#4B8A56"/>
+        <path d="M-16 -40 H-34 C-40 -40 -42 -44 -42 -50 V-70 C-42 -80 -28 -80 -28 -70 V-54 H-16 Z" fill="#3F8F55"/>
+        <path d="M16 -56 H32 C38 -56 40 -60 40 -66 V-80 C40 -90 26 -90 26 -80 V-70 H16 Z" fill="#3F8F55"/>
+        <g stroke="#2E6A3E" stroke-width="2"><line x1="-6" y1="-86" x2="-6" y2="-4"/><line x1="6" y1="-86" x2="6" y2="-4"/></g>
+        <circle cx="0" cy="-98" r="7" fill="#F08BA8"/>
+        <use href="#potShape" xlink:href="#potShape" transform="scale(0.45)"/>
+      </g>
+      <text x="16" y="188" font-size="17" font-weight="800" fill="#1F3D2B">Bunny cactus</text>
+      <text x="16" y="210" font-size="15" font-weight="600" fill="#6F8676">$18 <tspan fill="#B8C4BB" text-decoration="line-through">$22</tspan></text>
+      <circle cx="221" cy="196" r="18" fill="#1F3D2B"/>
+      <path d="M214 196 H228 M221 189 V203" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

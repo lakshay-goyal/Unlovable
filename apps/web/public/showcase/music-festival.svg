@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B0638"/>
+      <stop offset="0.45" stop-color="#5B1477"/>
+      <stop offset="0.75" stop-color="#C02A7E"/>
+      <stop offset="1" stop-color="#FF6A3D"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE45C"/>
+      <stop offset="0.5" stop-color="#FF9A3C"/>
+      <stop offset="1" stop-color="#FF3D7F"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFF5C2"/>
+      <stop offset="0.5" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#C8F7FF"/>
+    </linearGradient>
+    <linearGradient id="dune1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A0D5C"/>
+      <stop offset="1" stop-color="#1B0638"/>
+    </linearGradient>
+    <linearGradient id="dune2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7A1E8C"/>
+      <stop offset="1" stop-color="#3A0D5C"/>
+    </linearGradient>
+    <radialGradient id="haze" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF7AB8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FF7AB8" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="sunClip"><circle cx="600" cy="500" r="210"/></clipPath>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <!-- stars -->
+  <g fill="#FFFFFF">
+    <circle cx="120" cy="140" r="2"/><circle cx="260" cy="210" r="1.5"/><circle cx="980" cy="150" r="2"/>
+    <circle cx="1100" cy="250" r="1.5"/><circle cx="860" cy="120" r="1.5"/><circle cx="340" cy="120" r="1.5"/>
+    <circle cx="70" cy="300" r="1.5"/><circle cx="1150" cy="110" r="2"/>
+  </g>
+
+  <ellipse cx="600" cy="500" rx="520" ry="340" fill="url(#haze)"/>
+
+  <!-- ripple rings -->
+  <g fill="none" stroke-width="3">
+    <circle cx="600" cy="500" r="250" stroke="#FFB0D4" stroke-opacity="0.55"/>
+    <circle cx="600" cy="500" r="300" stroke="#FF8FC1" stroke-opacity="0.4" stroke-dasharray="14 10"/>
+    <circle cx="600" cy="500" r="355" stroke="#C9A7FF" stroke-opacity="0.35"/>
+    <circle cx="600" cy="500" r="415" stroke="#9FE8FF" stroke-opacity="0.25" stroke-dasharray="4 12"/>
+  </g>
+
+  <!-- striped sun -->
+  <g clip-path="url(#sunClip)">
+    <rect x="380" y="280" width="440" height="440" fill="url(#sun)"/>
+    <g fill="#C02A7E">
+      <rect x="380" y="520" width="440" height="8"/>
+      <rect x="380" y="552" width="440" height="12"/>
+      <rect x="380" y="588" width="440" height="16"/>
+      <rect x="380" y="628" width="440" height="20"/>
+      <rect x="380" y="672" width="440" height="26"/>
+    </g>
+  </g>
+
+  <!-- dunes -->
+  <path d="M0 640 C160 600 300 620 420 650 C560 690 700 610 860 620 C1000 630 1100 600 1200 610 V800 H0 Z" fill="url(#dune2)"/>
+  <path d="M0 700 C200 670 360 720 560 700 C760 680 900 720 1200 690 V800 H0 Z" fill="url(#dune1)"/>
+  <!-- palm silhouettes -->
+  <g fill="#1B0638">
+    <path d="M150 700 C152 640 158 600 170 560 L176 562 C166 600 162 640 162 700 Z"/>
+    <path d="M172 560 C140 540 110 548 96 566 C124 556 146 556 172 566 Z"/>
+    <path d="M172 560 C200 536 236 540 250 556 C222 550 196 554 172 566 Z"/>
+    <path d="M172 560 C160 530 136 520 116 526 C142 532 158 544 170 566 Z"/>
+    <path d="M172 560 C190 530 214 524 232 530 C208 536 190 548 174 566 Z"/>
+    <path d="M1040 690 C1042 640 1046 610 1056 580 L1062 582 C1054 610 1052 640 1052 690 Z"/>
+    <path d="M1058 580 C1030 562 1004 568 992 584 C1016 576 1036 576 1058 586 Z"/>
+    <path d="M1058 580 C1084 560 1114 564 1126 578 C1102 572 1080 576 1058 586 Z"/>
+    <path d="M1058 580 C1050 556 1030 548 1012 552 C1034 558 1048 568 1056 586 Z"/>
+  </g>
+
+  <!-- nav -->
+  <g font-family="Helvetica Neue, Arial, sans-serif">
+    <circle cx="74" cy="56" r="14" fill="#FFE45C"/>
+    <rect x="58" y="58" width="32" height="3" fill="#1B0638"/>
+    <rect x="58" y="64" width="32" height="3" fill="#1B0638"/>
+    <text x="98" y="64" font-size="20" font-weight="900" letter-spacing="2" fill="#FFFFFF">SUNWAVE</text>
+    <g font-size="14" font-weight="700" letter-spacing="1.5" fill="#F2D9FF">
+      <text x="430" y="62">LINEUP</text>
+      <text x="512" y="62">TICKETS</text>
+      <text x="602" y="62">CAMPING</text>
+      <text x="696" y="62">FAQ</text>
+    </g>
+    <rect x="990" y="34" width="150" height="44" rx="22" fill="#FFE45C"/>
+    <text x="1065" y="61" text-anchor="middle" font-size="15" font-weight="900" letter-spacing="0.5" fill="#1B0638">Get tickets</text>
+  </g>
+
+  <!-- poster title -->
+  <g font-family="Helvetica Neue, Arial, sans-serif" text-anchor="middle">
+    <text x="600" y="140" font-size="18" font-weight="800" letter-spacing="10" fill="#FFE45C">JULY 18 — 20 · 2026</text>
+    <g font-size="168" font-weight="900" font-style="italic" letter-spacing="-4">
+      <text x="600" y="330" fill="none" stroke="#9FE8FF" stroke-width="2" opacity="0.5">SUNWAVE</text>
+      <text x="600" y="314" fill="none" stroke="#FF8FC1" stroke-width="2.5" opacity="0.75">SUNWAVE</text>
+      <text x="600" y="298" fill="url(#title)">SUNWAVE</text>
+    </g>
+    <text x="600" y="380" font-size="22" font-weight="700" letter-spacing="8" fill="#FFFFFF">DESERT MUSIC &amp; ARTS FESTIVAL</text>
+  </g>
+
+  <!-- side lineup -->
+  <g font-family="Helvetica Neue, Arial, sans-serif" fill="#FFFFFF">
+    <text x="60" y="440" font-size="12" font-weight="800" letter-spacing="2" fill="#FFE45C">HEADLINERS</text>
+    <text x="60" y="474" font-size="26" font-weight="900" font-style="italic">NEON HORIZON</text>
+    <text x="60" y="506" font-size="26" font-weight="900" font-style="italic">LUNA PARK</text>
+    <text x="60" y="538" font-size="26" font-weight="900" font-style="italic">VELVET KOI</text>
+    <text x="1140" y="440" text-anchor="end" font-size="12" font-weight="800" letter-spacing="2" fill="#FFE45C">3 DAYS · 4 STAGES</text>
+    <text x="1140" y="474" text-anchor="end" font-size="26" font-weight="900" font-style="italic">MIRAGE</text>
+    <text x="1140" y="506" text-anchor="end" font-size="26" font-weight="900" font-style="italic">DJ SAFFRON</text>
+    <text x="1140" y="538" text-anchor="end" font-size="26" font-weight="900" font-style="italic">+ 60 MORE</text>
+  </g>
+
+  <!-- equalizer -->
+  <g fill="#FFE45C" opacity="0.95">
+    <rect x="330" y="752" width="10" height="20" rx="5"/>
+    <rect x="348" y="740" width="10" height="32" rx="5"/>
+    <rect x="366" y="726" width="10" height="46" rx="5"/>
+    <rect x="384" y="744" width="10" height="28" rx="5"/>
+    <rect x="402" y="716" width="10" height="56" rx="5"/>
+    <rect x="420" y="734" width="10" height="38" rx="5"/>
+    <rect x="438" y="748" width="10" height="24" rx="5"/>
+    <rect x="752" y="748" width="10" height="24" rx="5"/>
+    <rect x="770" y="730" width="10" height="42" rx="5"/>
+    <rect x="788" y="716" width="10" height="56" rx="5"/>
+    <rect x="806" y="740" width="10" height="32" rx="5"/>
+    <rect x="824" y="726" width="10" height="46" rx="5"/>
+    <rect x="842" y="744" width="10" height="28" rx="5"/>
+    <rect x="860" y="754" width="10" height="18" rx="5"/>
+  </g>
+  <g font-family="Helvetica Neue, Arial, sans-serif" text-anchor="middle">
+    <rect x="480" y="716" width="240" height="58" rx="29" fill="#FFFFFF"/>
+    <text x="600" y="752" font-size="18" font-weight="900" fill="#5B1477">Early-bird passes →</text>
+  </g>
+</svg>

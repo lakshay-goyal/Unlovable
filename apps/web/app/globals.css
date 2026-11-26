@@ -2,5 +2,11 @@
 @import '@repo/tailwind-config';
 
 body {
-  background: var(--background);
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-coral-soft);
+  color: var(--color-ink);
 }

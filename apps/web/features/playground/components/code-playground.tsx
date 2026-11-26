@@ -5,29 +5,30 @@ import {
   getSandboxStatusLabel,
   isSandboxWorking,
 } from '@repo/product-formatters';
-import { Badge } from '@repo/ui-web/components/badge';
-import { Button } from '@repo/ui-web/components/button';
-import { Card } from '@repo/ui-web/components/card';
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from '@repo/ui-web/components/resizable';
 import { ScrollArea } from '@repo/ui-web/components/scroll-area';
-import { Separator } from '@repo/ui-web/components/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui-web/components/tabs';
 import { Textarea } from '@repo/ui-web/components/textarea';
 import { cn } from '@repo/ui-web/lib/utils';
 import {
+  ArrowLeftIcon,
+  ArrowUpIcon,
   CheckCircle2Icon,
+  CheckIcon,
   CodeIcon,
   ExternalLinkIcon,
-  FileCodeIcon,
+  LockIcon,
   Loader2Icon,
+  MessageCircleIcon,
   MonitorIcon,
   RefreshCwIcon,
-  SendIcon,
+  SparklesIcon,
   TerminalIcon,
+  TriangleAlertIcon,
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -46,17 +47,75 @@ import type {
 
 import { splitArtifactXmlIntoReplayChunks } from '../utils/replay-artifact-xml';
 
+import { FileTypeIcon } from './file-type-icon';
 import { FolderExplorer, getLanguageFromPath } from './folder-explorer';
+import { defineMonacoWarmTheme, MONACO_WARM_THEME } from './monaco-warm-theme';
 
 import type { OnMount } from '@monaco-editor/react';
 
 import { getBackendUrl, fetchBackend } from '@/shared/api/backend-api';
+import {
+  AppTopbar,
+  getJobStatusTone,
+  Mascot,
+  StatusPill,
+  topbarPillClassName,
+  topbarPrimaryPillClassName,
+  type StatusTone,
+} from '@/shared/components/layout/app-topbar';
 
 const MonacoEditor = dynamic(async () => await import('@monaco-editor/react'), {
   ssr: false,
 });
 
 const DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS = 60_000;
+
+/** Ordered sandbox boot stages, used only to draw the preview progress dots. */
+const SANDBOX_STAGES: Array<{ status: CodeGenerationSandboxStatus; label: string }> = [
+  { status: 'creating', label: 'Sandbox' },
+  { status: 'syncing', label: 'Sync' },
+  { status: 'installing', label: 'Install' },
+  { status: 'building', label: 'Build' },
+  { status: 'starting', label: 'Start' },
+];
+
+function getSandboxTone(status: CodeGenerationSandboxStatus | null): StatusTone {
+  if (status === 'ready') {
+    return 'sage';
+  }
+
+  if (status === 'failed') {
+    return 'blush';
+  }
+
+  if (status === 'unsupported' || status === 'stopped') {
+    return 'sun';
+  }
+
+  return isSandboxWorking(status) ? 'sky' : 'neutral';
+}
+
+function getChatSubtitle(status: string) {
+  switch (status) {
+    case 'queued':
+      return 'Waiting for a free builder...';
+    case 'assigned':
+    case 'running':
+      return 'Writing your code...';
+    case 'completed':
+      return 'All done, ask for a change';
+    case 'failed':
+      return 'Hit a snag';
+    default:
+      return 'Ready when you are';
+  }
+}
+
+const segmentTriggerClassName =
+  'text-ink-soft hover:text-ink h-full rounded-full px-3 text-[13px] data-[state=active]:bg-paper data-[state=active]:text-ink data-[state=active]:shadow-soft focus-visible:shadow-glow focus-visible:ring-0';
+
+const iconButtonClassName =
+  'text-ink-soft hover:bg-cream-deep hover:text-ink inline-flex size-8 items-center justify-center rounded-full transition-colors focus-visible:shadow-glow focus-visible:outline-none';
 
 function mergeTemplateAndGeneratedFiles(
   starterFiles: GeneratedCodeFile[],
@@ -327,6 +386,8 @@ export const CodePlayground = ({
     },
   ]);
   const [composerValue, setComposerValue] = useState('');
+  // Small screens show one pane at a time (chat or workspace).
+  const [mobilePane, setMobilePane] = useState<'chat' | 'workspace'>('chat');
   const [debugEvents, setDebugEvents] = useState<CodegenDebugEvent[]>([]);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const monacoEditorRef = useRef<Parameters<OnMount>[0] | null>(null);
@@ -833,135 +894,261 @@ export const CodePlayground = ({
     setPreviewFrameKey((key) => key + 1);
   }, []);
 
+  const handleShowChat = useCallback(() => {
+    setMobilePane('chat');
+  }, []);
+
+  const handleShowWorkspace = useCallback(() => {
+    setMobilePane('workspace');
+  }, []);
+
+  const generatedFileCount = actions.filter((action) => action.type === 'file').length;
+  const isPreviewReady = Boolean(sandboxPreviewUrl && sandboxStatus === 'ready');
+  const sandboxStageIndex = SANDBOX_STAGES.findIndex((stage) => stage.status === sandboxStatus);
+  const showSandboxStages = !sandboxStatus || isSandboxWorking(sandboxStatus);
+
   return (
-    <div className="mx-auto flex h-full w-full max-w-[1440px] flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-[#ff4b0a]">Playground</p>
-          <h1 className="truncate text-2xl font-semibold tracking-normal">{artifactTitle}</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge
-            className={cn(
-              status === 'failed' && 'bg-red-50 text-red-700',
-              status === 'completed' && 'bg-green-50 text-green-700'
-            )}
-            variant="secondary"
-          >
-            {status === 'running' ? (
-              <Loader2Icon className="size-3 animate-spin" aria-hidden="true" />
-            ) : null}
-            {getStatusLabel(status)}
-          </Badge>
-          <Button asChild variant="outline">
-            <Link href={codeGeneration?.planId ? `/plan?id=${codeGeneration.planId}` : '/plan'}>
-              Back to plan
+    <div className="mx-auto flex h-full w-full max-w-[1600px] flex-col gap-3">
+      <AppTopbar
+        actions={
+          <>
+            <Link
+              aria-label="Back to plan"
+              className={topbarPillClassName}
+              href={codeGeneration?.planId ? `/plan?id=${codeGeneration.planId}` : '/plan'}
+            >
+              <ArrowLeftIcon className="size-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Back to plan</span>
             </Link>
-          </Button>
-        </div>
+            {isPreviewReady && sandboxPreviewUrl ? (
+              <a
+                aria-label="Open app in new tab"
+                className={topbarPrimaryPillClassName}
+                href={sandboxPreviewUrl}
+                rel="noreferrer"
+                target="_blank"
+              >
+                <ExternalLinkIcon className="size-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Open app</span>
+              </a>
+            ) : null}
+          </>
+        }
+        section="Playground"
+        status={
+          <StatusPill
+            busy={status === 'running'}
+            label={getStatusLabel(status)}
+            tone={getJobStatusTone(status)}
+          />
+        }
+        title={artifactTitle}
+      />
+
+      <div
+        aria-label="Choose pane"
+        className="border-line bg-paper/80 shadow-soft mx-auto flex w-full max-w-xs shrink-0 rounded-full border p-1 md:hidden"
+        role="group"
+      >
+        <button
+          aria-pressed={mobilePane === 'chat'}
+          className={cn(
+            'focus-visible:shadow-glow flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full text-sm font-medium transition-colors focus-visible:outline-none',
+            mobilePane === 'chat' ? 'bg-coral text-white' : 'text-ink-soft'
+          )}
+          onClick={handleShowChat}
+          type="button"
+        >
+          <MessageCircleIcon className="size-4" aria-hidden="true" />
+          Chat
+        </button>
+        <button
+          aria-pressed={mobilePane === 'workspace'}
+          className={cn(
+            'focus-visible:shadow-glow flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full text-sm font-medium transition-colors focus-visible:outline-none',
+            mobilePane === 'workspace' ? 'bg-coral text-white' : 'text-ink-soft'
+          )}
+          onClick={handleShowWorkspace}
+          type="button"
+        >
+          <CodeIcon className="size-4" aria-hidden="true" />
+          Workspace
+        </button>
       </div>
 
-      <Card className="min-h-0 flex-1 overflow-hidden rounded-lg border-[#e6e6e4] bg-white shadow-[0_22px_55px_rgba(36,36,36,0.08)]">
+      <div className="min-h-0 flex-1">
         <ResizablePanelGroup direction="horizontal">
-          <ResizablePanel defaultSize={32} minSize={24}>
-            <div className="flex h-full flex-col">
-              <div className="flex h-12 items-center justify-between border-b border-[#eeeeec] px-4">
-                <div className="flex items-center gap-2 text-sm font-medium">
-                  <CodeIcon className="size-4 text-[#ff4b0a]" />
-                  Builder chat
+          <ResizablePanel
+            className={cn('md:pr-1.5', mobilePane !== 'chat' && 'max-md:hidden')}
+            defaultSize={32}
+            minSize={24}
+          >
+            <section
+              aria-label="Builder chat"
+              className="border-line bg-paper shadow-soft flex h-full flex-col overflow-hidden rounded-[24px] border"
+            >
+              <div className="border-line-soft flex h-14 shrink-0 items-center justify-between gap-3 border-b px-3.5">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="bg-lilac-soft flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full">
+                    <Mascot className={cn('size-7', status === 'running' && 'animate-float')} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-ink text-sm leading-tight font-semibold">Builder chat</p>
+                    <p className="text-ink-faint truncate text-xs leading-tight">
+                      {getChatSubtitle(status)}
+                    </p>
+                  </div>
                 </div>
                 {workerId ? (
-                  <span className="max-w-[160px] truncate font-mono text-xs text-[#898989]">
+                  <span
+                    className="bg-cream-deep text-ink-faint max-w-[140px] truncate rounded-full px-2 py-0.5 font-mono text-[11px]"
+                    title={workerId}
+                  >
                     {workerId}
                   </span>
                 ) : null}
               </div>
-              <ScrollArea className="min-h-0 flex-1">
-                <div className="grid gap-3 p-4">
-                  {chatMessages.map((message) => (
-                    <div
-                      className={cn(
-                        'max-w-[88%] rounded-lg px-3 py-2 text-sm leading-6',
-                        message.role === 'user'
-                          ? 'ml-auto bg-[#ff4b0a] text-white'
-                          : 'border border-[#eeeeec] bg-white text-[#4f4f4a]'
-                      )}
-                      key={message.id}
-                    >
-                      {message.content}
-                    </div>
-                  ))}
+              <ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:!block">
+                <div className="grid gap-3 p-3.5">
+                  {chatMessages.map((message) =>
+                    message.role === 'user' ? (
+                      <div className="flex justify-end" key={message.id}>
+                        <div className="bg-coral-soft text-ink max-w-[85%] rounded-[20px] rounded-br-md px-3.5 py-2 text-sm leading-6 whitespace-pre-wrap">
+                          {message.content}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-start gap-2" key={message.id}>
+                        <span className="bg-coral mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-[10px] text-white">
+                          <SparklesIcon className="size-3.5" aria-hidden="true" />
+                        </span>
+                        <div className="border-line bg-paper text-ink-soft max-w-[85%] rounded-[20px] rounded-tl-md border px-3.5 py-2 text-sm leading-6 whitespace-pre-wrap">
+                          {message.content}
+                        </div>
+                      </div>
+                    )
+                  )}
 
-                  <div className="rounded-lg border border-[#eeeeec] bg-[#fffaf7] p-3">
-                    <div className="flex items-center gap-2 text-sm font-medium text-[#252525]">
-                      {status === 'running' ? (
-                        <Loader2Icon className="size-4 animate-spin text-[#ff4b0a]" />
-                      ) : (
-                        <TerminalIcon className="size-4 text-[#ff4b0a]" />
-                      )}
+                  <div className="border-lilac/20 bg-lilac-soft/60 rounded-[18px] border p-3">
+                    <div className="text-ink flex items-center gap-2 text-sm font-medium">
+                      <span className="bg-paper text-lilac-deep flex size-7 items-center justify-center rounded-[10px]">
+                        {status === 'running' ? (
+                          <Loader2Icon className="size-3.5 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <TerminalIcon className="size-3.5" aria-hidden="true" />
+                        )}
+                      </span>
                       Generation stream
                     </div>
-                    <p className="mt-2 text-sm leading-6 text-[#6f6f68]">
+                    <p className="text-ink-soft mt-2 text-[13px] leading-5">
                       Starter template loaded. XML chunks overwrite matching template files and
                       create new files as the model responds.
                     </p>
                   </div>
 
                   {actions.length ? (
-                    actions.map((action) => (
-                      <div
-                        className={cn(
-                          'rounded-lg border p-3',
-                          action.type === 'file'
-                            ? 'border-[#ffe0d3] bg-[#fffaf7]'
-                            : 'border-[#eeeeec] bg-[#fafafa]'
-                        )}
-                        key={action.id}
-                      >
-                        <div className="mb-2 flex items-center gap-2 text-sm font-medium text-[#252525]">
-                          {action.type === 'file' ? (
-                            <FileCodeIcon className="size-4 text-[#ff4b0a]" />
-                          ) : action.type === 'shell' ? (
-                            <TerminalIcon className="size-4 text-[#ff4b0a]" />
-                          ) : (
-                            <CodeIcon className="size-4 text-[#ff4b0a]" />
-                          )}
-                          <span className="truncate">{formatActionLabel(action)}</span>
-                        </div>
-                        <p className="text-sm leading-6 text-[#6f6f68]">
-                          {getActionStatement(action, starterPaths)}
-                        </p>
-                      </div>
-                    ))
+                    <ol className="grid gap-1.5">
+                      {actions.map((action, index) => {
+                        const isActive = status === 'running' && index === actions.length - 1;
+
+                        return (
+                          <li
+                            className={cn(
+                              'flex items-center gap-3 rounded-[16px] border px-2.5 py-2 transition-colors',
+                              isActive
+                                ? 'border-coral/30 bg-coral-soft/40'
+                                : 'border-line-soft bg-cream/60'
+                            )}
+                            key={action.id}
+                          >
+                            {action.type === 'file' ? (
+                              <FileTypeIcon path={action.filePath} tile />
+                            ) : (
+                              <span className="bg-cream-deep text-ink-soft flex size-8 shrink-0 items-center justify-center rounded-[10px]">
+                                {action.type === 'shell' ? (
+                                  <TerminalIcon className="size-4" aria-hidden="true" />
+                                ) : (
+                                  <CodeIcon className="size-4" aria-hidden="true" />
+                                )}
+                              </span>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <p className="text-ink truncate font-mono text-[12.5px] font-medium">
+                                {formatActionLabel(action)}
+                              </p>
+                              <p className="text-ink-faint truncate text-xs">
+                                {getActionStatement(action, starterPaths)}
+                              </p>
+                            </div>
+                            {isActive ? (
+                              <Loader2Icon
+                                className="text-coral size-4 shrink-0 animate-spin"
+                                aria-label="In progress"
+                              />
+                            ) : (
+                              <CheckIcon
+                                className="text-sage-deep size-4 shrink-0"
+                                aria-label="Done"
+                              />
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ol>
                   ) : (
-                    <div className="rounded-lg border border-dashed border-[#d8d8d4] p-4 text-sm text-[#6f6f68]">
-                      Waiting for the code generation worker...
+                    <div className="border-line rounded-[18px] border border-dashed p-4">
+                      <p className="text-ink-soft text-sm">
+                        Waiting for the code generation worker...
+                      </p>
+                      <div className="mt-3 grid gap-2" aria-hidden="true">
+                        <span className="animate-shimmer h-2.5 w-3/4 rounded-full bg-[linear-gradient(90deg,var(--color-cream-deep)_0%,var(--color-paper)_50%,var(--color-cream-deep)_100%)] bg-[length:200%_100%]" />
+                        <span className="animate-shimmer h-2.5 w-1/2 rounded-full bg-[linear-gradient(90deg,var(--color-cream-deep)_0%,var(--color-paper)_50%,var(--color-cream-deep)_100%)] bg-[length:200%_100%]" />
+                      </div>
                     </div>
                   )}
                   {debugEvents.slice(-8).map((event) => (
                     <div
                       className={cn(
-                        'rounded-lg border px-3 py-2 text-xs leading-5',
+                        'flex items-start gap-2 rounded-[12px] px-2.5 py-1.5 text-xs leading-5',
                         event.level === 'error'
-                          ? 'border-red-200 bg-red-50 text-red-700'
+                          ? 'bg-blush-soft text-ink'
                           : event.level === 'warn'
-                            ? 'border-amber-200 bg-amber-50 text-amber-700'
-                            : 'border-[#eeeeec] bg-[#fafafa] text-[#6f6f68]'
+                            ? 'bg-sun-soft text-ink'
+                            : 'bg-cream-deep/50 text-ink-soft'
                       )}
                       key={event.id}
                     >
-                      <div className="font-medium text-[#252525]">{event.stage}</div>
-                      <div>{event.message}</div>
+                      <span
+                        className={cn(
+                          'mt-1.5 size-1.5 shrink-0 rounded-full',
+                          event.level === 'error'
+                            ? 'bg-blush'
+                            : event.level === 'warn'
+                              ? 'bg-sun'
+                              : 'bg-sky'
+                        )}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-ink font-mono text-[11px] font-medium">
+                          {event.stage}
+                        </div>
+                        <div className="break-words">{event.message}</div>
+                      </div>
                     </div>
                   ))}
                   {streamError ? (
-                    <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                    <p className="border-blush/40 bg-blush-soft text-ink flex items-start gap-2 rounded-[18px] border px-4 py-3 text-sm font-medium">
+                      <TriangleAlertIcon
+                        className="text-coral-deep mt-0.5 size-4 shrink-0"
+                        aria-hidden="true"
+                      />
                       {streamError}
                     </p>
                   ) : null}
                   {status === 'completed' ? (
-                    <div className="flex items-center gap-2 rounded-lg border border-green-100 bg-green-50 px-4 py-3 text-sm font-medium text-green-700">
-                      <CheckCircle2Icon className="size-4" />
+                    <div className="border-sage/30 bg-sage-soft text-sage-deep flex items-center gap-2 rounded-[18px] border px-4 py-3 text-sm font-medium">
+                      <CheckCircle2Icon className="size-4" aria-hidden="true" />
                       Code generation completed.
                     </div>
                   ) : null}
@@ -969,140 +1156,177 @@ export const CodePlayground = ({
                 </div>
               </ScrollArea>
               <form
-                className="border-t border-[#eeeeec] bg-white p-3"
+                className="border-line-soft shrink-0 border-t p-3"
                 onSubmit={handleSubmitChatMessage}
               >
-                <div className="flex items-end gap-2 rounded-lg border border-[#e6e6e4] bg-[#fbfbfa] p-2">
+                <div className="border-line bg-cream focus-within:border-coral/40 focus-within:shadow-glow flex items-end gap-2 rounded-[24px] border p-1.5 pl-3 transition-shadow">
                   <Textarea
-                    className="max-h-28 min-h-10 resize-none border-0 bg-transparent p-2 shadow-none focus-visible:ring-0"
+                    aria-label="Ask for a change"
+                    className="text-ink placeholder:text-ink-faint max-h-28 min-h-9 resize-none border-0 bg-transparent px-1 py-2 text-sm shadow-none focus-visible:ring-0 md:text-sm dark:bg-transparent"
                     onChange={handleComposerChange}
                     onKeyDown={handleComposerKeyDown}
                     placeholder="Ask for a change..."
                     rows={1}
                     value={composerValue}
                   />
-                  <Button
+                  <button
                     aria-label="Send message"
-                    className="bg-[#ff4b0a] text-white hover:bg-[#e64205]"
-                    size="icon"
+                    className="bg-coral shadow-soft hover:bg-coral-deep focus-visible:shadow-glow flex size-9 shrink-0 items-center justify-center rounded-full text-white transition-colors focus-visible:outline-none"
                     type="submit"
                   >
-                    <SendIcon className="size-4" />
-                  </Button>
+                    <ArrowUpIcon className="size-4" aria-hidden="true" />
+                  </button>
                 </div>
+                <p className="text-ink-faint mt-1.5 px-3 text-[11px]">
+                  Enter to send · Shift + Enter for a new line
+                </p>
               </form>
-            </div>
+            </section>
           </ResizablePanel>
 
-          <ResizableHandle withHandle />
+          <ResizableHandle
+            className="group/handle [&>div]:bg-line hover:[&>div]:bg-coral/50 w-1 bg-transparent max-md:hidden [&>div]:h-10 [&>div]:w-1 [&>div]:rounded-full [&>div]:transition-colors"
+            withHandle
+          />
 
-          <ResizablePanel defaultSize={68} minSize={42}>
+          <ResizablePanel
+            className={cn('md:pl-1.5', mobilePane !== 'workspace' && 'max-md:hidden')}
+            defaultSize={68}
+            minSize={42}
+          >
             <Tabs
-              className="flex h-full min-w-0 flex-col gap-0"
+              className="border-line bg-paper shadow-soft flex h-full min-w-0 flex-col gap-0 overflow-hidden rounded-[24px] border"
               onValueChange={handleTabChange}
               value={activeWorkspaceTab}
             >
-              <div className="flex h-12 items-center justify-between gap-3 border-b border-[#eeeeec] px-4">
-                <TabsList className="h-8 bg-[#f1f1ef]">
-                  <TabsTrigger value="code">
-                    <FileCodeIcon className="size-4" />
+              <div className="border-line-soft flex h-14 shrink-0 items-center justify-between gap-3 border-b px-3">
+                <TabsList className="bg-cream-deep h-9 rounded-full p-1 group-data-horizontal/tabs:h-9">
+                  <TabsTrigger className={segmentTriggerClassName} value="code">
+                    <CodeIcon className="size-4" aria-hidden="true" />
                     Code
                   </TabsTrigger>
-                  <TabsTrigger value="preview">
-                    <MonitorIcon className="size-4" />
+                  <TabsTrigger className={segmentTriggerClassName} value="preview">
+                    <MonitorIcon className="size-4" aria-hidden="true" />
                     Preview
                   </TabsTrigger>
                 </TabsList>
                 <div className="flex min-w-0 items-center gap-2">
-                  <Badge
-                    className={cn(
-                      sandboxStatus === 'ready' && 'bg-green-50 text-green-700',
-                      sandboxStatus === 'failed' && 'bg-red-50 text-red-700',
-                      sandboxStatus === 'unsupported' && 'bg-amber-50 text-amber-700'
-                    )}
-                    variant="secondary"
-                  >
-                    {isSandboxWorking(sandboxStatus) ? (
-                      <Loader2Icon className="size-3 animate-spin" aria-hidden="true" />
-                    ) : null}
-                    {getSandboxStatusLabel(sandboxStatus, 'Preview pending')}
-                  </Badge>
-                  {activeWorkspaceTab === 'code' ? (
-                    <span className="min-w-0 truncate font-mono text-xs text-[#898989]">
-                      {editorPath}
-                    </span>
-                  ) : sandboxTemplate ? (
-                    <span className="hidden min-w-0 truncate font-mono text-xs text-[#898989] md:block">
+                  {activeWorkspaceTab === 'preview' && sandboxTemplate ? (
+                    <span className="text-ink-faint hidden min-w-0 truncate font-mono text-xs md:block">
                       {sandboxTemplate}
                     </span>
                   ) : null}
+                  <StatusPill
+                    busy={isSandboxWorking(sandboxStatus)}
+                    label={getSandboxStatusLabel(sandboxStatus, 'Preview pending')}
+                    tone={getSandboxTone(sandboxStatus)}
+                  />
                 </div>
               </div>
 
               <TabsContent className="min-h-0 flex-1" value="code">
-                <div className="grid h-full min-h-0 grid-cols-[260px_1fr]">
-                  <div className="min-h-0 border-r border-[#eeeeec] bg-[#fbfbfa]">
-                    <FolderExplorer
-                      files={files}
-                      onFileSelect={handleFileSelect}
-                      selectedFile={selectedFile?.path}
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    {selectedFile ? (
-                      <MonacoEditor
-                        height="100%"
-                        language={selectedFile.language ?? 'plaintext'}
-                        onMount={handleEditorMount}
-                        options={{
-                          minimap: { enabled: false },
-                          readOnly: true,
-                          scrollBeyondLastLine: false,
-                          fontSize: 13,
-                          lineHeight: 21,
-                          wordWrap: 'on',
-                          automaticLayout: true,
-                        }}
-                        path={selectedFile.path}
-                        theme="vs-light"
-                        value={selectedFile.content}
+                <div className="flex h-full min-h-0 flex-col md:flex-row">
+                  <aside
+                    aria-label="Project files"
+                    className="border-line-soft bg-cream/60 flex max-h-40 shrink-0 flex-col border-b md:max-h-none md:w-[240px] md:border-r md:border-b-0"
+                  >
+                    <div className="text-ink-faint flex h-9 shrink-0 items-center justify-between px-4 text-[11px] font-semibold tracking-[0.08em] uppercase">
+                      <span>Files</span>
+                      <span className="border-line bg-paper rounded-full border px-1.5 font-mono text-[10px] tracking-normal">
+                        {files.length}
+                      </span>
+                    </div>
+                    <div className="min-h-0 flex-1">
+                      <FolderExplorer
+                        files={files}
+                        onFileSelect={handleFileSelect}
+                        selectedFile={selectedFile?.path}
                       />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-sm text-[#898989]">
-                        Files will appear as XML chunks stream in.
+                    </div>
+                  </aside>
+                  <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                    <div className="border-line-soft bg-cream/40 flex h-10 shrink-0 items-end gap-2 border-b px-2">
+                      <div className="border-line border-b-paper bg-paper text-ink -mb-px flex h-8 min-w-0 items-center gap-2 rounded-t-[12px] border px-3 font-mono text-xs">
+                        <FileTypeIcon path={selectedFile?.path} />
+                        <span className="truncate">{editorPath}</span>
                       </div>
-                    )}
+                      <span className="text-ink-faint mb-2 ml-auto hidden shrink-0 items-center gap-1.5 text-[11px] sm:flex">
+                        {status === 'running' ? (
+                          <>
+                            <span className="bg-coral size-1.5 animate-pulse rounded-full" />
+                            Streaming
+                          </>
+                        ) : (
+                          <>
+                            <LockIcon className="size-3" aria-hidden="true" />
+                            Read-only
+                          </>
+                        )}
+                      </span>
+                    </div>
+                    <div className="min-h-0 flex-1">
+                      {selectedFile ? (
+                        <MonacoEditor
+                          beforeMount={defineMonacoWarmTheme}
+                          height="100%"
+                          language={selectedFile.language ?? 'plaintext'}
+                          onMount={handleEditorMount}
+                          options={{
+                            minimap: { enabled: false },
+                            readOnly: true,
+                            scrollBeyondLastLine: false,
+                            fontSize: 13,
+                            lineHeight: 21,
+                            wordWrap: 'on',
+                            automaticLayout: true,
+                            padding: { top: 12, bottom: 12 },
+                            overviewRulerBorder: false,
+                          }}
+                          path={selectedFile.path}
+                          theme={MONACO_WARM_THEME}
+                          value={selectedFile.content}
+                        />
+                      ) : (
+                        <div className="text-ink-faint flex h-full items-center justify-center p-6 text-center text-sm">
+                          Files will appear as XML chunks stream in.
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </TabsContent>
 
-              <TabsContent className="min-h-0 flex-1 bg-[#f7f7f6]" value="preview">
+              <TabsContent className="bg-cream/50 min-h-0 flex-1 p-2 sm:p-3" value="preview">
                 {sandboxPreviewUrl && sandboxStatus === 'ready' ? (
-                  <div className="flex h-full min-h-0 flex-col">
-                    <div className="flex h-11 items-center justify-between gap-3 border-b border-[#eeeeec] bg-white px-4">
-                      <span className="min-w-0 truncate font-mono text-xs text-[#6f6f68]">
-                        {sandboxPreviewUrl}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <Button
+                  <div className="border-line bg-paper shadow-soft flex h-full min-h-0 flex-col overflow-hidden rounded-[18px] border">
+                    <div className="border-line-soft bg-cream-deep/40 flex h-11 shrink-0 items-center gap-3 border-b px-3">
+                      <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
+                        <span className="bg-coral size-2.5 rounded-full" />
+                        <span className="bg-sun size-2.5 rounded-full" />
+                        <span className="bg-sage size-2.5 rounded-full" />
+                      </div>
+                      <div className="border-line bg-paper text-ink-soft flex h-7 min-w-0 flex-1 items-center gap-2 rounded-full border px-3 font-mono text-xs">
+                        <LockIcon className="text-sage-deep size-3 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{sandboxPreviewUrl}</span>
+                      </div>
+                      <div className="flex items-center gap-0.5">
+                        <button
                           aria-label="Refresh preview"
+                          className={iconButtonClassName}
                           onClick={handleRefreshClick}
-                          size="icon"
                           type="button"
-                          variant="outline"
                         >
-                          <RefreshCwIcon className="size-4" />
-                        </Button>
-                        <Button asChild size="icon" variant="outline">
-                          <a
-                            aria-label="Open preview in new tab"
-                            href={sandboxPreviewUrl}
-                            rel="noreferrer"
-                            target="_blank"
-                          >
-                            <ExternalLinkIcon className="size-4" />
-                          </a>
-                        </Button>
+                          <RefreshCwIcon className="size-4" aria-hidden="true" />
+                        </button>
+                        <a
+                          aria-label="Open preview in new tab"
+                          className={iconButtonClassName}
+                          href={sandboxPreviewUrl}
+                          rel="noreferrer"
+                          target="_blank"
+                        >
+                          <ExternalLinkIcon className="size-4" aria-hidden="true" />
+                        </a>
                       </div>
                     </div>
                     <iframe
@@ -1114,41 +1338,83 @@ export const CodePlayground = ({
                     />
                   </div>
                 ) : (
-                  <div className="flex h-full items-center justify-center p-6">
-                    <div className="w-full max-w-md rounded-lg border border-[#e6e6e4] bg-white p-5 text-center shadow-sm">
-                      <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-[#fff1ea] text-[#ff4b0a]">
-                        {isSandboxWorking(sandboxStatus) ? (
-                          <Loader2Icon className="size-5 animate-spin" />
-                        ) : (
-                          <MonitorIcon className="size-5" />
-                        )}
+                  <div className="flex h-full items-center justify-center p-4 sm:p-6">
+                    <div className="border-line bg-paper shadow-soft relative w-full max-w-md overflow-hidden rounded-[24px] border p-6 text-center">
+                      <div className="bg-aurora absolute inset-0 opacity-70" aria-hidden="true" />
+                      <div className="relative">
+                        <Mascot
+                          className={cn(
+                            'mx-auto size-20',
+                            isSandboxWorking(sandboxStatus) && 'animate-float'
+                          )}
+                        />
+                        <h2 className="font-display text-ink mt-3 flex items-center justify-center gap-2 text-3xl leading-tight">
+                          {isSandboxWorking(sandboxStatus) ? (
+                            <Loader2Icon
+                              className="text-coral size-5 animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : null}
+                          {getSandboxStatusLabel(sandboxStatus, 'Preview pending')}
+                        </h2>
+                        <p className="text-ink-soft mt-2 text-sm leading-6">
+                          {sandboxError ??
+                            'The preview will appear after generation, E2B file sync, install, build, and app startup complete.'}
+                        </p>
+                        {showSandboxStages ? (
+                          <ol className="mt-5 flex items-start justify-center gap-1.5">
+                            {SANDBOX_STAGES.map((stage, index) => (
+                              <li
+                                className="flex w-14 flex-col items-center gap-1.5"
+                                key={stage.status}
+                              >
+                                <span
+                                  className={cn(
+                                    'h-1.5 w-full rounded-full',
+                                    index < sandboxStageIndex && 'bg-sage',
+                                    index === sandboxStageIndex && 'bg-coral animate-pulse',
+                                    index > sandboxStageIndex && 'bg-line'
+                                  )}
+                                />
+                                <span
+                                  className={cn(
+                                    'text-[11px]',
+                                    index === sandboxStageIndex
+                                      ? 'text-ink font-medium'
+                                      : 'text-ink-faint'
+                                  )}
+                                >
+                                  {stage.label}
+                                </span>
+                              </li>
+                            ))}
+                          </ol>
+                        ) : null}
                       </div>
-                      <h2 className="mt-4 text-base font-semibold tracking-normal text-[#252525]">
-                        {getSandboxStatusLabel(sandboxStatus, 'Preview pending')}
-                      </h2>
-                      <p className="mt-2 text-sm leading-6 text-[#6f6f68]">
-                        {sandboxError ??
-                          'The preview will appear after generation, E2B file sync, install, build, and app startup complete.'}
-                      </p>
                     </div>
                   </div>
                 )}
               </TabsContent>
 
-              <Separator />
-              <div className="flex h-9 items-center justify-between px-4 text-xs text-[#898989]">
-                <span>
-                  {files.length} files · {actions.filter((action) => action.type === 'file').length}{' '}
-                  generated
+              <div className="border-line-soft bg-cream/50 text-ink-faint flex h-9 shrink-0 items-center justify-between gap-3 border-t px-4 text-xs">
+                <span className="flex min-w-0 items-center gap-1.5 truncate">
+                  <span
+                    className={cn(
+                      'size-1.5 shrink-0 rounded-full',
+                      status === 'running' ? 'bg-sky animate-pulse' : 'bg-sage'
+                    )}
+                    aria-hidden="true"
+                  />
+                  {files.length} files · {generatedFileCount} generated
                 </span>
-                <span>
+                <span className="shrink-0 font-mono text-[11px]">
                   {receivedRawChunkIndexesRef.current.size} chunks · {liveXml.length} chars
                 </span>
               </div>
             </Tabs>
           </ResizablePanel>
         </ResizablePanelGroup>
-      </Card>
+      </div>
     </div>
   );
 };

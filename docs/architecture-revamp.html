@@ -1,0 +1,1715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Unlovable Architecture Revamp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #fbfaf8;
+    --surface: #ffffff;
+    --surface-2: #f4f2ee;
+    --border: #e7e3dc;
+    --text: #1d1b18;
+    --muted: #6b665e;
+    --accent: #e5480b;
+    --accent-soft: #fdebe3;
+    --crit: #b42318;
+    --crit-soft: #fdecea;
+    --high: #b54708;
+    --high-soft: #fef3e2;
+    --med: #175cd3;
+    --med-soft: #e8f0fd;
+    --ok: #067647;
+    --ok-soft: #e6f4ec;
+    --code-bg: #f6f4f0;
+    --shadow: 0 1px 2px rgba(20, 16, 10, 0.05), 0 4px 16px rgba(20, 16, 10, 0.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141311;
+      --surface: #1c1b18;
+      --surface-2: #24221f;
+      --border: #33302b;
+      --text: #ede9e3;
+      --muted: #a39d93;
+      --accent: #ff7a45;
+      --accent-soft: #3a2116;
+      --crit: #ff8a80;
+      --crit-soft: #3b1714;
+      --high: #ffb35c;
+      --high-soft: #3a2810;
+      --med: #8ab4ff;
+      --med-soft: #16243d;
+      --ok: #6fd3a0;
+      --ok-soft: #12301f;
+      --code-bg: #1f1d1a;
+      --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141311;
+    --surface: #1c1b18;
+    --surface-2: #24221f;
+    --border: #33302b;
+    --text: #ede9e3;
+    --muted: #a39d93;
+    --accent: #ff7a45;
+    --accent-soft: #3a2116;
+    --crit: #ff8a80;
+    --crit-soft: #3b1714;
+    --high: #ffb35c;
+    --high-soft: #3a2810;
+    --med: #8ab4ff;
+    --med-soft: #16243d;
+    --ok: #6fd3a0;
+    --ok-soft: #12301f;
+    --code-bg: #1f1d1a;
+    --shadow: none;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.6 Inter, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12.5px; }
+  :not(pre) > code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+    word-break: break-word;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    line-height: 1.55;
+    margin: 12px 0 18px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 40px;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 40px 24px 96px;
+  }
+  nav.toc {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    font-size: 13.5px;
+  }
+  nav.toc .label {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+  nav.toc li { counter-increment: toc; margin: 0; }
+  nav.toc a {
+    display: block;
+    padding: 5px 10px;
+    border-left: 2px solid var(--border);
+    color: var(--muted);
+  }
+  nav.toc a::before { content: counter(toc, decimal-leading-zero) "  "; font-variant-numeric: tabular-nums; opacity: 0.6; }
+  nav.toc a:hover { color: var(--text); border-left-color: var(--accent); text-decoration: none; }
+  header.hero { margin-bottom: 36px; }
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.02em; }
+  h2 {
+    font-size: 23px;
+    margin: 56px 0 6px;
+    letter-spacing: -0.01em;
+    padding-top: 8px;
+    scroll-margin-top: 16px;
+  }
+  h3 { font-size: 16.5px; margin: 28px 0 8px; }
+  h4 { font-size: 14px; margin: 18px 0 6px; }
+  p { margin: 8px 0 12px; }
+  .lede { font-size: 17px; color: var(--muted); max-width: 760px; }
+  .section-sub { color: var(--muted); margin-top: 0; }
+  .grid { display: grid; gap: 14px; }
+  .grid.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .card h4 { margin-top: 0; }
+  .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+  .stat .n { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .stat .l { color: var(--muted); font-size: 13px; }
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 10px 10px 0;
+    margin: 16px 0;
+  }
+  ul { padding-left: 20px; margin: 6px 0 12px; }
+  li { margin: 4px 0; }
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .pill.crit { background: var(--crit-soft); color: var(--crit); }
+  .pill.high { background: var(--high-soft); color: var(--high); }
+  .pill.med { background: var(--med-soft); color: var(--med); }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .finding {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 10px 0;
+  }
+  .finding .top { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .finding .title { font-weight: 600; }
+  .finding .where { font-size: 12px; color: var(--muted); font-family: "JetBrains Mono", monospace; word-break: break-all; }
+  .finding p { margin: 6px 0 0; }
+  .finding .fix { margin-top: 6px; color: var(--muted); }
+  .finding .fix b { color: var(--text); font-weight: 600; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 6px; }
+  .filters button {
+    font: inherit;
+    font-size: 13px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .filters button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  .flow { display: flex; flex-direction: column; gap: 0; margin: 14px 0 20px; }
+  .step {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 12px;
+    position: relative;
+    padding-bottom: 14px;
+  }
+  .step::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 30px;
+    bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+  .step:last-child::before { display: none; }
+  .step .num {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 13px;
+    z-index: 1;
+  }
+  .step .body { padding-top: 5px; }
+  .step .body b { display: block; }
+  .step .body span { color: var(--muted); font-size: 14px; }
+  .par {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .par .card { padding: 10px 12px; font-size: 13.5px; }
+  .tag { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; }
+  .diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  .diagram svg text { fill: var(--text); font-family: Inter, sans-serif; }
+  .diagram svg .muted { fill: var(--muted); }
+  .diagram svg .box { fill: var(--surface-2); stroke: var(--border); }
+  .diagram svg .box.hot { fill: var(--accent-soft); stroke: var(--accent); }
+  .diagram svg .box.store { fill: var(--med-soft); stroke: var(--med); }
+  .diagram svg .line { stroke: var(--muted); fill: none; stroke-width: 1.4; }
+  .diagram svg .line.accent { stroke: var(--accent); }
+  .diagram svg .arrowhead { fill: var(--muted); }
+  .diagram svg .arrowhead.accent { fill: var(--accent); }
+  .phase { border-left: 3px solid var(--accent); padding-left: 16px; margin: 18px 0; }
+  .phase h4 { margin-top: 0; }
+  .checklist li { list-style: none; position: relative; padding-left: 4px; }
+  .checklist { padding-left: 18px; }
+  .checklist li::before { content: ""; position: absolute; left: -16px; top: 8px; width: 9px; height: 9px; border: 1.5px solid var(--muted); border-radius: 2px; }
+  .compare td:first-child { font-weight: 600; width: 22%; }
+  footer { margin-top: 64px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); padding-top: 18px; }
+  .theme-toggle {
+    position: fixed; right: 16px; bottom: 16px;
+    font: inherit; font-size: 12px;
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    cursor: pointer; box-shadow: var(--shadow);
+  }
+  /* ---------- static figure extras ---------- */
+  figure { margin: 18px 0 28px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .diagram svg .box.bad { fill: var(--crit-soft); stroke: var(--crit); }
+  .diagram svg .box.good { fill: var(--ok-soft); stroke: var(--ok); }
+  .diagram svg .box.frame { fill: none; stroke: var(--med); stroke-dasharray: 4 4; }
+  .diagram svg .line.bad { stroke: var(--crit); }
+  .diagram svg .line.good { stroke: var(--ok); }
+  .diagram svg .line.dash { stroke-dasharray: 5 4; }
+  .diagram svg .arrowhead.bad { fill: var(--crit); }
+  .diagram svg .arrowhead.good { fill: var(--ok); }
+  .diagram svg text.badtxt { fill: var(--crit); }
+  .diagram svg text.acctxt { fill: var(--accent); }
+  .diagram svg text.oktxt { fill: var(--ok); }
+  .diagram svg text.cap { fill: var(--muted); font-size: 11px; }
+  .diagram svg text.band-label { fill: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; }
+  .diagram svg .mono { font-family: "JetBrains Mono", monospace; white-space: pre; font-size: 10px; font-variant-ligatures: none; }
+  .diagram svg .hl-del { fill: var(--crit-soft); }
+  .diagram svg .hl-add { fill: var(--ok-soft); }
+
+  /* ---------- interactive sequence diagrams ---------- */
+  .seq svg { min-width: 900px; }
+  .seq .lane rect { fill: var(--surface-2); stroke: var(--border); transition: fill .2s, stroke .2s; }
+  .seq .lane.active rect { fill: var(--accent-soft); stroke: var(--accent); }
+  .seq svg .lane text.t { font-size: 13.5px; font-weight: 600; }
+  .seq .lane text.s { font-size: 11.5px; fill: var(--muted); }
+  .seq .life { stroke: var(--border); stroke-dasharray: 3 4; }
+  .seq .band { fill: transparent; transition: fill .2s; cursor: pointer; }
+  .seq .band.on { fill: var(--accent-soft); }
+  .seq .sstep { cursor: pointer; transition: opacity .2s; }
+  .seq .sstep.future { opacity: 0.4; }
+  .seq .arr { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+  .seq .msg.dashed .arr { stroke-dasharray: 5 4; }
+  .seq .sstep.current .arr { stroke: var(--accent); stroke-width: 2.2; }
+  .seq .msg.bad .arr { stroke: var(--crit) !important; }
+  .seq svg text.lbl { font-size: 13px; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+  .seq .sstep.current text.lbl { font-weight: 600; stroke: var(--accent-soft); }
+  .seq .msg.bad text.lbl { fill: var(--crit); }
+  .seq .badge circle { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
+  .seq svg .badge text { font-size: 12px; font-weight: 700; }
+  .seq .sstep.current .badge circle { fill: var(--accent); stroke: var(--accent); }
+  .seq svg .sstep.current .badge text { fill: var(--bg); }
+  .seq .flag circle { stroke: none; }
+  .seq .flag.crit circle { fill: var(--crit); }
+  .seq .flag.high circle { fill: var(--high); }
+  .seq .flag.med circle { fill: var(--med); }
+  .seq .flag.ok circle { fill: var(--ok); }
+  .seq svg .flag text { fill: var(--bg); font-size: 10px; font-weight: 700; }
+  .seq .ah { fill: var(--muted); }
+  .seq .ah.acc { fill: var(--accent); }
+  .seq .ah.bad { fill: var(--crit); }
+  .seq-fig { outline: none; }
+  .seq-fig:focus-visible .seq { box-shadow: 0 0 0 2px var(--accent); }
+  .stepper { margin-top: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; }
+  .sp-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .sp-ctrl > button, .chips button {
+    font: inherit; font-size: 13px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 8px; padding: 4px 10px;
+  }
+  .chips { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+  .chips button { min-width: 30px; padding: 3px 6px; font-variant-numeric: tabular-nums; }
+  .chips button.crit { box-shadow: inset 0 -3px 0 var(--crit); }
+  .chips button.high { box-shadow: inset 0 -3px 0 var(--high); }
+  .chips button.med { box-shadow: inset 0 -3px 0 var(--med); }
+  .chips button.ok { box-shadow: inset 0 -3px 0 var(--ok); }
+  .chips button.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .sp-count { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .sp-title { margin: 2px 0 6px; font-size: 16.5px; }
+  .sp-text { margin: 0; }
+  .sp-box { border-radius: 8px; padding: 8px 12px; margin-top: 10px; font-size: 14px; }
+  .sp-box.crit { background: var(--crit-soft); }
+  .sp-box.high { background: var(--high-soft); }
+  .sp-box.med { background: var(--med-soft); }
+  .sp-box.ok { background: var(--ok-soft); }
+  .sp-box .pill { margin-right: 8px; }
+  .seq-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin: 10px 0 4px; align-items: center; }
+  .seq-legend i { display: inline-block; width: 24px; border-top: 2px solid var(--muted); vertical-align: middle; margin-right: 6px; }
+  .seq-legend i.d { border-top-style: dashed; }
+  .seq-legend i.r { border-top-color: var(--crit); }
+  .seq-legend i.a { border-top-color: var(--accent); }
+  .seq-legend b { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: 6px; }
+  .seq-legend b.crit { background: var(--crit); }
+  .seq-legend b.ok { background: var(--ok); }
+  .hint { font-size: 12.5px; color: var(--muted); }
+  @media (min-width: 961px) and (min-height: 700px) {
+    .seq-fig .stepper { position: sticky; bottom: 12px; z-index: 2; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); }
+  }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: minmax(0, 1fr); padding: 24px 16px 80px; gap: 0; }
+    nav.toc { position: static; margin-bottom: 24px; }
+    .grid.c3, .grid.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 620px) {
+    h1 { font-size: 27px; }
+    .grid.c2, .grid.c3, .grid.c4, .par { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<button class="theme-toggle" type="button" id="themeToggle">Toggle theme</button>
+<div class="layout">
+  <nav class="toc" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol>
+      <li><a href="#summary">Executive summary</a></li>
+      <li><a href="#current">Current architecture</a></li>
+      <li><a href="#walk-today">How it runs today</a></li>
+      <li><a href="#findings">Edge cases &amp; gaps</a></li>
+      <li><a href="#target">Target architecture</a></li>
+      <li><a href="#flows">How it will run</a></li>
+      <li><a href="#persistence">Persistence &amp; XML in S3</a></li>
+      <li><a href="#diff">Diff-based updates</a></li>
+      <li><a href="#design">Design quality engine</a></li>
+      <li><a href="#infra">Queues, sandboxes, infra</a></li>
+      <li><a href="#practices">Missing practices</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <span class="eyebrow">Architecture review · Unlovable · Nov 2026</span>
+      <h1>From one-shot generator to a versioned, editable app builder</h1>
+      <p class="lede">
+        Unlovable already has a solid skeleton: a plan pipeline, a codegen pipeline, Bolt XML artifacts in S3, and E2B previews.
+        What it lacks is a <em>project model</em>. Every generation is a dead end. This document reviews the current code,
+        lists the edge cases found, and proposes a revamp built around projects, threads, immutable revisions, XML snapshots
+        in S3, and diff-based edits.
+      </p>
+    </header>
+
+    <!-- 1. SUMMARY -->
+    <section id="summary">
+      <h2>Executive summary</h2>
+      <div class="grid c4" style="margin-top:14px">
+        <div class="card stat"><div class="n">6</div><div class="l">critical issues (data loss, security, no edit path)</div></div>
+        <div class="card stat"><div class="n">9</div><div class="l">high-impact reliability / cost issues</div></div>
+        <div class="card stat"><div class="n">3×</div><div class="l">copies of each codebase stored per generation row</div></div>
+        <div class="card stat"><div class="n">0</div><div class="l">DB indexes beyond primary / unique keys</div></div>
+      </div>
+
+      <h3>Top 5 conclusions</h3>
+      <ol>
+        <li><b>There is no update path today.</b> The playground's "Ask for a change…" box only echoes your message back on the client
+          (<code>apps/web/features/playground/components/code-playground.tsx:790</code>). Approving a plan a second time returns the existing generation
+          (<code>plans.controller.ts:397</code>). One plan = one codebase, forever.</li>
+        <li><b>What runs in the preview is not what is stored.</b> The self-repair loop patches files inside the sandbox only
+          (<code>sandbox-preview-runner.ts:607</code>). S3 and Postgres keep the broken pre-repair code, so every restore replays broken code and pays for repair again.</li>
+        <li><b>Jobs can vanish.</b> Redis <code>BLPOP</code> removes a job before it runs. If a worker crashes, or the orchestrator fails to push to the worker queue, the job is gone and the row stays <code>running</code>/<code>queued</code> forever.</li>
+        <li><b>Introduce Project → Thread → Turn → Revision.</b> Each revision is an immutable XML snapshot in S3 plus a server-computed git diff against its parent. Postgres keeps only metadata and pointers.</li>
+        <li><b>Edits should be patches, not rewrites.</b> Have the LLM emit SEARCH/REPLACE blocks (more reliable than raw unified diffs). Apply them on the server. Store the resulting canonical <code>git diff</code>. Fall back to a full-file rewrite for one file only when a patch fails to apply.</li>
+      </ol>
+    </section>
+
+    <!-- 2. CURRENT -->
+    <section id="current">
+      <h2>Current architecture (as built)</h2>
+      <p class="section-sub">Turborepo monorepo on Bun. Seven runtime services, plus Postgres, Redis, S3, Qdrant, OpenRouter and E2B.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 980 430" role="img" aria-label="Current architecture diagram">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+          </defs>
+          <!-- clients -->
+          <rect class="box" x="20" y="20" width="150" height="50" rx="8"/><text x="95" y="50" text-anchor="middle" font-size="13" font-weight="600">Web (Next.js)</text>
+          <rect class="box" x="20" y="90" width="150" height="50" rx="8"/><text x="95" y="120" text-anchor="middle" font-size="13" font-weight="600">Mobile (Expo)</text>
+          <!-- backend -->
+          <rect class="box hot" x="240" y="50" width="170" height="64" rx="8"/><text x="325" y="78" text-anchor="middle" font-size="13" font-weight="600">Backend API :3002</text><text x="325" y="97" text-anchor="middle" font-size="11" class="muted">Express · Better Auth · SSE</text>
+          <path class="line" d="M170 45 L240 70" marker-end="url(#ah)"/>
+          <path class="line" d="M170 115 L240 95" marker-end="url(#ah)"/>
+          <!-- stores -->
+          <rect class="box store" x="480" y="20" width="130" height="44" rx="8"/><text x="545" y="47" text-anchor="middle" font-size="12.5" font-weight="600">Postgres</text>
+          <rect class="box store" x="480" y="80" width="130" height="44" rx="8"/><text x="545" y="107" text-anchor="middle" font-size="12.5" font-weight="600">Redis lists + pub/sub</text>
+          <rect class="box store" x="820" y="20" width="140" height="44" rx="8"/><text x="890" y="47" text-anchor="middle" font-size="12.5" font-weight="600">S3 artifact.xml</text>
+          <path class="line" d="M410 70 L480 45" marker-end="url(#ah)"/>
+          <path class="line" d="M410 92 L480 100" marker-end="url(#ah)"/>
+          <!-- orchestrators -->
+          <rect class="box" x="400" y="180" width="170" height="56" rx="8"/><text x="485" y="204" text-anchor="middle" font-size="12.5" font-weight="600">Plan Orchestrator :3003</text><text x="485" y="222" text-anchor="middle" font-size="11" class="muted">queue router · WS</text>
+          <rect class="box" x="620" y="180" width="180" height="56" rx="8"/><text x="710" y="204" text-anchor="middle" font-size="12.5" font-weight="600">Codegen Orchestrator :3004</text><text x="710" y="222" text-anchor="middle" font-size="11" class="muted">queue router · WS</text>
+          <path class="line" d="M545 124 L500 180" marker-end="url(#ah)"/>
+          <path class="line" d="M560 124 L690 180" marker-end="url(#ah)"/>
+          <!-- workers -->
+          <rect class="box" x="360" y="300" width="250" height="70" rx="8"/><text x="485" y="324" text-anchor="middle" font-size="12.5" font-weight="600">Plan Generation worker</text><text x="485" y="342" text-anchor="middle" font-size="11" class="muted">validate → meaning → Qdrant → rank</text><text x="485" y="358" text-anchor="middle" font-size="11" class="muted">→ design.md (gemini-2.5-flash)</text>
+          <rect class="box hot" x="640" y="300" width="250" height="70" rx="8"/><text x="765" y="324" text-anchor="middle" font-size="12.5" font-weight="600">Code Generation worker :3005</text><text x="765" y="342" text-anchor="middle" font-size="11" class="muted">kimi-k2.5 → Bolt XML → regex parse</text><text x="765" y="358" text-anchor="middle" font-size="11" class="muted">→ E2B install/build/start/repair</text>
+          <path class="line" d="M485 236 L485 300" marker-end="url(#ah)"/>
+          <path class="line" d="M710 236 L740 300" marker-end="url(#ah)"/>
+          <!-- externals -->
+          <rect class="box store" x="120" y="300" width="170" height="44" rx="8"/><text x="205" y="327" text-anchor="middle" font-size="12.5" font-weight="600">Qdrant components</text>
+          <path class="line" d="M360 325 L290 322" marker-end="url(#ah)"/>
+          <rect class="box store" x="820" y="100" width="140" height="44" rx="8"/><text x="890" y="127" text-anchor="middle" font-size="12.5" font-weight="600">E2B sandbox</text>
+          <path class="line" d="M850 300 L890 144" marker-end="url(#ah)"/>
+          <path class="line" d="M830 300 L880 64" marker-end="url(#ah)"/>
+          <text x="20" y="410" font-size="11.5" class="muted">Highlighted = where most of the risk sits. Arrows = data / job flow.</text>
+        </svg>
+      </div>
+
+      <h3>What is good already</h3>
+      <div class="grid c3">
+        <div class="card"><h4>Clean service split</h4><p>Request queue → orchestrator → worker queue keeps clients decoupled from slow LLM work. Shared <code>pipeline-runtime</code> removes duplicate loops.</p></div>
+        <div class="card"><h4>Streaming UX</h4><p>XML chunks, stage logs and sandbox status stream live. Files sync into E2B while the model is still writing, which cuts time-to-preview.</p></div>
+        <div class="card"><h4>Defensive details</h4><p>Bounded BLPOP, path sanitising, stderr publish caps, keep-alive during builds, HMAC-signed stream and control tokens, OOM detection before repair.</p></div>
+      </div>
+    </section>
+
+    <!-- 2b. WALKTHROUGH: TODAY -->
+    <section id="walk-today">
+      <h2>How it runs today, step by step</h2>
+      <p class="section-sub">Each column is a component and each row is one message between components. Pick a step to highlight its arrows and the components involved, and read what happens and what can go wrong.</p>
+      <div class="seq-legend">
+        <span><i></i>request / write</span>
+        <span><i class="d"></i>streamed event</span>
+        <span><i class="r"></i>broken or missing path</span>
+        <span><i class="a"></i>current step</span>
+        <span><b class="crit"></b>step has an issue</span>
+      </div>
+      <p class="hint">Click a row or a step number. With a diagram focused, press ← and → to move between steps. On a narrow screen, scroll the diagram sideways.</p>
+      <noscript><p class="callout">These diagrams need JavaScript. The findings section below covers the same issues as text.</p></noscript>
+
+      <h3>Flow 1 · New prompt → live preview</h3>
+      <figure class="seq-fig" data-flow="todayCreate" tabindex="0">
+        <div class="diagram seq"></div>
+        <div class="stepper"></div>
+        <figcaption>Today a prompt goes through two queue hops and two workers before it becomes a preview. The weak points are where jobs are deleted before they finish (step 2) and where repaired code never gets saved (step 11).</figcaption>
+      </figure>
+
+      <h3>Flow 2 · Reopen an old project and ask for a change</h3>
+      <figure class="seq-fig" data-flow="todayReopen" tabindex="0">
+        <div class="diagram seq"></div>
+        <div class="stepper"></div>
+        <figcaption>Reopening rebuilds everything from scratch using the pre-repair code. Asking for a change never leaves the browser.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 3. FINDINGS -->
+    <section id="findings">
+      <h2>Edge cases &amp; gaps found</h2>
+      <p class="section-sub">Each item links to the code. Filter by severity.</p>
+      <div class="filters" role="group" aria-label="Filter findings">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="crit" aria-pressed="false">Critical</button>
+        <button type="button" data-filter="high" aria-pressed="false">High</button>
+        <button type="button" data-filter="med" aria-pressed="false">Medium</button>
+      </div>
+
+      <div id="findingList">
+        <div class="finding" data-sev="crit">
+          <div class="top"><span class="pill crit">Critical</span><span class="title">No way to update a generated app</span></div>
+          <div class="where">apps/web/features/playground/components/code-playground.tsx:790 · apps/backend/src/modules/plans/controllers/plans.controller.ts:397</div>
+          <p>The chat composer appends the user's text and an "assistant" message with the <em>same text</em>, and never calls the backend. Re-approving a plan returns the existing completed generation. There is no endpoint, queue or prompt for follow-up edits, and no history of turns.</p>
+          <p class="fix"><b>Fix:</b> add a Project/Thread/Turn/Revision model and a <code>POST /api/projects/:id/turns</code> edit pipeline (see <a href="#diff">Diff-based updates</a>).</p>
+        </div>
+
+        <div class="finding" data-sev="crit">
+          <div class="top"><span class="pill crit">Critical</span><span class="title">Repair patches never reach S3 or Postgres</span></div>
+          <div class="where">apps/codeGeneration/src/features/codegen/sandbox-preview-runner.ts:607 · jobs.ts:238 · jobs.ts:102</div>
+          <p><code>markCompleted</code> stores the artifact <em>before</em> <code>buildAndStart</code>. The repair loop then writes fixed files to the sandbox only. Restore later reads <code>record.files</code> (the pre-repair version), fails the same way, and calls the LLM again to repair. You pay twice and the code viewer shows different code from the running preview.</p>
+          <p class="fix"><b>Fix:</b> treat each repair as a new revision (<code>source = "repair"</code>). Persist the final file set and diff after the preview is healthy.</p>
+        </div>
+
+        <div class="finding" data-sev="crit">
+          <div class="top"><span class="pill crit">Critical</span><span class="title">Jobs are lost on crash or failed hand-off</span></div>
+          <div class="where">apps/codeGeneration/src/features/codegen/worker.ts:36 · packages/pipeline-runtime/src/index.ts:202–240</div>
+          <p><code>BLPOP</code> deletes the job on read. Three ways to lose it: (1) the worker process dies mid-job, (2) the orchestrator pops from the request queue and then fails to <code>RPUSH</code> to the worker queue (the catch block logs and moves on), (3) a deploy restarts the container. The DB row stays <code>queued</code> or <code>running</code> with no reaper, and the client spins forever.</p>
+          <p class="fix"><b>Fix:</b> use BullMQ or Redis Streams consumer groups (<code>XREADGROUP</code> / <code>XACK</code> / <code>XAUTOCLAIM</code>) with retries, backoff, a dead-letter queue and a stale-job sweeper.</p>
+        </div>
+
+        <div class="finding" data-sev="crit">
+          <div class="top"><span class="pill crit">Critical</span><span class="title">Hard-coded fallback token secrets</span></div>
+          <div class="where">packages/config/src/constants/auth.ts:23–24 · packages/config/src/plans/index.ts:66–82</div>
+          <p>If <code>CODEGEN_STREAM_TOKEN_SECRET</code>, <code>PLAN_STREAM_TOKEN_SECRET</code> and <code>BETTER_AUTH_SECRET</code> are all missing, signing falls back to public strings in the repo. Anyone could then mint stream tokens (to read another user's code) or sandbox control tokens.</p>
+          <p class="fix"><b>Fix:</b> fail fast at boot when <code>NODE_ENV=production</code> and a secret is unset. Validate all env with zod in one place per service.</p>
+        </div>
+
+        <div class="finding" data-sev="crit">
+          <div class="top"><span class="pill crit">Critical</span><span class="title">Restore is not idempotent: orphaned, billed sandboxes</span></div>
+          <div class="where">apps/backend/src/modules/plans/controllers/plans.controller.ts:594–646</div>
+          <p>Every click on restore enqueues a new job that creates a new sandbox and overwrites <code>sandboxId</code>. The earlier sandbox is never killed and runs until its E2B timeout (up to 15 min). There is no check whether the current sandbox is still alive.</p>
+          <p class="fix"><b>Fix:</b> an idempotent <code>ensurePreview(projectId, revisionId)</code> guarded by a Redis lock. Try <code>Sandbox.connect(sandboxId)</code> first, kill the old sandbox before creating a new one, and allow one active sandbox per project.</p>
+        </div>
+
+        <div class="finding" data-sev="crit">
+          <div class="top"><span class="pill crit">Critical</span><span class="title">LLM stream has no timeout or truncation check</span></div>
+          <div class="where">apps/codeGeneration/src/features/codegen/openrouter.ts:44, 103</div>
+          <p>The <code>fetch</code> has no <code>AbortController</code>, so a stalled provider blocks the single-job worker indefinitely. <code>finish_reason</code> is ignored: a <code>length</code> cut-off produces truncated XML whose last file is silently dropped (the regex needs a closing <code>]]&gt;</code>). Mid-stream <code>{"error":…}</code> payloads are skipped. <code>JSON.parse</code> on one malformed line throws and fails the whole job.</p>
+          <p class="fix"><b>Fix:</b> add an idle timeout and a total timeout. Check <code>finish_reason</code>. On <code>length</code>, continue generation from the last complete action. Surface provider errors and wrap parsing in try/catch.</p>
+        </div>
+
+        <div class="finding" data-sev="high">
+          <div class="top"><span class="pill high">High</span><span class="title">Repair context is filled with starter boilerplate</span></div>
+          <div class="where">sandbox-preview-runner.ts:521–531</div>
+          <p><code>writtenFiles</code> is a Map in insertion order, and starter files (around 50 shadcn <code>components/ui/*</code> on Next.js) are written first. The 60k-char repair budget is used up by boilerplate before reaching the generated files that actually broke. Files are also clipped mid-content, so the model can "fix" a truncated file and write the truncation back.</p>
+          <p class="fix"><b>Fix:</b> build repair context from the error itself: parse file paths and line numbers out of the stack trace, include those files in full, and add a repo map (paths + exports) for everything else. Never send clipped files as editable.</p>
+        </div>
+
+        <div class="finding" data-sev="high">
+          <div class="top"><span class="pill high">High</span><span class="title">Codebase stored three times per row; history query loads all of it</span></div>
+          <div class="where">apps/codeGeneration/src/features/codegen/repository.ts:59–66 · apps/backend/src/modules/plans/services/plans.service.ts (getLatestCodeGenerationsForUser)</div>
+          <p><code>artifact_xml</code> (text), <code>files</code> (jsonb) and <code>actions</code> (jsonb) all hold the full codebase, and so does S3. The project-history endpoint runs <code>select()</code> on every generation for the user, which pulls megabytes of XML and JSON just to build a list.</p>
+          <p class="fix"><b>Fix:</b> make S3 the only store for code. Postgres keeps the key, checksum, size and file count. List queries select columns explicitly.</p>
+        </div>
+
+        <div class="finding" data-sev="high">
+          <div class="top"><span class="pill high">High</span><span class="title">S3 key is not versioned</span></div>
+          <div class="where">packages/config/src/storage/s3-artifact-storage.ts:28–32</div>
+          <p>The key is fixed at <code>codegen/{userId}/{codeGenerationId}/artifact.xml</code>. Once edits exist, every write overwrites history. There is no checksum (<code>ChecksumSHA256</code>), no server-side encryption setting, no lifecycle rule and no compression. XML artifacts gzip about 5–8×.</p>
+          <p class="fix"><b>Fix:</b> use <code>projects/{projectId}/revisions/{revisionId}/snapshot.xml.gz</code>, write once, enable S3 versioning and SSE-KMS, and serve reads to the client through short-lived presigned URLs.</p>
+        </div>
+
+        <div class="finding" data-sev="high">
+          <div class="top"><span class="pill high">High</span><span class="title">One job per worker process; restores starve behind long builds</span></div>
+          <div class="where">apps/codeGeneration/src/features/codegen/worker.ts:32–64</div>
+          <p>The worker loop is strictly serial. A generation (LLM stream, install, build, up to two repairs) can take more than 10 minutes, and during that time restores, which should take seconds, wait in line. LLM streaming is I/O-bound and could run many at once.</p>
+          <p class="fix"><b>Fix:</b> split into an <em>LLM worker</em> (concurrency 10–20) and a <em>sandbox worker</em> (concurrency limited by your E2B quota), each on its own queue with its own priority.</p>
+        </div>
+
+        <div class="finding" data-sev="high">
+          <div class="top"><span class="pill high">High</span><span class="title">SSE race and no resume</span></div>
+          <div class="where">plans.controller.ts:530–553</div>
+          <p>Terminal state is read from the DB, then the handler subscribes to pub/sub. Events published between those two steps are lost. Pub/sub is at-most-once, and <code>xml_chunk</code> events cannot be replayed, so a client that reconnects mid-stream (mobile networks, tab sleep) shows partial code until the job ends.</p>
+          <p class="fix"><b>Fix:</b> keep one Redis Stream per job (<code>XADD … MAXLEN ~ 5000</code>). Send an event <code>id:</code> on each SSE message and resume with <code>Last-Event-ID</code> through <code>XRANGE</code>. Subscribe first, then read the snapshot.</p>
+        </div>
+
+        <div class="finding" data-sev="high">
+          <div class="top"><span class="pill high">High</span><span class="title">Regex XML parsing breaks on <code>]]&gt;</code> in code</span></div>
+          <div class="where">apps/codeGeneration/src/features/codegen/artifact-parser.ts:63 · apps/web/features/playground/utils/replay-artifact-xml.ts</div>
+          <p>Any file that contains <code>]]&gt;</code> (TS generics like <code>Array&lt;Array&lt;T&gt;&gt;</code> next to an index, minified code, regex literals) ends the CDATA early. Unknown action types quietly become <code>shell</code>. Duplicate <code>filePath</code> actions are kept as separate files instead of last-write-wins.</p>
+          <p class="fix"><b>Fix:</b> use one shared streaming parser package for the worker and the web app. On write, escape <code>]]&gt;</code> as <code>]]]]&gt;&lt;![CDATA[&gt;</code>. Validate against an XSD or zod schema and dedupe paths.</p>
+        </div>
+
+        <div class="finding" data-sev="high">
+          <div class="top"><span class="pill high">High</span><span class="title">No rate limits, quotas or cost tracking</span></div>
+          <div class="where">apps/backend/src/server.ts</div>
+          <p>No rate limiting, no per-user cap on concurrent generations or sandboxes, and no token or cost accounting. One user can queue unlimited codegen jobs and E2B sandboxes. Sandboxes have open internet egress, so they can also be abused, for example for mining.</p>
+          <p class="fix"><b>Fix:</b> Redis token-bucket limits per user, a plan-based quota table, and an <code>llm_call</code> ledger (tokens, cost, model, latency). Restrict sandbox egress to npm and CDN hosts where E2B allows it.</p>
+        </div>
+
+        <div class="finding" data-sev="high">
+          <div class="top"><span class="pill high">High</span><span class="title">Sandbox created with <code>secure: false</code></span></div>
+          <div class="where">sandbox-preview-runner.ts:117</div>
+          <p>The sandbox control API does not require an access token, and the preview URL is public to anyone who has the link. That is fine for demos but risky once users put real data or API keys in their apps.</p>
+          <p class="fix"><b>Fix:</b> set <code>secure: true</code>. Proxy previews through your own domain with a signed, short-lived cookie, or at least rotate sandbox IDs per session.</p>
+        </div>
+
+        <div class="finding" data-sev="high">
+          <div class="top"><span class="pill high">High</span><span class="title">Cold install on every preview and every restore</span></div>
+          <div class="where">sandbox-preview-runner.ts:340</div>
+          <p>Each preview runs a full install and a production build, even though the dev server is what serves the preview. A restore repeats the whole sequence with no cache.</p>
+          <p class="fix"><b>Fix:</b> bake the common dependencies into the E2B template, skip <code>build</code> for previews (run it as a background check), hash <code>package.json</code> and install only when the hash changes, and use E2B pause/resume to bring back a warm sandbox.</p>
+        </div>
+
+        <div class="finding" data-sev="med">
+          <div class="top"><span class="pill med">Medium</span><span class="title">No DB indexes; statuses are free-text</span></div>
+          <div class="where">packages/db/src/schema/auth.ts:66–116 · packages/db/drizzle/*.sql</div>
+          <p>No index on <code>prompt_plan(user_id, created_at)</code>, <code>code_generation(user_id, created_at)</code> or <code>code_generation(plan_id)</code>. <code>status</code> and <code>sandbox_status</code> are <code>text</code> with no enum or check constraint, so state transitions are not enforced. For example, a late failed write can overwrite <code>completed</code>.</p>
+          <p class="fix"><b>Fix:</b> add composite indexes and pg enums. Do conditional updates (<code>WHERE status = 'running'</code>) so state can only move forward.</p>
+        </div>
+
+        <div class="finding" data-sev="med">
+          <div class="top"><span class="pill med">Medium</span><span class="title">Incremental sync reparses the whole XML every 2 s</span></div>
+          <div class="where">sandbox-preview-runner.ts:241–259</div>
+          <p>Each tick reruns the regex over the full growing document, which is O(n²) over the stream. There is also no final flush of <code>pendingXml</code> if <code>create()</code> fails.</p>
+          <p class="fix"><b>Fix:</b> use an incremental SAX-style parser that emits <code>onFileComplete(path, content)</code> once per action.</p>
+        </div>
+
+        <div class="finding" data-sev="med">
+          <div class="top"><span class="pill med">Medium</span><span class="title">Design system is prose, not enforced</span></div>
+          <div class="where">apps/planGeneration/src/features/plans/design/ranking.ts · design-doc.ts</div>
+          <p>Ranking is <code>cosine × static impactWeight</code> on a single embedding. Conflicting themes across retrieved components are reconciled only inside a markdown document. Codegen gets that markdown, but nothing checks that the output uses the tokens. Hardcoded hex colours (the web app itself uses <code>#ff4b0a</code> and <code>#eeeeec</code>) and drift between pages go unnoticed.</p>
+          <p class="fix"><b>Fix:</b> make the design system a machine-readable <code>design-system.json</code> (tokens, then CSS vars and the Tailwind theme), plus lint and screenshot checks. See <a href="#design">Design quality engine</a>.</p>
+        </div>
+
+        <div class="finding" data-sev="med">
+          <div class="top"><span class="pill med">Medium</span><span class="title">Single model, single provider, prompt not versioned</span></div>
+          <div class="where">apps/codeGeneration/src/features/codegen/config.ts:13 · prompts.ts</div>
+          <p>The model is hard-coded to <code>moonshotai/kimi-k2.5</code> with reasoning off. There is no fallback model, no prompt version recorded with each output, and no eval set, so you cannot reproduce or compare runs.</p>
+          <p class="fix"><b>Fix:</b> a model router with fallback, <code>prompt_version</code> and <code>model</code> stored on every LLM call, and a golden-prompt eval suite in CI.</p>
+        </div>
+
+        <div class="finding" data-sev="med">
+          <div class="top"><span class="pill med">Medium</span><span class="title">Observability is logs only</span></div>
+          <div class="where">packages/config/src/plans/logger.ts</div>
+          <p>No traces across backend → Redis → worker → E2B, no metrics (queue depth, time-to-first-token, time-to-preview, repair rate, sandbox cost), and no alerts.</p>
+          <p class="fix"><b>Fix:</b> OpenTelemetry with trace context carried inside each job payload, LLM tracing (Langfuse or Helicone), and dashboards on those golden signals.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TARGET -->
+    <section id="target">
+      <h2>Target architecture</h2>
+      <p class="section-sub">Same services, plus clear ownership of state. Postgres holds metadata and pointers, S3 holds code, Redis Streams hold jobs and events, and E2B runs previews.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 980 470" role="img" aria-label="Target architecture diagram">
+          <defs>
+            <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+            <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead accent"/></marker>
+          </defs>
+          <rect class="box" x="20" y="30" width="150" height="60" rx="8"/><text x="95" y="56" text-anchor="middle" font-size="13" font-weight="600">Web / Mobile</text><text x="95" y="74" text-anchor="middle" font-size="11" class="muted">file tree · chat · iframe</text>
+          <rect class="box hot" x="230" y="20" width="200" height="80" rx="8"/><text x="330" y="44" text-anchor="middle" font-size="13" font-weight="600">API Gateway / Backend</text><text x="330" y="62" text-anchor="middle" font-size="11" class="muted">projects · threads · turns</text><text x="330" y="78" text-anchor="middle" font-size="11" class="muted">rate limit · quota · SSE resume</text>
+          <path class="line" d="M170 60 L230 60" marker-end="url(#ah2)"/>
+          <rect class="box store" x="500" y="20" width="200" height="44" rx="8"/><text x="600" y="47" text-anchor="middle" font-size="12.5" font-weight="600">Postgres (metadata only)</text>
+          <rect class="box store" x="500" y="78" width="200" height="44" rx="8"/><text x="600" y="105" text-anchor="middle" font-size="12.5" font-weight="600">Redis Streams / BullMQ</text>
+          <rect class="box store" x="760" y="20" width="200" height="80" rx="8"/><text x="860" y="44" text-anchor="middle" font-size="12.5" font-weight="600">S3 (versioned, SSE-KMS)</text><text x="860" y="62" text-anchor="middle" font-size="11" class="muted">snapshot.xml.gz · patch.diff</text><text x="860" y="78" text-anchor="middle" font-size="11" class="muted">turn.xml · screenshots</text>
+          <path class="line" d="M430 45 L500 42" marker-end="url(#ah2)"/>
+          <path class="line" d="M430 80 L500 100" marker-end="url(#ah2)"/>
+          <path class="line accent" d="M170 80 C 400 150, 650 150, 760 85" marker-end="url(#ah3)"/>
+          <text x="470" y="160" font-size="11" class="muted">presigned GET: client renders file tree with no LLM call</text>
+          <!-- workers -->
+          <rect class="box" x="40" y="220" width="200" height="90" rx="8"/><text x="140" y="244" text-anchor="middle" font-size="12.5" font-weight="600">Design Engine</text><text x="140" y="262" text-anchor="middle" font-size="11" class="muted">MCP fan-out · hybrid search</text><text x="140" y="278" text-anchor="middle" font-size="11" class="muted">rerank · design-system.json</text><text x="140" y="294" text-anchor="middle" font-size="11" class="muted">vision judge</text>
+          <rect class="box hot" x="280" y="220" width="200" height="90" rx="8"/><text x="380" y="244" text-anchor="middle" font-size="12.5" font-weight="600">Agent Worker (LLM)</text><text x="380" y="262" text-anchor="middle" font-size="11" class="muted">context builder · tools</text><text x="380" y="278" text-anchor="middle" font-size="11" class="muted">create: full XML</text><text x="380" y="294" text-anchor="middle" font-size="11" class="muted">edit: SEARCH/REPLACE patches</text>
+          <rect class="box hot" x="520" y="220" width="200" height="90" rx="8"/><text x="620" y="244" text-anchor="middle" font-size="12.5" font-weight="600">Revision Service</text><text x="620" y="262" text-anchor="middle" font-size="11" class="muted">apply patch · git diff</text><text x="620" y="278" text-anchor="middle" font-size="11" class="muted">serialize XML · checksum</text><text x="620" y="294" text-anchor="middle" font-size="11" class="muted">commit revision (outbox)</text>
+          <rect class="box hot" x="760" y="220" width="200" height="90" rx="8"/><text x="860" y="244" text-anchor="middle" font-size="12.5" font-weight="600">Preview Manager</text><text x="860" y="262" text-anchor="middle" font-size="11" class="muted">1 lease per project · lock</text><text x="860" y="278" text-anchor="middle" font-size="11" class="muted">connect / resume / create</text><text x="860" y="294" text-anchor="middle" font-size="11" class="muted">HMR patch · health probe</text>
+          <path class="line" d="M600 122 L380 220" marker-end="url(#ah2)"/>
+          <path class="line" d="M600 122 L860 220" marker-end="url(#ah2)"/>
+          <path class="line" d="M240 265 L280 265" marker-end="url(#ah2)"/>
+          <path class="line" d="M480 265 L520 265" marker-end="url(#ah2)"/>
+          <path class="line" d="M720 265 L760 265" marker-end="url(#ah2)"/>
+          <path class="line" d="M680 220 L820 100" marker-end="url(#ah2)"/>
+          <rect class="box store" x="760" y="370" width="200" height="50" rx="8"/><text x="860" y="394" text-anchor="middle" font-size="12.5" font-weight="600">E2B sandbox</text><text x="860" y="410" text-anchor="middle" font-size="11" class="muted">git repo inside · dev server</text>
+          <path class="line" d="M860 310 L860 370" marker-end="url(#ah2)"/>
+          <rect class="box store" x="40" y="370" width="200" height="50" rx="8"/><text x="140" y="394" text-anchor="middle" font-size="12.5" font-weight="600">MCPs + Qdrant</text><text x="140" y="410" text-anchor="middle" font-size="11" class="muted">shadcn · 21st.dev · Figma · Playwright</text>
+          <path class="line" d="M140 310 L140 370" marker-end="url(#ah2)"/>
+          <path class="line" d="M760 395 C 600 450, 560 360, 600 310" marker-end="url(#ah2)"/>
+          <text x="520" y="455" font-size="11" class="muted">build / typecheck errors feed back into repair as a new revision</text>
+        </svg>
+      </div>
+
+      <h3>Design principles</h3>
+      <div class="grid c2">
+        <div class="card"><h4>Immutable revisions</h4><p>A revision is never mutated. Repairs, edits and restores create a new revision with <code>parent_revision_id</code>. Undo means "point HEAD at the previous revision".</p></div>
+        <div class="card"><h4>S3 is the source of truth for code</h4><p>Postgres stores the key, SHA-256, byte size and file count. All code reads go through one <code>RevisionStore</code> interface, which makes caching and switching backends easy.</p></div>
+        <div class="card"><h4>Every step is idempotent</h4><p>Jobs carry an <code>idempotencyKey</code>. Revision commits use an outbox row, so the S3 PUT and the DB insert cannot drift apart. Preview creation is guarded by a lease lock.</p></div>
+        <div class="card"><h4>The preview is derived from the revision</h4><p>The sandbox is a disposable cache of <code>HEAD</code>. Any sandbox can be rebuilt from S3, and nothing that only exists in the sandbox is ever lost.</p></div>
+      </div>
+    </section>
+
+    <!-- 6. FLOWS -->
+<section id="flows">
+      <h2>How it will run, step by step</h2>
+      <p class="section-sub">These use the same diagram style as the current flows, with three new parts: a queue that keeps jobs until they are acknowledged, a Revision service that owns every code change, and a Preview manager that keeps one sandbox per project. A green ✓ marks what each step fixes.</p>
+      <div class="seq-legend">
+        <span><i></i>request / write</span>
+        <span><i class="d"></i>streamed event</span>
+        <span><i class="a"></i>current step</span>
+        <span><b class="ok"></b>step fixes a current problem</span>
+      </div>
+
+      <h3>Flow A · New customer: first generation</h3>
+      <figure class="seq-fig" data-flow="newCreate" tabindex="0">
+        <div class="diagram seq"></div>
+        <div class="stepper"></div>
+        <figcaption>Steps 4 and 5 run in parallel: the codebase is saved to S3 as revision 1 while the sandbox boots. A repair becomes revision 2, so S3 always matches the preview.</figcaption>
+      </figure>
+
+      <h3>Flow B · Returning user: reopen a previous chat</h3>
+      <figure class="seq-fig" data-flow="newReopen" tabindex="0">
+        <div class="diagram seq"></div>
+        <div class="stepper"></div>
+        <figcaption>The code view comes straight from S3 with no LLM and no sandbox. The preview is ensured in parallel, and repeating the request is harmless.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="diagram">
+          <svg viewBox="0 0 960 220" role="img" aria-label="Preview manager decision: if a live sandbox already runs this revision, connect to it; otherwise if a paused sandbox exists, resume it; otherwise create one from a warm template and install only if dependencies changed.">
+            <defs>
+              <marker id="dt-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+              <marker id="dt-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead good"/></marker>
+            </defs>
+            <rect class="box" x="10" y="30" width="180" height="52" rx="8"/>
+            <text x="100" y="52" text-anchor="middle" font-size="13" font-weight="600">ensurePreview</text>
+            <text x="100" y="70" text-anchor="middle" class="cap">(project, revision) · locked</text>
+            <path class="line" d="M190 56 L238 56" marker-end="url(#dt-a)"/>
+            <rect class="box hot" x="240" y="30" width="210" height="52" rx="8"/>
+            <text x="345" y="52" text-anchor="middle" font-size="12.5" font-weight="600">Live sandbox on</text>
+            <text x="345" y="70" text-anchor="middle" font-size="12.5" font-weight="600">this revision?</text>
+            <path class="line" d="M450 56 L498 56" marker-end="url(#dt-a)"/>
+            <text x="474" y="48" text-anchor="middle" class="cap">no</text>
+            <rect class="box hot" x="500" y="30" width="210" height="52" rx="8"/>
+            <text x="605" y="52" text-anchor="middle" font-size="12.5" font-weight="600">Paused sandbox</text>
+            <text x="605" y="70" text-anchor="middle" font-size="12.5" font-weight="600">for this project?</text>
+            <path class="line" d="M710 56 L758 56" marker-end="url(#dt-a)"/>
+            <text x="734" y="48" text-anchor="middle" class="cap">no</text>
+            <rect class="box good" x="760" y="30" width="190" height="52" rx="8"/>
+            <text x="855" y="52" text-anchor="middle" font-size="12.5" font-weight="600">Create from template</text>
+            <text x="855" y="70" text-anchor="middle" class="cap">install only if deps changed</text>
+            <text x="855" y="102" text-anchor="middle" class="cap">kills older sandbox first · ~10–60 s</text>
+            <path class="line good" d="M345 82 L345 138" marker-end="url(#dt-g)"/>
+            <text x="353" y="114" class="cap">yes</text>
+            <rect class="box good" x="240" y="140" width="210" height="52" rx="8"/>
+            <text x="345" y="162" text-anchor="middle" font-size="12.5" font-weight="600">Connect</text>
+            <text x="345" y="180" text-anchor="middle" class="cap">reuse same URL · ~1 s</text>
+            <path class="line good" d="M605 82 L605 138" marker-end="url(#dt-g)"/>
+            <text x="613" y="114" class="cap">yes</text>
+            <rect class="box good" x="500" y="140" width="210" height="52" rx="8"/>
+            <text x="605" y="162" text-anchor="middle" font-size="12.5" font-weight="600">Resume</text>
+            <text x="605" y="180" text-anchor="middle" class="cap">memory + dev server kept · seconds</text>
+          </svg>
+        </div>
+        <figcaption>Flow B, step 4 in detail: how the Preview manager picks the cheapest way to get a running preview. Timings are rough estimates.</figcaption>
+      </figure>
+
+      <h3>Flow C · Edit an existing app with diffs</h3>
+      <figure class="seq-fig" data-flow="newEdit" tabindex="0">
+        <div class="diagram seq"></div>
+        <div class="stepper"></div>
+        <figcaption>The LLM returns small find-and-replace edits. The server applies them, computes the real git diff, hot-updates the preview, then commits revision 8. See <a href="#diff">Diff-based updates</a> for a worked example.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 5. PERSISTENCE -->
+    <section id="persistence">
+      <h2>Persistence model &amp; XML in S3</h2>
+
+      <figure>
+        <div class="diagram">
+          <svg viewBox="0 0 960 390" role="img" aria-label="Today one Postgres row stores the code three times, S3 holds one overwritten copy, and repaired files exist only in the sandbox. Proposed: immutable revisions linked by parent, each with its own snapshot and diff in S3, project HEAD pointing at the newest, and the sandbox running HEAD.">
+            <defs>
+              <marker id="cl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+              <marker id="cl-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead bad"/></marker>
+              <marker id="cl-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead accent"/></marker>
+            </defs>
+            <text x="20" y="32" class="band-label">TODAY</text>
+            <rect class="box" x="40" y="48" width="320" height="86" rx="8"/>
+            <text x="56" y="72" font-size="13" font-weight="600">code_generation row (Postgres)</text>
+            <rect class="box store" x="56" y="88" width="92" height="30" rx="6"/><text x="102" y="107" text-anchor="middle" font-size="11">artifact_xml</text>
+            <rect class="box store" x="156" y="88" width="80" height="30" rx="6"/><text x="196" y="107" text-anchor="middle" font-size="11">files</text>
+            <rect class="box store" x="244" y="88" width="100" height="30" rx="6"/><text x="294" y="107" text-anchor="middle" font-size="11">actions</text>
+            <text x="200" y="152" text-anchor="middle" class="cap">the full codebase, three times</text>
+            <path class="line" d="M360 91 L438 91" marker-end="url(#cl-a)"/>
+            <text x="399" y="83" text-anchor="middle" class="cap">copy 4</text>
+            <rect class="box store" x="440" y="48" width="200" height="86" rx="8"/>
+            <text x="540" y="78" text-anchor="middle" font-size="13" font-weight="600">S3</text>
+            <text x="540" y="98" text-anchor="middle" class="cap">…/artifact.xml</text>
+            <text x="540" y="114" text-anchor="middle" class="cap">one key, overwritten</text>
+            <rect class="box bad" x="720" y="48" width="220" height="86" rx="8"/>
+            <text x="830" y="78" text-anchor="middle" font-size="13" font-weight="600">E2B sandbox</text>
+            <text x="830" y="98" text-anchor="middle" class="cap">repaired files</text>
+            <text x="830" y="114" text-anchor="middle" class="cap">exist only here</text>
+            <path class="line bad dash" d="M720 91 L642 91" marker-end="url(#cl-b)"/>
+            <text x="681" y="83" text-anchor="middle" font-size="11" class="badtxt">✕ not saved</text>
+
+            <line x1="20" y1="172" x2="940" y2="172" class="line" stroke-dasharray="2 5"/>
+
+            <text x="20" y="198" class="band-label">PROPOSED</text>
+            <path class="line accent" d="M120 222 C 120 196, 795 196, 795 220" marker-end="url(#cl-c)"/>
+            <text x="458" y="216" text-anchor="middle" font-size="11" font-weight="600" class="acctxt">HEAD</text>
+            <rect class="box" x="40" y="222" width="160" height="52" rx="8"/>
+            <text x="120" y="244" text-anchor="middle" font-size="13" font-weight="600">project</text>
+            <text x="120" y="262" text-anchor="middle" class="cap">HEAD = rev_3</text>
+            <rect class="box" x="250" y="222" width="170" height="52" rx="8"/>
+            <text x="335" y="244" text-anchor="middle" font-size="13" font-weight="600">rev_1</text>
+            <text x="335" y="262" text-anchor="middle" class="cap">source: create</text>
+            <rect class="box" x="480" y="222" width="170" height="52" rx="8"/>
+            <text x="565" y="244" text-anchor="middle" font-size="13" font-weight="600">rev_2</text>
+            <text x="565" y="262" text-anchor="middle" class="cap">source: repair</text>
+            <rect class="box hot" x="710" y="222" width="170" height="52" rx="8"/>
+            <text x="795" y="244" text-anchor="middle" font-size="13" font-weight="600">rev_3</text>
+            <text x="795" y="262" text-anchor="middle" class="cap">source: edit</text>
+            <path class="line" d="M480 248 L422 248" marker-end="url(#cl-a)"/>
+            <text x="451" y="241" text-anchor="middle" class="cap">parent</text>
+            <path class="line" d="M710 248 L652 248" marker-end="url(#cl-a)"/>
+            <text x="681" y="241" text-anchor="middle" class="cap">parent</text>
+            <line class="line" x1="335" y1="274" x2="335" y2="300"/>
+            <line class="line" x1="565" y1="274" x2="565" y2="300"/>
+            <line class="line" x1="795" y1="274" x2="795" y2="300"/>
+            <text x="250" y="294" class="cap">S3 · write-once objects</text>
+            <rect class="box frame" x="240" y="300" width="650" height="78" rx="10"/>
+            <rect class="box store" x="260" y="310" width="150" height="26" rx="6"/><text x="335" y="327" text-anchor="middle" font-size="11">snapshot.xml.gz</text>
+            <rect class="box store" x="260" y="342" width="150" height="26" rx="6"/><text x="335" y="359" text-anchor="middle" font-size="11">manifest.json</text>
+            <rect class="box store" x="490" y="310" width="150" height="26" rx="6"/><text x="565" y="327" text-anchor="middle" font-size="11">snapshot.xml.gz</text>
+            <rect class="box store" x="490" y="342" width="150" height="26" rx="6"/><text x="565" y="359" text-anchor="middle" font-size="11">patch.diff</text>
+            <rect class="box store" x="720" y="310" width="150" height="26" rx="6"/><text x="795" y="327" text-anchor="middle" font-size="11">snapshot.xml.gz</text>
+            <rect class="box store" x="720" y="342" width="150" height="26" rx="6"/><text x="795" y="359" text-anchor="middle" font-size="11">patch.diff</text>
+            <rect class="box good" x="40" y="312" width="160" height="56" rx="8"/>
+            <text x="120" y="334" text-anchor="middle" font-size="13" font-weight="600">E2B sandbox</text>
+            <text x="120" y="352" text-anchor="middle" class="cap">runs exactly rev_3</text>
+            <path class="line" d="M240 340 L202 340" marker-end="url(#cl-a)"/>
+          </svg>
+        </div>
+        <figcaption>Where the code lives, today vs proposed. Today, four copies can disagree with what is actually running. In the proposed model each change is a new immutable revision, and the sandbox is just a disposable copy of HEAD.</figcaption>
+      </figure>
+
+      <h3>Data model</h3>
+      <pre><code>project          (id, user_id, name, tech_stack, head_revision_id, design_system_key,
+                  created_at, updated_at, archived_at)
+thread           (id, project_id, title, created_at)            -- one project, many chats
+turn             (id, thread_id, role, kind[create|edit|repair|restore|revert],
+                  user_message, status, plan_id?, base_revision_id, result_revision_id?,
+                  turn_xml_key, error, created_at)
+revision         (id, project_id, parent_revision_id, turn_id, source[create|edit|repair],
+                  snapshot_key, patch_key?, sha256, bytes, file_count,
+                  build_status[unknown|passing|failing], created_at)
+preview_session  (id, project_id, revision_id, sandbox_id, status, url, lease_expires_at,
+                  started_at, ready_at, ended_at, cost_ms)
+llm_call         (id, turn_id, purpose, model, prompt_version, input_tokens, output_tokens,
+                  cost_usd, latency_ms, finish_reason, request_key, response_key)
+
+-- indexes
+create index on project (user_id, updated_at desc);
+create index on turn (thread_id, created_at);
+create index on revision (project_id, created_at desc);
+create unique index on preview_session (project_id) where status in ('creating','ready');</code></pre>
+      <p>The partial unique index on <code>preview_session</code> enforces one live sandbox per project at the database level, which closes the orphaned-sandbox bug.</p>
+
+      <h3>S3 layout</h3>
+      <pre><code>s3://unlovable-artifacts/
+  projects/{projectId}/
+    revisions/{revisionId}/snapshot.xml.gz     # full codebase, write-once
+    revisions/{revisionId}/patch.diff          # git diff vs parent (null for root)
+    revisions/{revisionId}/manifest.json       # path → sha256, size, lang (fast tree render)
+    threads/{threadId}/turns/{turnId}.xml      # user msg + plan + raw LLM output + tool trace
+    design/design-system.json                  # locked tokens for this project
+    screenshots/{revisionId}/{route}.webp      # vision-judge + history thumbnails
+  blobs/sha256/{ab}/{hash}                     # optional: content-addressed file dedupe</code></pre>
+
+      <h3>Snapshot XML format</h3>
+      <p>Keep it a superset of today's Bolt XML so the existing web replay keeps working, but add revision metadata, hashes and safe CDATA.</p>
+      <pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;project id="prj_8f2" revision="rev_0007" parent="rev_0006" stack="nextjs"
+         schema="unlovable/snapshot@2" createdAt="2026-11-27T10:12:03Z"&gt;
+  &lt;meta&gt;
+    &lt;title&gt;Pet-adoption landing page&lt;/title&gt;
+    &lt;designSystem ref="design/design-system.json" sha256="…"/&gt;
+    &lt;dependencies&gt;&lt;![CDATA[{"framer-motion":"^11.11.0"}]]&gt;&lt;/dependencies&gt;
+  &lt;/meta&gt;
+  &lt;files count="23"&gt;
+    &lt;file path="app/page.tsx" lang="typescript" sha256="9c1e…" bytes="4120"&gt;&lt;![CDATA[
+export default function Page() { … }
+]]&gt;&lt;/file&gt;
+    &lt;!-- "]]&gt;" inside content is written as "]]]]&gt;&lt;![CDATA[&gt;" --&gt;
+  &lt;/files&gt;
+  &lt;commands&gt;&lt;run phase="install"&gt;bun install&lt;/run&gt;&lt;/commands&gt;
+&lt;/project&gt;</code></pre>
+
+      <h3>Turn XML (chat history)</h3>
+      <pre><code>&lt;turn id="turn_19" thread="thr_2" kind="edit" base="rev_0006" result="rev_0007"&gt;
+  &lt;user&gt;&lt;![CDATA[Make the hero darker and add a testimonials section]]&gt;&lt;/user&gt;
+  &lt;context files="app/page.tsx,components/hero.tsx" tokens="18233"/&gt;
+  &lt;assistant model="anthropic/claude-sonnet-5.5" promptVersion="edit@4"&gt;
+    &lt;summary&gt;&lt;![CDATA[Darkened hero, added Testimonials component.]]&gt;&lt;/summary&gt;
+    &lt;edit path="components/hero.tsx" op="patch"&gt;&lt;![CDATA[&lt;&lt;&lt;&lt;&lt;&lt;&lt; SEARCH … ]]&gt;&lt;/edit&gt;
+    &lt;edit path="components/testimonials.tsx" op="create"&gt;&lt;![CDATA[…]]&gt;&lt;/edit&gt;
+  &lt;/assistant&gt;
+  &lt;verification build="passing" typecheck="passing" a11y="2 warnings"/&gt;
+&lt;/turn&gt;</code></pre>
+
+      <div class="callout"><b>Why XML plus a manifest?</b> XML gives you one portable, human-readable, streamable file per revision, which is what you asked for. <code>manifest.json</code> lets the UI draw the file tree and diff badges without downloading the whole snapshot. For very large projects, fetch individual files from the content-addressed <code>blobs/</code> store instead.</div>
+    </section>
+
+    <!-- 7. DIFF -->
+    <section id="diff">
+      <h2>Diff-based updates instead of full rewrites</h2>
+      <p>Regenerating whole files on every edit is slow, costly, and introduces unrelated drift (renamed variables, dropped features). The fix is to split the <em>LLM edit format</em> from the <em>storage diff format</em>.</p>
+
+      <div class="table-wrap">
+        <table class="compare">
+          <thead><tr><th>Format</th><th>LLM reliability</th><th>Use it for</th></tr></thead>
+          <tbody>
+            <tr><td>Full file rewrite</td><td>High, but expensive and drifts</td><td>New files, or a last-resort fallback for one file</td></tr>
+            <tr><td>Raw unified diff (<code>@@ -12,7 +12,9 @@</code>)</td><td>Low. Models miscount line numbers and context, and <code>git apply</code> rejects the patch</td><td>Storage and audit only, computed by the server</td></tr>
+            <tr><td>SEARCH/REPLACE blocks</td><td>High. Anchored on exact text with no line numbers</td><td><b>Primary LLM edit format</b></td></tr>
+            <tr><td>Line-number-free unified diff</td><td>Good with fuzzy hunk matching</td><td>Alternative when you prefer git-native tooling</td></tr>
+            <tr><td>AST codemods (ts-morph)</td><td>Deterministic</td><td>Structured operations such as renaming a symbol, adding an import or changing a token</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>One edit, end to end</h3>
+      <figure>
+        <div class="diagram">
+          <svg viewBox="0 0 960 232" role="img" aria-label="Worked example: base file hero.tsx at rev_7, the LLM returns a SEARCH/REPLACE block changing bg-white to bg-primary, the server applies it to produce rev_8, and computes the unified diff that is stored next to the snapshot.">
+            <text x="10" y="22" font-size="12" font-weight="600">1 · Base file (rev_7)</text>
+            <text x="250" y="22" font-size="12" font-weight="600">2 · LLM edit block</text>
+            <text x="490" y="22" font-size="12" font-weight="600">3 · Result (rev_8)</text>
+            <text x="730" y="22" font-size="12" font-weight="600">4 · Stored patch.diff</text>
+
+            <rect class="box" x="10" y="32" width="220" height="160" rx="8"/>
+            <rect class="hl-del" x="14" y="66" width="212" height="18" rx="3"/>
+            <text class="mono" x="20" y="60">export const Hero = () =&gt; (</text>
+            <text class="mono" x="20" y="78">&lt;section className=&quot;bg-white&quot;&gt;</text>
+            <text class="mono" x="20" y="96">  &lt;h1&gt;Find a friend&lt;/h1&gt;</text>
+            <text class="mono" x="20" y="114">&lt;/section&gt;</text>
+            <text class="mono" x="20" y="132">);</text>
+
+            <polygon class="arrowhead" points="234,104 246,112 234,120"/>
+
+            <rect class="box hot" x="250" y="32" width="220" height="160" rx="8"/>
+            <rect class="hl-del" x="254" y="84" width="212" height="18" rx="3"/>
+            <rect class="hl-add" x="254" y="120" width="212" height="18" rx="3"/>
+            <text class="mono" x="260" y="60">&lt;edit path=&quot;hero.tsx&quot;&gt;</text>
+            <text class="mono" x="260" y="78">&lt;&lt;&lt;&lt;&lt;&lt;&lt; SEARCH</text>
+            <text class="mono" x="260" y="96">&lt;section className=&quot;bg-white&quot;&gt;</text>
+            <text class="mono" x="260" y="114">=======</text>
+            <text class="mono" x="260" y="132">&lt;section className=&quot;bg-primary&quot;&gt;</text>
+            <text class="mono" x="260" y="150">&gt;&gt;&gt;&gt;&gt;&gt;&gt; REPLACE</text>
+            <text class="mono" x="260" y="168">&lt;/edit&gt;</text>
+
+            <polygon class="arrowhead" points="474,104 486,112 474,120"/>
+
+            <rect class="box" x="490" y="32" width="220" height="160" rx="8"/>
+            <rect class="hl-add" x="494" y="66" width="212" height="18" rx="3"/>
+            <text class="mono" x="500" y="60">export const Hero = () =&gt; (</text>
+            <text class="mono" x="500" y="78">&lt;section className=&quot;bg-primary&quot;&gt;</text>
+            <text class="mono" x="500" y="96">  &lt;h1&gt;Find a friend&lt;/h1&gt;</text>
+            <text class="mono" x="500" y="114">&lt;/section&gt;</text>
+            <text class="mono" x="500" y="132">);</text>
+
+            <polygon class="arrowhead" points="714,104 726,112 714,120"/>
+
+            <rect class="box store" x="730" y="32" width="220" height="160" rx="8"/>
+            <rect class="hl-del" x="734" y="84" width="212" height="18" rx="3"/>
+            <rect class="hl-add" x="734" y="102" width="212" height="18" rx="3"/>
+            <text class="mono" x="740" y="60">--- a/hero.tsx</text>
+            <text class="mono" x="740" y="78">+++ b/hero.tsx</text>
+            <text class="mono" x="740" y="96">-&lt;section className=&quot;bg-white&quot;&gt;</text>
+            <text class="mono" x="740" y="114">+&lt;section className=&quot;bg-primary&quot;&gt;</text>
+            <text class="mono" x="740" y="132">@@ -2 +2 @@</text>
+
+            <text x="120" y="214" text-anchor="middle" class="cap">read from S3 snapshot</text>
+            <text x="360" y="214" text-anchor="middle" class="cap">tens of tokens, no line numbers</text>
+            <text x="600" y="214" text-anchor="middle" class="cap">written to sandbox → hot reload</text>
+            <text x="840" y="214" text-anchor="middle" class="cap">computed by server, saved with rev_8</text>
+          </svg>
+        </div>
+        <figcaption>The model only says "find this exact text, replace it with this". The server does the editing and the diffing, so the stored patch is always a valid git diff. The new colour also uses a design token (<code>bg-primary</code>), which the token lint requires.</figcaption>
+      </figure>
+
+      <h3>Edit contract given to the model</h3>
+      <pre><code>&lt;edits base="rev_0006"&gt;
+  &lt;edit path="components/hero.tsx" op="patch"&gt;&lt;![CDATA[
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; SEARCH
+    &lt;section className="bg-background py-24"&gt;
+=======
+    &lt;section className="bg-foreground text-background py-24"&gt;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; REPLACE
+]]&gt;&lt;/edit&gt;
+  &lt;edit path="components/testimonials.tsx" op="create"&gt;&lt;![CDATA[ …full file… ]]&gt;&lt;/edit&gt;
+  &lt;edit path="app/page.tsx" op="patch"&gt;&lt;![CDATA[ … ]]&gt;&lt;/edit&gt;
+&lt;/edits&gt;</code></pre>
+
+      <h3>Apply pipeline (Revision Service)</h3>
+      <ol>
+        <li><b>Exact match:</b> SEARCH must appear exactly once in the base file. If it appears more than once, reject and ask the model for more context.</li>
+        <li><b>Tolerant match:</b> retry with whitespace and indentation normalised, then a fuzzy match with a similarity of at least 0.9 inside a bounded window.</li>
+        <li><b>Self-correct:</b> send the failed block plus the current file excerpt back to the model and allow one retry for that file only.</li>
+        <li><b>Fallback:</b> ask for a full rewrite of <em>only that file</em>.</li>
+        <li><b>Canonicalise:</b> compute <code>diff -u</code> (the <code>diff</code> npm package, or <code>git diff --no-index</code> in the sandbox) between base and result. Store it as <code>patch.diff</code> and stream it to the UI as a review view.</li>
+        <li><b>Verify:</b> typecheck (<code>tsc --noEmit</code>, incremental), ESLint with design-token rules, and an HTTP probe. If anything fails, run a repair turn that also uses the diff format.</li>
+        <li><b>Commit:</b> serialise the snapshot, PUT it to S3, insert the revision and move HEAD in one outbox transaction.</li>
+      </ol>
+
+      <div class="callout"><b>Keep a real git repo inside the sandbox.</b> Commit every revision with <code>git commit -m "rev_0007: turn_19"</code>. You get <code>git diff</code>, <code>git apply --3way</code>, revert and blame for free. You can also upload a <code>git bundle</code> to S3 as a secondary backup alongside the XML.</div>
+
+      <h3>Context engineering for edits</h3>
+      <ul>
+        <li><b>Repo map:</b> for each file, its path, exported symbols and the components it renders (one or two lines each), built from the manifest with ts-morph. It is cheap and gives the model a map of the whole app.</li>
+        <li><b>Relevance:</b> embed each file's summary at commit time. At edit time, retrieve the top-k by message similarity, plus files that import or are imported by them, plus anything the user named directly.</li>
+        <li><b>Budget:</b> relevant files in full, the rest as repo-map lines only. Never send a clipped file as editable.</li>
+        <li><b>Memory:</b> a rolling thread summary (decisions, rejected ideas, user preferences) stored on <code>thread</code> and refreshed every N turns.</li>
+        <li><b>Prompt caching:</b> put the system prompt, design system and repo map first so they are cached. Long edit sessions become much cheaper.</li>
+      </ul>
+    </section>
+
+    <!-- 8. DESIGN -->
+    <section id="design">
+      <h2>Design quality engine</h2>
+      <p class="section-sub">Goal: generated UIs that look intentional, and stay consistent across pages and across edits.</p>
+
+      <h3>Today vs proposed</h3>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead><tr><th>Area</th><th>Today</th><th>Proposed</th></tr></thead>
+          <tbody>
+            <tr><td>Sources</td><td>One Qdrant corpus (HeroSection etc.)</td><td>Fan-out over MCPs and tools: shadcn registry MCP, 21st.dev Magic MCP, Figma Dev Mode MCP (when the user brings a design), your Qdrant corpus, and a curated pattern library (pricing, dashboards, auth, empty states)</td></tr>
+            <tr><td>Retrieval</td><td>Single dense embedding of the enhanced prompt</td><td>Hybrid: BM25 + dense, with query expansion per page section (one query each for hero, features, pricing and so on)</td></tr>
+            <tr><td>Ranking</td><td><code>cosine × static impactWeight</code></td><td>Cross-encoder or LLM rerank with a weighted rubric (below), plus a diversity penalty (MMR)</td></tr>
+            <tr><td>Design system</td><td>Prose inside design.md</td><td>Machine-readable <code>design-system.json</code>, locked per project, compiled to CSS vars and the Tailwind theme</td></tr>
+            <tr><td>Consistency</td><td>Not checked</td><td>ESLint rules that ban raw hex and arbitrary values, a token-usage check, cross-page screenshot diff</td></tr>
+            <tr><td>Evaluation</td><td>None</td><td>Playwright screenshots → vision-LLM judge, axe-core accessibility audit, Lighthouse score</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Pipeline</h3>
+      <div class="flow">
+        <div class="step"><div class="num">1</div><div class="body"><b>Brief → section plan</b><span>Extract the archetype (landing, SaaS dashboard, e-commerce…), audience and brand adjectives. Split the request into sections, each with its own retrieval query.</span></div></div>
+        <div class="step"><div class="num">2</div><div class="body"><b>Parallel MCP fan-out</b><span>For each section, query every source with a per-source timeout (3–5 s) and a circuit breaker. Normalise results to a common <code>Candidate</code> shape: source, code, preview image, dependencies, licence.</span></div></div>
+        <div class="step"><div class="num">3</div><div class="body"><b>Rank with a rubric</b><span>score = 0.35·relevance + 0.20·style-fit (to the chosen direction) + 0.15·stack-compat + 0.10·a11y + 0.10·responsive + 0.10·popularity/quality. Then MMR for variety, then keep the top 2–3 per section.</span></div></div>
+        <div class="step"><div class="num">4</div><div class="body"><b>Generate 2–3 design directions</b><span>Each direction is a <code>design-system.json</code> (palette with light and dark, type scale, radius, spacing, shadow, motion). Render a quick style-tile preview in the sandbox, and let the user choose, or have the judge choose automatically.</span></div></div>
+        <div class="step"><div class="num">5</div><div class="body"><b>Lock tokens → codegen</b><span>Codegen must use <code>var(--primary)</code> and Tailwind theme classes only. Components pulled from different sources are re-themed onto the locked tokens before assembly.</span></div></div>
+        <div class="step"><div class="num">6</div><div class="body"><b>Verify visually</b><span>Screenshots at 375, 768 and 1440 px → a vision judge scores hierarchy, alignment, contrast, spacing rhythm and consistency. If the score is below threshold, run a targeted polish edit turn using the diff format.</span></div></div>
+      </div>
+
+      <h3>design-system.json (excerpt)</h3>
+      <pre><code>{
+  "direction": "warm-editorial",
+  "color": {
+    "light": { "background": "#FBFAF8", "foreground": "#1D1B18", "primary": "#E5480B", "muted": "#F4F2EE", "border": "#E7E3DC" },
+    "dark":  { "background": "#141311", "foreground": "#EDE9E3", "primary": "#FF7A45", "muted": "#24221F", "border": "#33302B" }
+  },
+  "font": { "heading": "Fraunces", "body": "Inter", "scale": [12, 14, 16, 20, 24, 32, 44, 60] },
+  "radius": { "sm": 6, "md": 10, "lg": 16 },
+  "space": 4,
+  "motion": { "duration": [150, 250, 400], "easing": "cubic-bezier(.2,.8,.2,1)" },
+  "rules": ["max 2 font families", "one accent color", "8pt rhythm", "WCAG AA contrast"]
+}</code></pre>
+
+      <div class="callout"><b>Consistency across edits.</b> Because <code>design-system.json</code> is stored with the project and injected into every edit prompt, a "add a pricing page" request three weeks later uses the same palette, type and radius. Token lint rejects drift before it reaches HEAD.</div>
+    </section>
+
+    <!-- 9. INFRA -->
+    <section id="infra">
+      <h2>Queues, sandboxes &amp; infrastructure</h2>
+      <figure>
+        <div class="diagram">
+          <svg viewBox="0 0 960 330" role="img" aria-label="Today BLPOP removes the job, so a worker crash loses it. Proposed: the job stays pending until the worker acknowledges it; a crashed job is reclaimed and retried with backoff, and goes to a dead-letter queue after three failures.">
+            <defs>
+              <marker id="q-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
+              <marker id="q-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead bad"/></marker>
+              <marker id="q-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead good"/></marker>
+            </defs>
+            <text x="20" y="28" class="band-label">TODAY · REDIS LIST</text>
+            <rect class="box" x="40" y="44" width="180" height="56" rx="8"/>
+            <text x="130" y="68" text-anchor="middle" font-size="13" font-weight="600">request list</text>
+            <text x="130" y="86" text-anchor="middle" class="cap">RPUSH by backend</text>
+            <path class="line" d="M220 72 L338 72" marker-end="url(#q-a)"/>
+            <text x="279" y="64" text-anchor="middle" class="cap">BLPOP · deleted</text>
+            <rect class="box" x="340" y="44" width="180" height="56" rx="8"/>
+            <text x="430" y="68" text-anchor="middle" font-size="13" font-weight="600">worker</text>
+            <text x="430" y="86" text-anchor="middle" class="cap">10+ min job</text>
+            <path class="line bad" d="M520 72 L618 72" marker-end="url(#q-b)"/>
+            <text x="569" y="64" text-anchor="middle" font-size="11" class="badtxt">crash / deploy</text>
+            <rect class="box bad" x="620" y="44" width="320" height="56" rx="8"/>
+            <text x="780" y="68" text-anchor="middle" font-size="13" font-weight="600">job gone</text>
+            <text x="780" y="86" text-anchor="middle" class="cap">row stuck "running", client waits forever</text>
+
+            <line x1="20" y1="124" x2="940" y2="124" class="line" stroke-dasharray="2 5"/>
+
+            <text x="20" y="150" class="band-label">PROPOSED · BULLMQ / REDIS STREAM GROUP</text>
+            <rect class="box" x="40" y="176" width="180" height="56" rx="8"/>
+            <text x="130" y="200" text-anchor="middle" font-size="13" font-weight="600">queue</text>
+            <text x="130" y="218" text-anchor="middle" class="cap">job id = idempotency key</text>
+            <path class="line" d="M220 204 L338 204" marker-end="url(#q-a)"/>
+            <text x="279" y="196" text-anchor="middle" class="cap">claim (pending)</text>
+            <rect class="box hot" x="340" y="176" width="180" height="56" rx="8"/>
+            <text x="430" y="200" text-anchor="middle" font-size="13" font-weight="600">worker</text>
+            <text x="430" y="218" text-anchor="middle" class="cap">acks only when done</text>
+            <path class="line good" d="M520 192 C 565 192, 575 170, 618 170" marker-end="url(#q-g)"/>
+            <rect class="box good" x="620" y="150" width="320" height="40" rx="8"/>
+            <text x="780" y="175" text-anchor="middle" font-size="12.5" font-weight="600">success → ACK → removed</text>
+            <path class="line bad" d="M520 216 C 565 216, 575 238, 618 238" marker-end="url(#q-b)"/>
+            <rect class="box" x="620" y="218" width="320" height="40" rx="8"/>
+            <text x="780" y="243" text-anchor="middle" font-size="12.5" font-weight="600">crash → reclaimed after timeout</text>
+            <path class="line dash" d="M780 258 C 780 312, 130 312, 130 234" marker-end="url(#q-a)"/>
+            <text x="455" y="324" text-anchor="middle" class="cap">retried with backoff · after the 3rd failure → dead-letter queue + row marked failed</text>
+          </svg>
+        </div>
+        <figcaption>Why jobs disappear today, and how acknowledgement-based queues stop that. A job only leaves the queue after the worker confirms it finished.</figcaption>
+      </figure>
+      <div class="grid c2">
+        <div class="card">
+          <h4>Jobs: BullMQ (or Redis Streams)</h4>
+          <ul>
+            <li>Queues: <code>plan</code>, <code>agent</code>, <code>revision</code>, <code>preview</code>, each with its own concurrency.</li>
+            <li>At-least-once delivery, <code>attempts: 3</code>, exponential backoff, DLQ, <code>jobId = idempotencyKey</code> for dedupe.</li>
+            <li>Stalled-job detection replaces the missing reaper.</li>
+            <li>Priority: <code>preview.ensure</code> &gt; <code>edit</code> &gt; <code>create</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Events: one stream per turn</h4>
+          <ul>
+            <li><code>XADD events:{turnId} MAXLEN ~ 5000 * …</code>, with a TTL after completion.</li>
+            <li>SSE sends <code>id: &lt;streamId&gt;</code>. A reconnect with <code>Last-Event-ID</code> replays from <code>XRANGE</code>.</li>
+            <li>The orchestrator WebSocket servers can be retired and the backend can serve SSE directly, which removes two services.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Preview Manager</h4>
+          <ul>
+            <li><code>ensurePreview(projectId, revisionId)</code> under a Redis <code>SET NX PX</code> lock.</li>
+            <li>Order: connect to the live sandbox → resume a paused one → create a new one. Kill the previous sandbox on switch.</li>
+            <li>Pre-baked templates with the starter's <code>node_modules</code>. Install only when the <code>package.json</code> hash changes.</li>
+            <li>Idle policy: pause after 5 min without heartbeats, kill after 24 h. Record <code>cost_ms</code> per session.</li>
+            <li>Dev server only for preview. <code>next build</code> runs as a background check.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Security</h4>
+          <ul>
+            <li>Fail-fast env validation, with no default secrets in production.</li>
+            <li>E2B <code>secure: true</code>, previews behind a signed proxy domain, and egress limited to package registries where possible.</li>
+            <li>Secret scanning on generated code before commit, so a user-pasted API key does not end up in S3 in plaintext.</li>
+            <li>S3: block public access, SSE-KMS, presigned GET under 5 min, and a bucket policy scoped per service role.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. PRACTICES -->
+    <section id="practices">
+      <h2>Missing engineering practices</h2>
+      <div class="grid c2">
+        <div class="card">
+          <h4>Reliability</h4>
+          <ul class="checklist">
+            <li>Outbox pattern for DB + S3 + queue writes</li>
+            <li>Conditional state transitions (<code>UPDATE … WHERE status = 'running'</code>)</li>
+            <li>Stale-job reaper and timeouts on every external call</li>
+            <li>Graceful shutdown: finish or re-queue in-flight jobs on SIGTERM</li>
+            <li>Health checks that also verify DB and Redis (readiness vs liveness)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Testing &amp; quality</h4>
+          <ul class="checklist">
+            <li>Unit tests for the parser (CDATA edge cases, truncated XML, duplicate paths)</li>
+            <li>Property tests for patch apply / revert round-trips</li>
+            <li>Golden-prompt eval suite: build pass rate, judge score, tokens and cost per prompt</li>
+            <li>Contract tests for job and event schemas (zod, shared in <code>@repo/types</code>)</li>
+            <li>An E2E test that exercises a real sandbox nightly, not on every PR</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Observability &amp; cost</h4>
+          <ul class="checklist">
+            <li>OpenTelemetry traces with context carried in job payloads</li>
+            <li>LLM tracing (Langfuse or Helicone): prompt version, tokens, cost</li>
+            <li>SLOs: time-to-first-file, time-to-preview, edit success rate, repair rate</li>
+            <li>Per-user spend dashboard and budget alerts</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Product &amp; data</h4>
+          <ul class="checklist">
+            <li>Rate limits and plan-based quotas</li>
+            <li>Project rename, duplicate (fork from any revision), delete with S3 purge (GDPR)</li>
+            <li>Export: zip download, GitHub push, Vercel/Netlify deploy</li>
+            <li>Retention and lifecycle: move old revisions to S3 IA, Glacier for archived projects</li>
+            <li>Composite DB indexes, pg enums, and explicit column selects</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. ROADMAP -->
+    <section id="roadmap">
+      <h2>Phased roadmap</h2>
+
+      <div class="phase">
+        <h4>Phase 0: Hardening (about 1–2 weeks) <span class="pill crit">do first</span></h4>
+        <ul>
+          <li>Fail-fast secrets; E2B <code>secure: true</code>; rate limits.</li>
+          <li>LLM fetch timeouts, <code>finish_reason</code> handling, safe JSON parse.</li>
+          <li>Persist repaired files after a healthy preview; restore reads the repaired set.</li>
+          <li>Idempotent restore: reuse or kill the existing sandbox.</li>
+          <li>DB indexes; explicit column selects in history queries; stop writing <code>artifact_xml</code> to Postgres when S3 is configured.</li>
+          <li>Fix the repair context so it uses error-referenced files first and never clipped files.</li>
+        </ul>
+      </div>
+
+      <div class="phase">
+        <h4>Phase 1: Project &amp; revision model (about 2–3 weeks)</h4>
+        <ul>
+          <li>Migrations for <code>project</code>, <code>thread</code>, <code>turn</code>, <code>revision</code>, <code>preview_session</code> and <code>llm_call</code>. Backfill one project and revision per existing <code>code_generation</code>.</li>
+          <li>Versioned S3 layout: <code>snapshot.xml.gz</code> + <code>manifest.json</code> + turn XML. A shared <code>@repo/artifact-xml</code> package (streaming parser + serializer) used by worker, backend and web.</li>
+          <li>Presigned snapshot reads; instant file-tree render on reopen.</li>
+          <li>Replace BLPOP lists with BullMQ; Redis Streams for events with SSE resume.</li>
+        </ul>
+      </div>
+
+      <div class="phase">
+        <h4>Phase 2: Edit engine (about 3–4 weeks)</h4>
+        <ul>
+          <li>Wire the chat composer to <code>POST /projects/:id/turns</code>.</li>
+          <li>Context builder (repo map + retrieval + thread summary), SEARCH/REPLACE contract, and an apply pipeline with fallbacks.</li>
+          <li>Git inside the sandbox, HMR file writes, canonical <code>patch.diff</code>, a diff review UI, and one-click revert.</li>
+          <li>Split the LLM worker from the Preview Manager; pre-baked E2B templates; pause/resume.</li>
+        </ul>
+      </div>
+
+      <div class="phase">
+        <h4>Phase 3: Design engine (about 3–4 weeks)</h4>
+        <ul>
+          <li>MCP fan-out (shadcn, 21st.dev, Figma, Playwright), hybrid retrieval, rubric rerank.</li>
+          <li><code>design-system.json</code> directions with style tiles; token lint; vision-judge polish loop.</li>
+          <li>Golden-prompt eval suite tracking design score and build pass rate in CI.</li>
+        </ul>
+      </div>
+
+      <div class="phase">
+        <h4>Phase 4: Scale &amp; product</h4>
+        <ul>
+          <li>OpenTelemetry, LLM tracing, cost dashboards, SLO alerts.</li>
+          <li>Fork or duplicate from any revision, GitHub export, one-click deploy.</li>
+          <li>Retire the WebSocket orchestrators if SSE + Streams covers web and mobile.</li>
+        </ul>
+      </div>
+
+      <h3>Success metrics</h3>
+      <div class="grid c4">
+        <div class="card stat"><div class="n">&lt; 1 s</div><div class="l">code view on reopen (from S3, no LLM)</div></div>
+        <div class="card stat"><div class="n">&lt; 15 s</div><div class="l">preview on reopen (warm template / resume)</div></div>
+        <div class="card stat"><div class="n">&gt; 90%</div><div class="l">edits applied as patches without full rewrite</div></div>
+        <div class="card stat"><div class="n">−70%</div><div class="l">tokens per edit vs full-file regeneration</div></div>
+      </div>
+    </section>
+
+    <footer>
+      Generated from a review of the <code>main</code> branch (commit 25767cf). File and line references point to that commit.
+      Target numbers are estimates to validate with the eval suite.
+    </footer>
+  </main>
+</div>
+
+<script>
+  /* ---------------- step-by-step flow data ---------------- */
+  function M(from, to, label, opts) {
+    var m = { from: from, to: to, label: label };
+    if (opts) { m.dashed = !!opts.dashed; m.bad = !!opts.bad; }
+    return m;
+  }
+  var D = { dashed: true }, BAD = { bad: true }, BADD = { bad: true, dashed: true };
+
+  var LANES_TODAY = [
+    { id: 'br', label: 'Browser', sub: 'web / mobile' },
+    { id: 'be', label: 'Backend', sub: 'Express :3002' },
+    { id: 'pg', label: 'Postgres', sub: 'plan + codegen rows' },
+    { id: 'rq', label: 'Redis + Orch.', sub: 'lists · :3003/:3004' },
+    { id: 'pw', label: 'Plan worker', sub: 'planGeneration' },
+    { id: 'cw', label: 'Codegen worker', sub: 'codeGeneration' },
+    { id: 'llm', label: 'OpenRouter', sub: 'kimi · gemini' },
+    { id: 'e2b', label: 'E2B', sub: 'preview sandbox' },
+    { id: 's3', label: 'S3', sub: 'artifact.xml' }
+  ];
+
+  var LANES_NEW = [
+    { id: 'br', label: 'Browser', sub: 'web / mobile' },
+    { id: 'be', label: 'Backend', sub: 'API + SSE' },
+    { id: 'pg', label: 'Postgres', sub: 'metadata only' },
+    { id: 'q', label: 'Queue', sub: 'BullMQ / Streams' },
+    { id: 'ag', label: 'Agent worker', sub: 'LLM calls' },
+    { id: 'llm', label: 'LLM', sub: 'model router' },
+    { id: 'rv', label: 'Revision svc', sub: 'apply · diff · save' },
+    { id: 'pm', label: 'Preview mgr', sub: '1 sandbox / project' },
+    { id: 's3', label: 'S3', sub: 'versioned' },
+    { id: 'e2b', label: 'E2B', sub: 'git + dev server' }
+  ];
+
+  var FLOWS = {
+    todayCreate: {
+      width: 1120,
+      aria: 'Current flow from prompt to live preview across browser, backend, Postgres, Redis, plan worker, codegen worker, OpenRouter, E2B and S3, in 12 steps.',
+      lanes: LANES_TODAY,
+      steps: [
+        { title: 'User submits a prompt',
+          text: 'The browser posts the prompt, stack and mode. Backend checks the login session, validates the input (max 5,000 characters), saves a prompt_plan row as "queued", and pushes a job onto the plan request list in Redis.',
+          msgs: [M('br', 'be', 'POST /api/plans'), M('be', 'pg', 'insert plan (queued)'), M('be', 'rq', 'RPUSH plan:request')],
+          issue: { sev: 'high', text: 'No rate limit or quota. One user can queue unlimited plans and code generations.' } },
+        { title: 'Orchestrator hands the job to a worker',
+          text: 'The Plan Orchestrator pops the request (BLPOP), stamps a worker id, and pushes it onto the worker list. The plan worker pops it from there. The browser opens a WebSocket to the orchestrator to watch progress.',
+          msgs: [M('rq', 'rq', 'BLPOP → RPUSH worker'), M('rq', 'pw', 'BLPOP job'), M('br', 'rq', 'WebSocket /ws/plans', D)],
+          issue: { sev: 'crit', text: 'BLPOP deletes the job as soon as it is read. If the hand-off push fails or the worker crashes, the job is gone and the row stays "queued" or "running" forever.' } },
+        { title: 'Validate and understand the prompt',
+          text: 'The worker asks the LLM whether the prompt is buildable, then extracts structured meaning: intent, features, and an enhanced prompt. Each result is saved and streamed to the browser.',
+          msgs: [M('pw', 'llm', 'validate query'), M('pw', 'llm', 'extract meaning'), M('pw', 'pg', 'save meaning')] },
+        { title: 'Retrieve UI components',
+          text: 'The enhanced prompt is embedded and searched across every Qdrant component collection. Hits are grouped by component type and scored by similarity × impact weight, and up to 12 are kept. The full source for each is then fetched.',
+          msgs: [M('pw', 'pw', 'Qdrant search + rank')],
+          issue: { sev: 'med', text: 'One embedding for the whole prompt and one source. Nothing checks that the chosen components share a visual style.' } },
+        { title: 'Write the design document',
+          text: 'Gemini 2.5 Flash streams a long design.md (theme, component inventory, page layout, real component code). Updates go Redis → orchestrator → WebSocket → browser. The finished plan is saved.',
+          msgs: [M('pw', 'llm', 'stream design.md'), M('pw', 'br', 'progress events', D), M('pw', 'pg', 'plan completed')],
+          issue: { sev: 'med', text: 'The design system exists only as prose. Nothing later checks that the generated code uses those colours, fonts and spacing.' } },
+        { title: 'User approves the plan',
+          text: 'Backend creates a code_generation row and pushes a codegen request job. If a generation already exists for this plan, it returns that one instead of starting a new one.',
+          msgs: [M('br', 'be', 'POST /plans/:id/approve'), M('be', 'pg', 'insert codegen (queued)'), M('be', 'rq', 'RPUSH codegen:request')],
+          issue: { sev: 'crit', text: 'This is the only way into code generation, and it runs once per plan. A project can never get a second version.' } },
+        { title: 'Codegen worker claims the job',
+          text: 'Same queue hop as step 2. The worker starts two things at once: booting an E2B sandbox and streaming code from the LLM.',
+          msgs: [M('rq', 'cw', 'BLPOP job'), M('cw', 'e2b', 'Sandbox.create (parallel)'), M('cw', 'llm', 'stream Bolt XML')],
+          issue: { sev: 'high', text: 'Each worker runs one job at a time, for 10+ minutes. The LLM request has no timeout, so a stalled provider blocks the worker indefinitely.' } },
+        { title: 'Stream code and sync files live',
+          text: 'Each chunk is added to the XML and published as an xml_chunk event. Every 2 seconds the whole XML is re-parsed and new or changed files are written into the sandbox.',
+          msgs: [M('llm', 'cw', 'XML chunks'), M('cw', 'e2b', 'write files every 2 s'), M('cw', 'br', 'xml_chunk events', D)],
+          issue: { sev: 'high', text: 'Pub/sub does not keep events, so a browser that reconnects mid-stream misses chunks. Re-parsing the full XML on every tick gets slower as the output grows.' } },
+        { title: 'Parse and store the result',
+          text: 'A regex pulls out every <boltAction>. The XML is uploaded to S3, and the XML, files and actions are also written to Postgres.',
+          msgs: [M('cw', 'cw', 'regex parse'), M('cw', 's3', 'PUT artifact.xml'), M('cw', 'pg', 'xml + files + actions')],
+          issue: { sev: 'high', text: 'The same code is stored three times in Postgres plus once in S3. "]]>" inside code breaks parsing. If the model was cut off, the last file is silently dropped.' } },
+        { title: 'Install, build, start',
+          text: 'Starter and generated files are synced, then the sandbox runs install, a production build, and the dev server. A curl loop checks the port for up to 60 seconds.',
+          msgs: [M('cw', 'e2b', 'install → build → dev'), M('e2b', 'cw', 'probe: healthy / up / down')],
+          issue: { sev: 'high', text: 'Dependencies are installed from scratch every time, and a full production build runs even though the preview is served by the dev server.' } },
+        { title: 'Self-repair loop (up to 2 times)',
+          text: 'On a build or runtime error, the error plus up to 60k characters of written files go back to the LLM. The returned files are written into the sandbox and the build runs again.',
+          msgs: [M('cw', 'llm', 'error + files (60k)'), M('llm', 'cw', 'patched files'), M('cw', 'e2b', 'write patch'), M('cw', 's3', 'fix never saved', BADD)],
+          issue: { sev: 'crit', text: 'Fixed files exist only inside the sandbox. S3 and Postgres keep the broken version. Also, around 50 starter UI files use up the 60k budget before the files that actually failed.' } },
+        { title: 'Preview is ready',
+          text: 'The sandbox URL is saved and pushed to the browser. The browser shows it in an iframe and sends heartbeats to the control server (:3005), which keeps the E2B sandbox alive.',
+          msgs: [M('cw', 'pg', 'sandbox ready + URL'), M('cw', 'br', 'sandbox_ready', D), M('br', 'e2b', 'iframe preview'), M('br', 'cw', 'heartbeat :3005')] }
+      ]
+    },
+
+    todayReopen: {
+      width: 1120,
+      aria: 'Current flow for reopening a project and asking for a change, in 5 steps.',
+      lanes: LANES_TODAY.filter(function (l) { return l.id !== 'pw'; }),
+      steps: [
+        { title: 'Open project history',
+          text: 'The history page lists every plan with its latest generation.',
+          msgs: [M('br', 'be', 'GET /api/plans'), M('be', 'pg', 'select * codegens')],
+          issue: { sev: 'high', text: 'The query loads artifact_xml, files and actions for every generation the user has ever made, just to show a list. There is no index on user_id.' } },
+        { title: 'Open one project',
+          text: 'Backend downloads the XML from S3 and returns it inside the JSON response. The browser replays it into the file tree.',
+          msgs: [M('br', 'be', 'GET /code-generations/:id'), M('be', 's3', 'GET artifact.xml'), M('be', 'br', 'XML in JSON body')],
+          issue: { sev: 'med', text: 'The whole codebase passes through the API on every open, and the code shown is the version from before any repair.' } },
+        { title: 'Restore the preview',
+          text: 'The old sandbox has expired, so the browser asks for a new one. Backend pushes a restore job.',
+          msgs: [M('br', 'be', 'POST restore-preview'), M('be', 'rq', 'RPUSH codegen:restore')],
+          issue: { sev: 'crit', text: 'There is no check for a sandbox that is still alive, and no de-duplication. Every click queues another restore and starts another billed sandbox.' } },
+        { title: 'Worker rebuilds the sandbox',
+          text: 'The worker loads the stored files and runs the same install → build → start → repair sequence in a brand-new sandbox.',
+          msgs: [M('rq', 'cw', 'BLPOP (between jobs)'), M('cw', 'pg', 'read files (pre-repair)'), M('cw', 'e2b', 'new sandbox + install'), M('cw', 'llm', 'repair again', BAD)],
+          issue: { sev: 'high', text: 'Restores wait behind any generation that is running. The old sandbox is left running. Because the stored code is pre-repair, it often fails the same way and pays the LLM to fix it again.' } },
+        { title: 'User asks for a change',
+          text: 'The chat box adds your message and an "assistant" reply containing the same text. Nothing is sent to the server.',
+          msgs: [M('br', 'br', 'echo message locally', BAD), M('br', 'be', 'no edit endpoint', BADD)],
+          issue: { sev: 'crit', text: 'No endpoint, queue, prompt or history exists for edits. This is the main gap the revamp addresses.' } }
+      ]
+    },
+
+    newCreate: {
+      width: 1200,
+      aria: 'Proposed flow from prompt to preview with queue acknowledgements, revision service, preview manager and versioned S3, in 7 steps.',
+      lanes: LANES_NEW,
+      steps: [
+        { title: 'Prompt creates a project',
+          text: 'Rate limit and quota are checked first. The project, thread, first turn and an outbox row are written in one transaction. The job id doubles as an idempotency key, so retries never create duplicates.',
+          msgs: [M('br', 'be', 'POST /projects'), M('be', 'pg', 'project+thread+turn (tx)'), M('be', 'q', 'add job (idempotent)')],
+          gain: 'Every generation belongs to a long-lived project you can come back to, with quotas enforced up front.' },
+        { title: 'Plan + design engine',
+          text: 'The job stays in the queue\'s pending list until it is acknowledged. The design engine ranks components from several MCP sources and saves a locked set of design tokens for the project.',
+          msgs: [M('q', 'ag', 'claim (ack later)'), M('ag', 'llm', 'meaning + design'), M('ag', 's3', 'design-system.json')],
+          gain: 'A crash mid-job is reclaimed and retried. Design tokens are stored as data, not just described in prose.' },
+        { title: 'Generate code (streamed)',
+          text: 'An incremental parser emits each file once it is complete. finish_reason is checked, and a cut-off response is continued from the last complete file. Events go into a Redis Stream so the browser can resume.',
+          msgs: [M('ag', 'llm', 'stream XML (timeouts)'), M('llm', 'ag', 'completed files'), M('ag', 'br', 'events (id-tagged)', D)],
+          gain: 'No silent truncation. A browser that reconnects replays missed events using Last-Event-ID.' },
+        { title: 'Lane A: save revision 1',
+          text: 'The Revision service writes the snapshot XML and manifest, uploads them with a SHA-256 checksum, then inserts the revision row and moves the project HEAD.',
+          msgs: [M('ag', 'rv', 'file set'), M('rv', 's3', 'PUT snapshot.xml.gz'), M('rv', 'pg', 'rev_1 · HEAD')],
+          gain: 'The code is stored once, in S3, write-once and versioned. Postgres only holds the pointer.' },
+        { title: 'Lane B: boot the preview (in parallel)',
+          text: 'The Preview manager takes a per-project lock, creates the sandbox from a template with dependencies already installed, writes the files, and commits them to a git repo inside the sandbox. This runs at the same time as lane A.',
+          msgs: [M('ag', 'pm', 'ensurePreview(rev_1)'), M('pm', 'e2b', 'warm template + files'), M('pm', 'e2b', 'git commit rev_1')],
+          gain: 'Install is skipped unless package.json changed. A project never has more than one sandbox.' },
+        { title: 'Verify; a repair becomes revision 2',
+          text: 'Errors go back to the agent along with the files named in the stack trace. The fix is an ordinary patch that creates rev_2 with rev_1 as its parent.',
+          msgs: [M('e2b', 'pm', 'tsc / probe errors'), M('pm', 'ag', 'repair request'), M('ag', 'rv', 'patch'), M('rv', 's3', 'PUT rev_2 + diff'), M('rv', 'pm', 'apply rev_2')],
+          gain: 'What runs in the preview is always exactly a stored revision.' },
+        { title: 'Preview ready, job acknowledged',
+          text: 'The URL is saved on the preview session and streamed to the browser. Only now is the job acknowledged and removed from the queue.',
+          msgs: [M('pm', 'pg', 'preview_session + URL'), M('pm', 'br', 'preview URL', D), M('ag', 'q', 'ACK job')],
+          gain: 'If any earlier step had failed, the job would be retried or moved to the dead-letter queue instead of vanishing.' }
+      ]
+    },
+
+    newReopen: {
+      width: 1200,
+      aria: 'Proposed flow for reopening a previous chat: instant code view from S3 and an idempotent preview, in 5 steps.',
+      lanes: LANES_NEW,
+      steps: [
+        { title: 'Open the project',
+          text: 'Only small rows come from Postgres: the thread, its turns and the HEAD revision id. Backend signs S3 URLs that are valid for 5 minutes.',
+          msgs: [M('br', 'be', 'GET /projects/:id'), M('be', 'pg', 'turns + HEAD'), M('be', 'br', 'presigned URLs')],
+          gain: 'Fast list and open. No megabyte payloads through the API.' },
+        { title: 'Show the code instantly',
+          text: 'The browser downloads the snapshot directly from S3 and parses it with the same parser the workers use.',
+          msgs: [M('br', 's3', 'GET snapshot.xml.gz'), M('br', 'br', 'parse → file tree')],
+          gain: 'Code view in under a second, with no LLM call and no sandbox.' },
+        { title: 'Ask for a preview (in parallel)',
+          text: 'Preview jobs have their own queue and a higher priority, so they never wait behind a long generation.',
+          msgs: [M('br', 'be', 'POST /preview/ensure'), M('be', 'q', 'preview job (high prio)'), M('q', 'pm', 'claim')],
+          gain: 'A restore takes seconds even when generations are running.' },
+        { title: 'Connect, resume or create',
+          text: 'See the decision diagram below. A live sandbox on the same revision is reused, a paused one is resumed, and otherwise a new one is built from the S3 snapshot.',
+          msgs: [M('pm', 'pg', 'lock + find lease'), M('pm', 'e2b', 'connect / resume / create'), M('pm', 'br', 'preview URL', D)],
+          gain: 'Clicking again is harmless. No orphaned sandboxes.' },
+        { title: 'Continue the chat',
+          text: 'Any new message becomes an edit turn based on HEAD. That is Flow C below.',
+          msgs: [M('br', 'be', 'POST /turns')] }
+      ]
+    },
+
+    newEdit: {
+      width: 1200,
+      aria: 'Proposed diff-based edit flow, in 6 steps: turn creation, context building, LLM edits, apply and diff, hot update, commit.',
+      lanes: LANES_NEW,
+      steps: [
+        { title: 'The message becomes an edit turn',
+          text: 'The browser sends the revision it is looking at. If HEAD has moved (for example, another tab made an edit), the API returns 409 instead of overwriting.',
+          msgs: [M('br', 'be', 'POST /turns {base: rev_7}'), M('be', 'pg', 'HEAD = rev_7? insert'), M('be', 'q', 'edit job')],
+          gain: 'No lost updates between tabs or devices.' },
+        { title: 'Build focused context',
+          text: 'A repo map lists every file with its exports on one line. Only files relevant to the message (found by embeddings, imports, and names the user mentioned) are sent in full, along with design-system.json and a summary of the thread.',
+          msgs: [M('q', 'ag', 'claim'), M('ag', 's3', 'manifest + relevant files'), M('ag', 'ag', 'repo map + top-k + summary')],
+          gain: 'A small prompt, but the model still sees the shape of the whole app.' },
+        { title: 'The LLM returns edits, not files',
+          text: 'Each block quotes the exact text to find and what to replace it with. New files use op="create" and deletions use op="delete".',
+          msgs: [M('ag', 'llm', 'context + request'), M('llm', 'ag', 'SEARCH/REPLACE blocks')],
+          gain: 'Usually far fewer output tokens than rewriting whole files, and code that was not touched cannot drift.' },
+        { title: 'Apply the edits and compute the diff',
+          text: 'Try an exact match first, then a whitespace-tolerant or fuzzy match, then one targeted retry, and finally a full rewrite of that one file. The server then computes the canonical unified diff from the result.',
+          msgs: [M('ag', 'rv', 'edit blocks'), M('rv', 'rv', 'exact → fuzzy → retry'), M('rv', 'rv', 'git diff rev_7..rev_8')],
+          gain: 'A failed patch only affects one file, and the stored diff is always valid git.' },
+        { title: 'Hot-update the live preview',
+          text: 'Only the changed files are written, so the dev server hot-reloads the iframe without a restart. Typecheck and design-token lint run on those files.',
+          msgs: [M('rv', 'pm', 'apply diff'), M('pm', 'e2b', 'write changed files'), M('e2b', 'pm', 'HMR · tsc · lint OK')],
+          gain: 'The change shows up in seconds. Any errors trigger a repair turn that uses the same diff format.' },
+        { title: 'Commit revision 8',
+          text: 'The snapshot, the diff, and the turn XML (message, context, raw LLM output) are uploaded. Then the revision row is inserted and HEAD moves to rev_8.',
+          msgs: [M('rv', 's3', 'snapshot + diff + turn.xml'), M('rv', 'pg', 'rev_8 · HEAD → rev_8'), M('rv', 'br', 'diff + done', D)],
+          gain: 'Every change can be reviewed, reverted, and replayed later.' }
+      ]
+    }
+  };
+
+  /* ---------------- renderer ---------------- */
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderFlow(fig) {
+    var key = fig.getAttribute('data-flow');
+    var cfg = FLOWS[key];
+    var holder = fig.querySelector('.seq');
+    var panel = fig.querySelector('.stepper');
+    if (!cfg || !holder || !panel) return;
+
+    var W = cfg.width || 1120, left = 116, right = 70;
+    var n = cfg.lanes.length, gap = (W - left - right) / (n - 1), bw = Math.min(gap - 8, 124);
+    var X = {};
+    cfg.lanes.forEach(function (l, i) { X[l.id] = left + i * gap; });
+
+    var top = 66, rowH = 38, selfH = 48, y = top + 30;
+    var steps = cfg.steps.map(function (s) {
+      var y0 = y - 24;
+      var rows = s.msgs.map(function (m) {
+        var r = { m: m, y: y, self: m.from === m.to };
+        y += r.self ? selfH : rowH;
+        return r;
+      });
+      var y1 = y - 12;
+      y += 12;
+      return { s: s, y0: y0, y1: y1, rows: rows };
+    });
+    var H = y;
+
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(cfg.aria) + '"><defs>';
+    ['', 'acc', 'bad'].forEach(function (k) {
+      svg += '<marker id="' + key + '-m' + k + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ' + k + '"/></marker>';
+    });
+    svg += '</defs>';
+
+    steps.forEach(function (st, si) {
+      svg += '<rect class="band" data-band="' + si + '" x="6" y="' + st.y0 + '" width="' + (W - 12) + '" height="' + (st.y1 - st.y0) + '" rx="8"/>';
+    });
+    cfg.lanes.forEach(function (l) {
+      svg += '<line class="life" x1="' + X[l.id] + '" y1="' + (top - 6) + '" x2="' + X[l.id] + '" y2="' + (H - 6) + '"/>';
+    });
+
+    steps.forEach(function (st, si) {
+      svg += '<g class="sstep" data-step="' + si + '">';
+      var by = st.rows[0].y;
+      svg += '<g class="badge"><circle cx="30" cy="' + by + '" r="12"/><text x="30" y="' + (by + 4) + '" text-anchor="middle">' + (si + 1) + '</text></g>';
+      if (st.s.issue) {
+        svg += '<g class="flag ' + st.s.issue.sev + '"><circle cx="58" cy="' + by + '" r="8"/><text x="58" y="' + (by + 3.5) + '" text-anchor="middle">!</text></g>';
+      } else if (st.s.gain) {
+        svg += '<g class="flag ok"><circle cx="58" cy="' + by + '" r="8"/><text x="58" y="' + (by + 3.5) + '" text-anchor="middle">✓</text></g>';
+      }
+      st.rows.forEach(function (r) {
+        var m = r.m;
+        svg += '<g class="msg' + (m.bad ? ' bad' : '') + (m.dashed ? ' dashed' : '') + '">';
+        if (r.self) {
+          var sx = X[m.from], sy = r.y - 6;
+          svg += '<path class="arr" d="M' + sx + ' ' + sy + ' h38 v18 h-35"/>';
+          svg += '<text class="lbl" x="' + (sx + 46) + '" y="' + (sy + 13) + '">' + esc(m.label) + '</text>';
+        } else {
+          var x1 = X[m.from], x2 = X[m.to], dir = x2 > x1 ? 1 : -1, ly = r.y + 5;
+          svg += '<path class="arr" d="M' + x1 + ' ' + ly + ' L' + (x2 - dir * 2) + ' ' + ly + '"/>';
+          svg += '<text class="lbl" x="' + ((x1 + x2) / 2) + '" y="' + (ly - 6) + '" text-anchor="middle">' + esc(m.label) + '</text>';
+        }
+        svg += '</g>';
+      });
+      svg += '</g>';
+    });
+
+    cfg.lanes.forEach(function (l) {
+      var cx = X[l.id];
+      svg += '<g class="lane" data-lane="' + l.id + '"><rect x="' + (cx - bw / 2) + '" y="8" width="' + bw + '" height="48" rx="8"/>' +
+        '<text class="t" x="' + cx + '" y="29" text-anchor="middle">' + esc(l.label) + '</text>' +
+        '<text class="s" x="' + cx + '" y="46" text-anchor="middle">' + esc(l.sub) + '</text></g>';
+    });
+    svg += '</svg>';
+    holder.innerHTML = svg;
+
+    /* stepper panel */
+    panel.innerHTML =
+      '<div class="sp-ctrl"><button type="button" data-act="prev">← Prev</button><div class="chips"></div><button type="button" data-act="next">Next →</button></div>' +
+      '<div class="sp-count"></div><h4 class="sp-title"></h4><p class="sp-text"></p><div class="sp-extra"></div>';
+    var chips = panel.querySelector('.chips');
+    cfg.steps.forEach(function (s, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = String(i + 1);
+      b.setAttribute('aria-label', 'Step ' + (i + 1) + ': ' + s.title);
+      if (s.issue) b.classList.add(s.issue.sev);
+      else if (s.gain) b.classList.add('ok');
+      b.addEventListener('click', function () { setStep(i); });
+      chips.appendChild(b);
+    });
+
+    var groups = holder.querySelectorAll('.sstep');
+    var bands = holder.querySelectorAll('.band');
+    var lanes = holder.querySelectorAll('.lane');
+    var cur = 0;
+
+    function box(cls, pillText, body) {
+      var d = document.createElement('div');
+      d.className = 'sp-box ' + cls;
+      var p = document.createElement('span');
+      p.className = 'pill ' + cls;
+      p.textContent = pillText;
+      d.appendChild(p);
+      d.appendChild(document.createTextNode(body));
+      return d;
+    }
+
+    function setStep(i) {
+      cur = Math.max(0, Math.min(cfg.steps.length - 1, i));
+      var step = cfg.steps[cur];
+      groups.forEach(function (g) {
+        var k = Number(g.getAttribute('data-step'));
+        g.classList.toggle('current', k === cur);
+        g.classList.toggle('past', k < cur);
+        g.classList.toggle('future', k > cur);
+        g.querySelectorAll('.msg').forEach(function (mg) {
+          var bad = mg.classList.contains('bad');
+          mg.querySelector('.arr').setAttribute('marker-end', 'url(#' + key + '-m' + (bad ? 'bad' : (k === cur ? 'acc' : '')) + ')');
+        });
+      });
+      bands.forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-band')) === cur); });
+      var active = {};
+      step.msgs.forEach(function (m) { active[m.from] = true; active[m.to] = true; });
+      lanes.forEach(function (l) { l.classList.toggle('active', !!active[l.getAttribute('data-lane')]); });
+
+      panel.querySelector('.sp-count').textContent = 'Step ' + (cur + 1) + ' of ' + cfg.steps.length;
+      panel.querySelector('.sp-title').textContent = step.title;
+      panel.querySelector('.sp-text').textContent = step.text;
+      var extra = panel.querySelector('.sp-extra');
+      extra.innerHTML = '';
+      var sevName = { crit: 'Critical', high: 'High', med: 'Medium' };
+      if (step.issue) extra.appendChild(box(step.issue.sev, sevName[step.issue.sev] || 'Issue', step.issue.text));
+      if (step.gain) extra.appendChild(box('ok', 'Fixes', step.gain));
+      chips.querySelectorAll('button').forEach(function (b, k) {
+        b.classList.toggle('on', k === cur);
+        b.setAttribute('aria-pressed', String(k === cur));
+      });
+      panel.querySelector('[data-act="prev"]').disabled = cur === 0;
+      panel.querySelector('[data-act="next"]').disabled = cur === cfg.steps.length - 1;
+    }
+
+    panel.querySelector('[data-act="prev"]').addEventListener('click', function () { setStep(cur - 1); });
+    panel.querySelector('[data-act="next"]').addEventListener('click', function () { setStep(cur + 1); });
+    groups.forEach(function (g) {
+      g.addEventListener('click', function () { setStep(Number(g.getAttribute('data-step'))); });
+    });
+    bands.forEach(function (b) {
+      b.addEventListener('click', function () { setStep(Number(b.getAttribute('data-band'))); });
+    });
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { setStep(cur + 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { setStep(cur - 1); e.preventDefault(); }
+    });
+    setStep(0);
+  }
+
+  function renderAllFlows() {
+    document.querySelectorAll('.seq-fig').forEach(renderFlow);
+  }
+
+  (function () {
+    var buttons = document.querySelectorAll('.filters button');
+    var items = document.querySelectorAll('#findingList .finding');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var f = btn.getAttribute('data-filter');
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        items.forEach(function (el) {
+          el.style.display = f === 'all' || el.getAttribute('data-sev') === f ? '' : 'none';
+        });
+      });
+    });
+
+    renderAllFlows();
+
+    var root = document.documentElement;
+    var toggle = document.getElementById('themeToggle');
+    try {
+      var saved = localStorage.getItem('ul-theme');
+      if (saved) root.setAttribute('data-theme', saved);
+    } catch (e) {}
+    toggle.addEventListener('click', function () {
+      var current = root.getAttribute('data-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = current ? current === 'dark' : prefersDark;
+      var next = isDark ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('ul-theme', next); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>

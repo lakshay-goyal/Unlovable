@@ -3,7 +3,7 @@ import { UnlovableNavbar } from '@repo/ui-web/components/unlovable-landing';
 import { NavbarActions } from './navbar-actions';
 
 export const Navbar = () => (
-  <div className="border-b border-[#e6e6e4] bg-[#f7f7f6]">
+  <div className="border-line bg-cream border-b">
     <UnlovableNavbar actions={<NavbarActions />} />
   </div>
 );

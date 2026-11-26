@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs>
+<radialGradient id="dc" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#ffe7a1"/><stop offset=".6" stop-color="#f7c548"/><stop offset="1" stop-color="#e3a02c"/></radialGradient>
+<linearGradient id="dp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3eadc"/></linearGradient>
+</defs>
+<path d="M104 112C108 140 100 166 92 194" fill="none" stroke="#6fa456" stroke-width="7" stroke-linecap="round"/>
+<path d="M99 160C84 146 66 146 54 154C68 166 86 168 99 160Z" fill="#8fbf73"/>
+<path d="M99 160C86 155 72 154 60 155" fill="none" stroke="#6fa456" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M101 140C114 124 132 120 146 126C134 140 116 144 101 140Z" fill="#8fbf73"/>
+<g transform="translate(102 82) rotate(-12)">
+<g fill="url(#dp)" stroke="#eadfcd" stroke-width="2">
+<path id="pt" d="M0 -14C-9 -26 -9 -52 0 -60C9 -52 9 -26 0 -14Z"/>
+<use href="#pt" transform="rotate(26)"/><use href="#pt" transform="rotate(52)"/><use href="#pt" transform="rotate(78)"/>
+<use href="#pt" transform="rotate(104)"/><use href="#pt" transform="rotate(130)"/><use href="#pt" transform="rotate(156)"/>
+<use href="#pt" transform="rotate(182)"/><use href="#pt" transform="rotate(208)"/><use href="#pt" transform="rotate(234)"/>
+<use href="#pt" transform="rotate(260)"/><use href="#pt" transform="rotate(286)"/><use href="#pt" transform="rotate(312)"/>
+<use href="#pt" transform="rotate(338)"/>
+</g>
+<g stroke="#e6dac6" stroke-width="2" stroke-linecap="round" opacity=".8">
+<path d="M0 -24V-46" transform="rotate(13)"/><path d="M0 -24V-46" transform="rotate(91)"/><path d="M0 -24V-46" transform="rotate(169)"/><path d="M0 -24V-46" transform="rotate(247)"/><path d="M0 -24V-46" transform="rotate(325)"/>
+</g>
+<circle r="19" fill="url(#dc)"/>
+<g fill="#d98f22" opacity=".55"><circle cx="6" cy="6" r="2"/><circle cx="-5" cy="8" r="1.8"/><circle cx="10" cy="-3" r="1.6"/><circle cx="-1" cy="12" r="1.6"/><circle cx="12" cy="7" r="1.4"/></g>
+<ellipse cx="-6" cy="-7" rx="6" ry="4" fill="#fff4cf" opacity=".8"/>
+</g>
+</svg>
