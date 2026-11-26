@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs>
+<radialGradient id="bb" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#cdbdfa"/><stop offset=".55" stop-color="#a990f0"/><stop offset="1" stop-color="#8a6fe0"/></radialGradient>
+</defs>
+<ellipse cx="100" cy="184" rx="52" ry="7" fill="#2b2420" opacity=".1"/>
+<!-- legs -->
+<path d="M80 150V172M120 150V172" stroke="#8a6fe0" stroke-width="11" stroke-linecap="round"/>
+<ellipse cx="76" cy="176" rx="11" ry="6.5" fill="#7a5fd2"/><ellipse cx="124" cy="176" rx="11" ry="6.5" fill="#7a5fd2"/>
+<!-- arms -->
+<path d="M42 112C30 110 22 100 20 90" fill="none" stroke="#9a80ea" stroke-width="10" stroke-linecap="round"/>
+<path d="M158 116C168 122 176 128 182 138" fill="none" stroke="#9a80ea" stroke-width="10" stroke-linecap="round"/>
+<!-- sprout -->
+<path d="M102 46C102 38 104 30 108 24" fill="none" stroke="#6fa456" stroke-width="5" stroke-linecap="round"/>
+<path d="M107 26C112 14 126 12 134 16C130 28 118 32 107 26Z" fill="#8fbf73"/>
+<path d="M104 32C96 24 84 24 78 28C84 38 96 38 104 32Z" fill="#a5cf88"/>
+<!-- body -->
+<path d="M100 44C136 42 162 66 164 102C166 138 140 160 102 160C64 160 36 140 36 104C36 68 62 46 100 44Z" fill="url(#bb)"/>
+<path d="M62 74C70 62 84 56 98 56" fill="none" stroke="#e7defd" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+<circle cx="56" cy="88" r="4" fill="#e7defd" opacity=".9"/>
+<!-- face -->
+<ellipse cx="66" cy="114" rx="11" ry="7" fill="#f59ab9" opacity=".75"/>
+<ellipse cx="134" cy="114" rx="11" ry="7" fill="#f59ab9" opacity=".75"/>
+<ellipse cx="80" cy="100" rx="7" ry="9.5" fill="#2b2420"/><ellipse cx="120" cy="100" rx="7" ry="9.5" fill="#2b2420"/>
+<circle cx="82.5" cy="96" r="2.8" fill="#fff"/><circle cx="122.5" cy="96" r="2.8" fill="#fff"/>
+<path d="M88 118C94 127 106 127 112 118" fill="none" stroke="#2b2420" stroke-width="5" stroke-linecap="round"/>
+</svg>

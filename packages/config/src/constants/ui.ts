@@ -14,31 +14,54 @@ export const LANDING_NAVBAR_HEIGHT = '112px';
 // Nav item type definition
 export interface NavItem {
   label: string;
+  href?: string;
   hasMenu?: boolean;
 }
+
+export interface FooterLink {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+export interface FooterColumn {
+  title: string;
+  links: FooterLink[];
+}
+
+export interface ExamplePrompt {
+  label: string;
+  prompt: string;
+}
+
+export const UNLOVABLE_GITHUB_URL = 'https://github.com/lakshay-goyal/Unlovable';
 
 // Landing page configuration
 export const unlovableLandingConfig = {
   brand: {
     name: 'Unlovable',
+    tagline:
+      'Unlovable turns a plain-language idea into a planned, coded and live-previewed app — all in one calm, cozy workspace.',
   },
+  // Legacy hex values kept for backwards compatibility. New UI should use the
+  // Tailwind tokens (bg-cream, text-ink, bg-coral, ...) from @repo/ui-web/globals.css.
   colors: {
-    page: '#f7f7f6',
-    panel: '#ffffff',
-    ink: '#2b2b2b',
-    mutedInk: '#6f6f6f',
-    softInk: '#a4a4a4',
-    border: '#e6e6e4',
-    faintBorder: '#eeeeec',
-    orange: '#ff4b0a',
-    orangeDark: '#e64205',
-    chip: '#f1f1ef',
-    shadow: '0 22px 55px rgba(36, 36, 36, 0.12)',
+    page: '#fbf6ee',
+    panel: '#fffdf9',
+    ink: '#2b2420',
+    mutedInk: '#5e544c',
+    softInk: '#9a8f85',
+    border: '#ece2d3',
+    faintBorder: '#f3ebdf',
+    orange: '#ff6a3d',
+    orangeDark: '#e8532a',
+    chip: '#f4ebdc',
+    shadow: '0 2px 4px rgb(43 36 32 / 0.04), 0 28px 60px -20px rgb(43 36 32 / 0.25)',
   },
   type: {
     fontFamily: 'inherit',
-    heroDesktop: '61px',
-    heroMobile: '42px',
+    heroDesktop: '84px',
+    heroMobile: '52px',
   },
   layout: {
     maxWidth: LANDING_MAX_WIDTH,
@@ -46,25 +69,87 @@ export const unlovableLandingConfig = {
     navbarHeight: LANDING_NAVBAR_HEIGHT,
   },
   announcement: {
-    text: 'Bring your ideas to life. and get early access to the Unlovable platform.',
-    linkLabel: 'Try for free now ->',
-    linkHref: '/signup',
+    text: 'Now with live E2B previews',
+    linkLabel: 'See how it works',
+    linkHref: '#architecture',
   },
   navItems: [
-    { label: 'Products', hasMenu: true },
-    { label: 'Docs' },
-    { label: 'Pricing' },
-    { label: 'Blog' },
-    { label: 'Resources', hasMenu: true },
+    { label: 'Showcase', href: '#showcase' },
+    { label: 'Features', href: '#features' },
+    { label: 'Architecture', href: '#architecture' },
+    { label: 'Docs', href: '#api-reference' },
   ] as NavItem[],
   hero: {
-    badge: 'Build and Break Ideas with AI',
+    badge: 'Now with live E2B previews',
+    titleLead: 'Build something',
+    titleEmphasis: 'lovable',
+    titleTail: '.',
+    subtitle:
+      'Describe your idea in plain words. Unlovable plans it, writes the code and spins up a live preview — while you sip your tea.',
     titleLineOne: 'Bring your',
     titleLineTwo: 'ideas to life',
     descriptionLineOne: 'Describe what you want to build and watch it come to life.',
     descriptionLineTwo: 'with the web at scale.',
     descriptionHighlight: "It's also open source.",
     inputPlaceholder: 'Ask Unlovable to create a landing page for your startup idea...',
+    examplePromptsLabel: 'Try one',
+    examplePrompts: [
+      {
+        label: 'Plan a quiet bakery site',
+        prompt:
+          'Plan a quiet, cozy website for a neighbourhood bakery: warm hero with fresh bread photos, daily menu, opening hours, location map and a pre-order form.',
+      },
+      {
+        label: 'Portfolio for a ceramicist',
+        prompt:
+          'Create a calm portfolio for a ceramicist with a large image gallery of pieces, an about page, studio story, upcoming markets and a contact form.',
+      },
+      {
+        label: 'Habit tracker app',
+        prompt:
+          'Build a playful habit tracker app with daily check-ins, streaks, a weekly progress chart and gentle pastel colors.',
+      },
+      {
+        label: 'SaaS analytics dashboard',
+        prompt:
+          'Build a SaaS analytics dashboard with KPI cards, a revenue line chart, active users by country, a recent signups table and a sidebar navigation.',
+      },
+    ] as ExamplePrompt[],
+  },
+  footer: {
+    description:
+      'Unlovable turns plain-language ideas into planned, coded and live-previewed apps — built in the open.',
+    columns: [
+      {
+        title: 'Product',
+        links: [
+          { label: 'Showcase', href: '#showcase' },
+          { label: 'Features', href: '#features' },
+          { label: 'Architecture', href: '#architecture' },
+        ],
+      },
+      {
+        title: 'Resources',
+        links: [
+          { label: 'API reference', href: '#api-reference' },
+          { label: 'GitHub', href: UNLOVABLE_GITHUB_URL, external: true },
+          { label: 'Docs', href: `${UNLOVABLE_GITHUB_URL}#readme`, external: true },
+        ],
+      },
+      {
+        title: 'Account',
+        links: [
+          { label: 'Log in', href: '/login' },
+          { label: 'Sign up', href: '/signup' },
+        ],
+      },
+    ] as FooterColumn[],
+    copyright: '© 2026 Unlovable',
+    credit: 'Built by Lakshay Goyal',
+    bottomLinks: [
+      { label: 'GitHub', href: UNLOVABLE_GITHUB_URL, external: true },
+      { label: 'Back to top', href: '#top' },
+    ] as FooterLink[],
   },
   techStacks: [
     { label: 'Next.js', value: 'nextjs' },

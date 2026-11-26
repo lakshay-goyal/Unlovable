@@ -1,5 +1,6 @@
 'use client';
 
+import { ChevronDownIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import { openApiSpec, type OpenApiOperation, type OpenApiSchema } from '../api-reference/openapi';
@@ -15,8 +16,8 @@ interface EndpointEntry {
 }
 
 const methodStyles: Record<HttpMethod, string> = {
-  get: 'bg-blue-50 text-blue-700 border-blue-100',
-  post: 'bg-orange-50 text-[#ff4b0a] border-orange-100',
+  get: 'bg-sky-soft text-sky-deep',
+  post: 'bg-coral-soft text-coral-deep',
 };
 
 const resolveSchema = (schema: OpenApiSchema | undefined): OpenApiSchema | undefined => {
@@ -59,20 +60,20 @@ const SchemaProperties = ({ schema, depth = 0 }: { schema?: OpenApiSchema; depth
   const required = new Set(target.required ?? []);
 
   return (
-    <ul className={depth > 0 ? 'mt-2 space-y-2 border-l border-[#e6e6e4] pl-4' : 'space-y-2'}>
+    <ul className={depth > 0 ? 'border-line mt-2 space-y-2 border-l-2 pl-4' : 'space-y-2'}>
       {Object.entries(target.properties).map(([name, property]) => (
         <li key={name}>
           <div className="flex flex-wrap items-baseline gap-x-2 font-mono text-[12px]">
-            <span className="font-semibold text-[#2b2b2b]">{name}</span>
-            <span className="text-[#9a9a98]">{schemaTypeLabel(property)}</span>
+            <span className="text-ink font-semibold">{name}</span>
+            <span className="text-ink-faint">{schemaTypeLabel(property)}</span>
             {required.has(name) ? (
-              <span className="text-[10px] font-semibold tracking-wide text-[#ff4b0a] uppercase">
+              <span className="text-coral-deep text-[10px] font-semibold tracking-wide uppercase">
                 required
               </span>
             ) : null}
           </div>
           {property.description ? (
-            <p className="mt-0.5 text-xs leading-5 text-[#6f6f6f]">{property.description}</p>
+            <p className="text-ink-soft mt-0.5 text-xs leading-5">{property.description}</p>
           ) : null}
           {property.$ref !== undefined ||
           property.properties !== undefined ||
@@ -92,38 +93,38 @@ const EndpointDetails = ({ entry }: { entry: EndpointEntry }) => {
     : undefined;
 
   return (
-    <div className="space-y-5 border-t border-[#efefed] px-5 pt-4 pb-5 text-left">
+    <div className="border-line space-y-5 border-t border-dashed px-5 pt-4 pb-5 text-left">
       {operation.description ? (
-        <p className="text-sm leading-6 text-[#6f6f6f]">{operation.description}</p>
+        <p className="text-ink-soft text-sm leading-6">{operation.description}</p>
       ) : null}
 
       {entry.server ? (
-        <p className="font-mono text-xs text-[#9a9a98]">
-          Server: <span className="text-[#2b2b2b]">{entry.server}</span>
+        <p className="bg-cream-deep text-ink-faint w-fit rounded-full px-3 py-1 font-mono text-xs">
+          Server: <span className="text-ink">{entry.server}</span>
         </p>
       ) : null}
 
       {operation.parameters?.length ? (
         <div>
-          <h5 className="text-xs font-semibold tracking-wide text-[#9a9a98] uppercase">
+          <h5 className="text-ink-faint text-xs font-semibold tracking-wide uppercase">
             Parameters
           </h5>
           <ul className="mt-3 space-y-2">
             {operation.parameters.map((parameter) => (
               <li key={`${parameter.in}-${parameter.name}`}>
                 <div className="flex flex-wrap items-baseline gap-x-2 font-mono text-[12px]">
-                  <span className="font-semibold text-[#2b2b2b]">{parameter.name}</span>
-                  <span className="text-[#9a9a98]">
+                  <span className="text-ink font-semibold">{parameter.name}</span>
+                  <span className="text-ink-faint">
                     {parameter.in} · {schemaTypeLabel(parameter.schema)}
                   </span>
                   {parameter.required ? (
-                    <span className="text-[10px] font-semibold tracking-wide text-[#ff4b0a] uppercase">
+                    <span className="text-coral-deep text-[10px] font-semibold tracking-wide uppercase">
                       required
                     </span>
                   ) : null}
                 </div>
                 {parameter.description ? (
-                  <p className="mt-0.5 text-xs leading-5 text-[#6f6f6f]">{parameter.description}</p>
+                  <p className="text-ink-soft mt-0.5 text-xs leading-5">{parameter.description}</p>
                 ) : null}
               </li>
             ))}
@@ -133,7 +134,7 @@ const EndpointDetails = ({ entry }: { entry: EndpointEntry }) => {
 
       {requestSchema ? (
         <div>
-          <h5 className="text-xs font-semibold tracking-wide text-[#9a9a98] uppercase">
+          <h5 className="text-ink-faint text-xs font-semibold tracking-wide uppercase">
             Request body
           </h5>
           <div className="mt-3">
@@ -143,20 +144,20 @@ const EndpointDetails = ({ entry }: { entry: EndpointEntry }) => {
       ) : null}
 
       <div>
-        <h5 className="text-xs font-semibold tracking-wide text-[#9a9a98] uppercase">Responses</h5>
+        <h5 className="text-ink-faint text-xs font-semibold tracking-wide uppercase">Responses</h5>
         <ul className="mt-3 space-y-2">
           {Object.entries(operation.responses).map(([status, response]) => (
             <li className="flex gap-3 text-sm" key={status}>
               <span
-                className={`mt-0.5 inline-flex h-6 shrink-0 items-center rounded-md px-2 font-mono text-[11px] font-semibold ${
+                className={`mt-0.5 inline-flex h-6 shrink-0 items-center rounded-full px-2.5 font-mono text-[11px] font-semibold ${
                   status.startsWith('2') || status === '101'
-                    ? 'bg-green-50 text-green-700'
-                    : 'bg-[#f1f1ef] text-[#6f6f6f]'
+                    ? 'bg-sage-soft text-sage-deep'
+                    : 'bg-cream-deep text-ink-soft'
                 }`}
               >
                 {status}
               </span>
-              <span className="leading-6 text-[#6f6f6f]">{response.description}</span>
+              <span className="text-ink-soft leading-6">{response.description}</span>
             </li>
           ))}
         </ul>
@@ -173,28 +174,26 @@ const EndpointRow = ({ entry }: { entry: EndpointEntry }) => {
   };
 
   return (
-    <article className="overflow-hidden rounded-[14px] border border-[#e6e6e4] bg-white">
+    <article className="bg-paper shadow-soft ring-line overflow-hidden rounded-[20px] ring-1">
       <button
         aria-expanded={isOpen}
-        className="flex w-full items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-[#fafaf9]"
+        className="hover:bg-cream focus-visible:bg-cream flex w-full items-center gap-3 px-5 py-4 text-left transition-colors focus-visible:outline-none"
         onClick={handleToggle}
         type="button"
       >
         <span
-          className={`inline-flex w-[52px] shrink-0 items-center justify-center rounded-md border py-1 text-[11px] font-semibold uppercase ${methodStyles[entry.method]}`}
+          className={`inline-flex w-[56px] shrink-0 items-center justify-center rounded-full py-1 text-[11px] font-semibold uppercase ${methodStyles[entry.method]}`}
         >
           {entry.method}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-mono text-[13px] text-[#2b2b2b]">{entry.path}</span>
-          <span className="mt-0.5 block text-xs text-[#9a9a98]">{entry.operation.summary}</span>
+          <span className="text-ink block truncate font-mono text-[13px]">{entry.path}</span>
+          <span className="text-ink-faint mt-0.5 block text-xs">{entry.operation.summary}</span>
         </span>
-        <span
-          aria-hidden
-          className={`shrink-0 text-[#9a9a98] transition-transform ${isOpen ? 'rotate-180' : ''}`}
-        >
-          ▾
-        </span>
+        <ChevronDownIcon
+          aria-hidden="true"
+          className={`text-ink-faint size-4 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+        />
       </button>
       {isOpen ? <EndpointDetails entry={entry} /> : null}
     </article>
@@ -239,24 +238,30 @@ export const ApiReferenceSection = () => {
   }, []);
 
   return (
-    <div className="mt-16">
-      <div className="mx-auto max-w-[760px] text-center">
-        <p className="text-sm font-medium text-[#ff4b0a]">OpenAPI {openApiSpec.openapi}</p>
-        <h3 className="mt-2 text-[28px] font-semibold text-[#2b2b2b] sm:text-[34px]">
-          Developer API reference
+    <div className="mt-24 scroll-mt-24" id="api-reference">
+      <div className="mx-auto max-w-[720px] text-center">
+        <p className="bg-sun-soft text-ink inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold">
+          <span aria-hidden="true" className="bg-sun size-1.5 rounded-full" />
+          OpenAPI {openApiSpec.openapi}
+        </p>
+        <h3 className="font-display text-ink mt-5 text-[34px] leading-[1.05] sm:text-[44px]">
+          Developer API <em className="italic">reference</em>
         </h3>
-        <p className="mt-3 text-[15px] leading-6 text-[#6f6f6f]">
+        <p className="text-ink-soft mt-3 text-[15px] leading-6">
           Every endpoint exposed by the platform — authentication, planning, code generation,
           realtime streaming, and sandbox control — generated from the OpenAPI specification.
         </p>
       </div>
 
-      <div className="mt-10 space-y-10">
+      <div className="mt-12 space-y-6">
         {groups.map((group) => (
-          <section key={group.name}>
+          <section
+            className="bg-cream-deep/60 ring-line-soft rounded-[28px] p-4 ring-1 sm:p-6"
+            key={group.name}
+          >
             <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-              <h4 className="text-lg font-semibold text-[#2b2b2b]">{group.name}</h4>
-              <p className="max-w-[520px] text-xs leading-5 text-[#9a9a98]">{group.description}</p>
+              <h4 className="font-display text-ink text-[26px] leading-none">{group.name}</h4>
+              <p className="text-ink-faint max-w-[520px] text-xs leading-5">{group.description}</p>
             </div>
             <div className="mt-4 space-y-3">
               {group.entries.map((entry) => (
@@ -269,14 +274,14 @@ export const ApiReferenceSection = () => {
 
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
         <a
-          className="inline-flex h-11 items-center justify-center rounded-[10px] bg-[#ff4b0a] px-5 font-mono text-sm font-medium text-white transition-colors hover:bg-[#e64205]"
+          className="bg-coral shadow-soft hover:bg-coral-deep focus-visible:shadow-glow inline-flex h-11 items-center justify-center rounded-full px-6 font-mono text-sm font-medium text-white transition-colors focus-visible:outline-none"
           href="/api/openapi"
           rel="noreferrer"
           target="_blank"
         >
           GET /api/openapi
         </a>
-        <span className="text-sm text-[#6f6f6f]">Raw OpenAPI JSON for this reference.</span>
+        <span className="text-ink-soft text-sm">Raw OpenAPI JSON for this reference.</span>
       </div>
     </div>
   );

@@ -6,11 +6,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
 
-const orangeButtonClassName =
-  'inline-flex h-8 items-center justify-center rounded-lg bg-[#ff4b0a] px-3.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#e64205]';
+const coralPillClassName =
+  'inline-flex h-9 items-center justify-center rounded-full bg-coral px-4 text-sm font-medium whitespace-nowrap text-white shadow-[0_6px_16px_-6px_var(--color-coral)] transition-all outline-none hover:-translate-y-px hover:bg-coral-deep focus-visible:shadow-glow';
 
-const textButtonClassName =
-  'inline-flex h-8 items-center justify-center rounded-lg px-2.5 text-sm font-medium text-[#222] transition-colors hover:text-[#ff4b0a]';
+const ghostPillClassName =
+  'inline-flex h-9 items-center justify-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap text-ink-soft transition-colors outline-none hover:bg-cream-deep hover:text-ink focus-visible:shadow-glow';
 
 export const NavbarActions = () => {
   const router = useRouter();
@@ -28,14 +28,25 @@ export const NavbarActions = () => {
   }, [clearAuthState, router]);
 
   if (status === 'authenticated') {
+    const displayName = user ? user.name || user.email : '';
+    const initial = displayName.trim().charAt(0).toUpperCase() || 'U';
+
     return (
       <>
         {user ? (
-          <span className="hidden max-w-40 truncate text-sm text-[#6f6f6f] sm:inline">
-            {user.name || user.email}
+          <span className="flex items-center gap-2" title={displayName}>
+            <span
+              aria-hidden="true"
+              className="bg-lilac-soft text-lilac-deep ring-paper flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ring-2"
+            >
+              {initial}
+            </span>
+            <span className="text-ink hidden max-w-36 truncate text-sm font-medium sm:inline">
+              {displayName}
+            </span>
           </span>
         ) : null}
-        <button className={orangeButtonClassName} onClick={handleSignOut} type="button">
+        <button className={ghostPillClassName} onClick={handleSignOut} type="button">
           Sign out
         </button>
       </>
@@ -44,10 +55,10 @@ export const NavbarActions = () => {
 
   return (
     <>
-      <Link className={textButtonClassName} href="/login">
+      <Link className={`${ghostPillClassName} max-sm:px-2.5`} href="/login">
         Login
       </Link>
-      <Link className={orangeButtonClassName} href="/signup">
+      <Link className={`${coralPillClassName} max-sm:px-3.5`} href="/signup">
         Sign up
       </Link>
     </>
