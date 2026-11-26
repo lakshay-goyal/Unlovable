@@ -1,8 +1,10 @@
 'use client';
 
 import { cn } from '@repo/ui-web/lib/utils';
-import { FileIcon, FolderIcon, FolderOpenIcon } from 'lucide-react';
+import { ChevronRightIcon, FolderIcon, FolderOpenIcon } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
+
+import { FileTypeIcon } from './file-type-icon';
 
 import type { ReactNode } from 'react';
 
@@ -71,23 +73,39 @@ const TreeItem = ({
 
   return (
     <div>
-      <div style={{ paddingLeft: `${level * 14}px` }}>
+      <div style={{ paddingLeft: `${level * 12}px` }}>
         <button
+          aria-current={isSelected ? 'true' : undefined}
+          aria-expanded={isFolder ? isExpanded : undefined}
           className={cn(
-            'flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm transition-colors hover:bg-[#f4f4f2]',
-            isSelected ? 'bg-[#fff2ed] text-[#ff4b0a] ring-1 ring-[#ff4b0a]/15' : 'text-[#5f5f5a]'
+            'focus-visible:shadow-glow flex h-8 w-full items-center gap-2 rounded-xl px-2 text-left text-[13px] transition-colors focus-visible:outline-none',
+            isSelected
+              ? 'bg-coral-soft text-ink font-medium shadow-[inset_0_0_0_1px_rgb(255_106_61/0.18)]'
+              : 'text-ink-soft hover:bg-cream-deep/70 hover:text-ink'
           )}
           onClick={handleClick}
           type="button"
         >
           {isFolder ? (
-            isExpanded ? (
-              <FolderOpenIcon className="size-4 shrink-0 text-[#898989]" />
-            ) : (
-              <FolderIcon className="size-4 shrink-0 text-[#898989]" />
-            )
+            <>
+              <ChevronRightIcon
+                className={cn(
+                  'text-ink-faint -mr-1 size-3.5 shrink-0 transition-transform',
+                  isExpanded && 'rotate-90'
+                )}
+                aria-hidden="true"
+              />
+              {isExpanded ? (
+                <FolderOpenIcon
+                  className="text-sun fill-sun-soft size-4 shrink-0"
+                  aria-hidden="true"
+                />
+              ) : (
+                <FolderIcon className="text-sun fill-sun-soft size-4 shrink-0" aria-hidden="true" />
+              )}
+            </>
           ) : (
-            <FileIcon className="size-4 shrink-0 text-[#a4a4a0]" />
+            <FileTypeIcon className="ml-2.5" path={item.path} />
           )}
           <span className="truncate">{item.name}</span>
         </button>
@@ -146,7 +164,10 @@ export const FolderExplorer = ({ files = [], onFileSelect, selectedFile }: Folde
   if (!files.length) {
     return (
       <div className="flex h-full items-center justify-center p-4">
-        <div className="text-sm text-[#898989]">Waiting for files...</div>
+        <div className="text-ink-faint flex flex-col items-center gap-2 text-sm">
+          <span className="bg-cream-deep animate-shimmer h-2 w-24 rounded-full bg-[linear-gradient(90deg,var(--color-cream-deep)_0%,var(--color-paper)_50%,var(--color-cream-deep)_100%)] bg-[length:200%_100%]" />
+          Waiting for files...
+        </div>
       </div>
     );
   }
@@ -154,7 +175,7 @@ export const FolderExplorer = ({ files = [], onFileSelect, selectedFile }: Folde
   if (!isReady || rootChildrenIds.length === 0) {
     return (
       <div className="flex h-full items-center justify-center p-4">
-        <div className="text-sm text-[#898989]">No files found</div>
+        <div className="text-ink-faint text-sm">No files found</div>
       </div>
     );
   }
@@ -163,7 +184,7 @@ export const FolderExplorer = ({ files = [], onFileSelect, selectedFile }: Folde
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex-1 overflow-auto p-2">
+      <div className="flex-1 [scrollbar-width:thin] overflow-auto p-2">
         {rootChildrenIds.map((childId) => (
           <TreeItem
             key={childId}

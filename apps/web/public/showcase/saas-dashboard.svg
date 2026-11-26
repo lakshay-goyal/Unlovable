@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <radialGradient id="g1" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7C5CFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B6CFF"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="textg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A78BFA"/>
+      <stop offset="0.5" stop-color="#60A5FA"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8B6CFF" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#8B6CFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="winEdge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A3F6B"/>
+      <stop offset="1" stop-color="#1A1E36"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0 H0 V48" fill="none" stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="800" fill="#090B18"/>
+  <rect width="1200" height="800" fill="url(#grid)"/>
+  <ellipse cx="420" cy="430" rx="420" ry="300" fill="url(#g1)"/>
+  <ellipse cx="860" cy="470" rx="380" ry="260" fill="url(#g2)"/>
+
+  <!-- nav -->
+  <g font-family="Helvetica Neue, Arial, sans-serif">
+    <rect x="60" y="38" width="38" height="38" rx="11" fill="url(#brand)"/>
+    <path d="M67 58 H74 L78 47 L84 69 L88 58 H92" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="110" y="66" font-size="24" font-weight="700" fill="#FFFFFF" letter-spacing="-0.5">Pulse</text>
+    <g font-size="15" fill="#A3A8C3">
+      <text x="440" y="63">Product</text>
+      <text x="521" y="63">Pricing</text>
+      <text x="598" y="63">Customers</text>
+      <text x="700" y="63">Docs</text>
+    </g>
+    <text x="935" y="63" font-size="15" fill="#E4E6F3">Log in</text>
+    <rect x="1010" y="36" width="130" height="42" rx="21" fill="#FFFFFF"/>
+    <text x="1075" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="#0B0F1E">Start free</text>
+  </g>
+
+  <!-- hero -->
+  <g font-family="Helvetica Neue, Arial, sans-serif" text-anchor="middle">
+    <rect x="460" y="112" width="280" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.14"/>
+    <rect x="466" y="117" width="48" height="22" rx="11" fill="url(#brand)"/>
+    <text x="490" y="132" font-size="12" font-weight="700" fill="#FFFFFF">NEW</text>
+    <text x="620" y="133" font-size="13" fill="#D7D9EA">AI anomaly alerts  →</text>
+    <text x="600" y="222" font-size="68" font-weight="800" fill="#FFFFFF" letter-spacing="-2.5">Analytics that explain</text>
+    <text x="600" y="296" font-size="68" font-weight="800" fill="url(#textg)" letter-spacing="-2.5">themselves.</text>
+    <rect x="410" y="324" width="380" height="11" rx="5.5" fill="#FFFFFF" fill-opacity="0.18"/>
+    <rect x="460" y="345" width="280" height="11" rx="5.5" fill="#FFFFFF" fill-opacity="0.18"/>
+    <rect x="420" y="380" width="180" height="50" rx="25" fill="url(#brand)"/>
+    <text x="510" y="411" font-size="16" font-weight="700" fill="#FFFFFF">Start free trial</text>
+    <rect x="616" y="380" width="164" height="50" rx="25" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.22"/>
+    <text x="698" y="411" font-size="16" font-weight="600" fill="#FFFFFF">Book a demo</text>
+  </g>
+
+  <!-- app window -->
+  <g font-family="Helvetica Neue, Arial, sans-serif">
+    <rect x="100" y="466" width="1000" height="360" rx="22" fill="#12152A" stroke="url(#winEdge)" stroke-width="2"/>
+    <!-- sidebar -->
+    <rect x="101" y="467" width="190" height="358" rx="21" fill="#0E1124"/>
+    <rect x="270" y="467" width="21" height="358" fill="#0E1124"/>
+    <line x1="291" y1="467" x2="291" y2="800" stroke="#232845"/>
+    <circle cx="128" cy="494" r="6" fill="#FF5F57"/>
+    <circle cx="148" cy="494" r="6" fill="#FEBC2E"/>
+    <circle cx="168" cy="494" r="6" fill="#28C840"/>
+    <rect x="118" y="522" width="156" height="34" rx="10" fill="#8B6CFF" fill-opacity="0.18"/>
+    <rect x="132" y="533" width="12" height="12" rx="3" fill="#A78BFA"/>
+    <text x="154" y="544" font-size="14" font-weight="600" fill="#FFFFFF">Overview</text>
+    <g fill="#3A3F63">
+      <rect x="132" y="577" width="12" height="12" rx="3"/>
+      <rect x="132" y="613" width="12" height="12" rx="3"/>
+      <rect x="132" y="649" width="12" height="12" rx="3"/>
+      <rect x="132" y="685" width="12" height="12" rx="3"/>
+    </g>
+    <g font-size="14" fill="#8E93B3">
+      <text x="154" y="588">Funnels</text>
+      <text x="154" y="624">Retention</text>
+      <text x="154" y="660">Revenue</text>
+      <text x="154" y="696">Alerts</text>
+    </g>
+    <rect x="236" y="686" width="26" height="16" rx="8" fill="#F43F5E"/>
+    <text x="249" y="698" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">3</text>
+
+    <!-- topbar -->
+    <text x="316" y="504" font-size="18" font-weight="700" fill="#FFFFFF">Overview</text>
+    <rect x="890" y="484" width="96" height="30" rx="15" fill="#1C2040"/>
+    <text x="938" y="504" text-anchor="middle" font-size="12" fill="#A3A8C3">Last 30 days</text>
+    <rect x="996" y="484" width="80" height="30" rx="15" fill="#FFFFFF"/>
+    <text x="1036" y="504" text-anchor="middle" font-size="12" font-weight="700" fill="#0B0F1E">Export</text>
+
+    <!-- KPI cards -->
+    <g>
+      <rect x="316" y="530" width="244" height="96" rx="16" fill="#181C36"/>
+      <text x="336" y="556" font-size="13" fill="#8E93B3">Revenue</text>
+      <text x="336" y="596" font-size="30" font-weight="800" fill="#FFFFFF" letter-spacing="-1">$482.1k</text>
+      <rect x="472" y="574" width="68" height="24" rx="12" fill="#22C55E" fill-opacity="0.16"/>
+      <text x="506" y="591" text-anchor="middle" font-size="12" font-weight="700" fill="#4ADE80">↑ 12.4%</text>
+      <path d="M336 612 L370 606 L400 610 L430 600 L460 604 L500 594 L540 598" stroke="#8B6CFF" stroke-width="2" fill="none"/>
+
+      <rect x="576" y="530" width="244" height="96" rx="16" fill="#181C36"/>
+      <text x="596" y="556" font-size="13" fill="#8E93B3">Active users</text>
+      <text x="596" y="596" font-size="30" font-weight="800" fill="#FFFFFF" letter-spacing="-1">38,209</text>
+      <rect x="732" y="574" width="68" height="24" rx="12" fill="#22C55E" fill-opacity="0.16"/>
+      <text x="766" y="591" text-anchor="middle" font-size="12" font-weight="700" fill="#4ADE80">↑ 8.1%</text>
+      <path d="M596 612 L630 608 L660 612 L690 602 L720 606 L760 598 L800 596" stroke="#22D3EE" stroke-width="2" fill="none"/>
+
+      <rect x="836" y="530" width="244" height="96" rx="16" fill="#181C36"/>
+      <text x="856" y="556" font-size="13" fill="#8E93B3">Churn</text>
+      <text x="856" y="596" font-size="30" font-weight="800" fill="#FFFFFF" letter-spacing="-1">1.8%</text>
+      <rect x="992" y="574" width="68" height="24" rx="12" fill="#F43F5E" fill-opacity="0.16"/>
+      <text x="1026" y="591" text-anchor="middle" font-size="12" font-weight="700" fill="#FB7185">↓ 0.4%</text>
+      <path d="M856 600 L890 604 L920 602 L950 608 L980 606 L1020 612 L1060 610" stroke="#FB7185" stroke-width="2" fill="none"/>
+    </g>
+
+    <!-- line chart -->
+    <rect x="316" y="642" width="504" height="190" rx="16" fill="#181C36"/>
+    <text x="336" y="670" font-size="14" font-weight="700" fill="#FFFFFF">Revenue over time</text>
+    <circle cx="700" cy="665" r="5" fill="#8B6CFF"/>
+    <text x="712" y="670" font-size="12" fill="#8E93B3">2025</text>
+    <circle cx="755" cy="665" r="5" fill="#22D3EE"/>
+    <text x="767" y="670" font-size="12" fill="#8E93B3">2024</text>
+    <g stroke="#FFFFFF" stroke-opacity="0.06">
+      <line x1="336" y1="700" x2="800" y2="700"/>
+      <line x1="336" y1="730" x2="800" y2="730"/>
+      <line x1="336" y1="760" x2="800" y2="760"/>
+      <line x1="336" y1="790" x2="800" y2="790"/>
+    </g>
+    <path d="M336 770 C370 760 390 740 420 745 C450 750 470 720 500 712 C530 704 550 728 580 718 C610 708 630 690 660 694 C690 698 710 676 740 680 C760 683 780 668 800 662 L800 800 L336 800 Z" fill="url(#area)"/>
+    <path d="M336 770 C370 760 390 740 420 745 C450 750 470 720 500 712 C530 704 550 728 580 718 C610 708 630 690 660 694 C690 698 710 676 740 680 C760 683 780 668 800 662" stroke="#A78BFA" stroke-width="3" fill="none"/>
+    <path d="M336 784 C380 778 410 770 440 772 C480 775 510 760 550 758 C590 756 620 746 660 744 C700 742 740 736 800 728" stroke="#22D3EE" stroke-width="2.5" fill="none" stroke-dasharray="6 6"/>
+    <line x1="660" y1="694" x2="660" y2="800" stroke="#FFFFFF" stroke-opacity="0.25" stroke-dasharray="3 4"/>
+    <circle cx="660" cy="694" r="7" fill="#12152A" stroke="#A78BFA" stroke-width="3"/>
+    <rect x="600" y="702" width="120" height="44" rx="10" fill="#FFFFFF"/>
+    <text x="614" y="720" font-size="11" fill="#6B7095">Mar 18</text>
+    <text x="614" y="738" font-size="15" font-weight="800" fill="#0B0F1E">$16,840</text>
+
+    <!-- bar chart -->
+    <rect x="836" y="642" width="244" height="190" rx="16" fill="#181C36"/>
+    <text x="856" y="670" font-size="14" font-weight="700" fill="#FFFFFF">Top channels</text>
+    <g fill="url(#bar)">
+      <rect x="860" y="730" width="22" height="70" rx="6"/>
+      <rect x="894" y="700" width="22" height="100" rx="6"/>
+      <rect x="928" y="752" width="22" height="48" rx="6"/>
+      <rect x="962" y="690" width="22" height="110" rx="6" fill="url(#brand)"/>
+      <rect x="996" y="720" width="22" height="80" rx="6"/>
+      <rect x="1030" y="742" width="22" height="58" rx="6"/>
+    </g>
+  </g>
+
+  <!-- floating alert -->
+  <g font-family="Helvetica Neue, Arial, sans-serif">
+    <rect x="964" y="400" width="200" height="62" rx="16" fill="#1C2040" stroke="#3A3F6B"/>
+    <circle cx="994" cy="431" r="14" fill="#F59E0B" fill-opacity="0.2"/>
+    <text x="994" y="436" text-anchor="middle" font-size="14" font-weight="800" fill="#FBBF24">!</text>
+    <text x="1018" y="426" font-size="12" font-weight="700" fill="#FFFFFF">Spike detected</text>
+    <text x="1018" y="444" font-size="11" fill="#8E93B3">Signups +240% · 2m</text>
+  </g>
+</svg>

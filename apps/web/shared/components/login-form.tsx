@@ -1,23 +1,8 @@
 'use client';
 
 import { authClient } from '@repo/auth/client';
-import { Button } from '@repo/ui-web/components/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@repo/ui-web/components/card';
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-  FieldSeparator,
-} from '@repo/ui-web/components/field';
-import { Input } from '@repo/ui-web/components/input';
 import { cn } from '@repo/ui-web/lib/utils';
+import { ArrowRightIcon, CircleAlertIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
@@ -25,6 +10,17 @@ import { useCallback, useState } from 'react';
 import { getAuthCallbackURL } from '@/features/auth/utils/auth-callback-url';
 
 type SocialProvider = 'google' | 'github';
+
+const labelClass = 'text-ink-soft pl-1 text-[13px] font-medium';
+
+const inputClass =
+  'bg-cream-deep/70 text-ink placeholder:text-ink-faint hover:bg-cream-deep focus-visible:bg-paper focus-visible:border-coral/60 focus-visible:shadow-glow h-12 w-full rounded-2xl border border-transparent px-4 text-[15px] transition-[background-color,border-color,box-shadow] outline-none disabled:opacity-60';
+
+const socialButtonClass =
+  'border-line bg-paper text-ink hover:bg-cream focus-visible:shadow-glow focus-visible:border-coral/60 inline-flex h-11 items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors outline-none disabled:pointer-events-none disabled:opacity-60';
+
+const primaryButtonClass =
+  'group bg-coral shadow-soft hover:bg-coral-deep focus-visible:shadow-glow mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-white transition-colors outline-none disabled:pointer-events-none disabled:opacity-60';
 
 const GoogleIcon = () => (
   <svg aria-hidden viewBox="0 0 24 24" className="size-4">
@@ -113,116 +109,117 @@ export const LoginForm = ({ className, ...props }: React.ComponentProps<'div'>) 
   const busy = isPending || pendingProvider !== null;
 
   return (
-    <div className={cn('flex flex-col gap-6', className)} {...props}>
-      <Card className="gap-0 rounded-[19px] border-[#e6e6e4] bg-white p-0 shadow-[0_22px_55px_rgba(36,36,36,0.12)]">
-        <CardHeader className="px-7 pt-7 pb-2 text-center">
-          <CardTitle className="text-2xl font-semibold text-[#2b2b2b]">Welcome back</CardTitle>
-          <CardDescription className="text-[#6f6f6f]">
-            Sign in to continue building amazing things.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="px-7 pt-4 pb-7">
-          <form onSubmit={handleSubmitForm}>
-            <FieldGroup>
-              <Field>
-                <Button
-                  className="h-10 rounded-[10px] border-[#e6e6e4] bg-white text-[#2b2b2b] hover:bg-[#f1f1ef] hover:text-[#2b2b2b]"
-                  disabled={busy}
-                  onClick={handleGoogleClick}
-                  type="button"
-                  variant="outline"
-                >
-                  <GoogleIcon />
-                  {pendingProvider === 'google' ? 'Connecting Google…' : 'Continue with Google'}
-                </Button>
-                <Button
-                  className="h-10 rounded-[10px] border-[#e6e6e4] bg-white text-[#2b2b2b] hover:bg-[#f1f1ef] hover:text-[#2b2b2b]"
-                  disabled={busy}
-                  onClick={handleGitHubClick}
-                  type="button"
-                  variant="outline"
-                >
-                  <GitHubIcon />
-                  {pendingProvider === 'github' ? 'Connecting GitHub…' : 'Continue with GitHub'}
-                </Button>
-              </Field>
-              <FieldSeparator className="text-[#a4a4a4] *:data-[slot=field-separator-content]:bg-white">
-                Or continue with
-              </FieldSeparator>
-              <Field>
-                <FieldLabel className="text-[#2b2b2b]" htmlFor="email">
-                  Email
-                </FieldLabel>
-                <Input
-                  autoComplete="email"
-                  className="h-10 rounded-[10px] border-[#e6e6e4] bg-[#fafaf9] focus-visible:border-[#ff4b0a] focus-visible:ring-[#ff4b0a]/25"
-                  id="email"
-                  name="email"
-                  placeholder="you@company.com"
-                  required
-                  type="email"
-                />
-              </Field>
-              <Field>
-                <div className="flex items-center">
-                  <FieldLabel className="text-[#2b2b2b]" htmlFor="password">
-                    Password
-                  </FieldLabel>
-                  <Link
-                    className="ml-auto text-sm text-[#ff4b0a] underline-offset-4 hover:underline"
-                    href="#"
-                  >
-                    Forgot your password?
-                  </Link>
-                </div>
-                <Input
-                  autoComplete="current-password"
-                  className="h-10 rounded-[10px] border-[#e6e6e4] bg-[#fafaf9] focus-visible:border-[#ff4b0a] focus-visible:ring-[#ff4b0a]/25"
-                  id="password"
-                  name="password"
-                  placeholder="••••••••"
-                  required
-                  type="password"
-                />
-              </Field>
-              {errorMessage ? (
-                <p
-                  aria-live="polite"
-                  className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm font-medium"
-                >
-                  {errorMessage}
-                </p>
-              ) : null}
-              <Field>
-                <Button
-                  className="h-10 rounded-[10px] bg-[#ff4b0a] text-white shadow-sm hover:bg-[#e64205]"
-                  disabled={busy}
-                  type="submit"
-                >
-                  {isPending ? 'Signing in…' : 'Sign in'}
-                </Button>
-                <FieldDescription className="text-center text-[#6f6f6f]">
-                  Don&apos;t have an account?{' '}
-                  <Link className="font-medium text-[#ff4b0a] hover:underline" href="/signup">
-                    Sign up
-                  </Link>
-                </FieldDescription>
-              </Field>
-            </FieldGroup>
-          </form>
-        </CardContent>
-      </Card>
-      <FieldDescription className="px-6 text-center text-[#a4a4a4]">
-        By clicking continue, you agree to our{' '}
-        <Link className="text-[#6f6f6f] underline underline-offset-2" href="#">
+    <div className={cn('@container flex flex-col gap-5', className)} {...props}>
+      <div className="grid grid-cols-1 gap-2.5 @sm:grid-cols-2">
+        <button
+          className={socialButtonClass}
+          disabled={busy}
+          onClick={handleGoogleClick}
+          type="button"
+        >
+          <GoogleIcon />
+          {pendingProvider === 'google' ? 'Connecting Google…' : 'Continue with Google'}
+        </button>
+        <button
+          className={socialButtonClass}
+          disabled={busy}
+          onClick={handleGitHubClick}
+          type="button"
+        >
+          <GitHubIcon />
+          {pendingProvider === 'github' ? 'Connecting GitHub…' : 'Continue with GitHub'}
+        </button>
+      </div>
+
+      <div className="text-ink-faint flex items-center gap-3 text-xs">
+        <span aria-hidden="true" className="bg-line h-px flex-1" />
+        or with email
+        <span aria-hidden="true" className="bg-line h-px flex-1" />
+      </div>
+
+      <form className="flex flex-col gap-4" onSubmit={handleSubmitForm}>
+        <div className="flex flex-col gap-1.5">
+          <label className={labelClass} htmlFor="email">
+            Email
+          </label>
+          <input
+            autoComplete="email"
+            className={inputClass}
+            id="email"
+            name="email"
+            placeholder="you@company.com"
+            required
+            type="email"
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center">
+            <label className={labelClass} htmlFor="password">
+              Password
+            </label>
+            <Link
+              className="text-coral-deep focus-visible:shadow-glow ml-auto rounded-full px-1 text-xs font-medium underline-offset-4 outline-none hover:underline"
+              href="#"
+            >
+              Forgot your password?
+            </Link>
+          </div>
+          <input
+            autoComplete="current-password"
+            className={inputClass}
+            id="password"
+            name="password"
+            placeholder="••••••••"
+            required
+            type="password"
+          />
+        </div>
+
+        {errorMessage ? (
+          <p
+            aria-live="polite"
+            className="bg-blush-soft text-ink flex items-start gap-2 rounded-2xl px-4 py-3 text-sm"
+          >
+            <CircleAlertIcon
+              aria-hidden="true"
+              className="text-coral-deep mt-0.5 size-4 shrink-0"
+            />
+            <span>{errorMessage}</span>
+          </p>
+        ) : null}
+
+        <button className={primaryButtonClass} disabled={busy} type="submit">
+          {isPending ? 'Signing in…' : 'Sign in'}
+          {isPending ? null : (
+            <ArrowRightIcon
+              aria-hidden="true"
+              className="size-4 transition-transform group-hover:translate-x-0.5"
+            />
+          )}
+        </button>
+
+        <p className="text-ink-soft text-center text-sm">
+          Don&apos;t have an account?{' '}
+          <Link
+            className="text-coral-deep focus-visible:shadow-glow rounded-full px-0.5 font-medium underline-offset-4 outline-none hover:underline"
+            href="/signup"
+          >
+            Sign up
+          </Link>
+        </p>
+      </form>
+
+      <p className="text-ink-faint text-center text-xs leading-relaxed">
+        By continuing, you agree to our{' '}
+        <Link className="hover:text-ink-soft underline underline-offset-2" href="#">
           Terms of Service
         </Link>{' '}
         and{' '}
-        <Link className="text-[#6f6f6f] underline underline-offset-2" href="#">
+        <Link className="hover:text-ink-soft underline underline-offset-2" href="#">
           Privacy Policy
         </Link>
         .
-      </FieldDescription>
+      </p>
     </div>
   );
 };

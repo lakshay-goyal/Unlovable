@@ -7,10 +7,13 @@ import {
   getTechStackLabel,
 } from '@repo/product-formatters';
 import { ArrowRightIcon } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 
 import type { PlansResponse, PromptPlanWithCodeGeneration } from '@repo/types';
+
+import { landingContainerClassName, SectionIntro } from './landing-decor';
 
 import { fetchBackend } from '@/shared/api/backend-api';
 
@@ -23,7 +26,16 @@ export const ProjectHistorySection = () => {
     setIsLoading(true);
     setErrorMessage(null);
 
-    const response = await fetchBackend('/api/plans');
+    let response: Response;
+    try {
+      response = await fetchBackend('/api/plans');
+    } catch {
+      setErrorMessage('Unable to reach the server. Please try again.');
+      setProjects([]);
+      setIsLoading(false);
+      return;
+    }
+
     const payload = (await response.json().catch(() => {
       return {};
     })) as Partial<PlansResponse>;
@@ -48,98 +60,179 @@ export const ProjectHistorySection = () => {
   }, [loadProjects]);
 
   return (
-    <section className="relative z-10 mx-auto w-full max-w-[1110px] px-4 pt-8 pb-24">
-      <div className="mx-auto max-w-[760px] text-center">
-        <p className="text-sm font-medium text-[#ff4b0a]">Your workspace</p>
-        <h2 className="mt-3 text-[32px] font-semibold tracking-normal text-[#2b2b2b] sm:text-[42px]">
-          Project history
-        </h2>
-        <p className="mt-4 text-[16px] leading-[1.5] text-[#6f6f6f]">
-          Every prompt you have saved, planned, or built in Unlovable.
-        </p>
-      </div>
-
-      <div className="mt-12">
-        {isLoading ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div
-                className="h-[132px] animate-pulse rounded-[18px] border border-[#e6e6e4] bg-white/70"
-                key={index}
-              />
-            ))}
-          </div>
-        ) : null}
-
-        {!isLoading && errorMessage ? (
-          <div className="rounded-[18px] border border-red-200 bg-red-50 p-6 text-center">
-            <p className="font-medium text-red-700">{errorMessage}</p>
-            <button
-              className="mt-4 rounded-[10px] border border-[#e6e6e4] bg-white px-4 py-2 text-sm font-medium text-[#252525] transition-colors hover:bg-[#f7f7f6]"
-              onClick={handleRetryClick}
-              type="button"
-            >
-              Try again
-            </button>
-          </div>
-        ) : null}
-
-        {!isLoading && !errorMessage && projects.length === 0 ? (
-          <div className="rounded-[18px] border border-[#e6e6e4] bg-white p-8 text-center shadow-[0_22px_55px_rgba(36,36,36,0.06)]">
-            <h3 className="text-xl font-semibold text-[#2b2b2b]">No projects yet</h3>
-            <p className="mt-2 text-[15px] leading-6 text-[#6f6f6f]">
-              Submit a prompt above to create your first plan or build.
+    <section
+      aria-labelledby="projects-heading"
+      className="relative scroll-mt-24 py-16 sm:py-20"
+      id="projects"
+    >
+      <div className={landingContainerClassName}>
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <SectionIntro
+            align="left"
+            description="Every prompt you have saved, planned, or built in Unlovable."
+            eyebrow="Your workspace"
+            headingId="projects-heading"
+            title={
+              <>
+                Project <em className="italic">history</em>
+              </>
+            }
+            tone="sage"
+          />
+          {!isLoading && !errorMessage && projects.length > 0 ? (
+            <p className="bg-paper text-ink-soft shadow-soft ring-line shrink-0 rounded-full px-4 py-2 text-sm font-medium ring-1">
+              {projects.length} {projects.length === 1 ? 'project' : 'projects'}
             </p>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
 
-        {!isLoading && !errorMessage && projects.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
-            ))}
-          </div>
-        ) : null}
+        <div className="mt-10">
+          {isLoading ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, index) => (
+                <div
+                  className="bg-paper shadow-soft ring-line h-[260px] animate-pulse rounded-[28px] ring-1"
+                  key={index}
+                />
+              ))}
+            </div>
+          ) : null}
+
+          {!isLoading && errorMessage ? (
+            <div className="bg-coral-soft/70 ring-coral/20 rounded-[28px] p-8 text-center ring-1">
+              <p className="text-coral-deep font-medium">{errorMessage}</p>
+              <button
+                className="bg-paper text-ink shadow-soft hover:bg-cream focus-visible:shadow-glow mt-4 inline-flex h-10 items-center rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline-none"
+                onClick={handleRetryClick}
+                type="button"
+              >
+                Try again
+              </button>
+            </div>
+          ) : null}
+
+          {!isLoading && !errorMessage && projects.length === 0 ? (
+            <div className="bg-sage-soft relative overflow-hidden rounded-[32px] p-10 text-center ring-1 ring-white/70">
+              <Image
+                alt=""
+                aria-hidden="true"
+                className="animate-float mx-auto"
+                height={88}
+                src="/illustrations/mascot-blob.svg"
+                width={88}
+              />
+              <h3 className="font-display text-ink mt-4 text-[32px] leading-none">
+                No projects yet
+              </h3>
+              <p className="text-ink-soft mt-3 text-[15px] leading-6">
+                Submit a prompt above to create your first plan or build.
+              </p>
+            </div>
+          ) : null}
+
+          {!isLoading && !errorMessage && projects.length > 0 ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {projects.map((project, index) => (
+                <ProjectCard index={index} key={project.id} project={project} />
+              ))}
+            </div>
+          ) : null}
+        </div>
       </div>
     </section>
   );
 };
 
-const ProjectCard = ({ project }: { project: PromptPlanWithCodeGeneration }) => {
+const projectTints = [
+  { surface: 'bg-coral-soft', ink: 'text-coral-deep', doodle: '/illustrations/mascot-sun.svg' },
+  { surface: 'bg-sky-soft', ink: 'text-sky-deep', doodle: '/illustrations/mascot-star.svg' },
+  { surface: 'bg-lilac-soft', ink: 'text-lilac-deep', doodle: '/illustrations/mascot-blob.svg' },
+  { surface: 'bg-sage-soft', ink: 'text-sage-deep', doodle: '/illustrations/daisy.svg' },
+  { surface: 'bg-sun-soft', ink: 'text-ink', doodle: '/illustrations/sparkle.svg' },
+  { surface: 'bg-blush-soft', ink: 'text-ink', doodle: '/illustrations/tulip.svg' },
+] as const;
+
+const statusPillClassNames: Partial<Record<string, string>> = {
+  completed: 'bg-sage-soft text-sage-deep',
+  failed: 'bg-coral-soft text-coral-deep',
+  running: 'bg-sun-soft text-ink',
+  assigned: 'bg-sun-soft text-ink',
+  queued: 'bg-sun-soft text-ink',
+};
+
+const getStatusPillClassName = (status?: string | null) =>
+  statusPillClassNames[status ?? ''] ?? 'bg-cream-deep text-ink-soft';
+
+const ProjectCard = ({
+  project,
+  index,
+}: {
+  project: PromptPlanWithCodeGeneration;
+  index: number;
+}) => {
   const title = project.generatedPlan?.title.trim() || project.prompt;
   const href = getProjectHref(project);
+  const tint = projectTints[index % projectTints.length] ?? projectTints[0];
+  const isBuilt = Boolean(project.latestCodeGeneration?.artifactReady);
 
   return (
     <Link
-      className="group flex flex-col rounded-[18px] border border-[#e6e6e4] bg-white p-5 text-left shadow-[0_22px_55px_rgba(36,36,36,0.06)] transition-colors hover:border-[#d8d8d5]"
+      className="group bg-paper shadow-soft ring-line hover:shadow-lift focus-visible:shadow-glow focus-visible:ring-coral flex flex-col rounded-[28px] p-2 text-left ring-1 transition duration-300 hover:-translate-y-1 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:transform-none"
       href={href}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[17px] font-semibold text-[#2b2b2b]">{title}</p>
-          {project.generatedPlan?.title ? (
-            <p className="mt-1 truncate text-sm text-[#6f6f6f]">{project.prompt}</p>
-          ) : null}
-        </div>
-        <ArrowRightIcon
+      <div
+        className={`relative flex h-[112px] items-end overflow-hidden rounded-[22px] px-4 pb-3 ${tint.surface}`}
+      >
+        <span
           aria-hidden="true"
-          className="mt-1 size-4 shrink-0 text-[#a4a4a4] transition-transform group-hover:translate-x-0.5 group-hover:text-[#ff4b0a]"
+          className={`font-display text-[64px] leading-[0.8] opacity-80 ${tint.ink}`}
+        >
+          {title.trim().charAt(0).toUpperCase() || 'U'}
+        </span>
+        <Image
+          alt=""
+          aria-hidden="true"
+          className="absolute top-3 right-4 size-14 transition-transform duration-300 group-hover:-rotate-6"
+          height={56}
+          src={tint.doodle}
+          width={56}
         />
-      </div>
-
-      <div className="mt-5 flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-[#f1f1ef] px-2.5 py-1 text-xs font-medium text-[#252525]">
-          {getTechStackLabel(project.techStack)}
-        </span>
-        <span className="rounded-full bg-[#f1f1ef] px-2.5 py-1 text-xs font-medium text-[#252525]">
-          {getBuildModeLabel(project.mode)}
-        </span>
-        <span className="rounded-full border border-[#eeeeec] px-2.5 py-1 text-xs font-medium text-[#6f6f6f]">
+        <span
+          className={`absolute bottom-3 left-[68px] rounded-full px-2.5 py-1 text-[11px] font-semibold ${getStatusPillClassName(project.status)}`}
+        >
           {getPlanStatusShortLabel(project.status)}
         </span>
       </div>
 
-      <p className="mt-4 text-xs font-medium text-[#a4a4a4]">{formatPlanDate(project.createdAt)}</p>
+      <div className="flex flex-1 flex-col px-3 pt-4 pb-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-ink truncate text-[17px] font-semibold">{title}</p>
+            {project.generatedPlan?.title ? (
+              <p className="text-ink-soft mt-1 line-clamp-2 text-sm leading-5">{project.prompt}</p>
+            ) : null}
+          </div>
+          <span className="bg-cream-deep text-ink-soft group-hover:bg-coral mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full transition-colors group-hover:text-white">
+            <ArrowRightIcon aria-hidden="true" className="size-4" />
+          </span>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="bg-cream-deep text-ink rounded-full px-2.5 py-1 text-xs font-medium">
+            {getTechStackLabel(project.techStack)}
+          </span>
+          <span className="bg-cream-deep text-ink rounded-full px-2.5 py-1 text-xs font-medium">
+            {getBuildModeLabel(project.mode)}
+          </span>
+        </div>
+
+        <div className="text-ink-faint mt-auto flex items-center justify-between gap-2 pt-4 text-xs font-medium">
+          <span>{formatPlanDate(project.createdAt)}</span>
+          <span className={isBuilt ? 'text-coral-deep' : undefined}>
+            {isBuilt ? 'Replay build' : 'Open plan'}
+          </span>
+        </div>
+      </div>
     </Link>
   );
 };

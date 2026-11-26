@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { CodePlayground } from '@/features/playground/components/code-playground';
 import { fetchCodeGenerationById } from '@/features/playground/utils/fetch-code-generation';
 import { readStarterFilesForTechStack } from '@/features/playground/utils/starter-files';
+import { BuilderBackdrop } from '@/shared/components/layout/app-topbar';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +42,8 @@ const PlaygroundPage = async ({ searchParams }: PlaygroundPageProps) => {
   const replayMode = replay === '1';
 
   return (
-    <main className="h-svh overflow-hidden bg-[#f7f7f6] px-4 py-4 text-[#252525]">
+    <main className="bg-cream text-ink relative isolate h-svh overflow-hidden px-2 py-2 sm:px-3 sm:py-3">
+      <BuilderBackdrop />
       <CodePlayground
         initialCodeGeneration={codeGeneration}
         initialSandboxControl={sandboxControl ?? null}

@@ -1,15 +1,20 @@
 'use client';
 
-import { Badge } from '@repo/ui-web/components/badge';
-import { Button } from '@repo/ui-web/components/button';
+import { cn } from '@repo/ui-web/lib/utils';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@repo/ui-web/components/card';
-import { HammerIcon } from 'lucide-react';
+  CheckCircle2Icon,
+  CircleCheckIcon,
+  HammerIcon,
+  LayersIcon,
+  LightbulbIcon,
+  Loader2Icon,
+  MessageSquareQuoteIcon,
+  PlusIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  TriangleAlertIcon,
+  WandSparklesIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -31,7 +36,78 @@ import { formatPlanDate, getBuildModeLabel, getTechStackLabel } from '../utils/p
 
 import { DesignDocumentView } from './design-document-view';
 
+import type { ReactNode } from 'react';
+
 import { fetchBackend } from '@/shared/api/backend-api';
+import {
+  AppTopbar,
+  getJobStatusTone,
+  Mascot,
+  StatusPill,
+  topbarPillClassName,
+} from '@/shared/components/layout/app-topbar';
+
+const shimmerLineClassName =
+  'animate-shimmer block h-2.5 rounded-full bg-[linear-gradient(90deg,var(--color-cream-deep)_0%,var(--color-paper)_50%,var(--color-cream-deep)_100%)] bg-[length:200%_100%]';
+
+const cardClassName = 'border-line bg-paper shadow-soft rounded-[24px] border p-5 sm:p-6';
+
+/** Rotating accent palette for plan section cards. */
+const SECTION_ACCENTS = [
+  { tile: 'bg-coral-soft text-coral-deep', check: 'text-coral' },
+  { tile: 'bg-sky-soft text-sky-deep', check: 'text-sky-deep' },
+  { tile: 'bg-sun-soft text-ink', check: 'text-sun' },
+  { tile: 'bg-sage-soft text-sage-deep', check: 'text-sage-deep' },
+  { tile: 'bg-lilac-soft text-lilac-deep', check: 'text-lilac-deep' },
+  { tile: 'bg-blush-soft text-coral-deep', check: 'text-blush' },
+];
+
+const SkeletonCard = ({ label }: { label: string }) => (
+  <div className="border-line bg-paper/70 rounded-[24px] border border-dashed p-5" role="status">
+    <p className="text-ink-soft flex items-center gap-2 text-sm">
+      <SparklesIcon className="text-coral size-4 shrink-0 animate-pulse" aria-hidden="true" />
+      {label}
+    </p>
+    <div className="mt-4 grid gap-2.5" aria-hidden="true">
+      <span className={cn(shimmerLineClassName, 'w-11/12')} />
+      <span className={cn(shimmerLineClassName, 'w-3/4')} />
+      <span className={cn(shimmerLineClassName, 'w-1/2')} />
+    </div>
+  </div>
+);
+
+const CardHeading = ({
+  icon,
+  iconClassName,
+  title,
+  description,
+  trailing,
+}: {
+  icon: ReactNode;
+  iconClassName: string;
+  title: string;
+  description?: ReactNode;
+  trailing?: ReactNode;
+}) => (
+  <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3">
+      <span
+        className={cn(
+          'flex size-10 shrink-0 items-center justify-center rounded-[14px]',
+          iconClassName
+        )}
+        aria-hidden="true"
+      >
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <h2 className="text-ink text-base font-semibold">{title}</h2>
+        {description !== undefined ? <p className="text-ink-faint text-xs">{description}</p> : null}
+      </div>
+    </div>
+    {trailing}
+  </div>
+);
 
 interface StoredStream {
   url?: string;
@@ -521,190 +597,442 @@ export const PlanStreamDetails = ({
 
   if (!plan) {
     return (
-      <Card className="rounded-lg bg-white">
-        <CardHeader>
-          <CardTitle>No saved request found</CardTitle>
-          <CardDescription>Start from the landing page to create a plan.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Link
-            className="inline-flex h-9 items-center rounded-lg bg-[#ff4b0a] px-4 text-sm font-medium text-white hover:bg-[#e64205]"
-            href="/"
-          >
-            Go to landing page
-          </Link>
-        </CardContent>
-      </Card>
+      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6">
+        <AppTopbar className="sticky top-3" section="Plan" />
+        <section className="border-line bg-paper shadow-soft relative mx-auto mt-10 w-full max-w-lg overflow-hidden rounded-[28px] border p-8 text-center sm:mt-16">
+          <div className="bg-aurora absolute inset-0 opacity-70" aria-hidden="true" />
+          <div className="relative">
+            <Mascot className="animate-float mx-auto size-24" />
+            <h1 className="font-display text-ink mt-4 text-4xl leading-tight">
+              No saved request <em className="italic">yet</em>
+            </h1>
+            <p className="text-ink-soft mt-2 text-sm leading-6">
+              Start from the landing page to create a plan.
+            </p>
+            <Link
+              className="bg-coral shadow-soft hover:bg-coral-deep focus-visible:shadow-glow mt-6 inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-medium text-white transition-colors focus-visible:outline-none"
+              href="/"
+            >
+              <SparklesIcon className="size-4" aria-hidden="true" />
+              Go to landing page
+            </Link>
+          </div>
+        </section>
+      </div>
     );
   }
 
+  const canBuild = status === 'completed' && queryValidation?.isValid !== false;
+  const progressSteps = [
+    { label: 'Validate', done: Boolean(queryValidation) },
+    { label: 'Understand', done: Boolean(queryMeaning) },
+    { label: 'Components', done: retrievedComponents.length > 0 },
+    { label: 'Design', done: designMarkdown.length > 0 },
+    { label: 'Plan', done: status === 'completed' },
+  ];
+  const activeStepIndex = progressSteps.findIndex((step) => !step.done);
+  const confidencePercent = queryValidation ? Math.round(queryValidation.confidence * 100) : 0;
+
+  let actionHeadline = 'Saved plan';
+  let actionDetail = 'Waiting on the plan worker.';
+
+  if (canBuild) {
+    actionHeadline = 'Plan ready. Looks good?';
+    actionDetail = 'Approve it and Unlovable starts writing your code.';
+  } else if (status === 'failed') {
+    actionHeadline = 'Plan generation failed';
+    actionDetail = 'Try again with a new prompt from the landing page.';
+  } else if (status === 'completed') {
+    actionHeadline = 'This prompt needs another pass';
+    actionDetail = 'Rephrase it on the landing page and try again.';
+  } else if (isLive) {
+    actionHeadline = 'Generating your plan...';
+    actionDetail = 'You can build as soon as it is ready.';
+  }
+
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-      <div className="grid gap-4">
-        <Card className="rounded-lg bg-white">
-          <CardHeader className="flex-row items-start justify-between gap-4">
-            <div>
-              <CardTitle>Prompt</CardTitle>
-              <CardDescription>Saved {formatPlanDate(plan.createdAt)}</CardDescription>
-            </div>
-            <Badge variant={status === 'failed' ? 'destructive' : 'secondary'}>
-              {getStatusLabel(status)}
-            </Badge>
-          </CardHeader>
-          <CardContent>
-            <p className="text-base leading-7 whitespace-pre-wrap">{plan.prompt}</p>
-          </CardContent>
-        </Card>
+    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6">
+      <AppTopbar
+        actions={
+          <Link aria-label="Start a new prompt" className={topbarPillClassName} href="/">
+            <PlusIcon className="size-4" aria-hidden="true" />
+            <span className="hidden sm:inline">New prompt</span>
+          </Link>
+        }
+        className="sticky top-3"
+        section="Plan"
+        status={
+          <StatusPill
+            busy={status === 'running'}
+            label={getStatusLabel(status)}
+            tone={getJobStatusTone(status)}
+          />
+        }
+        title={generatedPlan?.title ?? 'Build plan'}
+      />
 
-        <Card className="rounded-lg bg-white">
-          <CardHeader>
-            <CardTitle>{generatedPlan?.title ?? 'Generated plan'}</CardTitle>
-            <CardDescription>
-              {generatedPlan?.summary ??
-                (isLive
-                  ? 'Streaming the plan as the worker generates it.'
-                  : 'The generated plan will appear here.')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-4">
-            {queryValidation ? (
-              <section className="rounded-lg border border-[#eeeeec] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-base font-semibold">Query validation</h2>
-                  <Badge variant="secondary">{queryValidation.isValid ? 'Valid' : 'Invalid'}</Badge>
+      <header className="relative px-1 pt-2 sm:pt-6">
+        <p className="text-coral-deep flex items-center gap-2 text-sm font-medium">
+          <SparklesIcon className="size-4" aria-hidden="true" />
+          Your build plan · saved{' '}
+          <time dateTime={plan.createdAt} suppressHydrationWarning>
+            {formatPlanDate(plan.createdAt)}
+          </time>
+        </p>
+        <h1 className="font-display text-ink mt-2 max-w-3xl text-4xl leading-[1.05] sm:text-5xl">
+          {generatedPlan?.title ??
+            (isLive ? (
+              <>
+                Sketching your <em className="italic">plan</em>...
+              </>
+            ) : (
+              <>
+                Your saved build <em className="italic">request</em>
+              </>
+            ))}
+        </h1>
+        <p className="text-ink-soft mt-3 max-w-2xl text-base leading-7">
+          {generatedPlan?.summary ??
+            (isLive
+              ? 'Streaming the plan as the worker generates it.'
+              : 'The generated plan will appear here.')}
+        </p>
+      </header>
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="grid min-w-0 content-start gap-5">
+          <section className={cardClassName}>
+            <CardHeading
+              description={
+                <>
+                  Saved{' '}
+                  <time dateTime={plan.createdAt} suppressHydrationWarning>
+                    {formatPlanDate(plan.createdAt)}
+                  </time>
+                </>
+              }
+              icon={<MessageSquareQuoteIcon className="size-5" />}
+              iconClassName="bg-coral-soft text-coral-deep"
+              title="Your prompt"
+              trailing={
+                <StatusPill
+                  busy={status === 'running'}
+                  label={getStatusLabel(status)}
+                  tone={getJobStatusTone(status)}
+                />
+              }
+            />
+            <blockquote className="border-line-soft bg-cream text-ink mt-4 rounded-[18px] border px-4 py-3 text-base leading-7 whitespace-pre-wrap">
+              {plan.prompt}
+            </blockquote>
+          </section>
+
+          {isLive ? (
+            <section
+              aria-live="polite"
+              className="border-line bg-paper shadow-soft relative overflow-hidden rounded-[24px] border p-5 sm:p-6"
+            >
+              <div className="bg-aurora absolute inset-0 opacity-60" aria-hidden="true" />
+              <div className="relative flex items-center gap-4">
+                <Mascot className="animate-float size-16 shrink-0" />
+                <div className="min-w-0">
+                  <p className="font-display text-ink text-2xl leading-tight">
+                    Unlovable is <em className="italic">thinking</em>...
+                  </p>
+                  <p className="text-ink-soft text-sm">
+                    {status === 'queued'
+                      ? 'Waiting in the queue for a free planner.'
+                      : 'Reading your prompt and drafting the plan, section by section.'}
+                  </p>
                 </div>
-                <p className="mt-3 text-sm leading-6 text-[#5f5f5a]">{queryValidation.reason}</p>
-                <p className="mt-2 text-xs text-[#898989]">
-                  Confidence {Math.round(queryValidation.confidence * 100)}%
+              </div>
+              <ol className="relative mt-5 grid grid-cols-5 gap-2">
+                {progressSteps.map((step, index) => (
+                  <li className="flex flex-col gap-1.5" key={step.label}>
+                    <span
+                      className={cn(
+                        'h-1.5 rounded-full',
+                        step.done && 'bg-sage',
+                        !step.done && index === activeStepIndex && 'bg-coral animate-pulse',
+                        !step.done && index !== activeStepIndex && 'bg-line'
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        'truncate text-[11px]',
+                        index === activeStepIndex ? 'text-ink font-medium' : 'text-ink-faint'
+                      )}
+                    >
+                      {step.label}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+
+          {queryValidation ? (
+            <section className={cardClassName}>
+              <CardHeading
+                icon={<ShieldCheckIcon className="size-5" />}
+                iconClassName="bg-sky-soft text-sky-deep"
+                title="Query validation"
+                trailing={
+                  <StatusPill
+                    label={queryValidation.isValid ? 'Valid' : 'Invalid'}
+                    tone={queryValidation.isValid ? 'sage' : 'blush'}
+                  />
+                }
+              />
+              <p className="text-ink-soft mt-3 text-sm leading-6">{queryValidation.reason}</p>
+              <div className="mt-3 flex items-center gap-3">
+                <div className="bg-cream-deep h-1.5 flex-1 overflow-hidden rounded-full">
+                  <div
+                    className="bg-sky h-full rounded-full"
+                    style={{ width: `${confidencePercent}%` }}
+                  />
+                </div>
+                <span className="text-ink-faint shrink-0 text-xs">
+                  Confidence {confidencePercent}%
+                </span>
+              </div>
+            </section>
+          ) : isLive ? (
+            <SkeletonCard label="Validating the query..." />
+          ) : null}
+
+          {queryMeaning || streamedEnhancedPrompt ? (
+            <section className={cardClassName}>
+              <CardHeading
+                icon={<LightbulbIcon className="size-5" />}
+                iconClassName="bg-lilac-soft text-lilac-deep"
+                title="Query meaning"
+              />
+              {queryMeaning ? (
+                <p className="text-ink-soft mt-3 text-sm leading-6">
+                  {queryMeaning.conciseSummary}
                 </p>
-              </section>
-            ) : isLive ? (
-              <div className="rounded-lg border border-dashed border-[#d8d8d4] p-4 text-sm text-[#6f6f68]">
-                Validating the query...
+              ) : null}
+              <div className="border-lilac/20 bg-lilac-soft/40 mt-4 rounded-[18px] border p-4">
+                <p className="text-lilac-deep flex items-center gap-1.5 text-xs font-semibold tracking-[0.06em] uppercase">
+                  <WandSparklesIcon className="size-3.5" aria-hidden="true" />
+                  Enhanced prompt
+                </p>
+                <p className="text-ink mt-2 text-sm leading-6 whitespace-pre-wrap">
+                  {streamedEnhancedPrompt || queryMeaning?.enhancedPrompt}
+                </p>
               </div>
-            ) : null}
+              {queryMeaning ? (
+                <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                  <div className="border-line-soft bg-cream rounded-[16px] border p-3">
+                    <dt className="text-ink-faint text-xs font-medium tracking-[0.06em] uppercase">
+                      Intent
+                    </dt>
+                    <dd className="text-ink mt-1 leading-6">{queryMeaning.intent}</dd>
+                  </div>
+                  <div className="border-line-soft bg-cream rounded-[16px] border p-3">
+                    <dt className="text-ink-faint text-xs font-medium tracking-[0.06em] uppercase">
+                      Requested outcome
+                    </dt>
+                    <dd className="text-ink mt-1 leading-6">{queryMeaning.requestedOutcome}</dd>
+                  </div>
+                </dl>
+              ) : null}
+            </section>
+          ) : queryValidation?.isValid && isLive ? (
+            <SkeletonCard label="Extracting query meaning..." />
+          ) : null}
 
-            {queryMeaning || streamedEnhancedPrompt ? (
-              <section className="rounded-lg border border-[#eeeeec] p-4">
-                <h2 className="text-base font-semibold">Query meaning</h2>
-                {queryMeaning ? (
-                  <p className="mt-3 text-sm leading-6 text-[#5f5f5a]">
-                    {queryMeaning.conciseSummary}
-                  </p>
-                ) : null}
-                <div className="mt-4 rounded-lg border border-[#eeeeec] bg-[#fafafa] p-3">
-                  <p className="text-sm font-medium text-[#272724]">Enhanced prompt</p>
-                  <p className="mt-2 text-sm leading-6 whitespace-pre-wrap text-[#5f5f5a]">
-                    {streamedEnhancedPrompt || queryMeaning?.enhancedPrompt}
-                  </p>
-                </div>
-                {queryMeaning ? (
-                  <dl className="mt-4 grid gap-3 text-sm">
-                    <div>
-                      <dt className="font-medium text-[#272724]">Intent</dt>
-                      <dd className="mt-1 text-[#5f5f5a]">{queryMeaning.intent}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-medium text-[#272724]">Requested outcome</dt>
-                      <dd className="mt-1 text-[#5f5f5a]">{queryMeaning.requestedOutcome}</dd>
-                    </div>
-                  </dl>
-                ) : null}
-              </section>
-            ) : queryValidation?.isValid && isLive ? (
-              <div className="rounded-lg border border-dashed border-[#d8d8d4] p-4 text-sm text-[#6f6f68]">
-                Extracting query meaning...
-              </div>
-            ) : null}
+          {sections.length > 0 && !designMarkdown ? (
+            sections.map((section, index) => {
+              const accent = SECTION_ACCENTS[index % SECTION_ACCENTS.length] ?? SECTION_ACCENTS[0];
 
-            {sections.length > 0 && !designMarkdown ? (
-              sections.map((section) => (
-                <section className="rounded-lg border border-[#eeeeec] p-4" key={section.title}>
-                  <h2 className="text-base font-semibold">{section.title}</h2>
-                  <ul className="mt-3 grid list-disc gap-2 pl-5 text-sm leading-6 text-[#5f5f5a]">
+              return (
+                <section className={cardClassName} key={section.title}>
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={cn(
+                        'font-display flex size-10 shrink-0 items-center justify-center rounded-[14px] text-xl',
+                        accent?.tile
+                      )}
+                      aria-hidden="true"
+                    >
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <h2 className="text-ink text-base font-semibold">{section.title}</h2>
+                  </div>
+                  <ul className="mt-4 grid gap-2.5">
                     {section.items.map((item) => (
-                      <li key={item}>{item}</li>
+                      <li
+                        className="text-ink-soft flex items-start gap-2.5 text-sm leading-6"
+                        key={item}
+                      >
+                        <CircleCheckIcon
+                          className={cn('mt-1 size-4 shrink-0', accent?.check)}
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
                     ))}
                   </ul>
                 </section>
-              ))
-            ) : isLive && !designMarkdown && retrievedComponents.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-[#d8d8d4] p-6 text-sm text-[#6f6f68]">
-                {streamedEnhancedPrompt
+              );
+            })
+          ) : isLive && !designMarkdown && retrievedComponents.length === 0 ? (
+            <SkeletonCard
+              label={
+                streamedEnhancedPrompt
                   ? 'Enhanced prompt is streaming from the LLM worker...'
                   : queryValidation?.isValid
                     ? 'Extracting query meaning from the LLM worker...'
-                    : 'Waiting for query validation...'}
+                    : 'Waiting for query validation...'
+              }
+            />
+          ) : null}
+
+          {streamError ? (
+            <p
+              className="border-blush/40 bg-blush-soft text-ink flex items-start gap-2.5 rounded-[18px] border px-4 py-3 text-sm font-medium"
+              role="alert"
+            >
+              <TriangleAlertIcon
+                className="text-coral-deep mt-0.5 size-4 shrink-0"
+                aria-hidden="true"
+              />
+              {streamError}
+            </p>
+          ) : null}
+
+          {designMarkdown || retrievedComponents.length > 0 ? (
+            <DesignDocumentView
+              components={retrievedComponents}
+              isStreaming={isLive && !generatedPlan}
+              markdown={designMarkdown}
+            />
+          ) : null}
+        </div>
+
+        <aside className="grid h-fit content-start gap-4 lg:sticky lg:top-24">
+          <section className="border-line bg-paper shadow-soft rounded-[24px] border p-5">
+            <h2 className="text-ink text-base font-semibold">Selections</h2>
+            <p className="text-ink-faint text-xs">Stored with this request</p>
+            <dl className="mt-4 grid gap-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div className="bg-sky-soft rounded-[16px] p-3">
+                  <LayersIcon className="text-sky-deep size-4" aria-hidden="true" />
+                  <dt className="text-ink-soft mt-2 text-[11px] font-medium tracking-[0.06em] uppercase">
+                    Tech stack
+                  </dt>
+                  <dd className="text-ink mt-0.5 text-sm font-semibold">
+                    {getTechStackLabel(plan.techStack)}
+                  </dd>
+                </div>
+                <div className="bg-sun-soft rounded-[16px] p-3">
+                  <WandSparklesIcon className="text-ink-soft size-4" aria-hidden="true" />
+                  <dt className="text-ink-soft mt-2 text-[11px] font-medium tracking-[0.06em] uppercase">
+                    Mode
+                  </dt>
+                  <dd className="text-ink mt-0.5 text-sm font-semibold">
+                    {getBuildModeLabel(plan.mode)}
+                  </dd>
+                </div>
               </div>
-            ) : null}
+              <div className="border-line-soft grid gap-3 border-t pt-3">
+                <div>
+                  <dt className="text-ink-faint text-[11px] font-medium tracking-[0.06em] uppercase">
+                    Request ID
+                  </dt>
+                  <dd className="text-ink-soft mt-1 font-mono text-xs break-all">{plan.id}</dd>
+                </div>
+                {effectiveJobId ? (
+                  <div>
+                    <dt className="text-ink-faint text-[11px] font-medium tracking-[0.06em] uppercase">
+                      Job ID
+                    </dt>
+                    <dd className="text-ink-soft mt-1 font-mono text-xs break-all">
+                      {effectiveJobId}
+                    </dd>
+                  </div>
+                ) : null}
+                {workerId ? (
+                  <div>
+                    <dt className="text-ink-faint text-[11px] font-medium tracking-[0.06em] uppercase">
+                      Worker
+                    </dt>
+                    <dd className="text-ink-soft mt-1 font-mono text-xs break-all">{workerId}</dd>
+                  </div>
+                ) : null}
+              </div>
+            </dl>
+          </section>
 
-            {streamError ? (
-              <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
-                {streamError}
-              </p>
-            ) : null}
-          </CardContent>
-        </Card>
-
-        {designMarkdown || retrievedComponents.length > 0 ? (
-          <DesignDocumentView
-            components={retrievedComponents}
-            isStreaming={isLive && !generatedPlan}
-            markdown={designMarkdown}
-          />
-        ) : null}
+          <section className="border-sage/30 bg-sage-soft/70 rounded-[24px] border p-5">
+            <h2 className="text-sage-deep text-sm font-semibold">What happens next</h2>
+            <ol className="text-ink-soft mt-3 grid gap-2 text-sm">
+              <li className="flex items-center gap-2">
+                <span className="bg-paper text-sage-deep flex size-5 items-center justify-center rounded-full text-[11px] font-semibold">
+                  1
+                </span>
+                Approve the plan
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="bg-paper text-sage-deep flex size-5 items-center justify-center rounded-full text-[11px] font-semibold">
+                  2
+                </span>
+                Watch the code stream in
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="bg-paper text-sage-deep flex size-5 items-center justify-center rounded-full text-[11px] font-semibold">
+                  3
+                </span>
+                Play with a live preview
+              </li>
+            </ol>
+          </section>
+        </aside>
       </div>
 
-      <Card className="h-fit rounded-lg bg-white">
-        <CardHeader>
-          <CardTitle>Selections</CardTitle>
-          <CardDescription>Stored with this request</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid gap-4">
-            <div>
-              <dt className="text-xs font-medium text-[#898989] uppercase">Tech stack</dt>
-              <dd className="mt-1 text-base font-medium">{getTechStackLabel(plan.techStack)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-[#898989] uppercase">Mode</dt>
-              <dd className="mt-1 text-base font-medium">{getBuildModeLabel(plan.mode)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-[#898989] uppercase">Request ID</dt>
-              <dd className="mt-1 font-mono text-xs break-all">{plan.id}</dd>
-            </div>
-            {effectiveJobId ? (
-              <div>
-                <dt className="text-xs font-medium text-[#898989] uppercase">Job ID</dt>
-                <dd className="mt-1 font-mono text-xs break-all">{effectiveJobId}</dd>
-              </div>
-            ) : null}
-            {workerId ? (
-              <div>
-                <dt className="text-xs font-medium text-[#898989] uppercase">Worker</dt>
-                <dd className="mt-1 font-mono text-xs break-all">{workerId}</dd>
-              </div>
-            ) : null}
-          </dl>
-          {status === 'completed' && queryValidation?.isValid !== false ? (
-            <div className="mt-6 grid gap-2">
-              <Button
-                className="bg-[#ff4b0a] text-white hover:bg-[#e64205]"
-                disabled={isApproving}
-                onClick={handleApprove}
-                type="button"
-              >
-                <HammerIcon className="size-4" aria-hidden="true" />
-                {isApproving ? 'Starting...' : 'Approve and build'}
-              </Button>
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:pb-5">
+        <div className="border-line bg-paper/95 shadow-lift pointer-events-auto mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-3 rounded-[24px] border px-4 py-3 backdrop-blur-xl sm:flex-nowrap sm:rounded-full sm:py-2.5 sm:pr-2.5 sm:pl-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              className={cn(
+                'flex size-9 shrink-0 items-center justify-center rounded-full',
+                canBuild && 'bg-sage-soft text-sage-deep',
+                !canBuild && isLive && 'bg-sky-soft text-sky-deep',
+                !canBuild && !isLive && 'bg-blush-soft text-coral-deep'
+              )}
+              aria-hidden="true"
+            >
+              {canBuild ? (
+                <CheckCircle2Icon className="size-5" />
+              ) : isLive ? (
+                <Loader2Icon className="size-5 animate-spin" />
+              ) : (
+                <TriangleAlertIcon className="size-5" />
+              )}
+            </span>
+            <div className="min-w-0" aria-live="polite">
+              <p className="text-ink text-sm font-semibold">{actionHeadline}</p>
+              <p className="text-ink-faint truncate text-xs">{actionDetail}</p>
               {approvalError ? (
-                <p className="text-sm font-medium text-red-600">{approvalError}</p>
+                <p className="text-coral-deep text-xs font-medium" role="alert">
+                  {approvalError}
+                </p>
               ) : null}
             </div>
-          ) : null}
-        </CardContent>
-      </Card>
+          </div>
+          <button
+            className="bg-coral shadow-soft hover:bg-coral-deep focus-visible:shadow-glow disabled:bg-line disabled:text-ink-faint inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-white transition-colors focus-visible:outline-none disabled:cursor-not-allowed disabled:shadow-none sm:w-auto"
+            disabled={!canBuild || isApproving}
+            onClick={handleApprove}
+            type="button"
+          >
+            <HammerIcon className="size-4" aria-hidden="true" />
+            {isApproving ? 'Starting...' : 'Build it'}
+          </button>
+        </div>
+      </div>
     </div>
   );
 };

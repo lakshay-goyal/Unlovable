@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF6A4D"/>
+      <stop offset="1" stop-color="#FF4F5E"/>
+    </linearGradient>
+    <radialGradient id="kb" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#3A3A3A"/>
+      <stop offset="1" stop-color="#121212"/>
+    </radialGradient>
+    <filter id="sh" x="-20%" y="-30%" width="140%" height="170%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#7A1420" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <!-- energy lines -->
+  <g stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="40">
+    <line x1="560" y1="900" x2="1000" y2="-100"/>
+    <line x1="680" y1="900" x2="1120" y2="-100"/>
+  </g>
+
+  <!-- nav -->
+  <g font-family="Helvetica Neue, Arial, sans-serif">
+    <g transform="translate(78 56)" fill="#DFFF4F">
+      <circle cx="0" cy="-10" r="8"/><circle cx="10" cy="0" r="8"/><circle cx="0" cy="10" r="8"/><circle cx="-10" cy="0" r="8"/>
+      <circle r="6" fill="#FF5A4E"/>
+    </g>
+    <text x="100" y="66" font-size="28" font-weight="900" font-style="italic" fill="#FFFFFF" letter-spacing="-1">bloom</text>
+    <g font-size="15" font-weight="600" fill="#FFFFFF">
+      <text x="450" y="62">Classes</text>
+      <text x="532" y="62">Coaches</text>
+      <text x="618" y="62">Studios</text>
+      <text x="700" y="62">Pricing</text>
+    </g>
+    <text x="925" y="62" font-size="15" font-weight="600" fill="#FFFFFF">Sign in</text>
+    <rect x="1010" y="36" width="130" height="44" rx="22" fill="#DFFF4F"/>
+    <text x="1075" y="63" text-anchor="middle" font-size="15" font-weight="800" fill="#141414">Join now</text>
+  </g>
+
+  <!-- headline -->
+  <g font-family="Helvetica Neue, Arial, sans-serif">
+    <rect x="60" y="128" width="220" height="32" rx="16" fill="#141414"/>
+    <circle cx="80" cy="144" r="5" fill="#DFFF4F"/>
+    <text x="94" y="149" font-size="13" font-weight="800" letter-spacing="1.2" fill="#FFFFFF">32 CLASSES / WEEK</text>
+    <text font-size="124" font-weight="900" font-style="italic" letter-spacing="-5" fill="#FFFFFF">
+      <tspan x="52" y="290">FEEL THE</tspan>
+      <tspan x="52" y="404" fill="#DFFF4F">BLOOM.</tspan>
+    </text>
+    <rect x="60" y="440" width="420" height="12" rx="6" fill="#FFFFFF" fill-opacity="0.5"/>
+    <rect x="60" y="463" width="340" height="12" rx="6" fill="#FFFFFF" fill-opacity="0.5"/>
+    <rect x="60" y="504" width="250" height="60" rx="30" fill="#141414"/>
+    <text x="185" y="540" text-anchor="middle" font-size="18" font-weight="800" fill="#FFFFFF">Start 7-day free trial</text>
+    <rect x="326" y="504" width="170" height="60" rx="30" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+    <circle cx="360" cy="534" r="15" fill="#FFFFFF"/>
+    <path d="M355 526 L367 534 L355 542 Z" fill="#FF5A4E"/>
+    <text x="386" y="540" font-size="18" font-weight="700" fill="#FFFFFF">Watch</text>
+  </g>
+
+  <!-- hero art -->
+  <circle cx="880" cy="380" r="235" fill="#DFFF4F"/>
+  <circle cx="880" cy="380" r="235" fill="none" stroke="#141414" stroke-width="2" stroke-dasharray="2 10" transform="rotate(10 880 380)" opacity="0.4"/>
+  <!-- motion marks -->
+  <g stroke="#141414" stroke-width="8" stroke-linecap="round">
+    <line x1="715" y1="330" x2="755" y2="322"/>
+    <line x1="700" y1="380" x2="752" y2="376"/>
+    <line x1="712" y1="430" x2="752" y2="432"/>
+  </g>
+  <g fill="#141414">
+    <path d="M1020 400 l6 16 l16 6 l-16 6 l-6 16 l-6 -16 l-16 -6 l16 -6 Z"/>
+    <path d="M770 200 l4 11 l11 4 l-11 4 l-4 11 l-4 -11 l-11 -4 l11 -4 Z"/>
+  </g>
+  <!-- kettlebell -->
+  <g transform="translate(900 380)">
+    <ellipse cx="0" cy="130" rx="120" ry="16" fill="#141414" opacity="0.25"/>
+    <path d="M-62 -40 C-70 -120 70 -120 62 -40" stroke="#1E1E1E" stroke-width="30" fill="none" stroke-linecap="round"/>
+    <circle cx="0" cy="30" r="110" fill="url(#kb)"/>
+    <rect x="-80" y="118" width="160" height="20" rx="10" fill="#121212"/>
+    <path d="M-60 -20 C-40 -50 0 -60 30 -55" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <text x="0" y="56" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-size="46" font-weight="900" font-style="italic" fill="#DFFF4F">16KG</text>
+  </g>
+
+  <!-- stat cards -->
+  <g font-family="Helvetica Neue, Arial, sans-serif" filter="url(#sh)">
+    <rect x="1000" y="140" width="170" height="160" rx="24" fill="#FFFFFF"/>
+    <circle cx="1085" cy="210" r="40" fill="none" stroke="#FFE3DD" stroke-width="12"/>
+    <circle cx="1085" cy="210" r="40" fill="none" stroke="#FF5A4E" stroke-width="12" stroke-linecap="round" stroke-dasharray="190 252" transform="rotate(-90 1085 210)"/>
+    <text x="1085" y="217" text-anchor="middle" font-size="20" font-weight="900" fill="#141414">75%</text>
+    <text x="1085" y="282" text-anchor="middle" font-size="14" font-weight="700" fill="#141414">642 kcal today</text>
+  </g>
+  <g font-family="Helvetica Neue, Arial, sans-serif" filter="url(#sh)">
+    <rect x="620" y="560" width="250" height="92" rx="24" fill="#141414"/>
+    <circle cx="660" cy="606" r="20" fill="#FF5A4E"/>
+    <path d="M660 616 C646 606 650 594 660 600 C670 594 674 606 660 616 Z" fill="#FFFFFF"/>
+    <text x="694" y="598" font-size="13" fill="#A6A6A6">Heart rate</text>
+    <text x="694" y="626" font-size="24" font-weight="900" fill="#FFFFFF">148<tspan font-size="13" font-weight="600" fill="#A6A6A6"> bpm</tspan></text>
+    <path d="M790 610 H802 L808 592 L816 628 L822 604 L828 610 H850" stroke="#DFFF4F" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+
+  <!-- marquee band -->
+  <g transform="rotate(-2 600 730)">
+    <rect x="-20" y="690" width="1240" height="76" fill="#141414"/>
+    <text x="0" y="742" font-family="Helvetica Neue, Arial, sans-serif" font-size="38" font-weight="900" font-style="italic" fill="#DFFF4F" letter-spacing="-0.5">HIIT ✺ STRENGTH ✺ SPIN ✺ YOGA ✺ BOXING ✺ PILATES ✺ HIIT</text>
+  </g>
+</svg>
