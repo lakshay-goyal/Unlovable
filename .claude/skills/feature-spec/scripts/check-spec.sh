@@ -13,8 +13,16 @@ for h in "## Problem" "## Requirements" "## Decisions" "## Contracts" "## Change
   grep -qx "$h" "$spec" || block "missing heading: $h"
 done
 
-# Text between a heading and the next "## " heading.
-section() { awk -v h="$1" '$0==h{on=1;next} /^## /{on=0} on' "$spec"; }
+# Text between a heading and the next "## " heading. Prettier wraps markdown
+# at 80 columns (.prettierrc proseWrap), so indented continuation lines are
+# joined back onto their "- " bullet before any per-bullet check runs.
+section() {
+  awk -v h="$1" '$0==h{on=1;next} /^## /{on=0} on' "$spec" | awk '
+    /^- /            { if (buf != "") print buf; buf = $0; next }
+    /^ +[^ ]/ && buf != "" { line = $0; sub(/^ +/, " ", line); buf = buf line; next }
+                     { if (buf != "") { print buf; buf = "" } print }
+    END              { if (buf != "") print buf }'
+}
 
 reqs=$(section "## Requirements" | grep -oE '\*\*R[0-9]+\*\*' | tr -d '*' | sort -u)
 [ -n "$reqs" ] || block "no requirements (**R1** ...)"
