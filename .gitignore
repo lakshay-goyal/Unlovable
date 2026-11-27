@@ -71,3 +71,7 @@ example/
 *.tfstate
 *.tfstate.*
 *.tfvars
+
+# Claude Code: per-spec worktrees and personal settings
+.claude/worktrees/
+.claude/settings.local.json
