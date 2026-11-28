@@ -229,6 +229,40 @@ export const projectReadService: ProjectReadService;
 ```
 
 ```ts
+// apps/backend/src/modules/projects/controllers/project-read.controller.ts (same export names as the spec 00 stubs; factory mirrors spec 12)
+export function createProjectReadControllers(
+  service: ProjectReadService,
+  readUserId = requireSessionUserId
+): {
+  listProjectsController: RequestHandler;
+  getProjectController: RequestHandler;
+  listProjectTurnsController: RequestHandler;
+  listProjectRevisionsController: RequestHandler;
+  getProjectRevisionController: RequestHandler;
+  getProjectRevisionDiffController: RequestHandler;
+};
+export const { listProjectsController /* … */ } =
+  createProjectReadControllers(projectReadService);
+
+// apps/backend/src/modules/projects/controllers/project-events.controller.ts
+export function createProjectEventsController(dependencies?: {
+  readUserId?: (request: Request) => Promise<string>; // default requireSessionUserId
+  requireOwnedProject?: (input: {
+    userId: string;
+    projectId: string;
+  }) => Promise<unknown>; // default requireProjectOwnedByUser
+  streamEvents?: <TEvent extends { type: string }>(
+    options: ResumableSseStreamOptions<TEvent>
+  ) => Promise<void>; // default streamResumableEventsToResponse
+}): RequestHandler;
+export const streamProjectEventsController = createProjectEventsController();
+```
+
+The helper's returned promise resolves once the stream is live (after catch-up
+and flush) or once the request has closed or the error path ended the response —
+never only on client close, so controllers and tests can `await` it.
+
+```ts
 // apps/backend/src/shared/sse/stream-id-comparison.ts
 export function isStreamIdGreaterThan(left: string, right: string): boolean; // "ms-seq" numeric compare
 export const STREAM_START_ID = '0-0';
@@ -370,13 +404,14 @@ Log stages: `backend.sse.open` `{ streamKey, lastEventId }`,
 8. Tests (new): `shared/sse/stream-id-comparison.test.ts`,
    `shared/sse/redis-channel-fanout.test.ts`,
    `shared/sse/resumable-sse-stream.test.ts`,
-   `shared/sse/__test-helpers__/fake-sse-response.ts` (records `status`, headers
-   and every written string; `simulateClientClose()`),
+   `shared/sse/__tests__/fake-sse-response.ts` (records `status`, headers and
+   every written string; `simulateClientClose()`),
    `modules/projects/services/project-read.service.test.ts`,
-   `modules/projects/repositories/__test-helpers__/in-memory-project-read-repository.ts`,
+   `modules/projects/repositories/__tests__/in-memory-project-read-repository.ts`,
    `modules/projects/repositories/project-read.repository.integration.test.ts`
    (skips without Postgres),
-   `modules/projects/controllers/project-read.controller.test.ts`.
+   `modules/projects/controllers/project-read.controller.test.ts`,
+   `modules/projects/controllers/project-events.controller.test.ts`.
 9. `docs/learn/10-reading-history-and-resumable-streams.md` (new).
 
 ## Edge cases
@@ -477,6 +512,40 @@ Log stages: `backend.sse.open` `{ streamKey, lastEventId }`,
   express app with the spec 00 error handler ·
   `apps/backend/src/modules/projects/controllers/project-read.controller.test.ts`
 
+- **TP22** (R10) A resumed stream never resends the client's last id: the start
+  id seeds `lastSentStreamId`, a late pub/sub copy of it in the buffer and
+  duplicate live copies are dropped → no `id:` written ·
+  `apps/backend/src/shared/sse/resumable-sse-stream.test.ts`
+- **TP23** (R13) Calling a remove function twice never removes another tab that
+  reused the stream key → the second tab still receives the message ·
+  `apps/backend/src/shared/sse/redis-channel-fanout.test.ts`
+- **TP24** (R12) A client that disconnects while the fan-out is still
+  subscribing leaks no listener or ping timer → every interval cleared, nothing
+  written after close ·
+  `apps/backend/src/shared/sse/resumable-sse-stream.test.ts`
+- **TP25** (R9, R13) A Redis subscribe failure after headers were sent writes
+  one `stream_error` event, ends the response and logs
+  `backend.sse.fanout.subscribe.failed`; the fan-out retries on the next
+  `addListener` → output, ended flag, later delivery ·
+  `apps/backend/src/shared/sse/resumable-sse-stream.test.ts`,
+  `apps/backend/src/shared/sse/redis-channel-fanout.test.ts`
+- **TP26** (R9) Catch-up pages through more than one 500-entry page → all 1000
+  stored ids written once in order, then live ·
+  `apps/backend/src/shared/sse/resumable-sse-stream.test.ts`
+- **TP27** (R9, R10) A live event's `data:` JSON equals a stored one's, without
+  `streamId`/`streamKey` → parsed data list ·
+  `apps/backend/src/shared/sse/resumable-sse-stream.test.ts`
+- **TP28** (R14, R3, R9) The events route answers 401 JSON without a session and
+  404 for another user's project, opening no stream; a valid `Last-Event-ID`
+  header resumes, the query is used when the header is missing, and a malformed
+  or empty header replays from the start → status, content type, ids ·
+  `apps/backend/src/modules/projects/controllers/project-events.controller.test.ts`
+- **TP29** (R4) Paging turns with `before` = the oldest returned `createdAt`
+  (millisecond ISO) returns every turn exactly once even when turns sit inside
+  one millisecond (Postgres keeps microseconds) → ids seen (skips without
+  Postgres) ·
+  `apps/backend/src/modules/projects/repositories/project-read.repository.integration.test.ts`
+
 ## Out of scope
 
 - Creating turns, reverting, preview endpoints — specs 11 and 12.
@@ -492,6 +561,36 @@ Log stages: `backend.sse.open` `{ streamKey, lastEventId }`,
 - **Q2** Should an SSE stream close itself after a terminal event? — default:
   no, the project stream is long-lived (preview events keep coming); the client
   closes it — blocks: nothing.
+
+- **Q3** Controller factories (`createProjectReadControllers`,
+  `createProjectEventsController`) were added to Contracts during TDD so tests
+  can inject the session reader, mirroring spec 12 — default: keep — blocks:
+  nothing.
+- **Q4** R11 on resume: should `eventsToSendWhenStreamIsEmpty` be sent only when
+  `lastEventId` is null (spec 13's legacy stream would otherwise resend legacy
+  events on every quiet reconnect)? — default: as written (any empty catch-up);
+  spec 13 passes `[]` when resuming — blocks: spec 13.
+- **Q5** Live messages from two producers can be published out of stream order;
+  in live mode the older id is dropped as "not greater than last sent" until the
+  client reconnects — default: accept — blocks: nothing.
+- **Q6** `RevisionNotFoundError`/`RevisionIntegrityError` from the
+  `RevisionStore` when the DB row exists but S3 is missing or corrupt — default:
+  let it surface as 500 (no test) — blocks: nothing.
+- **Q7** `findDefaultThreadIdForProject` returns `string | null` but
+  `ProjectDetail.defaultThreadId` is `string` — default: every project is
+  created with its thread in one transaction (spec 00), so null is an internal
+  error — blocks: nothing.
+- **Q8** Malformed `Last-Event-ID` header plus a valid `?lastEventId=` —
+  default: fall back to the query value (header ignored as if missing) — blocks:
+  nothing.
+- **Q9** TP29 needs a cursor that survives millisecond truncation (round
+  `created_at` with `date_trunc('milliseconds', …)` in the compare, or compare
+  `< $before` on truncated values) — default: truncate in SQL — blocks: nothing.
+- **Q10** Spec 00's `projects.routes.test.ts` TP30 expects `501` for the seven
+  spec 10 routes; once the real controllers land those rows go red — default:
+  `/feature-execute` narrows TP30's route table to specs 11/12 as part of wiring
+  (a spec 00 test owned by the stub contract, not by this spec's red set) —
+  blocks: nothing.
 
 ## Verification
 

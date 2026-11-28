@@ -453,7 +453,7 @@ Log stages (ids only): `backend.plan.submit.queued|enqueue_failed`,
     `services/code-generation-read.service.test.ts`,
     `services/artifact-storage.service.test.ts`,
     `services/code-generation-response.service.test.ts`,
-    `repositories/__test-helpers__/in-memory-plans-module-repositories.ts`
+    `repositories/__tests__/in-memory-plans-module-repositories.ts`
     (plans, code generations, generation start — with the one-active-turn and
     claim rules), `repositories/generation-start.repository.integration.test.ts`
     and `repositories/code-generations.repository.integration.test.ts` (skip
@@ -570,6 +570,31 @@ Log stages (ids only): `backend.plan.submit.queued|enqueue_failed`,
   limiter before validation, and answer 404 for another user's generation →
   status codes and middleware order observed through a recording limiter ·
   `apps/backend/src/modules/plans/routes/plans.routes.test.ts`
+- **TP23** (R3, E2) Two first-time approves of the same plan run in parallel
+  with no project yet → one project, one code generation succeeds, the other
+  transaction fails with the in-progress conflict (skips without Postgres) →
+  row counts, `ConflictError` ·
+  `apps/backend/src/modules/plans/repositories/generation-start.repository.integration.test.ts`
+- **TP24** (R8, R11) Restoring a row linked to a project that is missing or has
+  no head revision answers the unavailable conflict and enqueues nothing →
+  `ConflictError('Stored project artifact is unavailable.')`, zero jobs ·
+  `apps/backend/src/modules/plans/services/preview-restore.service.test.ts`
+- **TP25** (R13) Reading a failed generation whose reused project has a head
+  from a later generation returns the row's own legacy artifact, not the head
+  files (default of Q5) → legacy files, no head XML ·
+  `apps/backend/src/modules/plans/services/code-generation-read.service.test.ts`
+- **TP26** (R9) A backfill whose S3 download throws but which has legacy XML
+  commits revision 1 from the XML → revision files ·
+  `apps/backend/src/modules/plans/services/legacy-project-backfill.service.test.ts`
+- **TP27** (R14) The history query gives `hasFiles: false` for rows whose
+  `files` jsonb is an object or `null` instead of failing (skips without
+  Postgres) → row booleans ·
+  `apps/backend/src/modules/plans/repositories/code-generations.repository.integration.test.ts`
+- **TP28** (R1, R4) A failing event publish after a successful enqueue still
+  answers with today's body and leaves the plan, generation and turn queued →
+  response data, stored statuses ·
+  `apps/backend/src/modules/plans/services/plan-submission.service.test.ts`,
+  `apps/backend/src/modules/plans/services/generation-start.service.test.ts`
 
 ## Out of scope
 
@@ -591,6 +616,38 @@ Log stages (ids only): `backend.plan.submit.queued|enqueue_failed`,
 - **Q2** Should `GET /api/code-generations/:id` also trigger the lazy backfill
   for old rows? — default: no, only restore does (keeps GET read-only) — blocks:
   nothing.
+- **Q3** (edge-case-finder) A losing backfill that re-reads the project while
+  the winner is still committing revision 1 sees `head = null`; Change 9 answers
+  409 but E8 says both restores enqueue the same ensure. — default: 409
+  `Stored project artifact is unavailable.` (the client retries); never fail the
+  winner's turn — blocks: nothing.
+- **Q4** (edge-case-finder) The backfill claim commits, then `commitRevision`
+  fails: the row stays linked to a head-less project, so the next restore skips
+  backfill. — default: restore answers 409 (TP24); a retry that recommits is
+  left to spec 99 — blocks: nothing.
+- **Q5** (edge-case-finder) A failed row in a reused project would serve a later
+  generation's head files under R13. — default: only `completed` rows take the
+  head path (TP25) — blocks: nothing.
+- **Q6** (edge-case-finder) On `GET /api/code-generations/:id`, when the
+  revision store and the S3 download both fail and the row has no XML, today's
+  hydrate rethrows (500). — default: keep today's behaviour — blocks: nothing.
+- **Q7** (edge-case-finder) `GET /api/plans/:id` and
+  `GET /api/code-generations/:id` answer `200` with `null` for another user's
+  id today, not 404. — default: keep that contract (R18's 404 applies to the
+  events and restore routes); TP22 checks 404 only on those — blocks: nothing.
+- **Q8** (feature-tdd) The Contracts section names each service's methods but
+  not its constructor. — default: each service takes one dependencies object
+  whose keys are the names in Decisions and Contracts (`planRepository`,
+  `codeGenerationsRepository`, `generationStartRepository`, `planJobQueue`,
+  `codegenJobQueue`, `previewJobQueue`, `revisionStore`, `eventPublisher`,
+  `publishPlanEvent`, `assertUserCanStartAnotherGeneration`, `createId`,
+  `parseBoltArtifactXml`, `serializeFilesAsBoltArtifactXml`,
+  `getLanguageFromFilePath`, `hydrateCodeGenerationArtifact`,
+  `isS3ArtifactStorageConfigured`, `downloadArtifactXml`,
+  `streamResumableEventsToResponse`, `legacyProjectBackfill`,
+  `codeGenerationRead`), as the tests construct them; the Postgres classes are
+  `PostgresCodeGenerationsRepository` and `PostgresGenerationStartRepository`,
+  each taking the drizzle `database` — blocks: nothing.
 
 ## Verification
 

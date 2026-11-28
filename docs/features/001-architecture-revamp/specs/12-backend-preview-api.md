@@ -370,6 +370,23 @@ TDD order: pure helpers → service with fakes → controllers → Postgres.
   Postgres) ·
   `apps/backend/src/modules/projects/repositories/project-preview.repository.integration.test.ts`
 
+- **TP17** (R4, R5) Ensure for a session `ready` at an older revision, or
+  `creating` / `paused`, answers 202 `queued: true` with the existing session
+  summary (not `null`) and enqueues one job for HEAD ·
+  `apps/backend/src/modules/projects/services/project-preview.service.test.ts`
+- **TP18** (R9, R7, R10) A heartbeat whose follow-up enqueue throws still
+  returns the recorded session (`lastHeartbeatAt` = clock time), action `none`
+  and the configured interval ·
+  `apps/backend/src/modules/projects/services/project-preview.service.test.ts`
+- **TP19** (R11) The stop job id uses the injected clock in epoch seconds
+  (`preview-stop:<projectId>:1700000000` at `1_700_000_000_500` ms) ·
+  `apps/backend/src/modules/projects/services/project-preview.service.test.ts`
+- **TP20** (R12, R3, R6, R9) Through Express with the real `errorHandler`:
+  ensure without HEAD → 409 envelope, ensure and stop with a failing queue → 503
+  envelope with the R6 message, heartbeat with a failing queue → 200 action
+  `none` ·
+  `apps/backend/src/modules/projects/controllers/project-preview.controller.test.ts`
+
 ## Out of scope
 
 - Creating/resuming sandboxes and applying files — spec 08.
@@ -387,6 +404,26 @@ TDD order: pure helpers → service with fakes → controllers → Postgres.
 - **Q2** Should ensure also answer `queued: false` when a session is `creating`
   (already being built)? — default: no, enqueue anyway; the job id deduplicates
   and the Preview Manager's lock serialises the work — blocks: nothing.
+
+- **Q3** (edge-case-finder) A heartbeat after a user stop finds no active
+  session and re-ensures, so the preview comes back within one beat (R8 vs R11).
+  Skip re-ensure when the latest session ended `stopped` by `user_requested`? —
+  default: no change in this spec; tests follow R8 as written — blocks: nothing.
+- **Q4** (edge-case-finder) Ensure within 60 s of a previous ensure for the same
+  HEAD is a silent `duplicate` (stop then reopen, or retry after `failed`).
+  Clear the dedup key on stop/failure, or expose `duplicate`? — default: keep
+  `queued: true` per R5 — blocks: nothing.
+- **Q5** (edge-case-finder) `failed` sessions are invisible to GET and every
+  heartbeat re-ensures about once a minute. Retry cap, backoff, or surface the
+  last failed session? — default: none in this spec — blocks: nothing.
+- **Q6** (edge-case-finder) `requireProjectOwnedByUser` ignores
+  `project.archivedAt`, so ensure/heartbeat on an archived project keeps
+  creating sandboxes. 404/409 for archived? — default: no change here — blocks:
+  nothing.
+- **Q7** (edge-case-finder) HEAD read in step 1 can be stale by the enqueue in
+  step 4, enqueuing an older revision after the worker's newer ensure. Does the
+  Preview Manager (spec 08) re-check HEAD? — default: rely on the next heartbeat
+  reconcile — blocks: nothing.
 
 ## Verification
 

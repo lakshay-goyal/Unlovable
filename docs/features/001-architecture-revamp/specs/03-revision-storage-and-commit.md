@@ -357,6 +357,41 @@ TDD order: keys → manifest → blob storages → store with fakes → integrat
   a revision end to end using the real repository (skips without Postgres) →
   loaded files equal committed files ·
   `packages/revisions/src/revision-repository.integration.test.ts`
+- **TP19** (R12, E10) With a fake S3 client, a put sends `IfNoneMatch: '*'`,
+  `ChecksumAlgorithm: 'SHA256'` and `ServerSideEncryption: 'AES256'`; a 412
+  status or `PreconditionFailed` name returns `'already_exists'`, a 500 is
+  rethrown, and a `NoSuchKey` get raises `BlobNotFoundError` → results, sent
+  input, errors · `packages/revisions/src/storage/s3-blob-storage.test.ts`
+- **TP20** (R2, E2) A turn redelivered after HEAD moved on returns its first
+  revision marked already committed, with no conflict, HEAD unchanged and no
+  new blobs → result, head, blob count ·
+  `packages/revisions/src/storage-backed-revision-store.test.ts`
+- **TP21** (R2) Replaying a child turn returns the same `revisionId`,
+  `revisionNumber`, `sha256`, `patchKey` and `changedPaths` as the first call →
+  result fields · `packages/revisions/src/storage-backed-revision-store.test.ts`
+- **TP22** (R3, R9) A `parentRevisionId` that belongs to another project raises
+  `RevisionNotFoundError` with nothing written and HEAD unchanged → error,
+  storage, head · `packages/revisions/src/storage-backed-revision-store.test.ts`
+- **TP23** (R7) A null parent while the project already has a HEAD, and a named
+  parent while the project has no HEAD or no row, each raise
+  `RevisionConflictError` with HEAD unchanged → errors, head ·
+  `packages/revisions/src/storage-backed-revision-store.test.ts`
+- **TP24** (R9, E7) Snapshot bytes that are not gzip at all raise
+  `RevisionIntegrityError`, not a zlib error → error ·
+  `packages/revisions/src/storage-backed-revision-store.test.ts`
+- **TP25** (R13) A write into a read-only directory surfaces the original
+  `EACCES` error and leaves no temporary file, and two concurrent writes of one
+  key give one `'created'` and one `'already_exists'` with the winner's bytes
+  stored → errors, results, file content ·
+  `packages/revisions/src/storage/local-disk-blob-storage.test.ts`
+- **TP26** (R1, E1) `.\\src\\a.ts` and `src/a.ts` collapse to one `src/a.ts`
+  keeping the last content; `\\etc\\passwd`, `.\\..\\x` and `./` are
+  rejected; files sort by code unit (`B.ts`, `a.ts`, `b.ts`) → stored files /
+  errors · `packages/revisions/src/storage-backed-revision-store.test.ts`
+- **TP27** (R5, E6) When the manifest write fails after the snapshot was
+  written, retrying the same turn commits revision 1 under a new `revisionId`
+  and the first snapshot stays as an orphan → result, blob keys ·
+  `packages/revisions/src/storage-backed-revision-store.test.ts`
 
 ## Out of scope
 
@@ -376,6 +411,13 @@ TDD order: keys → manifest → blob storages → store with fakes → integrat
   supports them (all AWS regions since 2024). Use a different check for
   S3-compatible stores (MinIO)? — default: no; MinIO also supports it — blocks:
   R12 only for non-AWS stores.
+- **Q3** When a revision row exists but its snapshot object is missing,
+  should loading raise `RevisionIntegrityError` or let `BlobNotFoundError`
+  through? — default: `RevisionIntegrityError` (the row promises an object that
+  is gone) — blocks: nothing; no test asserts it until answered.
+- **Q4** Does the R1 `..` check reject any path containing `..` (so
+  `foo..bar.ts` fails) or only a `..` path segment? — default: segment only —
+  blocks: nothing; no test asserts `foo..bar.ts` until answered.
 
 ## Verification
 

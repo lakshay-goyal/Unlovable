@@ -197,16 +197,17 @@ counts and error messages only — never payload contents.
 
 ## Changes
 
-1. `packages/pipeline-runtime/src/__test-helpers__/fake-redis-command-client.ts`
-   (new) — `FakeRedisCommandClient implements RedisCommandClient`: an in-memory
-   model of exactly the commands in the table above. Strings in a `Map`, streams
-   as arrays of `{ entryId, fields }` with ids `<counter>-0`, consumer groups
-   with a pending map `entryId → { consumer, deliveredAtMs }` using an injected
-   `Clock`, `published: { channel, message }[]`, `expiresInSeconds` map, the two
-   `EVAL` scripts recognised by exact script text. Extra helpers:
-   `failNextCommand(command, error)`, `pendingEntries(stream, group)`,
-   `streamEntries(stream)`. Unknown commands throw
-   `Error('FakeRedisCommandClient does not support <COMMAND>.')`.
+1. `packages/pipeline-runtime/src/__tests__/fake-redis-command-client.ts` (new,
+   written in the TDD stage; `__tests__/` so the TDD path guard counts it as
+   test code) — `FakeRedisCommandClient implements RedisCommandClient`: an
+   in-memory model of exactly the commands in the table above. Strings in a
+   `Map`, streams as arrays of `{ entryId, fields }` with ids `<counter>-0`,
+   consumer groups with a pending map `entryId → { consumer, deliveredAtMs }`
+   using an injected `Clock`, `published: { channel, message }[]`,
+   `expiresInSeconds` map, the two `EVAL` scripts recognised by exact script
+   text. Extra helpers: `failNextCommand(command, error)`,
+   `pendingEntries(stream, group)`, `streamEntries(stream)`. Unknown commands
+   throw `Error('FakeRedisCommandClient does not support <COMMAND>.')`.
 2. `packages/pipeline-runtime/src/redis-command-client.ts` — replace the stub:
    `createRedisCommandClient(redisUrl)` builds
    `new RedisClient(redisUrl, { connectionTimeout: REDIS_COMMAND_CONNECTION_TIMEOUT_MS })`;
@@ -363,6 +364,19 @@ counts and error messages only — never payload contents.
   B's lock is untouched (R18).
 - **E17** Subscriber connection drops and comes back → messages after the
   reconnect are delivered again (R16).
+- **E18** Handler succeeds but `XACK` fails once → the job is not run again and
+  ends removed from the stream (R6, R11).
+- **E19** `stop()` while a retry waits for its `availableAt` → handler never
+  runs, entry stays pending for reclaim (R12).
+- **E20** A worker whose entry was reclaimed (lease lost) fails later → no
+  second retry chain; only the reclaimer's retry exists (R7, R11).
+- **E21** Entry with no `envelope` field, or envelope JSON that is `null`, a
+  number or an array → dead-lettered once with a string `envelope` field (R9).
+- **E22** `availableAt` ten minutes ahead → handler runs after at most
+  `MAXIMUM_RETRY_WAIT_MS` (R10).
+- **E23** Real Redis `XAUTOCLAIM` reply (`[nextId, entries, deletedIds]`) is
+  parsed by the reclaim loop (R11).
+- **E24** `onMessage` throws → logged, later messages still delivered (R16).
 
 ## Test plan
 
@@ -448,6 +462,30 @@ TDD order: helpers → queue → consumer → events → lock → integration.
   without Redis) → handler attempts `[1, 2]`, events returned ·
   `packages/pipeline-runtime/src/redis-streams.integration.test.ts`
 
+- **TP24** (R6, R11, E18) A successful job whose acknowledgement fails once is
+  not retried or dead-lettered and ends removed → attempts `[1]`, stream and
+  pending empty ·
+  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+- **TP25** (R12, E19) Stopping while a retry waits for its time leaves it
+  pending and never runs it → handler never called, one pending entry ·
+  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+- **TP26** (R7, R11, E20) A worker that lost its lease to the reclaimer and then
+  fails does not schedule a second retry → attempts `[1, 2]` ·
+  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+- **TP27** (R9, E21) The envelope reader returns `null` for non-object JSON and
+  a missing field; such an entry is dead-lettered once and acknowledged →
+  `null`, one dead entry ·
+  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+- **TP28** (R11, E23) An entry left pending on real Redis is reclaimed and
+  retried (skips without Redis) → attempts `[2]` ·
+  `packages/pipeline-runtime/src/redis-streams.integration.test.ts`
+- **TP29** (R10, E22) A retry ten minutes ahead runs before its `availableAt` →
+  handler start < `availableAt` ·
+  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+- **TP30** (R16, E24) A listener that throws still receives the next message
+  (skips without Redis) → steps `[1, 2]` ·
+  `packages/pipeline-runtime/src/redis-streams.integration.test.ts`
+
 ## Out of scope
 
 - Wiring consumers into services — specs 06, 08, 15 (and backend producers in
@@ -464,6 +502,30 @@ TDD order: helpers → queue → consumer → events → lock → integration.
   spec owns and rewrites — blocks: nothing.
 - **Q2** Should the dead-letter stream have its own retention? — default: same
   `MAXLEN ~ 100000` cap, no expiry; spec 16 reports its length — blocks:
+  nothing.
+
+- **Q3** TP01 asks for a hand-written stand-in for Bun's `RedisClient`, but
+  `createRedisCommandClient(redisUrl)` has no seam and `mock.module('bun')`
+  cannot replace the built-in. Should spec 00's contract gain an optional
+  factory for the underlying client? — default: no; TP01 checks lazy
+  construction plus a real-Redis round trip (skips without Redis) — blocks:
+  nothing. Related: should `send` after `close()` reject instead of
+  reconnecting? — default: unspecified, untested.
+- **Q4** An unparseable `availableAt` (`new Date('x')` is `NaN`): run now or
+  dead-letter? — default: unspecified, untested — blocks: nothing.
+- **Q5** A `readEventsAfter` page made only of broken-JSON entries returns `[]`,
+  which looks like "caught up" to an SSE resume. Expose skipped ids or keep
+  reading? — default: unspecified (spec 10 may need it) — blocks: nothing.
+- **Q6** Dedupe key set, then the process dies before `XADD` → the job id is
+  refused as a duplicate for the whole window (24 h for codegen); a dead-
+  lettered job cannot be re-enqueued either. Shorter window or clear on dead
+  letter? — default: keep R2–R4 as written — blocks: nothing.
+- **Q7** No client-side timeout around `XREADGROUP BLOCK`; a stuck socket stalls
+  a read loop silently (the old client in
+  `packages/config/src/redis/index.ts:74-108` guards against this). Add one? —
+  default: no — blocks: nothing.
+- **Q8** A malformed or trimmed `afterStreamId` (from `Last-Event-ID`) errors or
+  returns `[]`. Validate here or in spec 10? — default: spec 10 — blocks:
   nothing.
 
 ## Verification

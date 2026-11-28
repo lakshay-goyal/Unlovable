@@ -776,6 +776,32 @@ TDD order: pure context helpers → prompts → apply pipeline → processors.
 - **TP29** (R14, R15) A repair job whose model call times out fails the repair
   turn with `llm_timeout` and publishes `turn_failed` → turn and events ·
   `apps/codeGeneration/src/features/edits/repair-job-processor.test.ts`
+- **TP30** (R2, R3, E13) A re-delivered running turn whose revision was already
+  committed (project HEAD is that revision, not the job's base) completes with
+  the first revision instead of failing with `conflict` → turn record ·
+  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+- **TP31** (R6) With 8 earlier turns and `editThreadHistoryTurns = 6` the
+  request holds exactly turns 3–8 oldest first; with 0 it says
+  `No earlier changes.` → recorded request ·
+  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+- **TP32** (R10) The fallback cap counts only files that need model fallbacks: 4
+  unmatched files plus 2 deletes of missing files, and exactly 5 unmatched
+  files, both still get fallback calls → fallback call counts ·
+  `apps/codeGeneration/src/features/edits/edit-apply-pipeline.test.ts`
+- **TP33** (R12, R15) A commit that throws `EmptyRevisionError` fails the turn
+  with `no_changes` without rethrowing and enqueues no preview → turn, queue ·
+  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+- **TP34** (R11, R12) When one file's edit changes nothing and another's does,
+  the turn commits and only the changed path gets `edit_applied` → events ·
+  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+- **TP35** (R9, R11) Two `<edit>` blocks for one path both apply with one
+  `edit_applied`; when the second block fails, exactly one self-correct call is
+  made for that path → events, recorded requests ·
+  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`,
+  `apps/codeGeneration/src/features/edits/edit-apply-pipeline.test.ts`
+- **TP36** (R7) Fallback calls publish no `llm_delta`; delta `chunkIndex` values
+  strictly increase and match the main call's chunks → project stream events ·
+  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
 
 ## Out of scope
 
@@ -798,6 +824,26 @@ TDD order: pure context helpers → prompts → apply pipeline → processors.
 - **Q2** Should the edit model default to the codegen model (kimi-k2.5) or a
   stronger editing model? — default: `serviceConfiguration.editModel`, which
   spec 00 defaults to the codegen model — blocks: nothing.
+- **Q4** (from edge-case-finder) After a crash that followed the commit, spec 03
+  has already moved `project.headRevisionId` to the turn's revision, so the Step
+  3 HEAD check would fail the re-delivered job with `conflict` and E13 cannot
+  happen. How does the processor recognise "HEAD is the revision this turn
+  committed" — a `RevisionStore` lookup by turn id (new shape) or reading the
+  revision's `turnId`? — default: treat HEAD as fine when it is the revision
+  committed by this turn; TP30 asserts the outcome only — blocks: R2, R3.
+- **Q5** (from edge-case-finder) The turn is cancelled while the model call or
+  commit runs: `markTurnAsCompleted` returns `false`, yet the algorithm still
+  publishes `revision_committed`/`turn_completed` and enqueues a preview. Should
+  it stop? — default: untested until decided — blocks: nothing.
+- **Q6** (from edge-case-finder) A duplicate delivery while the first is still
+  running (`already_running`) commits with `wasAlreadyCommitted` and overwrites
+  the transcript and republishes events. Skip transcript and events when
+  `wasAlreadyCommitted`? — default: untested until decided — blocks: nothing.
+- **Q7** Exact text choices the Contracts leave open, assumed by the tests:
+  repo-map names joined with `, `; history text cut as the first 300 characters
+  plus `…`; score `reasons` for a path mention contain the word "mention";
+  `contextFilePaths` equals the editable file paths in order — default: as
+  listed — blocks: nothing.
 - **Q3** (resolved) Spec 00 § H now exports
   `type ServiceConfiguration = ReturnType<typeof readServiceConfiguration>` —
   blocks: nothing.

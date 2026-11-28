@@ -388,6 +388,25 @@ snapshot → edits → transcript.
 - **TP20** (R9) Every function and class listed in spec 00 § F is exported from
   the package entry → `typeof` checks ·
   `packages/artifact-xml/src/index.test.ts`
+- **TP21** (R12) A self-closing `<edit … op="delete"/>` followed by a create
+  edit gives both edits and no problems → edits ·
+  `packages/artifact-xml/src/edits-xml-parser.test.ts`
+- **TP22** (R3, R5) A self-closing `<boltAction … filePath="a.ts"/>` does not
+  take the next action's content; the next file still parses → files ·
+  `packages/artifact-xml/src/bolt-artifact-parser.test.ts`
+- **TP23** (R4, R8) A path written twice (`./src/App.tsx`, then `src/App.tsx`)
+  is announced twice with the normalized path, and `finish()` keeps only the
+  last at its position → handler log and files ·
+  `packages/artifact-xml/src/incremental-bolt-parser.test.ts`
+- **TP24** (R10) A snapshot with a null parent, no files, or content without a
+  trailing newline round-trips byte for byte (no R5 normalization) → parsed
+  result · `packages/artifact-xml/src/snapshot-xml.test.ts`
+- **TP25** (R7) A `>` inside a quoted attribute value (`title="React > 18"`) is
+  part of the value → title and files ·
+  `packages/artifact-xml/src/bolt-artifact-parser.test.ts`
+- **TP26** (R6) A stream cut inside an opening tag or inside a shell action
+  keeps the finished files, drops the cut action and is not complete → result ·
+  `packages/artifact-xml/src/bolt-artifact-parser.test.ts`
 
 ## Out of scope
 
@@ -407,6 +426,38 @@ snapshot → edits → transcript.
 - **Q2** Should edits for the same path appear twice in one reply (two patch
   edits)? — default: keep both in order; spec 04 applies them one after another
   — blocks: nothing.
+- **Q3** What exact text does a SEARCH/REPLACE block hold? — default: the lines
+  between the markers joined with `\n`, with no trailing `\n` (spec 04 matches
+  either form) — blocks: nothing; TP15, TP17 and TP18 assert this default.
+- **Q4** Should the Bolt parser reject unsafe paths (`../../etc/passwd`,
+  `/src/App.tsx`, `src//App.tsx`)? R5 only converts backslashes and strips `./`.
+  — default: no; spec 04's `invalid_path` check and the storage layer reject
+  them — blocks: nothing. (edge-case finder)
+- **Q5** Should attributes in single quotes (`type='file'`) be read? — default:
+  no, double quotes only, as in the old parser — blocks: nothing.
+- **Q6** Changes step 4 rescans an open action from its start on every chunk,
+  which is O(n²) for one very large file pushed in tiny chunks and conflicts
+  with R8's "scan each character only once". — default: the implementation
+  remembers where its `]]>` search inside the open action stopped, so each
+  character is scanned once; no test measures it (no scan counter in the
+  contract) — blocks: nothing.
+- **Q7** Is a `<boltAction>` body without CDATA entity-decoded (`"&amp;amp;"` →
+  `"&amp;"`)? — default: yes, as Changes step 1 says; no fixture has a body
+  without CDATA — blocks: nothing.
+- **Q8** Should Bolt content with `\r\n` be converted to `\n`, as
+  `parseEditsXml` does? — default: no, R5 is unchanged; revisit if models send
+  CRLF — blocks: nothing.
+- **Q9** When the stream stops inside a `<boltAction … filePath="src/A` opening
+  tag, is `incompleteFilePath` set? — default: no (`null`, the tag never
+  closed); TP26 asserts only `isComplete: false` — blocks: nothing.
+- **Q10** A line that is exactly `=======` inside SEARCH or REPLACE text (a
+  markdown setext heading) is read as the divider. — default: the edit is
+  skipped with one problem if the block becomes malformed; otherwise accepted.
+  No test pins it — blocks: nothing.
+- **Q11** What does a self-closing `<boltAction type="file" filePath="a.ts"/>`
+  produce: an empty file (`'\n'`) or an ignored entry? — default: an empty file,
+  like E8; TP22 asserts only that it does not take the next action's content —
+  blocks: nothing.
 
 ## Verification
 

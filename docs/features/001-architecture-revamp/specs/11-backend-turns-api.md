@@ -69,9 +69,11 @@ Manager to show it.
 - **R11** (P6) If the commit fails with `RevisionConflictError` (HEAD moved),
   then the project revert service shall mark the turn `failed` with reason
   `conflict` and answer `409` with
-  `The project changed while reverting. Reload and try again.`; any other commit
-  error shall mark the turn `failed` with reason `internal_error` and be
-  rethrown (500).
+  `The project changed while reverting. Reload and try again.`; if it fails with
+  `EmptyRevisionError` (the target's files equal HEAD's), it shall mark the turn
+  `failed` with reason `no_changes` and answer the R9 `409`; any other error
+  while loading the target files or committing shall mark the turn `failed` with
+  reason `internal_error` and be rethrown (500).
 - **R12** (P6) If enqueueing the preview job after a successful revert fails,
   then the project revert service shall log
   `backend.turns.revert.preview_enqueue_failed` and still answer `202` (the next
@@ -335,9 +337,9 @@ with `{ userId, projectId, turnId, revisionId }` only (never the message text).
    `ResponseWriter.accepted(response, data, 'Revert committed.')`.
 5. Tests (new): `services/project-turns.service.test.ts`,
    `services/project-revert.service.test.ts`,
-   `repositories/__test-helpers__/in-memory-project-turns-repository.ts`
-   (enforces the one-active-turn rule by throwing
-   `ActiveTurnAlreadyExistsError`, conditional status moves),
+   `repositories/__fixtures__/in-memory-project-turns-repository.ts` (enforces
+   the one-active-turn rule by throwing `ActiveTurnAlreadyExistsError`,
+   conditional status moves),
    `repositories/project-turns.repository.integration.test.ts` (skips without
    Postgres), `controllers/project-turns.controller.test.ts`.
 6. `docs/learn/11-asking-for-changes-and-going-back.md` (new).
@@ -365,10 +367,20 @@ with `{ userId, projectId, turnId, revisionId }` only (never the message text).
   moved (R12).
 - **E12** Another user's project or revision → 404 (R10, R13).
 - **E13** Repeated revert to the same older revision (double click) → first
-  succeeds, second sees HEAD already equal to a revert of it — allowed, it
-  creates another revision only if the target is not HEAD; the second click
-  targets the old id, which is no longer HEAD, so it commits again (harmless,
-  history shows both) (R8).
+  succeeds; the second targets the old id, which is no longer HEAD, but its
+  files equal HEAD's, so the store throws `EmptyRevisionError` → turn failed
+  `no_changes`, 409 already-current, slot freed (R9, R11).
+- **E14** Loading the target files fails after the turn is inserted → turn
+  failed `internal_error`, rethrown, slot freed (R11).
+- **E15** Queue down and the failed-status write also throws → still 503, the DB
+  error is logged, not returned (R6).
+- **E16** The turn is no longer `running` when the revert completes it
+  (`markTurnAsCompleted` returns null) → HEAD already moved, so still publish,
+  enqueue the preview and answer 202 with the revision (R8).
+- **E17** Project with a head but no thread → revert answers 404
+  `Thread not found.` and inserts nothing (R3, R8).
+- **E18** Body without `threadId` reaches the controller as `undefined` → the
+  controller passes `null`, the oldest thread is used (R3).
 
 ## Test plan
 
@@ -430,6 +442,29 @@ with `{ userId, projectId, turnId, revisionId }` only (never the message text).
   codes and bodies ·
   `apps/backend/src/modules/projects/controllers/project-turns.controller.test.ts`
 
+- **TP17** (R9, R11, E13) Reverting to a revision whose files equal HEAD's
+  (store throws `EmptyRevisionError`) answers the already-current conflict and
+  marks the turn failed `no_changes` → `ConflictError` message, turn
+  status/reason ·
+  `apps/backend/src/modules/projects/services/project-revert.service.test.ts`
+- **TP18** (R11, E14) A failing `loadRevisionFiles` marks the turn failed
+  `internal_error` and rethrows → same error, turn status/reason ·
+  `apps/backend/src/modules/projects/services/project-revert.service.test.ts`
+- **TP19** (R6, E15) Queue and `markTurnAsFailed` both throwing still answers
+  service unavailable → `ServiceUnavailableError` message ·
+  `apps/backend/src/modules/projects/services/project-turns.service.test.ts`
+- **TP20** (R8, E16) `markTurnAsCompleted` returning null after the commit still
+  answers with the revision and enqueues the preview → result revision, preview
+  job, `revision_committed` event ·
+  `apps/backend/src/modules/projects/services/project-revert.service.test.ts`
+- **TP21** (R3, R8, E17) A project with no thread answers Thread not found on
+  revert and inserts no turn → `NotFoundError('Thread not found.')`, repository
+  empty ·
+  `apps/backend/src/modules/projects/services/project-revert.service.test.ts`
+- **TP22** (R3, E18) A turn body without `threadId` through the real route lands
+  on the default thread → 202 body `turn.threadId` ·
+  `apps/backend/src/modules/projects/controllers/project-turns.controller.test.ts`
+
 ## Out of scope
 
 - Doing the edit (context, LLM, SEARCH/REPLACE, commit) — spec 07.
@@ -445,6 +480,18 @@ with `{ userId, projectId, turnId, revisionId }` only (never the message text).
   blocks: nothing.
 - **Q2** Should revert count against the generation quota? — default: no, no LLM
   cost — blocks: nothing.
+
+- **Q3** `turn_queued` is published after the job is enqueued, so a fast worker
+  can publish `turn_started` first — default: keep the order; clients never move
+  a turn's status backwards (spec 17) — blocks: nothing.
+- **Q4** HEAD can move between the project read and the edit insert (the quota
+  call awaits in between), queuing a turn on a stale base — default: accept;
+  spec 07 fails it with `conflict` — blocks: nothing.
+- **Q5** `enqueueJob` can throw after the XADD landed (client timeout), leaving
+  a failed turn with a live job — default: rely on spec 07's conditional
+  `queued → running` claim dropping the job — blocks: nothing.
+- **Q6** Should a failed revert publish `turn_failed`? — default: no, the turn
+  list shows it — blocks: nothing.
 
 ## Verification
 

@@ -1,0 +1,6 @@
+f73dd9ac4bab513d6ab71b413c6740cf11ee0674  apps/planGeneration/src/features/plans/query-intelligence/model.test.ts
+0413caaf5533c085274320e3ccd3144fafb7804b  apps/planGeneration/src/features/plans/worker/__tests__/in-memory-plan-job-repository.ts
+387f581a4101b1ba2909ce8aab7fcf8278ec30b2  apps/planGeneration/src/features/plans/worker/__tests__/plan-job-test-fixtures.ts
+b07bb6c1db950cf872b905ee8d0cf456932d0295  apps/planGeneration/src/features/plans/worker/plan-job-consumer.test.ts
+4542badca5bde508b7873462fe5fb2c2aa999417  apps/planGeneration/src/features/plans/worker/plan-job-processor.test.ts
+4c0701edd747a149fcab1b9d2235efcbb125e4a7  apps/planGeneration/src/features/plans/worker/plan-job-repository.integration.test.ts

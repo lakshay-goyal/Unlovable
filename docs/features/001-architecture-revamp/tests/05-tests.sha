@@ -1,0 +1,16 @@
+7a7c837214c4deb5fc762f5d682a74685505987e  apps/codeGeneration/src/features/llm/__fixtures__/content-filter.txt
+92e9882b90d18bf133df41d35511ef5c4b049311  apps/codeGeneration/src/features/llm/__fixtures__/keepalive-comments.txt
+b921ce77a96337b6faa024ca087d037d3a0498fa  apps/codeGeneration/src/features/llm/__fixtures__/length-continuation-rest.txt
+f33fee3fa13eecdad8c50c78b9dc882d8965e9cc  apps/codeGeneration/src/features/llm/__fixtures__/length-cut-mid-action.txt
+38e9504ff5078fc25a9ace0e461c226cb26ca3d6  apps/codeGeneration/src/features/llm/__fixtures__/malformed-lines.txt
+e751d1b52fc6e5326dcf089dcf20af44f862daaf  apps/codeGeneration/src/features/llm/__fixtures__/mid-stream-error.txt
+913fa777415a3eb12e3bf2d63b9f5db7067b303d  apps/codeGeneration/src/features/llm/__fixtures__/no-finish-reason.txt
+06a46e47503fe1f9a4606f7eaf5d52321f099b1c  apps/codeGeneration/src/features/llm/__fixtures__/stop-short-reply.txt
+1d2646507493d49eb8873fdc02d4a0ab98afbdac  apps/codeGeneration/src/features/llm/__test-helpers__/manual-timer-scheduler.ts
+fc1388b156452db6ff2493b607ece332c0dbf204  apps/codeGeneration/src/features/llm/__test-helpers__/recording-llm-call-ledger.ts
+0f500207f7b06d8374f7b480e6900bd9db128dd8  apps/codeGeneration/src/features/llm/__test-helpers__/scripted-fetch.ts
+f834a0f97d9accb40dff0d8469d358b0ba80891f  apps/codeGeneration/src/features/llm/llm-call-ledger-repository.integration.test.ts
+f5476a8e947c4e3d979b5556fc7c2cc8231e4b90  apps/codeGeneration/src/features/llm/llm-model-fallback.test.ts
+0989444aa2b14aab7288ca2f5f29d846f307f98c  apps/codeGeneration/src/features/llm/openrouter-chunk-parser.test.ts
+b4ecca0c113d0e2ba3ab8472f7cb78efba8cad59  apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts
+0c2db33d2d68892d4e05c85517b779ec603cb02e  apps/codeGeneration/src/features/llm/sse-line-reader.test.ts
