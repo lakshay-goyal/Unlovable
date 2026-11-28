@@ -1,6 +1,7 @@
 import { Router } from 'express';
 
 import { asyncHandler, validateRequest } from '../../../middleware';
+import { rateLimitRequests } from '../../limits/middleware/rate-limit.middleware';
 import {
   approvePlanController,
   createPlanController,
@@ -19,8 +20,10 @@ import {
 
 export const plansRouter = Router();
 
+// Rate limits run before validation so a flood of bad requests is refused cheaply.
 plansRouter.post(
   '/api/plans',
+  rateLimitRequests('plans.create'),
   validateRequest(CreatePlanSchema, 'body'),
   asyncHandler(createPlanController)
 );
@@ -31,6 +34,7 @@ plansRouter.get('/api/plans/latest', asyncHandler(getLatestPlanController));
 
 plansRouter.post(
   '/api/plans/:id/approve',
+  rateLimitRequests('plans.approve'),
   validateRequest(PlanIdParamSchema, 'params'),
   asyncHandler(approvePlanController)
 );
@@ -55,6 +59,7 @@ plansRouter.get(
 
 plansRouter.post(
   '/api/code-generations/:id/restore-preview',
+  rateLimitRequests('codegen.restore'),
   validateRequest(CodeGenerationIdParamSchema, 'params'),
   asyncHandler(restoreCodeGenerationPreviewController)
 );

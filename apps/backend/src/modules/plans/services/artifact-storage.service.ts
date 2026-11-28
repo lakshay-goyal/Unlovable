@@ -5,21 +5,29 @@ type ArtifactRecord = {
   artifactS3Key?: string | null;
 };
 
+/**
+ * A completed generation whose code can be shown or restored: it has a project (code lives in
+ * revisions), an S3 key, legacy XML or legacy files. History rows pass the hasArtifactXml/hasFiles
+ * flags instead of the bodies.
+ */
 export function isStoredArtifactReady(record: {
   status?: string | null;
-  artifactXml?: string | null;
+  projectId?: string | null;
   artifactS3Key?: string | null;
+  artifactXml?: string | null;
+  hasArtifactXml?: boolean;
   files?: unknown;
+  hasFiles?: boolean;
 }) {
   if (record.status !== 'completed') {
     return false;
   }
 
-  if (record.artifactS3Key || record.artifactXml) {
+  if (record.projectId || record.artifactS3Key || record.artifactXml || record.hasArtifactXml) {
     return true;
   }
 
-  return Array.isArray(record.files) && record.files.length > 0;
+  return record.hasFiles === true || (Array.isArray(record.files) && record.files.length > 0);
 }
 
 export async function hydrateCodeGenerationArtifact<
