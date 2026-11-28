@@ -58,12 +58,13 @@ layer:
   `db`; new features put it in `repositories/<feature>.repository.ts`.
 - `validators/<feature>.schema.ts` — zod request schemas.
 - `errors/api-error.ts` — `ApiError` subclasses; the central `errorHandler` in
-  `http/error-handler.ts` maps them to HTTP. Workers
-  (`apps/<worker>/src/features/<feature>/`): `config.ts` (env + model ids) →
-  `runtime.ts`/`worker.ts` (BLPOP loop) → `processor.ts` (one job) → stage
-  modules → `repository.ts` (drizzle status writes) → `events.ts`
-  (`publishSafely`). LLM prompts are named constants beside the stage that uses
-  them; LLM output is parsed with a zod schema.
+  `http/error-handler.ts` maps them to HTTP.
+
+Workers (`apps/<worker>/src/features/<feature>/`): `config.ts` (env + model ids)
+→ `runtime.ts`/`worker.ts` (BLPOP loop) → `processor.ts` (one job) → stage
+modules → `repository.ts` (drizzle status writes) → `events.ts`
+(`publishSafely`). LLM prompts are named constants beside the stage that uses
+them; LLM output is parsed with a zod schema.
 
 ## Reference examples
 
