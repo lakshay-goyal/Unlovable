@@ -1,0 +1,10 @@
+<edits base="rev_1">
+  <summary><![CDATA[Removed the stray closing brace in the hero.]]></summary>
+  <edit path="src/components/hero.tsx" op="patch"><![CDATA[
+<<<<<<< SEARCH
+      <p className="mt-4 text-lg">Adopt a pet from our shelter today.</p>
+=======
+      <p className="mt-4 text-lg">Adopt a pet from our shelter today!</p>
+>>>>>>> REPLACE
+]]></edit>
+</edits>
