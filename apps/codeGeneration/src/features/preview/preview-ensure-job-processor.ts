@@ -4,18 +4,10 @@
  * changed files, installs only when package.json changed, restarts the dev server only when
  * needed, probes it, and reports the result (starting a repair turn when the preview is broken).
  */
-import {
-  getCodegenPreviewTemplate,
-  type CodegenPreviewTemplate,
-} from '@repo/config/codegen-templates';
+import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
 import { logPlanProcess } from '@repo/config/plans';
-import type {
-  Clock,
-  JobHandlerContext,
-  JobQueueProducer,
-  RedisLockProvider,
-} from '@repo/pipeline-runtime';
-import { RevisionNotFoundError, type RevisionFile, type RevisionStore } from '@repo/revisions';
+
+import { RevisionNotFoundError } from '@repo/revisions';
 import type {
   CodeGenerationSandboxStatus,
   CodegenJobPayload,
@@ -29,12 +21,8 @@ import type { ServiceConfiguration } from '../../config/service-config';
 import { isUnfixableBuildError } from '../codegen/errors';
 import { getSandboxTemplateAlias } from '../codegen/starter-files';
 import type { ProjectRecord, TurnRepository } from '../turns/turn-repository';
-import type {
-  DevServerController,
-  DevServerProbeVerdict,
-  PublishPreviewStageLog,
-} from './dev-server-controller';
-import type { RepeatingTimer } from './job-keepalive-ticker';
+import type { DevServerController } from './dev-server-controller';
+
 import type { LegacyCodegenPreviewMirror } from './legacy-codegen-preview-mirror';
 import {
   PREVIEW_STDERR_TAIL_MAX_CHARACTERS,
@@ -44,7 +32,20 @@ import { calculatePackageJsonSha256, calculatePreviewFileChanges } from './previ
 import { PreviewLockLostError } from './preview-errors';
 import { PreviewJobLock } from './preview-job-lock';
 import type { PreviewSessionRecord, PreviewSessionRepository } from './preview-session-repository';
-import type { SandboxGateway } from './sandbox-gateway';
+import type { CodegenPreviewTemplate } from '@repo/types/config/constants/codegen';
+import type {
+  Clock,
+  JobHandlerContext,
+  JobQueueProducer,
+  RedisLockProvider,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type { RevisionFile, RevisionStore } from '@repo/types/revisions/revision-types';
+import type {
+  DevServerProbeVerdict,
+  PublishPreviewStageLog,
+} from '@repo/types/codeGeneration/features/preview/dev-server-controller';
+import type { RepeatingTimer } from '@repo/types/codeGeneration/features/preview/job-keepalive-ticker';
+import type { SandboxGateway } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
 
 export type PreviewProcessorDependencies = {
   sessionRepository: PreviewSessionRepository;

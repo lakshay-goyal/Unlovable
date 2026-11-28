@@ -1,4 +1,7 @@
-import type { FailedPlanRow, StalePlanRowsRepository } from '../stale-plan-rows.repository';
+import type {
+  FailedPlanRow,
+  StalePlanRowsRepository,
+} from '@repo/types/planOrchestrator/maintenance/stale-plan-rows.repository';
 
 export type InMemoryPlan = {
   id: string;

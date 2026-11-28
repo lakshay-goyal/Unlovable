@@ -1,9 +1,4 @@
-/**
- * Where each revision object lives in blob storage. Every revision gets its own
- * folder named after its id, so nothing is ever written over.
- */
-
-type RevisionKeyInput = { prefix: string; projectId: string; revisionId: string };
+import type { RevisionKeyInput } from '@repo/types/revisions/revision-keys';
 
 function buildRevisionFolder(input: RevisionKeyInput): string {
   return `${input.prefix}/${input.projectId}/revisions/${input.revisionId}`;

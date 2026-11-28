@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 
-import { PermanentJobFailure, type JobEnvelope, type JobHandlerContext } from '@repo/pipeline-runtime';
+import { PermanentJobFailure } from '@repo/pipeline-runtime';
 import type { CodegenJobPayload } from '@repo/types';
 
 import { createCodegenJobRouter } from './codegen-job-router';
+import type { JobEnvelope, JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
 
 const context: JobHandlerContext = {
   jobId: 'job-1',

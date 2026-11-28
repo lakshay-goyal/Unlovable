@@ -16,6 +16,7 @@
     "@repo/db": "*",
     "@repo/ingestion-data": "*",
     "@repo/pipeline-runtime": "*",
+    "@repo/types": "*",
     "@repo/validation": "*",
     "drizzle-orm": "^0.45.2",
     "zod": "4.4.3"

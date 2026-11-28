@@ -1,16 +1,11 @@
 import { chunkDocuments } from '../chunking/sentence-chunker';
 import { embedChunks } from '../embeddings/gemini-embeddings';
 import { loadDataDocuments } from '../loader/markdown-loader';
-import type { IngestionStats } from '../types';
+
 import { log } from '../util/logger';
 import { storeEmbeddedChunks } from '../vector-store/collections';
-
-export interface IngestOptions {
-  /** Drop and recreate collections before upserting. */
-  recreate?: boolean;
-  /** Override the data directory (defaults to the package corpus). */
-  dataDir?: string;
-}
+import type { IngestionStats } from '@repo/types/ingestion-data/types';
+import type { IngestOptions } from '@repo/types/ingestion-data/pipeline/ingest';
 
 /**
  * Run the full pipeline: load markdown → sentence-chunk → embed (Gemini via

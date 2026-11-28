@@ -1,19 +1,9 @@
 import { CheckIcon, FileCodeIcon, PlayIcon } from 'lucide-react';
 import Image from 'next/image';
 
+import type { BentoCardProps } from '@repo/types/web/features/landing/components/features-bento-section';
+
 import { BrowserDots, Doodle, landingContainerClassName, SectionIntro } from './landing-decor';
-
-import type { ReactNode } from 'react';
-
-interface BentoCardProps {
-  className: string;
-  accent: string;
-  titleLead: string;
-  titleRest: string;
-  description: string;
-  wide?: boolean;
-  children: ReactNode;
-}
 
 const BentoCard = ({
   className,

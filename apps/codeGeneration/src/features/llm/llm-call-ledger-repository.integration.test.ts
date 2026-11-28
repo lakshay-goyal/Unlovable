@@ -5,7 +5,8 @@ import * as schema from '@repo/db/schema';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 
-import { PostgresLlmCallLedger, type LlmCallLedgerEntry } from './llm-call-ledger-repository';
+import { PostgresLlmCallLedger } from './llm-call-ledger-repository';
+import type { LlmCallLedgerEntry } from '@repo/types/codeGeneration/features/llm/llm-call-ledger-repository';
 
 // Integration test: needs `docker compose up -d postgres` and `db:migrate`. Skips when Postgres is unreachable.
 const databaseUrl =

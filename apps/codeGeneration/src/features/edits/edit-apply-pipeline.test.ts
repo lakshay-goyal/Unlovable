@@ -1,8 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { FileEdit } from '@repo/artifact-xml';
-import type { RevisionFile } from '@repo/revisions';
-
 import { FakeLlmStreamClient } from '../../testing/fake-llm-stream-client';
 import { LlmCallFailedError } from '../llm/llm-types';
 import {
@@ -14,6 +11,8 @@ import {
 import { applyEditsWithExactMatchOnly } from './__test-helpers__/exact-match-edit-applier';
 import { parseFixtureEditsXml } from './__test-helpers__/fixture-edits-parser';
 import { EditApplyPipeline, MAXIMUM_FILES_WITH_FALLBACK_CALLS } from './edit-apply-pipeline';
+import type { FileEdit } from '@repo/types/artifact-xml/artifact-xml-types';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 const SYSTEM_PROMPT = 'TEST SYSTEM PROMPT';
 const FEATURES_PATH = 'src/components/features.tsx';

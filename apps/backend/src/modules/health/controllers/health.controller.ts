@@ -1,7 +1,8 @@
 import type { RequestHandler } from 'express';
 
 import ResponseWriter from '../../../http/response-writer';
-import { checkBackendReadiness, type ReadinessReport } from '../services/readiness.service';
+import { checkBackendReadiness } from '../services/readiness.service';
+import type { ReadinessReport } from '@repo/types/backend/modules/health/services/readiness.service';
 
 /** Liveness: answers without touching Postgres or Redis. */
 export const getHealth: RequestHandler = (_request, response) => {

@@ -5,14 +5,10 @@
 import { createHash } from 'node:crypto';
 
 import { logPlanProcess } from '@repo/config/plans';
-import type { RevisionFile } from '@repo/revisions';
 
 import { sanitizeGeneratedFilePath } from '../codegen/starter-files';
-
-export type PreviewFileChanges = {
-  filesToWrite: { path: string; content: string }[];
-  pathsToDelete: string[];
-};
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
+import type { PreviewFileChanges } from '@repo/types/codeGeneration/features/preview/preview-file-sync';
 
 /** Sanitised path → content; unsafe paths are dropped and logged. */
 function mapFilesBySafePath(files: RevisionFile[]): Map<string, string> {

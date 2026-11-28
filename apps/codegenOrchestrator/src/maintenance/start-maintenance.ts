@@ -13,10 +13,6 @@ import {
   createJobEventStreamWriter,
   createRedisCommandClient,
   systemClock,
-  type Clock,
-  type JobEventStreamWriter,
-  type PipelineLogger,
-  type RedisCommandClient,
 } from '@repo/pipeline-runtime';
 
 import {
@@ -26,31 +22,16 @@ import {
   redisUrl,
 } from '../config';
 import { DeadLetterMonitor } from './dead-letter-monitor';
-import { drainLegacyCodegenLists, type LegacyListReader } from './legacy-list-drain';
-import { runEvery, type IntervalScheduler } from './run-every';
+import { drainLegacyCodegenLists } from './legacy-list-drain';
+import { runEvery } from './run-every';
 import { StaleCodegenReaper } from './stale-codegen-reaper';
-import {
-  PostgresStaleCodegenRowsRepository,
-  type StaleCodegenRowsRepository,
-} from './stale-codegen-rows.repository';
+import { PostgresStaleCodegenRowsRepository } from './stale-codegen-rows.repository';
+import type {
+  CodegenMaintenanceDependencies,
+  RunningMaintenance,
+} from '@repo/types/codegenOrchestrator/maintenance/start-maintenance';
 
 const SERVICE_NAME = 'codegen.orchestrator';
-
-export type CodegenMaintenanceDependencies = {
-  repository: StaleCodegenRowsRepository;
-  eventWriter: JobEventStreamWriter;
-  commandClient: RedisCommandClient;
-  listReader: LegacyListReader;
-  clock: Clock;
-  log: PipelineLogger;
-  /** Tests pass a manual scheduler; production leaves it out (the global timers). */
-  scheduler?: IntervalScheduler;
-};
-
-export type RunningMaintenance = {
-  stop(): Promise<void>;
-  getDeadLetterCounts(): Record<string, number>;
-};
 
 function createProductionDependencies(): CodegenMaintenanceDependencies {
   return {

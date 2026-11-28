@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { ParsedEditsResponse } from './artifact-xml-types';
 import { parseEditsXml } from './edits-xml-parser';
+import type { ParsedEditsResponse } from '@repo/types/artifact-xml/artifact-xml-types';
 
 function readFixture(fileName: string): string {
   return readFileSync(join(import.meta.dir, '__fixtures__', fileName), 'utf8');

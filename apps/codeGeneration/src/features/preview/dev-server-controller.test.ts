@@ -7,12 +7,13 @@ import { describe, expect, test } from 'bun:test';
 import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/config/codegen-templates';
 
 import { RecordingSandboxGateway } from './__fixtures__/recording-sandbox-gateway';
-import { DevServerController, type PublishPreviewStageLog } from './dev-server-controller';
+import { DevServerController } from './dev-server-controller';
 import {
   PREVIEW_DEV_SERVER_KILL_COMMAND,
   PREVIEW_STDERR_STAGE_LOG_LIMIT,
   PREVIEW_STDERR_TAIL_MAX_CHARACTERS,
 } from './preview-constants';
+import type { PublishPreviewStageLog } from '@repo/types/codeGeneration/features/preview/dev-server-controller';
 
 const viteTemplate = CODEGEN_PREVIEW_TEMPLATES.reactjs;
 const nextTemplate = CODEGEN_PREVIEW_TEMPLATES.nextjs;

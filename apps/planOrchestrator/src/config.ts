@@ -8,11 +8,8 @@
  */
 
 import { PLAN_JOBS_STREAM, buildDeadLetterStreamKey } from '@repo/config/constants';
-import { type PlanStreamTokenPayload } from '@repo/config/plans';
-import { redisJsonClient } from '@repo/config/redis';
 
-/** Auth context attached to each upgraded WebSocket, taken from the stream token. */
-export type WebSocketData = Pick<PlanStreamTokenPayload, 'jobId' | 'planId' | 'userId'>;
+import { redisJsonClient } from '@repo/config/redis';
 
 export const port = Number(process.env.PLAN_ORCHESTRATOR_PORT ?? 3003);
 export const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';

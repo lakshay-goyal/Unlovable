@@ -3,8 +3,13 @@
  * outcome per edit, in edit order; a later edit sees earlier results; a failed edit leaves its file
  * as it was before that edit (earlier edits of the same file stay applied). Exact SEARCH matching only.
  */
-import type { FileEdit } from '@repo/artifact-xml';
-import type { ApplyFileEditsResult, FileEditOutcome, RevisionFile } from '@repo/revisions';
+
+import type { FileEdit } from '@repo/types/artifact-xml/artifact-xml-types';
+import type {
+  ApplyFileEditsResult,
+  FileEditOutcome,
+  RevisionFile,
+} from '@repo/types/revisions/revision-types';
 
 function isInvalidPath(path: string): boolean {
   return path.trim() === '' || path.startsWith('/') || path.split('/').includes('..');

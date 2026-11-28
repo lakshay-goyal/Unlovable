@@ -17,13 +17,18 @@ import {
   splitTranscriptIntoByteChunks,
   splitTranscriptIntoEvents,
 } from './__test-helpers__/scripted-fetch';
-import type { LlmCallLedger } from './llm-call-ledger-repository';
-import { LlmCallFailedError, type LlmChatRequest, type LlmFailureReason } from './llm-types';
+
+import { LlmCallFailedError } from './llm-types';
 import {
   CONTINUATION_PROMPT,
   OPENROUTER_CHAT_COMPLETIONS_URL,
   OpenRouterLlmStreamClient,
 } from './openrouter-llm-stream-client';
+import type { LlmCallLedger } from '@repo/types/codeGeneration/features/llm/llm-call-ledger-repository';
+import type {
+  LlmChatRequest,
+  LlmFailureReason,
+} from '@repo/types/codeGeneration/features/llm/llm-types';
 
 // LLM is never called: every HTTP answer comes from a recorded SSE transcript in __fixtures__.
 function readFixture(name: string): string {

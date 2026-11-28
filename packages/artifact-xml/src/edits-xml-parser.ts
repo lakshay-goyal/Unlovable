@@ -11,7 +11,6 @@
 //       ^                                                       |
 //       +-------------------->>>>>>> REPLACE-------------------+
 
-import type { FileEdit, ParsedEditsResponse, SearchReplaceBlock } from './artifact-xml-types';
 import {
   normalizeGeneratedFileContent,
   normalizeGeneratedFilePath,
@@ -23,17 +22,18 @@ import {
   readCdataContentUntilClosingTag,
   readXmlAttributes,
 } from './xml-scanner';
+import type {
+  FileEdit,
+  ParsedEditsResponse,
+  SearchReplaceBlock,
+} from '@repo/types/artifact-xml/artifact-xml-types';
+import type { BlockReaderState, RawEdit } from '@repo/types/artifact-xml/edits-xml-parser';
 
 export const SEARCH_MARKER_LINE = '<<<<<<< SEARCH';
 export const DIVIDER_MARKER_LINE = '=======';
 export const REPLACE_MARKER_LINE = '>>>>>>> REPLACE';
 
 const EDITS_END = '</edits>';
-
-type BlockReaderState = 'outside' | 'in_search' | 'in_replace';
-
-// One `<edit>` element as written, before its op is checked.
-type RawEdit = { path: string | null; operation: string; content: string };
 
 /** Splits patch content into SEARCH/REPLACE blocks, listing every problem found. */
 export function readSearchReplaceBlocks(

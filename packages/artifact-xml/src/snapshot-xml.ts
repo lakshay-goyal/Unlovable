@@ -2,7 +2,6 @@
 // one XML file. Spec 03 gzips and stores it; the preview and edit workers read
 // it back. Parsing is strict because we only ever read our own output.
 
-import type { ParsedRevisionSnapshot, SnapshotXmlInput } from './artifact-xml-types';
 import { escapeTextForCdata } from './cdata';
 import { getLanguageFromFilePath } from './file-language';
 import {
@@ -12,6 +11,10 @@ import {
   readCdataContentUntilClosingTag,
   readXmlAttributes,
 } from './xml-scanner';
+import type {
+  ParsedRevisionSnapshot,
+  SnapshotXmlInput,
+} from '@repo/types/artifact-xml/artifact-xml-types';
 
 export const SNAPSHOT_SCHEMA_NAME = 'unlovable/snapshot@2';
 

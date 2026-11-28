@@ -1,6 +1,4 @@
-/** Minimal structured logger for the ingestion pipeline. */
-
-type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+import type { LogLevel } from '@repo/types/ingestion-data/util/logger';
 
 const ENABLE_DEBUG = process.env.INGESTION_DEBUG === '1';
 

@@ -1,12 +1,7 @@
-import type { PlanResponse, StreamMetadata } from '@repo/types';
+import type { PlanResponse } from '@repo/types';
+import type { FetchPlanResult } from '@repo/types/web/features/plan/utils/fetch-plan';
 
 import { fetchBackend } from '@/shared/api/backend-api';
-
-interface FetchPlanResult {
-  response: Response;
-  plan: PlanResponse['data']['plan'] | null;
-  stream: StreamMetadata | null;
-}
 
 export async function fetchPlanByPath(path: string, cookie: string): Promise<FetchPlanResult> {
   const response = await fetchBackend(path, {

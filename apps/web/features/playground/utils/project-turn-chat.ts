@@ -1,13 +1,8 @@
 import type { ProjectStreamEvent } from '@repo/types';
-
-export interface PlaygroundChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  createdAt: string;
-}
-
-export type PlaygroundBackendMode = 'project' | 'legacy';
+import type {
+  PlaygroundBackendMode,
+  PlaygroundChatMessage,
+} from '@repo/types/web/features/playground/utils/project-turn-chat';
 
 export const WORKING_ON_CHANGE_MESSAGE = 'Working on your change…';
 export const APPLYING_CHANGE_MESSAGE = 'Applying your change…';

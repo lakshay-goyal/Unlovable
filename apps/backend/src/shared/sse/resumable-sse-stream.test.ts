@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { PipelineLogger } from '@repo/pipeline-runtime';
 import { InMemoryJobEventStream } from '@repo/pipeline-runtime/testing';
 
 import {
@@ -17,6 +16,7 @@ import {
   SSE_PING_INTERVAL_MS,
   createResumableSseStreamer,
 } from './resumable-sse-stream';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 
 const channel = 'project:events';
 const streamKey = 'stream:events:project:p-1';

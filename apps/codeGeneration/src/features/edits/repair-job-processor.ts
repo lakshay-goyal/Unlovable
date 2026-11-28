@@ -5,7 +5,7 @@
  */
 import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
 import { logPlanProcess } from '@repo/config/plans';
-import type { JobHandlerContext } from '@repo/pipeline-runtime';
+
 import type { CodegenRepairJobPayload } from '@repo/types';
 
 import { AUTOMATIC_REPAIR_USER_MESSAGE } from '../turns/repair-turn-message';
@@ -30,8 +30,9 @@ import {
   publishTurnEvent,
   runTurnAndFailItOnKnownErrors,
   streamEditReplyFromModel,
-  type EditTurnDescription,
 } from './edit-turn-shared-steps';
+import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { EditTurnDescription } from '@repo/types/codeGeneration/features/edits/edit-turn-shared-steps';
 
 const DEFAULT_REPAIR_SUMMARY = 'Fixed the preview error.';
 

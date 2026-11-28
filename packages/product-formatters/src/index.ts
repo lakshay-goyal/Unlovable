@@ -1,7 +1,6 @@
 import { buildModeLabels, techStackLabels } from '@repo/config';
 import type { BuildMode, CodeGenerationSandboxStatus, PlanMode, TechStack } from '@repo/types';
-
-export type PipelineStatus = 'queued' | 'assigned' | 'running' | 'completed' | 'failed';
+import type { CodegenFileProgress } from '@repo/types/product-formatters/index';
 
 export function formatPlanDate(value: Date | string, locale?: string) {
   return new Intl.DateTimeFormat(locale, {
@@ -131,11 +130,6 @@ export function stageToTitle(stage: string) {
     .map((part) => part.slice(0, 1).toUpperCase() + part.slice(1))
     .join(' ');
 }
-
-export type CodegenFileProgress = {
-  completedFilePaths: string[];
-  activeFilePath: string | null;
-};
 
 function parseBoltActionAttributes(value: string) {
   const attrs: Record<string, string> = {};

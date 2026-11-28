@@ -1,21 +1,14 @@
 // Applies every SEARCH/REPLACE block of one `patch` edit to one file's content.
 // Blocks run in order (a later block sees earlier results). The file is
 // all-or-nothing: if any block fails, the caller keeps the original content.
-import type { EditMatchStrategy } from '../revision-types';
-import type { SearchReplaceBlock } from '@repo/artifact-xml';
 
-import type { BlockMatch } from './block-match';
 import { findExactMatch } from './exact-matcher';
 import { findFuzzyMatch } from './fuzzy-matcher';
 import { findWhitespaceTolerantMatch } from './whitespace-tolerant-matcher';
-
-export type PatchEditResult =
-  | { status: 'applied'; content: string; strategy: EditMatchStrategy }
-  | {
-      status: 'failed';
-      reason: 'search_not_found' | 'search_ambiguous';
-      failedBlockIndex: number;
-    };
+import type { EditMatchStrategy } from '@repo/types/revisions/revision-types';
+import type { SearchReplaceBlock } from '@repo/types/artifact-xml/artifact-xml-types';
+import type { BlockMatch } from '@repo/types/revisions/search-replace/block-match';
+import type { PatchEditResult } from '@repo/types/revisions/search-replace/apply-patch-edit-to-file';
 
 const STRATEGY_STRENGTH_ORDER: EditMatchStrategy[] = ['exact', 'whitespace', 'fuzzy'];
 

@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { EnqueueJobInput, JobQueueProducer } from '@repo/pipeline-runtime';
 import { FakeClock, InMemoryJobQueueProducer } from '@repo/pipeline-runtime/testing';
 import type { CodegenJobPayload, ProjectStreamEvent } from '@repo/types';
 
@@ -12,6 +11,10 @@ import {
 } from '../../../errors/api-error';
 import { InMemoryProjectTurnsRepository } from '../repositories/__fixtures__/in-memory-project-turns-repository';
 import { ProjectTurnsService } from './project-turns.service';
+import type {
+  EnqueueJobInput,
+  JobQueueProducer,
+} from '@repo/types/pipeline-runtime/job-queue-types';
 
 const ownerId = 'user-owner';
 const projectId = 'project-1';

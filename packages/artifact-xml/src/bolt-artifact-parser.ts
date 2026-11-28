@@ -4,8 +4,8 @@
 // and the one-shot results can never disagree. Called by the code generation
 // worker and by tests.
 
-import type { ParsedBoltArtifact } from './artifact-xml-types';
 import { IncrementalBoltArtifactParser } from './incremental-bolt-parser';
+import type { ParsedBoltArtifact } from '@repo/types/artifact-xml/artifact-xml-types';
 
 /** Parses a whole Bolt XML document; prose around it is ignored. */
 export function parseBoltArtifactXml(xml: string): ParsedBoltArtifact {

@@ -1,15 +1,20 @@
 import { describe, expect, test } from 'bun:test';
 
 import { buildPreviewEnsureJobId, PREVIEW_ENSURE_DEDUPLICATE_SECONDS } from '@repo/config';
-import type { EnqueueJobInput, JobQueueProducer } from '@repo/pipeline-runtime';
+
 import { FakeClock, InMemoryJobQueueProducer } from '@repo/pipeline-runtime/testing';
-import { RevisionConflictError, RevisionIntegrityError, type RevisionFile } from '@repo/revisions';
+import { RevisionConflictError, RevisionIntegrityError } from '@repo/revisions';
 import { InMemoryRevisionStore } from '@repo/revisions/testing';
 import type { PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
 
 import { ConflictError, NotFoundError } from '../../../errors/api-error';
 import { InMemoryProjectTurnsRepository } from '../repositories/__fixtures__/in-memory-project-turns-repository';
 import { ProjectRevertService } from './project-revert.service';
+import type {
+  EnqueueJobInput,
+  JobQueueProducer,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 const ownerId = 'user-owner';
 const projectId = 'project-1';

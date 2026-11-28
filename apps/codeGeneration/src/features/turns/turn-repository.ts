@@ -10,10 +10,10 @@ import type { TurnFailureReason } from '@repo/types';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 
 import { AUTOMATIC_REPAIR_USER_MESSAGE } from './repair-turn-message';
+import type { TurnStartResult } from '@repo/types/codeGeneration/features/turns/turn-repository';
 
 export type TurnRecord = typeof turn.$inferSelect;
 export type ProjectRecord = typeof project.$inferSelect;
-export type TurnStartResult = 'started' | 'already_running' | 'already_finished' | 'missing';
 
 type Database = typeof defaultDatabase;
 

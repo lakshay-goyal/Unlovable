@@ -1,13 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import { parseBoltArtifactXml, type ParsedBoltArtifact } from '@repo/artifact-xml';
+import { parseBoltArtifactXml } from '@repo/artifact-xml';
 import { logPlanProcess } from '@repo/config/plans';
 import { downloadArtifactXml, isS3ArtifactStorageConfigured } from '@repo/config/storage';
-import {
-  createRevisionStoreFromEnvironment,
-  type RevisionFile,
-  type RevisionStore,
-} from '@repo/revisions';
+import { createRevisionStoreFromEnvironment } from '@repo/revisions';
 import type { TechStack } from '@repo/types';
 
 import type { CodeGenerationDetailRow } from '../repositories/code-generations.repository';
@@ -15,6 +11,9 @@ import {
   generationStartRepository,
   type GenerationStartRepository,
 } from '../repositories/generation-start.repository';
+import type { ParsedBoltArtifact } from '@repo/types/artifact-xml/artifact-xml-types';
+import type { RevisionFile, RevisionStore } from '@repo/types/revisions/revision-types';
+import type { PlanForBackfill } from '@repo/types/backend/modules/plans/services/legacy-project-backfill.service';
 
 /** The legacy code of a generation could not be loaded, parsed or committed; restore answers 409. */
 export class LegacyArtifactUnavailableError extends Error {
@@ -31,13 +30,6 @@ type LegacyProjectBackfillDependencies = {
   isS3ArtifactStorageConfigured(): boolean;
   downloadArtifactXml(key: string): Promise<string>;
   createId(): string;
-};
-
-type PlanForBackfill = {
-  id: string;
-  prompt: string;
-  techStack: string;
-  generatedPlan: unknown;
 };
 
 function errorMessageOf(error: unknown): string {

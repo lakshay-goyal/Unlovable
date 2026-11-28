@@ -3,7 +3,7 @@ import type {
   FailedPreviewSessionRow,
   StaleCodegenRowsRepository,
   StaleTurnRow,
-} from '../stale-codegen-rows.repository';
+} from '@repo/types/codegenOrchestrator/maintenance/stale-codegen-rows.repository';
 
 export type InMemoryTurn = {
   id: string;

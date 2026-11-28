@@ -7,12 +7,7 @@ import {
   PLAN_WORKERS_GROUP,
 } from '@repo/config';
 import { parsePlanJobPayload } from '@repo/validation';
-import {
-  PermanentJobFailure,
-  type JobConsumerOptions,
-  type JobEnvelope,
-  type JobHandlerContext,
-} from '@repo/pipeline-runtime';
+import { PermanentJobFailure } from '@repo/pipeline-runtime';
 import type { PlanGenerateJobPayload } from '@repo/types';
 
 import {
@@ -29,6 +24,11 @@ import {
   startPlanJobConsumer,
   stopPlanJobConsumer,
 } from './plan-job-consumer';
+import type {
+  JobConsumerOptions,
+  JobEnvelope,
+  JobHandlerContext,
+} from '@repo/types/pipeline-runtime/job-queue-types';
 
 const payload: PlanGenerateJobPayload = {
   kind: 'plan.generate',

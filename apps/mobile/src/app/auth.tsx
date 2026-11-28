@@ -17,9 +17,7 @@ import { authClient, authScheme } from '@/features/auth/auth-client';
 import { refreshAuthSnapshot } from '@/features/auth/auth-state-sync';
 import { MobileLogo } from '@/shared/brand/mobile-logo';
 import { routes } from '@/shared/navigation/routes';
-
-type AuthMode = 'login' | 'signup';
-type SocialProvider = 'google' | 'github';
+import type { AuthMode, SocialProvider } from '@repo/types/mobile/app/auth';
 
 const socialCallbackPath = '/home';
 

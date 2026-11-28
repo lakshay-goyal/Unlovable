@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { InMemoryRevisionStore } from '@repo/revisions/testing';
-import type { RevisionFile } from '@repo/revisions';
 
 import { createInMemoryPlansModuleRepositories } from '../repositories/__tests__/in-memory-plans-module-repositories';
 import { CodeGenerationReadService } from './code-generation-read.service';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 const ownerId = 'user-owner';
 

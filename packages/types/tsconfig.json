@@ -3,7 +3,8 @@
   "compilerOptions": {
     "noEmit": true,
     "module": "Preserve",
-    "moduleResolution": "bundler"
+    "moduleResolution": "bundler",
+    "lib": ["es2022", "DOM", "DOM.Iterable", "DOM.AsyncIterable"]
   },
   "include": ["src"],
   "exclude": ["node_modules", "dist"]

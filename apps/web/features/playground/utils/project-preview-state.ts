@@ -4,16 +4,9 @@ import type {
   PreviewSessionSummary,
   ProjectStreamEvent,
 } from '@repo/types';
+import type { ProjectPreviewPatch } from '@repo/types/web/features/playground/utils/project-preview-state';
 
 export const PREVIEW_FAILED_FALLBACK_MESSAGE = 'The preview could not be started.';
-
-// A change to the preview pane state. `previewUrl` is only present when the
-// source carries a url; otherwise the pane keeps the url it already has.
-export interface ProjectPreviewPatch {
-  status: CodeGenerationSandboxStatus;
-  previewUrl?: string;
-  errorMessage: string | null;
-}
 
 const PREVIEW_STATUS_TO_SANDBOX_STATUS: Record<PreviewProgressStatus, CodeGenerationSandboxStatus> =
   {

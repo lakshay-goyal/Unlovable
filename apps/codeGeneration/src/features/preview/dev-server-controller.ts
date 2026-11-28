@@ -2,7 +2,7 @@
  * Starts, restarts and probes the dev server inside a preview sandbox. Keeps the last part of
  * its stderr for the error text of a failed preview and publishes a capped number of stderr lines.
  */
-import type { CodegenPreviewTemplate } from '@repo/config/codegen-templates';
+
 import { logPlanProcess } from '@repo/config/plans';
 
 import {
@@ -10,14 +10,12 @@ import {
   PREVIEW_STDERR_STAGE_LOG_LIMIT,
   PREVIEW_STDERR_TAIL_MAX_CHARACTERS,
 } from './preview-constants';
-import type { SandboxGateway } from './sandbox-gateway';
-
-export type DevServerProbeVerdict = 'healthy' | 'up' | 'down';
-export type PublishPreviewStageLog = (input: {
-  level: 'warn' | 'debug';
-  stage: string;
-  message: string;
-}) => Promise<void>;
+import type { CodegenPreviewTemplate } from '@repo/types/config/constants/codegen';
+import type { SandboxGateway } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
+import type {
+  DevServerProbeVerdict,
+  PublishPreviewStageLog,
+} from '@repo/types/codeGeneration/features/preview/dev-server-controller';
 
 const KILL_COMMAND_TIMEOUT_MS = 30_000;
 const STDERR_STAGE_LOG_MAX_CHARACTERS = 1_000;

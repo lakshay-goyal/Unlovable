@@ -3,9 +3,10 @@
  * path mentions, shared words, entry files, focus paths and import neighbours (spec 07, R5/R14).
  * Used by `RepositoryFilesContextProvider` to decide which files go into the prompt in full.
  */
-import type { RevisionFile } from '@repo/revisions';
 
 import { findRelativeImportsInFile } from './import-graph';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
+import type { ScoredFile } from '@repo/types/codeGeneration/features/edits/context/relevance-scoring';
 
 export const MINIMUM_MESSAGE_WORD_LENGTH = 3;
 export const MINIMUM_BASENAME_MENTION_LENGTH = 4;
@@ -67,8 +68,6 @@ export const COMMON_ENGLISH_STOPWORDS: ReadonlySet<string> = new Set([
   'very',
   'too',
 ]);
-
-export type ScoredFile = { path: string; score: number; reasons: string[] };
 
 const WORD_SEPARATOR_PATTERN = /[^a-z0-9]+/;
 

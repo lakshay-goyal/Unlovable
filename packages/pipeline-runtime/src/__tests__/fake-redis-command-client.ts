@@ -4,7 +4,7 @@
 // Each command is one small method so a beginner can read what the real command does.
 // Several "connections" share one `FakeRedisData`, just like several sockets share one server.
 
-import type { Clock, RedisCommandClient } from '../job-queue-types';
+import type { Clock, RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
 
 export type FakeStreamEntry = { entryId: string; fields: Record<string, string> };
 export type FakePendingEntry = { entryId: string; consumer: string; deliveredAtMs: number };

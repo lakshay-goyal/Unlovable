@@ -1,22 +1,17 @@
 import { ArrowRightIcon, FlameIcon, Flower2Icon, MenuIcon, XIcon } from 'lucide-react';
 
+import type {
+  DecorItem,
+  UnlovableLandingPageProps,
+  UnlovableNavbarProps,
+} from '@repo/types/ui-web/components/unlovable-landing';
+
 import { unlovableLandingConfig } from '../config/unlovable-landing-config';
 import { cn } from '../lib/utils';
 
 import { UnlovableFooter } from './unlovable-footer';
 
 import type { CSSProperties, ReactNode } from 'react';
-
-interface UnlovableNavbarProps {
-  actions?: ReactNode;
-  className?: string;
-}
-
-type UnlovableLandingPageProps = UnlovableNavbarProps & {
-  announcementAction?: ReactNode;
-  belowHeroContent?: ReactNode;
-  heroSearchPanel?: ReactNode;
-};
 
 const { brand, hero, navItems } = unlovableLandingConfig;
 
@@ -206,12 +201,6 @@ const HeroBackdrop = () => (
     <div className="to-cream absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent" />
   </div>
 );
-
-interface DecorItem {
-  src: string;
-  className: string;
-  rotate: string;
-}
 
 const heroDecor: DecorItem[] = [
   {

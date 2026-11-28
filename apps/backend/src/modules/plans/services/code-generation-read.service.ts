@@ -1,6 +1,6 @@
 import { getLanguageFromFilePath, serializeFilesAsBoltArtifactXml } from '@repo/artifact-xml';
 import { logPlanProcess } from '@repo/config/plans';
-import { createRevisionStoreFromEnvironment, type RevisionStore } from '@repo/revisions';
+import { createRevisionStoreFromEnvironment } from '@repo/revisions';
 
 import {
   codeGenerationsRepository,
@@ -14,6 +14,7 @@ import {
 import { planRepository, type PlanRepository } from '../repositories/plans.repository';
 import { hydrateCodeGenerationArtifact } from './artifact-storage.service';
 import { codeGenerationResponseService } from './code-generation-response.service';
+import type { RevisionStore } from '@repo/types/revisions/revision-types';
 
 type CodeGenerationReadDependencies = {
   codeGenerationsRepository: CodeGenerationsRepository;

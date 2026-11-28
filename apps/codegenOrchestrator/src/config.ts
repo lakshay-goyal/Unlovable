@@ -12,14 +12,8 @@ import {
   PREVIEW_JOBS_STREAM,
   buildDeadLetterStreamKey,
 } from '@repo/config/constants';
-import { type CodeGenerationStreamTokenPayload } from '@repo/config/plans';
-import { redisJsonClient } from '@repo/config/redis';
 
-/** Auth context attached to each upgraded WebSocket, taken from the stream token. */
-export type WebSocketData = Pick<
-  CodeGenerationStreamTokenPayload,
-  'jobId' | 'codeGenerationId' | 'planId' | 'userId'
->;
+import { redisJsonClient } from '@repo/config/redis';
 
 export const port = Number(process.env.CODEGEN_ORCHESTRATOR_PORT ?? 3004);
 export const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';

@@ -12,7 +12,7 @@ import type { PromptPlan } from '@repo/api-client';
 import { NativePickerMenu, PromptComposer, Screen, SegmentedControl, Text } from '@repo/ui-mobile';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import type { ComponentProps } from 'react';
+
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -31,6 +31,7 @@ import { MobileLogo } from '@/shared/brand/mobile-logo';
 import { routes } from '@/shared/navigation/routes';
 import { writeStoredStream } from '@/shared/storage/stream-storage';
 import { AppHeader } from '@/shared/ui/app-header';
+import type { SidebarTab, SymbolName } from '@repo/types/mobile/app/home';
 
 const techStackOptions = Object.entries(techStackLabels).map(([value, label]) => ({
   label,
@@ -61,14 +62,10 @@ const SUGGESTIONS = [
   },
 ] as const;
 
-type SidebarTab = 'profile' | 'projects';
-
 const sidebarTabs = [
   { label: 'Profile', value: 'profile' },
   { label: 'Projects', value: 'projects' },
 ] satisfies { label: string; value: SidebarTab }[];
-
-type SymbolName = ComponentProps<typeof SymbolView>['name'];
 
 export default function HomeScreen() {
   const router = useRouter();

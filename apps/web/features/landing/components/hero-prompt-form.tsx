@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { BuildMode, LandingDraft, TechStack } from '@repo/types';
+import type { CreatePlanResponse } from '@repo/types/web/features/landing/components/hero-prompt-form';
 
 import {
   clearStoredLandingDraft,
@@ -33,28 +34,6 @@ const chipToneClassNames = [
   'hover:bg-sage-soft hover:text-sage-deep',
   'hover:bg-sky-soft hover:text-sky-deep',
 ] as const;
-
-interface CreatePlanResponse {
-  success?: boolean;
-  data?: {
-    plan?: {
-      id?: string;
-    };
-    codeGeneration?: {
-      id?: string;
-      jobId?: string | null;
-    };
-    jobId?: string;
-    planId?: string;
-    stream?: {
-      url?: string;
-      token?: string;
-      expiresAt?: string;
-    };
-  };
-  error?: string;
-  message?: string;
-}
 
 function logPlanClient(stage: string, fields: Record<string, unknown> = {}) {
   console.info('[plan-generation]', {

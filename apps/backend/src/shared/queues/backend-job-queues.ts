@@ -5,10 +5,11 @@ import {
   PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
   PREVIEW_JOBS_STREAM,
 } from '@repo/config';
-import { type JobQueueProducer, RedisStreamJobQueue } from '@repo/pipeline-runtime';
+import { RedisStreamJobQueue } from '@repo/pipeline-runtime';
 import type { CodegenJobPayload, PlanGenerateJobPayload, PreviewJobPayload } from '@repo/types';
 
 import { env } from '../../config/env';
+import type { JobQueueProducer } from '@repo/types/pipeline-runtime/job-queue-types';
 
 export const planJobQueue: JobQueueProducer<PlanGenerateJobPayload> = new RedisStreamJobQueue({
   redisUrl: env.redisUrl,

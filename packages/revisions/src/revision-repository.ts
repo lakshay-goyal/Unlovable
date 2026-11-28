@@ -6,26 +6,13 @@
  */
 import type { db as defaultDatabase } from '@repo/db';
 import { project, revision } from '@repo/db/schema';
-import type { RevisionSource } from '@repo/types';
+
 import { and, eq, sql } from 'drizzle-orm';
 
 import { RevisionConflictError } from './revision-types';
+import type { NewRevisionValues } from '@repo/types/revisions/revision-repository';
 
 export type RevisionRecord = typeof revision.$inferSelect;
-
-export type NewRevisionValues = {
-  id: string;
-  projectId: string;
-  parentRevisionId: string | null;
-  turnId: string;
-  source: RevisionSource;
-  snapshotKey: string;
-  manifestKey: string;
-  patchKey: string | null;
-  sha256: string;
-  bytes: number;
-  fileCount: number;
-};
 
 export type InsertRevisionResult =
   | { status: 'inserted'; revision: RevisionRecord }

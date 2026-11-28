@@ -8,16 +8,9 @@ import {
   buildPreviewEnsureJobId,
 } from '@repo/config/constants';
 import { logPlanProcess } from '@repo/config/plans';
-import type { ParsedEditsResponse } from '@repo/artifact-xml';
-import {
-  EmptyRevisionError,
-  RevisionConflictError,
-  type CommittedRevision,
-  type RevisionFile,
-} from '@repo/revisions';
 
-import type { EditContext } from './context/edit-context-builder';
-import type { EditApplyPipelineResult } from './edit-apply-pipeline';
+import { EmptyRevisionError, RevisionConflictError } from '@repo/revisions';
+
 import type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
 import {
   EDITS_CHANGED_NOTHING_MESSAGE,
@@ -28,20 +21,12 @@ import {
   logStageFor,
   nowAsText,
   publishTurnEvent,
-  type EditTurnDescription,
 } from './edit-turn-shared-steps';
-
-export type FinishEditTurnInput = {
-  turn: EditTurnDescription;
-  baseFiles: RevisionFile[];
-  context: EditContext;
-  replyText: string;
-  systemPrompt: string;
-  promptVersion: string;
-  /** Text the file-rewrite fallback shows as the request. */
-  requestForFallbacks: string;
-  defaultSummary: string;
-};
+import type { ParsedEditsResponse } from '@repo/types/artifact-xml/artifact-xml-types';
+import type { CommittedRevision } from '@repo/types/revisions/revision-types';
+import type { EditApplyPipelineResult } from '@repo/types/codeGeneration/features/edits/edit-apply-pipeline';
+import type { EditTurnDescription } from '@repo/types/codeGeneration/features/edits/edit-turn-shared-steps';
+import type { FinishEditTurnInput } from '@repo/types/codeGeneration/features/edits/edit-turn-commit-steps';
 
 /** Parses the reply; parser problems become `stage_log` warnings; no edit at all fails the turn (R8). */
 async function parseReplyOrFail(

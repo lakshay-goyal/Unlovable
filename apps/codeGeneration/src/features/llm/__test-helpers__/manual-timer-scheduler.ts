@@ -1,4 +1,7 @@
-import type { TimerHandle, TimerScheduler } from '../timer-scheduler';
+import type {
+  TimerHandle,
+  TimerScheduler,
+} from '@repo/types/codeGeneration/features/llm/timer-scheduler';
 
 type PendingTimer = {
   handle: TimerHandle;

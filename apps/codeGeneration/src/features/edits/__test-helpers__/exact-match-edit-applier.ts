@@ -2,8 +2,13 @@
  * Test-only stand-in for spec 04's `applyFileEditsToFiles`: exact SEARCH matching only, per-file
  * atomic (one failing block leaves that file untouched), one outcome per path.
  */
-import type { FileEdit } from '@repo/artifact-xml';
-import type { ApplyFileEditsResult, FileEditOutcome, RevisionFile } from '@repo/revisions';
+
+import type { FileEdit } from '@repo/types/artifact-xml/artifact-xml-types';
+import type {
+  ApplyFileEditsResult,
+  FileEditOutcome,
+  RevisionFile,
+} from '@repo/types/revisions/revision-types';
 
 type FailureReason = Extract<FileEditOutcome, { status: 'failed' }>['reason'];
 type AppliedStrategy = Extract<FileEditOutcome, { status: 'applied' }>['strategy'];

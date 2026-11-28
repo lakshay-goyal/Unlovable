@@ -2,9 +2,9 @@
 // answered, and what happened to each edit. Stored next to the revision so a
 // turn can be inspected or replayed later. Every free text sits in escaped CDATA.
 
-import type { TurnTranscriptXmlInput } from './artifact-xml-types';
 import { escapeTextForCdata } from './cdata';
 import { escapeXmlAttributeValue } from './xml-scanner';
+import type { TurnTranscriptXmlInput } from '@repo/types/artifact-xml/artifact-xml-types';
 
 // Wraps free text in a CDATA section that stays valid even when the text contains `]]>`.
 function wrapInCdata(text: string): string {

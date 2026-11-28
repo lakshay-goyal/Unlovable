@@ -2,9 +2,9 @@ import { cn } from '@repo/ui-web/lib/utils';
 import { ChevronRightIcon, FlameIcon, Loader2Icon } from 'lucide-react';
 import Link from 'next/link';
 
-import type { ReactNode } from 'react';
+import type { StatusTone } from '@repo/types/web/shared/components/layout/app-topbar';
 
-export type StatusTone = 'sun' | 'sky' | 'sage' | 'blush' | 'lilac' | 'neutral';
+import type { ReactNode } from 'react';
 
 const toneClassNames: Record<StatusTone, { pill: string; dot: string }> = {
   sun: { pill: 'border-sun/40 bg-sun-soft text-ink', dot: 'bg-sun' },

@@ -1,6 +1,10 @@
-import type { EnqueueJobInput, EnqueueJobResult, JobQueueProducer } from '../job-queue-types';
-
 /** Records enqueued jobs; a repeated job id is a duplicate until forgotten. */
+import type {
+  EnqueueJobInput,
+  EnqueueJobResult,
+  JobQueueProducer,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+
 export class InMemoryJobQueueProducer<TPayload> implements JobQueueProducer<TPayload> {
   readonly enqueuedJobs: EnqueueJobInput<TPayload>[] = [];
   private readonly seenJobIds = new Set<string>();

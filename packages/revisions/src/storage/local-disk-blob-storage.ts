@@ -8,7 +8,8 @@ import { randomUUID } from 'node:crypto';
 import { link, mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { BlobNotFoundError, type BlobStorage } from './blob-storage';
+import { BlobNotFoundError } from './blob-storage';
+import type { BlobStorage } from '@repo/types/revisions/storage/blob-storage';
 
 function hasErrorCode(error: unknown, code: string): boolean {
   return (error as NodeJS.ErrnoException | null)?.code === code;

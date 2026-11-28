@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { CommitRevisionInput } from '../index';
 import { InMemoryRevisionStore } from './index';
+import type { CommitRevisionInput } from '@repo/types/revisions/revision-types';
 
 function commitInput(overrides: Partial<CommitRevisionInput>): CommitRevisionInput {
   return {
@@ -91,7 +91,11 @@ describe('InMemoryRevisionStore', () => {
 
     await store.commitRevision(commitInput({ files: [{ path: 'a.ts', content: 'a' }] }));
     const otherProject = await store.commitRevision(
-      commitInput({ projectId: 'project-2', turnId: 'turn-9', files: [{ path: 'a.ts', content: 'a' }] })
+      commitInput({
+        projectId: 'project-2',
+        turnId: 'turn-9',
+        files: [{ path: 'a.ts', content: 'a' }],
+      })
     );
 
     expect(otherProject.revisionId).toBe('rev_2');
@@ -105,7 +109,9 @@ describe('InMemoryRevisionStore', () => {
     await expect(
       store.commitRevision(commitInput({ files: [{ path: 'a.ts', content: 'a' }] }))
     ).rejects.toThrow('storage down');
-    const retried = await store.commitRevision(commitInput({ files: [{ path: 'a.ts', content: 'a' }] }));
+    const retried = await store.commitRevision(
+      commitInput({ files: [{ path: 'a.ts', content: 'a' }] })
+    );
     expect(retried.wasAlreadyCommitted).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 import { Text } from '@repo/ui-mobile';
 import { SymbolView } from 'expo-symbols';
 import { ActivityIndicator, View } from 'react-native';
+import type { BuildStepIndex, StepVisualState } from '@repo/types/mobile/shared/ui/build-process-stepper';
 
 export const BUILD_PROCESS_STEPS = [
   { id: 'understand', label: 'Understanding your idea' },
@@ -10,10 +11,6 @@ export const BUILD_PROCESS_STEPS = [
   { id: 'connect', label: 'Connecting everything' },
   { id: 'test', label: 'Testing & optimizing' },
 ] as const;
-
-export type BuildStepIndex = 0 | 1 | 2 | 3 | 4 | 5;
-
-type StepVisualState = 'completed' | 'active' | 'pending';
 
 function getStepState(
   stepIndex: number,

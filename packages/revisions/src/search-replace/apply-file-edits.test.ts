@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { FileEdit } from '@repo/artifact-xml';
-
-import type { RevisionFile } from '../revision-types';
 import { loadSearchReplaceFixture } from './__fixtures__/load-search-replace-fixture';
 import { applyFileEditsToFiles } from './apply-file-edits';
+import type { FileEdit } from '@repo/types/artifact-xml/artifact-xml-types';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 const FUZZY_MINIMUM_SIMILARITY = 0.9;
 

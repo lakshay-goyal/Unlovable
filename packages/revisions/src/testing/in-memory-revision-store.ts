@@ -4,12 +4,14 @@ import {
   EmptyRevisionError,
   RevisionConflictError,
   RevisionNotFoundError,
-  type CommitRevisionInput,
-  type CommittedRevision,
-  type RevisionFile,
-  type RevisionManifest,
-  type RevisionStore,
 } from '../revision-types';
+import type {
+  CommitRevisionInput,
+  CommittedRevision,
+  RevisionFile,
+  RevisionManifest,
+  RevisionStore,
+} from '@repo/types/revisions/revision-types';
 
 type StoredRevision = { projectId: string; files: RevisionFile[]; patch: string | null };
 

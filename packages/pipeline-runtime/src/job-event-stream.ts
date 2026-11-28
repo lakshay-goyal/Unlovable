@@ -6,33 +6,25 @@
 // the stream ids on live messages let it skip events it already sent. Built by spec 01.
 import { RedisClient } from 'bun';
 
-import type {
-  JobEventStreamReader,
-  JobEventStreamWriter,
-  PublishedStreamEvent,
-  RedisCommandClient,
-  StoredStreamEvent,
-} from './job-queue-types';
 import { logPipelineRuntime, readErrorMessage } from './pipeline-runtime-logger';
 import {
   REDIS_COMMAND_CONNECTION_TIMEOUT_MS,
   createRedisCommandClient,
 } from './redis-command-client';
 import { readStreamEntriesFromReply } from './redis-stream-entry-parsers';
+import type {
+  JobEventStreamReader,
+  JobEventStreamWriter,
+  PublishedStreamEvent,
+  RedisCommandClient,
+  StoredStreamEvent,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type { RedisSubscriberClient } from '@repo/types/pipeline-runtime/job-event-stream';
 
 /** Every event stream entry has exactly one field, holding the event as JSON. */
 export const EVENT_FIELD_NAME = 'event';
 /** Older events are trimmed once a stream holds about this many. */
 export const EVENT_STREAM_MAX_LENGTH = 5_000;
-
-/** The part of Bun's `RedisClient` a pub/sub subscription uses; tests pass a fake. */
-export type RedisSubscriberClient = {
-  onconnect: (() => void) | null;
-  onclose: ((error: Error) => void) | null;
-  subscribe(channel: string, listener: (message: string) => void): Promise<number>;
-  unsubscribe(channel: string, listener?: (message: string) => void): Promise<void>;
-  close(): void;
-};
 
 export function createJobEventStreamWriter(
   redisUrl: string,

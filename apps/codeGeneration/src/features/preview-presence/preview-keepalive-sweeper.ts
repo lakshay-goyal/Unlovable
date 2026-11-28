@@ -4,28 +4,27 @@
  * pauses abandoned ones and kills the ones paused too long. Called by the keep-alive loop.
  */
 import { logPlanProcess } from '@repo/config/plans';
-import type { Clock } from '@repo/pipeline-runtime';
+
 import type { ProjectStreamEvent } from '@repo/types';
 
 import type { ServiceConfiguration } from '../../config/service-config';
-import type { SandboxGateway } from '../preview/sandbox-gateway';
+
 import { decideKeepAliveActionForSession } from './keepalive-decision';
 import {
   PRESENCE_PAUSED_MESSAGE,
   PRESENCE_STOPPED_MESSAGE,
   PRESENCE_SWEEP_BATCH_SIZE,
 } from './presence-constants';
-import type { PresenceSessionRepository, PresenceSessionRow } from './presence-session-repository';
-
-export type KeepAliveSweepResult = {
-  sessionsChecked: number;
-  extended: number;
-  paused: number;
-  stopped: number;
-  failed: number;
-};
-
-type StopReason = 'missing' | 'paused_too_long';
+import type { Clock } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { SandboxGateway } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
+import type {
+  PresenceSessionRepository,
+  PresenceSessionRow,
+} from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
+import type {
+  KeepAliveSweepResult,
+  StopReason,
+} from '@repo/types/codeGeneration/features/preview-presence/preview-keepalive-sweeper';
 
 type PreviewKeepAliveSweeperDependencies = {
   presenceRepository: PresenceSessionRepository;

@@ -3,17 +3,13 @@
 import { ChevronDownIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import { openApiSpec, type OpenApiOperation, type OpenApiSchema } from '../api-reference/openapi';
+import type { OpenApiSchema } from '@repo/types/web/features/landing/api-reference/openapi';
+import type {
+  EndpointEntry,
+  HttpMethod,
+} from '@repo/types/web/features/landing/components/api-reference-section';
 
-type HttpMethod = 'get' | 'post';
-
-interface EndpointEntry {
-  id: string;
-  method: HttpMethod;
-  path: string;
-  server?: string;
-  operation: OpenApiOperation;
-}
+import { openApiSpec } from '../api-reference/openapi';
 
 const methodStyles: Record<HttpMethod, string> = {
   get: 'bg-sky-soft text-sky-deep',

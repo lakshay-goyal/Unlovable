@@ -5,8 +5,6 @@ import { randomUUID } from 'node:crypto';
 import type { db } from '@repo/db';
 import { project, revision, thread, turn } from '@repo/db/schema';
 import type {
-  RevisionBuildStatus,
-  RevisionSource,
   RevisionSummary,
   TurnFailureReason,
   TurnKind,
@@ -16,50 +14,14 @@ import type {
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
 import { InternalServerError } from '../../../errors/api-error';
-
-export type ProjectForTurnRow = {
-  id: string;
-  userId: string;
-  techStack: string;
-  headRevisionId: string | null;
-  name: string;
-};
-
-export type ThreadRow = { id: string; projectId: string };
-
-export type TurnRow = {
-  id: string;
-  projectId: string;
-  threadId: string;
-  kind: TurnKind;
-  status: TurnStatus;
-  jobId: string;
-  userMessage: string;
-  assistantSummary: string | null;
-  baseRevisionId: string | null;
-  resultRevisionId: string | null;
-  parentTurnId: string | null;
-  repairAttempt: number;
-  failureReason: TurnFailureReason | null;
-  errorMessage: string | null;
-  createdAt: Date;
-  startedAt: Date | null;
-  completedAt: Date | null;
-};
-
-export type RevisionInProjectRow = {
-  id: string;
-  projectId: string;
-  number: number;
-  parentRevisionId: string | null;
-  turnId: string | null;
-  source: RevisionSource;
-  fileCount: number;
-  bytes: number;
-  sha256: string;
-  buildStatus: RevisionBuildStatus;
-  createdAt: Date;
-};
+import type {
+  InsertTurnInput,
+  ProjectForTurnRow,
+  ProjectTurnsRepository,
+  RevisionInProjectRow,
+  ThreadRow,
+  TurnRow,
+} from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
 
 /** The project already has a queued or running turn (unique index turn_one_active_per_project_idx). */
 export class ActiveTurnAlreadyExistsError extends Error {
@@ -67,40 +29,6 @@ export class ActiveTurnAlreadyExistsError extends Error {
     super(message);
     this.name = 'ActiveTurnAlreadyExistsError';
   }
-}
-
-type InsertTurnInput = {
-  projectId: string;
-  threadId: string;
-  userId: string;
-  baseRevisionId: string;
-  userMessage: string;
-  jobId: string;
-};
-
-export interface ProjectTurnsRepository {
-  findOwnedProjectForTurns(input: {
-    userId: string;
-    projectId: string;
-  }): Promise<ProjectForTurnRow | null>;
-  findThreadInProject(input: { projectId: string; threadId: string }): Promise<ThreadRow | null>;
-  findDefaultThreadForProject(projectId: string): Promise<ThreadRow | null>;
-  findRevisionInProject(input: {
-    projectId: string;
-    revisionId: string;
-  }): Promise<RevisionInProjectRow | null>;
-  insertQueuedEditTurn(input: InsertTurnInput): Promise<TurnRow>;
-  insertRunningRevertTurn(input: InsertTurnInput): Promise<TurnRow>;
-  markTurnAsCompleted(input: {
-    turnId: string;
-    resultRevisionId: string;
-    assistantSummary: string;
-  }): Promise<TurnRow | null>;
-  markTurnAsFailed(input: {
-    turnId: string;
-    reason: TurnFailureReason;
-    message: string;
-  }): Promise<TurnRow | null>;
 }
 
 type Database = typeof db;

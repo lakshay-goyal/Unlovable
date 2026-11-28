@@ -32,5 +32,8 @@
     "react-native": "0.85.3",
     "react-native-safe-area-context": "~5.7.0",
     "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "@repo/types": "*"
   }
 }

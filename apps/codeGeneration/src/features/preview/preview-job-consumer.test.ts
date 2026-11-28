@@ -5,7 +5,7 @@
  */
 import { describe, expect, test } from 'bun:test';
 
-import { PermanentJobFailure, type JobEnvelope } from '@repo/pipeline-runtime';
+import { PermanentJobFailure } from '@repo/pipeline-runtime';
 import type { PreviewJobPayload } from '@repo/types';
 
 import {
@@ -23,6 +23,7 @@ import {
 import { PreviewEnsureJobProcessor } from './preview-ensure-job-processor';
 import { createPreviewDeadLetterHandler, createPreviewJobRouter } from './preview-job-consumer';
 import { PreviewStopJobProcessor } from './preview-stop-job-processor';
+import type { JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
 
 function envelope(payload: PreviewJobPayload): JobEnvelope<PreviewJobPayload> {
   return {

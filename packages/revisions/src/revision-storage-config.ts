@@ -1,14 +1,5 @@
 import path from 'node:path';
-
-export type RevisionStorageDriver = 's3' | 'local';
-
-export type RevisionStorageConfiguration = {
-  driver: RevisionStorageDriver;
-  s3Bucket: string | null;
-  s3Prefix: string;
-  awsRegion: string;
-  localDirectory: string;
-};
+import type { RevisionStorageConfiguration } from '@repo/types/revisions/revision-storage-config';
 
 function readNonEmpty(value: string | undefined): string | null {
   const trimmed = value?.trim();

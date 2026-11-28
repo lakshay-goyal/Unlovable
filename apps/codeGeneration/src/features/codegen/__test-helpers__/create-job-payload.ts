@@ -1,8 +1,9 @@
 /** Payload, turn and job-context builders shared by the spec 06 tests. Imports no code under test. */
-import type { JobHandlerContext } from '@repo/pipeline-runtime';
+
 import type { CodegenCreateJobPayload, TurnStatus } from '@repo/types';
 
 import type { TurnRecord } from '../../turns/turn-repository';
+import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
 
 export const TEST_CODEGEN_MODEL = 'test/codegen-model';
 export const TEST_FALLBACK_MODEL = 'test/fallback-model';

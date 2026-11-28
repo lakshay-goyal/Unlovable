@@ -7,10 +7,14 @@
  */
 
 import type { PlanStreamEvent } from '@repo/config/plans';
-import type { Clock, PipelineLogger } from '@repo/pipeline-runtime';
 
 import { PLAN_REAPER_WORKER_ID, STALE_PLAN_AFTER_MS, STALE_PLAN_MESSAGE } from '../config';
-import type { FailedPlanRow, StalePlanRowsRepository } from './stale-plan-rows.repository';
+import type { Clock } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type {
+  FailedPlanRow,
+  StalePlanRowsRepository,
+} from '@repo/types/planOrchestrator/maintenance/stale-plan-rows.repository';
 
 export class StalePlanReaper {
   constructor(

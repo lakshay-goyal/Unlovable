@@ -5,19 +5,15 @@
  */
 import { buildPreviewLockKey } from '@repo/config/constants';
 import { logPlanProcess } from '@repo/config/plans';
-import type { JobHandlerContext, RedisLockHandle, RedisLockProvider } from '@repo/pipeline-runtime';
 
-import type { RepeatingTimer } from './job-keepalive-ticker';
 import { PREVIEW_JOB_KEEPALIVE_INTERVAL_MS } from './preview-constants';
 import { PreviewLockBusyError, PreviewLockLostError } from './preview-errors';
-import type { SandboxGateway } from './sandbox-gateway';
-
-export type PreviewJobLockDependencies = {
-  lockProvider: RedisLockProvider;
-  sandboxGateway: SandboxGateway;
-  createRepeatingTimer: () => RepeatingTimer;
-  configuration: { previewLockTtlMs: number; previewSandboxIdleTimeoutMs: number };
-};
+import type {
+  JobHandlerContext,
+  RedisLockHandle,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type { RepeatingTimer } from '@repo/types/codeGeneration/features/preview/job-keepalive-ticker';
+import type { PreviewJobLockDependencies } from '@repo/types/codeGeneration/features/preview/preview-job-lock';
 
 export class PreviewJobLock {
   private hasLostLock = false;

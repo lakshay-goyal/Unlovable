@@ -1,24 +1,14 @@
 import { buildRateLimitKey } from '@repo/config/constants';
-import {
-  type Clock,
-  createRedisCommandClient,
-  type PipelineLogger,
-  type RedisCommandClient,
-} from '@repo/pipeline-runtime';
+import { createRedisCommandClient } from '@repo/pipeline-runtime';
 
-import type { RateLimitRuleName } from '../middleware/rate-limit.middleware';
 import { RATE_LIMIT_RULES } from '../rate-limit-rules';
-
-/** Adds one to the counter for this window and returns the new count. */
-export type IncrementWindowCounter = (input: {
-  counterKey: string;
-  windowSeconds: number;
-}) => Promise<number>;
-
-export type RateLimitDecision =
-  | { outcome: 'allowed'; currentCount: number }
-  | { outcome: 'blocked'; currentCount: number; retryAfterSeconds: number }
-  | { outcome: 'skipped_because_redis_is_unavailable' };
+import type { Clock, RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { RateLimitRuleName } from '@repo/types/backend/modules/limits/middleware/rate-limit.middleware';
+import type {
+  IncrementWindowCounter,
+  RateLimitDecision,
+} from '@repo/types/backend/modules/limits/services/fixed-window-rate-limiter.service';
 
 export class FixedWindowRateLimiter {
   private readonly incrementWindowCounter: IncrementWindowCounter;

@@ -5,12 +5,12 @@ import type { PreviewSessionSummary, ProjectSummary, RevisionSummary } from '@re
 
 import { NotFoundError } from '../../../errors/api-error';
 import { InMemoryProjectReadRepository } from '../repositories/__tests__/in-memory-project-read-repository';
+import type { TurnRow } from '../repositories/project-read.repository';
+import { ProjectReadService } from './project-read.service';
 import type {
   PreviewSessionRow,
   RevisionRow,
-  TurnRow,
-} from '../repositories/project-read.repository';
-import { ProjectReadService } from './project-read.service';
+} from '@repo/types/backend/modules/projects/repositories/project-read.repository';
 
 const ownerId = 'user-owner';
 const strangerId = 'user-stranger';

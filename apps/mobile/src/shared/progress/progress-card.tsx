@@ -1,23 +1,8 @@
 import { Text } from '@repo/ui-mobile';
 import { SymbolView } from 'expo-symbols';
-import type { ComponentProps } from 'react';
+
 import { ActivityIndicator, View } from 'react-native';
-
-export type StageState = 'running' | 'done' | 'error';
-
-export type StageCard = {
-  id: string;
-  title: string;
-  description: string;
-  state: StageState;
-  icon: {
-    ios: string;
-    android: string;
-    web: string;
-  };
-};
-
-type SymbolName = ComponentProps<typeof SymbolView>['name'];
+import type { StageCard, StageState, SymbolName } from '@repo/types/mobile/shared/progress/progress-card';
 
 export function ProgressCard({ card }: { card: StageCard }) {
   const tint = card.state === 'done' ? '#168a4a' : card.state === 'error' ? '#c62828' : '#ff4b0a';

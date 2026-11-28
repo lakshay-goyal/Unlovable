@@ -6,13 +6,13 @@
  */
 import type { CodeGenerationSandboxStatus, CodeGenerationStreamEvent } from '@repo/config/plans';
 import { buildPreviewLockKey } from '@repo/config/constants';
-import type { JobHandlerContext } from '@repo/pipeline-runtime';
+
 import {
   FakeClock,
   InMemoryJobQueueProducer,
   InMemoryRedisLockProvider,
 } from '@repo/pipeline-runtime/testing';
-import type { RevisionFile } from '@repo/revisions';
+
 import { InMemoryRevisionStore } from '@repo/revisions/testing';
 import type {
   CodegenJobPayload,
@@ -26,11 +26,14 @@ import { InMemoryTurnRepository } from '../../../testing/in-memory-turn-reposito
 import type { ProjectRecord, TurnRecord } from '../../turns/turn-repository';
 import { InMemoryPreviewSessionRepository } from '../__test-helpers__/in-memory-preview-session-repository';
 import { DevServerController } from '../dev-server-controller';
-import type { RepeatingTimer } from '../job-keepalive-ticker';
+
 import { LegacyCodegenPreviewMirror } from '../legacy-codegen-preview-mirror';
 import type { PreviewProcessorDependencies } from '../preview-ensure-job-processor';
 import type { PreviewSessionRecord } from '../preview-session-repository';
 import { RecordingSandboxGateway } from './recording-sandbox-gateway';
+import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
+import type { RepeatingTimer } from '@repo/types/codeGeneration/features/preview/job-keepalive-ticker';
 
 export const PROJECT_ID = 'project-1';
 export const USER_ID = 'user-1';

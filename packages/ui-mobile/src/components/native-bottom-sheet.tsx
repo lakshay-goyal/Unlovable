@@ -3,15 +3,10 @@ import {
   BottomSheetView,
   type BottomSheetMethods,
 } from '@expo/ui/community/bottom-sheet';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 
-export interface NativeBottomSheetProps {
-  children: ReactNode;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  snapPoints?: Array<string | number>;
-}
+import type { NativeBottomSheetProps } from '@repo/types/ui-mobile/components/native-bottom-sheet';
 
 export const NativeBottomSheet = ({
   children,

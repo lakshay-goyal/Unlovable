@@ -5,10 +5,11 @@ import {
   buildProjectEventStreamKey,
 } from '@repo/config/constants';
 import { logPlanProcess } from '@repo/config/plans';
-import { createJobEventStreamWriter, type JobEventStreamWriter } from '@repo/pipeline-runtime';
+import { createJobEventStreamWriter } from '@repo/pipeline-runtime';
 import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/types';
 
 import { serviceConfiguration } from '../../config/service-config';
+import type { JobEventStreamWriter } from '@repo/types/pipeline-runtime/job-queue-types';
 
 /** Publishes worker events to their durable stream + live channel; a failure is logged, never thrown. */
 export function createWorkerEventPublisher(writer: JobEventStreamWriter) {

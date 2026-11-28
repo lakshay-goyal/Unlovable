@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { CODEGEN_REQUEST_QUEUE, CODEGEN_WORKER_QUEUE } from '@repo/config/constants';
-import type { PipelineLogger } from '@repo/pipeline-runtime';
+
 import { InMemoryJobEventStream } from '@repo/pipeline-runtime/testing';
 
 import { FakeLegacyListReader } from './__test-helpers__/fake-legacy-list-reader';
 import { InMemoryStaleCodegenRowsRepository } from './__test-helpers__/in-memory-stale-codegen-rows.repository';
 import { drainLegacyCodegenLists } from './legacy-list-drain';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 
 // R5, E8: a legacy item the drain could not handle is already off the list, so its
 // item_failed log line must say which list it came from and which row it referenced.

@@ -9,43 +9,28 @@
 // streamed in tiny chunks is still read once (R8). The one-shot
 // `parseBoltArtifactXml` uses this same class, so both always agree.
 
-import type {
-  IncrementalBoltParserHandlers,
-  ParsedBoltArtifact,
-  ParsedBoltFile,
-} from './artifact-xml-types';
 import { getLanguageFromFilePath } from './file-language';
 import {
   normalizeGeneratedFileContent,
   normalizeGeneratedFilePath,
 } from './generated-file-normalization';
 import {
-  type CdataResumeState,
   dropDecidedText,
   findLastOpeningTagBefore,
   findOpeningTagEndIndex,
   readCdataContentWithResumeState,
   readXmlAttributes,
 } from './xml-scanner';
+import type {
+  IncrementalBoltParserHandlers,
+  ParsedBoltArtifact,
+  ParsedBoltFile,
+} from '@repo/types/artifact-xml/artifact-xml-types';
+import type { OpenAction, ScanStepResult } from '@repo/types/artifact-xml/incremental-bolt-parser';
 
 const ARTIFACT_START = '<boltArtifact';
 const ARTIFACT_END = '</boltArtifact>';
 const ACTION_START = '<boltAction';
-
-// What one scanning step found. `stopped` means "wait for more text".
-type ScanStepResult =
-  | { kind: 'stopped' }
-  | { kind: 'metadata'; artifactId: string | null; title: string | null }
-  | { kind: 'file'; file: ParsedBoltFile }
-  | { kind: 'other_action' };
-
-// The action whose opening tag was read but whose content has not closed yet.
-type OpenAction = {
-  actionType: string | undefined;
-  filePath: string | null;
-  contentStartIndex: number;
-  resumeState: CdataResumeState | null;
-};
 
 export class IncrementalBoltArtifactParser {
   private bufferedText = '';

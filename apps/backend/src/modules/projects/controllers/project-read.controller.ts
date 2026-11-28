@@ -1,12 +1,11 @@
-import type { Request, RequestHandler } from 'express';
+import type { RequestHandler } from 'express';
 import type { z } from 'zod';
 
 import ResponseWriter from '../../../http/response-writer';
 import { requireSessionUserId } from '../../../utils/require-session-user';
 import { projectReadService, type ProjectReadService } from '../services/project-read.service';
 import type { ListRevisionsQuerySchema, ListTurnsQuerySchema } from '../validators/projects.schema';
-
-type ReadSessionUserId = (request: Request) => Promise<string>;
+import type { ReadSessionUserId } from '@repo/types/backend/modules/projects/controllers/project-read.controller';
 type ListTurnsQuery = z.infer<typeof ListTurnsQuerySchema>;
 type ListRevisionsQuery = z.infer<typeof ListRevisionsQuerySchema>;
 

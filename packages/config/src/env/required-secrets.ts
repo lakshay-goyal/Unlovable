@@ -3,13 +3,7 @@
  * Spec 14 of feature 001-architecture-revamp.
  */
 import { DEFAULT_CODEGEN_STREAM_SECRET, DEFAULT_STREAM_TOKEN_SECRET } from '../constants/auth';
-
-export type RequiredSecretsServiceName =
-  | 'backend'
-  | 'codegeneration'
-  | 'plangeneration'
-  | 'codegen-orchestrator'
-  | 'plan-orchestrator';
+import type { RequiredSecretsServiceName } from '@repo/types/config/env/required-secrets';
 
 export const REQUIRED_SECRETS_BY_SERVICE: Record<RequiredSecretsServiceName, readonly string[]> = {
   backend: ['BETTER_AUTH_SECRET', 'PLAN_STREAM_TOKEN_SECRET', 'CODEGEN_STREAM_TOKEN_SECRET'],

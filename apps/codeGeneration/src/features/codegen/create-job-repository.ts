@@ -8,26 +8,11 @@
 import type { db as defaultDatabase } from '@repo/db';
 import { codeGeneration } from '@repo/db/schema';
 import { and, eq, inArray } from 'drizzle-orm';
+import type { CreateJobRepository } from '@repo/types/codeGeneration/features/codegen/create-job-repository';
 
 type Database = typeof defaultDatabase;
 
 const STATUSES_THAT_CAN_START_OR_FINISH = ['queued', 'assigned', 'running'] as const;
-
-export interface CreateJobRepository {
-  markCodeGenerationAsRunning(input: {
-    codeGenerationId: string;
-    workerName: string;
-  }): Promise<boolean>;
-  markCodeGenerationAsCompleted(codeGenerationId: string): Promise<boolean>;
-  markCodeGenerationAsFailed(input: {
-    codeGenerationId: string;
-    message: string;
-  }): Promise<boolean>;
-  markCodeGenerationSandboxAsUnsupported(input: {
-    codeGenerationId: string;
-    message: string;
-  }): Promise<void>;
-}
 
 export class PostgresCreateJobRepository implements CreateJobRepository {
   /** Without an argument the shared `@repo/db` client is loaded on first use, so importing this module needs no DATABASE_URL. */

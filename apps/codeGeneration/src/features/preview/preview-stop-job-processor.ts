@@ -3,11 +3,12 @@
  * listeners. A sandbox E2B already removed counts as killed.
  */
 import { logPlanProcess } from '@repo/config/plans';
-import type { JobHandlerContext } from '@repo/pipeline-runtime';
+
 import type { PreviewStopJobPayload } from '@repo/types';
 
 import type { PreviewProcessorDependencies } from './preview-ensure-job-processor';
 import { PreviewJobLock } from './preview-job-lock';
+import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
 
 const STOPPED_MESSAGE = 'The preview was stopped.';
 

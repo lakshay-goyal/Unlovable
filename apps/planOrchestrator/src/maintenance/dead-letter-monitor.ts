@@ -7,7 +7,8 @@
  * `GET /health`. Started on an interval by `start-maintenance.ts`.
  */
 
-import type { PipelineLogger, RedisCommandClient } from '@repo/pipeline-runtime';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
 
 export class DeadLetterMonitor {
   private readonly latestCounts = new Map<string, number>();

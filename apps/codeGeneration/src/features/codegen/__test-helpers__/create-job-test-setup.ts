@@ -3,7 +3,7 @@
  * tests can assert stored state, recorded events and queued preview jobs.
  */
 import { buildCodegenEventStreamKey, buildProjectEventStreamKey } from '@repo/config/constants';
-import type { EnqueueJobInput, EnqueueJobResult } from '@repo/pipeline-runtime';
+
 import {
   FakeClock,
   InMemoryJobEventStream,
@@ -39,6 +39,10 @@ import {
   buildJobHandlerContext,
   buildTurnRecord,
 } from './create-job-payload';
+import type {
+  EnqueueJobInput,
+  EnqueueJobResult,
+} from '@repo/types/pipeline-runtime/job-queue-types';
 
 export * from './create-job-payload';
 

@@ -14,49 +14,21 @@ import {
   CODEGEN_RESTORE_QUEUE,
   CODEGEN_WORKER_QUEUE,
 } from '@repo/config/constants';
-import type { JobEventStreamWriter, PipelineLogger } from '@repo/pipeline-runtime';
+
 import { legacyCodegenItemSchema } from '@repo/validation';
 
 import { LEGACY_DRAIN_MAX_ITEMS_PER_LIST, LEGACY_QUEUED_REQUEST_MESSAGE } from '../config';
 import { publishLegacyCodegenErrorSafely } from './codegen-maintenance-events';
-import type { StaleCodegenRowsRepository } from './stale-codegen-rows.repository';
-
-/** The one method of `RedisJsonClient` the drain needs (BLPOP + JSON.parse). */
-export type LegacyListReader = {
-  blockingPopJson<TValue>(queue: string, timeoutSeconds?: number): Promise<TValue | null>;
-};
+import type {
+  CodegenDrainResult,
+  DrainCodegenInput,
+  PopOutcome,
+} from '@repo/types/codegenOrchestrator/maintenance/legacy-list-drain';
 
 /** Wait at most one second on an empty list: an empty drain costs one short BLPOP per list. */
 const LEGACY_POP_TIMEOUT_SECONDS = 1;
 
 const DRAIN_ITEM_FAILED_STAGE = 'codegen.orchestrator.legacy_drain.item_failed';
-
-type DrainCodegenInput = {
-  listReader: LegacyListReader;
-  repository: StaleCodegenRowsRepository;
-  eventWriter: JobEventStreamWriter;
-  log: PipelineLogger;
-};
-
-export type CodegenDrainResult = {
-  failedRows: number;
-  droppedRestores: number;
-  /**
-   * Items the drain could not handle: corrupt JSON, no `codeGenerationId`, or an
-   * error while failing the row (for example Postgres down). Each one has an
-   * `item_failed` log line with its queue and, when known, its codeGenerationId.
-   */
-  unreadable: number;
-};
-
-/** What happened to one popped item; `empty` means the list is drained. */
-type PopOutcome =
-  | { kind: 'empty' }
-  | { kind: 'item'; item: unknown }
-  | { kind: 'corrupt' }
-  | {
-      kind: 'reader_broken';
-    };
 
 export async function drainLegacyCodegenLists(
   input: DrainCodegenInput

@@ -1,19 +1,9 @@
 import type { db } from '@repo/db';
 import { codeGeneration } from '@repo/db/schema';
 import { and, desc, eq, sql } from 'drizzle-orm';
+import type { CodeGenerationHistoryRow } from '@repo/types/backend/modules/plans/repositories/code-generations.repository';
 
 type Database = typeof db;
-
-/** One row of the plans-history list: ids and flags only, never the XML or jsonb bodies. */
-export type CodeGenerationHistoryRow = {
-  id: string;
-  planId: string;
-  status: string;
-  artifactS3Key: string | null;
-  projectId: string | null;
-  hasArtifactXml: boolean;
-  hasFiles: boolean;
-};
 
 /** Single-row reads only: the legacy hydrate needs the XML and files. */
 export type CodeGenerationDetailRow = typeof codeGeneration.$inferSelect;

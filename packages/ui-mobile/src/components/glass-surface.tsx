@@ -1,10 +1,8 @@
-import { View, type ViewProps } from 'react-native';
+import { View } from 'react-native';
+
+import type { GlassSurfaceProps } from '@repo/types/ui-mobile/components/glass-surface';
 
 import { cn } from '../lib/cn';
-
-export type GlassSurfaceProps = ViewProps & {
-  tone?: 'light' | 'warm' | 'dark';
-};
 
 export const GlassSurface = ({
   children,

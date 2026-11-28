@@ -2,7 +2,7 @@ import type { Server } from 'node:http';
 
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { PROJECT_EVENTS_CHANNEL, buildProjectEventStreamKey } from '@repo/config';
-import type { PipelineLogger } from '@repo/pipeline-runtime';
+
 import { InMemoryJobEventStream } from '@repo/pipeline-runtime/testing';
 import type { ProjectStreamEvent } from '@repo/types';
 import express, { type Request, Router } from 'express';
@@ -15,6 +15,7 @@ import { RedisChannelFanout } from '../../../shared/sse/redis-channel-fanout';
 import { createResumableSseStreamer } from '../../../shared/sse/resumable-sse-stream';
 import { ProjectEventsQuerySchema, ProjectIdParamsSchema } from '../validators/projects.schema';
 import { createProjectEventsController } from './project-events.controller';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 
 const ownerId = 'user-owner';
 const projectId = '6f1c1c1e-1d2b-4a4e-9a51-3c7d1a2b3c4d';
