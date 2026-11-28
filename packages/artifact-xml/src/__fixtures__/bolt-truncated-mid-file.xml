@@ -1,0 +1,9 @@
+<boltArtifact id="header-app" title="Header App">
+<boltAction type="file" filePath="src/App.tsx"><![CDATA[
+export default function App() {
+  return <main>Hello</main>;
+}
+]]></boltAction>
+<boltAction type="file" filePath="src/components/Header.tsx"><![CDATA[
+export function Header() {
+  return <header className="p-4">

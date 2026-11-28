@@ -1,0 +1,25 @@
+<boltArtifact id="actions-app" title="Actions App">
+<boltAction type="file" filePath="src/App.tsx"><![CDATA[
+export default function App() {
+  return null;
+}
+]]></boltAction>
+<boltAction type="shell"><![CDATA[
+npm install
+]]></boltAction>
+<boltAction type="npm"><![CDATA[
+install left-pad
+]]></boltAction>
+<boltAction><![CDATA[
+echo "this action has no type"
+]]></boltAction>
+<boltAction type="file"><![CDATA[
+export const lost = true;
+]]></boltAction>
+<boltAction type="shell"><![CDATA[
+   npm run dev   
+]]></boltAction>
+<boltAction type="start"><![CDATA[
+npm start
+]]></boltAction>
+</boltArtifact>

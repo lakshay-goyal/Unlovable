@@ -1,0 +1,40 @@
+I will update the hero and add a testimonials section.
+
+```xml
+<edits base="rev_01">
+  <summary><![CDATA[Darkened the hero and added testimonials.]]></summary>
+  <edit path="components/hero.tsx" op="patch"><![CDATA[
+<<<<<<< SEARCH
+    <section className="bg-white">
+=======
+    <section className="bg-primary">
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      <h1 className="text-black">Welcome</h1>
+=======
+      <h1 className="text-white">Welcome</h1>
+>>>>>>> REPLACE
+]]></edit>
+  <edit path="components/testimonials.tsx" op="create"><![CDATA[
+export function Testimonials() {
+  return <section>Loved by teams</section>;
+}
+]]></edit>
+  <edit path="./app/page.tsx" op="rewrite"><![CDATA[
+import { Hero } from '../components/hero';
+import { Testimonials } from '../components/testimonials';
+
+export default function Page() {
+  return (
+    <>
+      <Hero />
+      <Testimonials />
+    </>
+  );
+}
+]]></edit>
+  <edit path="old.tsx" op="delete"></edit>
+</edits>
+```
+
+Let me know if you want different colours.

@@ -1,6 +1,13 @@
-// Stub: built by spec 02 of feature 001-architecture-revamp.
-import { NotImplementedYetError } from '@repo/types';
+// CDATA escaping for every serializer in this package.
+//
+// A CDATA section ends at the first `]]>`, so text that contains `]]>` must be
+// split: `]]>` becomes `]]]]><![CDATA[>` (close after `]]`, reopen, then `>`).
+// The scanner in xml-scanner.ts joins those pieces back when reading.
 
-export function escapeTextForCdata(_text: string): string {
-  throw new NotImplementedYetError('escapeTextForCdata', 'spec 02');
+const CDATA_END = ']]>';
+const ESCAPED_CDATA_END = ']]]]><![CDATA[>';
+
+/** Makes `text` safe to place between `<![CDATA[` and `]]>`. */
+export function escapeTextForCdata(text: string): string {
+  return text.replaceAll(CDATA_END, ESCAPED_CDATA_END);
 }

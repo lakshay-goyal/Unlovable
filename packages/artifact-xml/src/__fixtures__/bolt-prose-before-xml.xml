@@ -1,0 +1,13 @@
+Sure! Here is your landing page. I used <section> elements & Tailwind.
+
+```xml
+<boltArtifact id="landing-page" title="Tom &amp; Jerry&apos;s &quot;Cafe&quot; &lt;Home&gt;">
+<boltAction type="file" filePath="src/App.tsx"><![CDATA[
+export default function App() {
+  return <section className="hero">Tom &amp; Jerry</section>;
+}
+]]></boltAction>
+</boltArtifact>
+```
+
+Hope this helps! Let me know if you want a dark mode.
