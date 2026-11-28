@@ -6,7 +6,7 @@ import {
   PLAN_JOBS_STREAM,
   PLAN_WORKERS_GROUP,
 } from '@repo/config';
-import { parsePlanJobPayload } from '@repo/config/plans';
+import { parsePlanJobPayload } from '@repo/validation';
 import {
   PermanentJobFailure,
   type JobConsumerOptions,

@@ -9,7 +9,7 @@
  */
 
 import { PLAN_REQUEST_QUEUE, PLAN_WORKER_QUEUE } from '@repo/config/constants';
-import { parsePlanJobPayload } from '@repo/config/plans';
+import { parsePlanJobPayload } from '@repo/validation';
 import type { JobQueueProducer, PipelineLogger } from '@repo/pipeline-runtime';
 import type { PlanGenerateJobPayload } from '@repo/types';
 

@@ -12,7 +12,8 @@ import {
   CODEGEN_WORKERS_GROUP,
   JOB_RETRY_DELAYS_MS,
 } from '@repo/config/constants';
-import { logPlanProcess, parseCodegenJobPayload } from '@repo/config/plans';
+import { logPlanProcess } from '@repo/config/plans';
+import { parseCodegenJobPayload } from '@repo/validation';
 import {
   RedisStreamJobConsumer,
   systemClock,

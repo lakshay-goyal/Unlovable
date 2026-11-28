@@ -185,7 +185,7 @@ async function buildPreviewJobConsumer(
     PREVIEW_JOBS_STREAM,
     PREVIEW_WORKERS_GROUP,
   } = await import('@repo/config/constants');
-  const { parsePreviewJobPayload } = await import('@repo/config/plans');
+  const { parsePreviewJobPayload } = await import('@repo/validation');
   const runtime = await import('@repo/pipeline-runtime');
   const { createRevisionStoreFromEnvironment } = await import('@repo/revisions');
   const { serviceConfiguration } = await import('../../config/service-config');

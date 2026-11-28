@@ -15,7 +15,7 @@ import {
   CODEGEN_WORKER_QUEUE,
 } from '@repo/config/constants';
 import type { JobEventStreamWriter, PipelineLogger } from '@repo/pipeline-runtime';
-import { z } from 'zod';
+import { legacyCodegenItemSchema } from '@repo/validation';
 
 import { LEGACY_DRAIN_MAX_ITEMS_PER_LIST, LEGACY_QUEUED_REQUEST_MESSAGE } from '../config';
 import { publishLegacyCodegenErrorSafely } from './codegen-maintenance-events';
@@ -30,9 +30,6 @@ export type LegacyListReader = {
 const LEGACY_POP_TIMEOUT_SECONDS = 1;
 
 const DRAIN_ITEM_FAILED_STAGE = 'codegen.orchestrator.legacy_drain.item_failed';
-
-/** The one field the drain reads from a legacy item; other legacy fields are ignored. */
-const legacyCodegenItemSchema = z.object({ codeGenerationId: z.string().min(1) }).passthrough();
 
 type DrainCodegenInput = {
   listReader: LegacyListReader;
