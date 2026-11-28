@@ -1,0 +1,10 @@
+<edits base="rev_1">
+  <summary><![CDATA[Made the feature cards bold.]]></summary>
+  <edit path="src/components/features.tsx" op="patch"><![CDATA[
+<<<<<<< SEARCH
+      <article>
+=======
+      <article className="font-bold">
+>>>>>>> REPLACE
+]]></edit>
+</edits>

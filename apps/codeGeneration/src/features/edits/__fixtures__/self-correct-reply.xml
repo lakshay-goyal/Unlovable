@@ -1,0 +1,10 @@
+<edits base="rev_1">
+  <summary><![CDATA[Made the first feature card bold.]]></summary>
+  <edit path="src/components/features.tsx" op="patch"><![CDATA[
+<<<<<<< SEARCH
+      <article>Vaccinated pets</article>
+=======
+      <article className="font-bold">Vaccinated pets</article>
+>>>>>>> REPLACE
+]]></edit>
+</edits>

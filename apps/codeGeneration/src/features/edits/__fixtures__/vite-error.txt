@@ -1,0 +1,13 @@
+11:42:07 AM [vite] Internal server error: Transform failed with 1 error:
+/home/user/app/src/components/hero.tsx:9:2: ERROR: Unexpected "}"
+  Plugin: vite:esbuild
+  File: /home/user/app/src/components/hero.tsx:9:2
+
+  Unexpected "}"
+  7  |      <p className="mt-4 text-lg">Adopt a pet from our shelter today.</p>
+  8  |    </section>
+  9  |  }}
+     |   ^
+      at failureErrorWithLog (/home/user/app/node_modules/esbuild/lib/main.js:1472:15)
+      at /home/user/app/node_modules/esbuild/lib/main.js:755:50
+11:42:08 AM [vite] hmr update /src/App.tsx (x2)
