@@ -1,37 +1,241 @@
-// Built by spec 01 of feature 001-architecture-revamp. Factories return placeholders so
-// modules that build a writer at import time still load.
-import { NotImplementedYetError } from '@repo/types';
+// Job events that survive a reconnect: each event is stored in a Redis Stream and then announced
+// on pub/sub with its stream id.
+//
+// Workers write events (`createJobEventStreamWriter`). The backend's SSE code reads the stream
+// to catch up (`readEventsAfter`) and listens on pub/sub for live events (`subscribeToChannel`);
+// the stream ids on live messages let it skip events it already sent. Built by spec 01.
+import { RedisClient } from 'bun';
 
 import type {
   JobEventStreamReader,
   JobEventStreamWriter,
+  PublishedStreamEvent,
   RedisCommandClient,
+  StoredStreamEvent,
 } from './job-queue-types';
+import { logPipelineRuntime, readErrorMessage } from './pipeline-runtime-logger';
+import {
+  REDIS_COMMAND_CONNECTION_TIMEOUT_MS,
+  createRedisCommandClient,
+} from './redis-command-client';
+import { readStreamEntriesFromReply } from './redis-stream-entry-parsers';
+
+/** Every event stream entry has exactly one field, holding the event as JSON. */
+export const EVENT_FIELD_NAME = 'event';
+/** Older events are trimmed once a stream holds about this many. */
+export const EVENT_STREAM_MAX_LENGTH = 5_000;
+
+/** The part of Bun's `RedisClient` a pub/sub subscription uses; tests pass a fake. */
+export type RedisSubscriberClient = {
+  onconnect: (() => void) | null;
+  onclose: ((error: Error) => void) | null;
+  subscribe(channel: string, listener: (message: string) => void): Promise<number>;
+  unsubscribe(channel: string, listener?: (message: string) => void): Promise<void>;
+  close(): void;
+};
 
 export function createJobEventStreamWriter(
-  _redisUrl: string,
-  _createCommandClient?: () => RedisCommandClient
+  redisUrl: string,
+  createCommandClient?: () => RedisCommandClient
 ): JobEventStreamWriter {
-  return {
-    appendEvent: async () => {
-      throw new NotImplementedYetError('JobEventStreamWriter.appendEvent', 'spec 01');
-    },
-    expireStreamLater: async () => {
-      throw new NotImplementedYetError('JobEventStreamWriter.expireStreamLater', 'spec 01');
-    },
-  };
+  const commandClient = createCommandClient?.() ?? createRedisCommandClient(redisUrl);
+
+  async function appendEvent<TEvent extends { type: string }>(input: {
+    streamKey: string;
+    pubSubChannel: string;
+    event: TEvent;
+  }): Promise<string> {
+    // Step 1: store the event at the end of the stream and get back its id.
+    // A failure here is thrown: the callers' "publish safely" wrappers decide what to do.
+    const streamId = String(
+      await commandClient.send('XADD', [
+        input.streamKey,
+        'MAXLEN',
+        '~',
+        String(EVENT_STREAM_MAX_LENGTH),
+        '*',
+        EVENT_FIELD_NAME,
+        JSON.stringify(input.event),
+      ])
+    );
+
+    // Step 2: tell live listeners, including the id so they can skip duplicates.
+    const message = { ...input.event, streamId, streamKey: input.streamKey };
+    try {
+      await commandClient.send('PUBLISH', [input.pubSubChannel, JSON.stringify(message)]);
+    } catch (error) {
+      // Safe to continue: the event is stored, listeners will see it on their next catch-up.
+      logPipelineRuntime('warn', 'events.append.failed', {
+        step: 'publish',
+        streamKey: input.streamKey,
+        streamId,
+        errorMessage: readErrorMessage(error),
+      });
+    }
+    return streamId;
+  }
+
+  async function expireStreamLater(input: {
+    streamKey: string;
+    afterSeconds: number;
+  }): Promise<void> {
+    // Delete the whole stream automatically after the given number of seconds.
+    await commandClient.send('EXPIRE', [input.streamKey, String(input.afterSeconds)]);
+  }
+
+  return { appendEvent, expireStreamLater };
 }
 
 export function createJobEventStreamReader(
-  _redisUrl: string,
-  _createCommandClient?: () => RedisCommandClient
+  redisUrl: string,
+  createCommandClient?: () => RedisCommandClient,
+  createSubscriberClient?: () => RedisSubscriberClient
 ): JobEventStreamReader {
-  return {
-    readEventsAfter: async () => {
-      throw new NotImplementedYetError('JobEventStreamReader.readEventsAfter', 'spec 01');
-    },
-    subscribeToChannel: async () => {
-      throw new NotImplementedYetError('JobEventStreamReader.subscribeToChannel', 'spec 01');
-    },
+  const commandClient = createCommandClient?.() ?? createRedisCommandClient(redisUrl);
+
+  async function readEventsAfter<TEvent>(input: {
+    streamKey: string;
+    afterStreamId: string;
+    maxCount: number;
+  }): Promise<StoredStreamEvent<TEvent>[]> {
+    // "(" means "strictly after". From the very start we ask for "-", the smallest id.
+    const startId = input.afterStreamId === '0-0' ? '-' : `(${input.afterStreamId}`;
+
+    // Read up to maxCount events after startId, oldest first.
+    const reply = await commandClient.send('XRANGE', [
+      input.streamKey,
+      startId,
+      '+',
+      'COUNT',
+      String(input.maxCount),
+    ]);
+
+    const events: StoredStreamEvent<TEvent>[] = [];
+    for (const entry of readStreamEntriesFromReply([[input.streamKey, reply]])) {
+      try {
+        const event = JSON.parse(entry.fields[EVENT_FIELD_NAME] ?? '') as TEvent;
+        events.push({ streamId: entry.entryId, event });
+      } catch {
+        // Safe to skip: one broken event must not hide the ones after it.
+        logPipelineRuntime('warn', 'events.read.invalid_event', {
+          streamKey: input.streamKey,
+          streamId: entry.entryId,
+        });
+      }
+    }
+    return events;
+  }
+
+  async function subscribeToChannel<TEvent>(input: {
+    channel: string;
+    onMessage(message: PublishedStreamEvent<TEvent>): void;
+  }): Promise<() => Promise<void>> {
+    const subscriber = createSubscriberClient?.() ?? createBunSubscriberClient(redisUrl);
+    return subscribeOnDedicatedConnection(subscriber, input);
+  }
+
+  return { readEventsAfter, subscribeToChannel };
+}
+
+function createBunSubscriberClient(redisUrl: string): RedisSubscriberClient {
+  // A connection in subscribe mode cannot send normal commands, so it gets its own.
+  return new RedisClient(redisUrl, {
+    connectionTimeout: REDIS_COMMAND_CONNECTION_TIMEOUT_MS,
+  }) as unknown as RedisSubscriberClient;
+}
+
+async function subscribeOnDedicatedConnection<TEvent>(
+  subscriber: RedisSubscriberClient,
+  input: { channel: string; onMessage(message: PublishedStreamEvent<TEvent>): void }
+): Promise<() => Promise<void>> {
+  // Step 1: the caller built a dedicated connection for this one subscription.
+  const handleMessage = (rawMessage: string): void => {
+    deliverPublishedMessage(input.channel, rawMessage, input.onMessage);
   };
+  let isSubscribed = false;
+
+  // Step 2: SUBSCRIBE is per-connection state. Bun's RedisClient silently reconnects a
+  // dropped socket (e.g. Redis restarting on a redeploy) but does NOT replay the
+  // subscription, so the channel goes permanently silent with no error thrown to the
+  // original caller — the caller's subscribe promise resolved long ago. Re-issue SUBSCRIBE
+  // on every reconnect so pub/sub survives a Redis restart.
+  subscriber.onconnect = () => {
+    if (!isSubscribed) return;
+    logPipelineRuntime('info', 'events.subscribe.reconnected', { channel: input.channel });
+    void resubscribeAfterReconnect(subscriber, input.channel, handleMessage);
+  };
+  subscriber.onclose = (error) => {
+    logPipelineRuntime('warn', 'events.subscribe.closed', {
+      channel: input.channel,
+      errorMessage: error ? readErrorMessage(error) : null,
+    });
+  };
+
+  // Step 3: start listening. A failed subscribe must not leave a reconnecting client behind.
+  try {
+    await subscriber.subscribe(input.channel, handleMessage);
+  } catch (error) {
+    subscriber.close();
+    throw error;
+  }
+  isSubscribed = true;
+
+  // Step 4: the caller stops listening with this function; the connection closes either way.
+  return async () => {
+    isSubscribed = false;
+    try {
+      await subscriber.unsubscribe(input.channel);
+    } finally {
+      subscriber.close();
+    }
+  };
+}
+
+async function resubscribeAfterReconnect(
+  subscriber: RedisSubscriberClient,
+  channel: string,
+  handleMessage: (rawMessage: string) => void
+): Promise<void> {
+  try {
+    // Bun keeps handleMessage in its listener list across the reconnect, so subscribing again
+    // would add a second copy and deliver every event twice. Remove it first, then subscribe
+    // again so SUBSCRIBE is sent on the new socket.
+    try {
+      await subscriber.unsubscribe(channel, handleMessage);
+    } catch {
+      // Safe to continue: the subscribe below is what matters.
+    }
+    await subscriber.subscribe(channel, handleMessage);
+  } catch (error) {
+    // Bun reconnects again later and this runs again then.
+    logPipelineRuntime('error', 'events.subscribe.reconnect_failed', {
+      channel,
+      errorMessage: readErrorMessage(error),
+    });
+  }
+}
+
+function deliverPublishedMessage<TEvent>(
+  channel: string,
+  rawMessage: string,
+  onMessage: (message: PublishedStreamEvent<TEvent>) => void
+): void {
+  let message: PublishedStreamEvent<TEvent>;
+  try {
+    message = JSON.parse(rawMessage) as PublishedStreamEvent<TEvent>;
+  } catch {
+    // Safe to skip: somebody published text that is not one of our events.
+    logPipelineRuntime('warn', 'events.subscribe.invalid_message', { channel });
+    return;
+  }
+
+  try {
+    onMessage(message);
+  } catch (error) {
+    // Safe to continue: one failing listener call must not stop later messages.
+    logPipelineRuntime('error', 'events.subscribe.listener_failed', {
+      channel,
+      errorMessage: readErrorMessage(error),
+    });
+  }
 }
