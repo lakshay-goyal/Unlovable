@@ -1,0 +1,22 @@
+<boltArtifact id="dup-app" title="Duplicate App">
+<boltAction type="file" filePath="./src/App.tsx"><![CDATA[
+export default function App() {
+  return <main>v1</main>;
+}
+]]></boltAction>
+<boltAction type="file" filePath="src/index.css"><![CDATA[
+body { margin: 0; }
+]]></boltAction>
+<boltAction type="file" filePath="src\styles\theme.css"><![CDATA[
+:root { --primary: #0af; }
+]]></boltAction>
+<boltAction type="file" filePath="src/App.tsx"><![CDATA[
+
+export default function App() {
+  return <main>v2</main>;
+}
+   
+
+]]></boltAction>
+<boltAction type="file" filePath="src/empty.ts"><![CDATA[]]></boltAction>
+</boltArtifact>

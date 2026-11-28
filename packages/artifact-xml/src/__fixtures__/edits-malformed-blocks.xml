@@ -1,0 +1,39 @@
+<edits base="rev_03">
+  <summary><![CDATA[Several edits, some broken.]]></summary>
+  <edit path="src/a.tsx" op="patch"><![CDATA[
+<<<<<<< SEARCH
+const title = 'Old';
+=======
+const title = 'New';
+>>>>>>> REPLACE
+]]></edit>
+  <edit path="src/b.tsx" op="move"><![CDATA[
+src/b-moved.tsx
+]]></edit>
+  <edit op="create"><![CDATA[
+export const orphan = true;
+]]></edit>
+  <edit path="src/c.tsx" op="patch"><![CDATA[
+<<<<<<< SEARCH
+const colour = 'red';
+>>>>>>> REPLACE
+]]></edit>
+  <edit path="src/d.tsx" op="patch"><![CDATA[
+<<<<<<< SEARCH
+=======
+export const brandNew = true;
+>>>>>>> REPLACE
+]]></edit>
+  <edit path="src/e.tsx" op="patch"><![CDATA[
+I would change the colour here.
+]]></edit>
+  <edit path="src/f.tsx" op="patch"><![CDATA[
+<<<<<<< SEARCH
+const size = 1;
+=======
+const size = 2;
+]]></edit>
+  <edit path="src/g.tsx" op="create"><![CDATA[
+export const ok = true;
+]]></edit>
+</edits>
