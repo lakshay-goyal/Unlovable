@@ -7,8 +7,15 @@ import { errorHandler, notFoundHandler } from '../../../http/error-handler';
 
 // Seams named by spec 13: the spec-14 rate limiter and the session reader.
 // The recording limiter lets every request through unless its rule is blocked, then answers 429.
+// @repo/db only needs a URL at import; no request below reaches the database (every one stops at 401, 429 or 400).
+process.env.DATABASE_URL ??= 'postgresql://unused:unused@127.0.0.1:1/unused';
 const blockedRules = new Set<string>();
+// Bun module mocks are process-wide: keep the real exports so other test files importing this module still see them.
+const actualRateLimitModule = {
+  ...(await import('../../limits/middleware/rate-limit.middleware')),
+};
 mock.module('../../limits/middleware/rate-limit.middleware', () => ({
+  ...actualRateLimitModule,
   rateLimitRequests:
     (ruleName: string): RequestHandler =>
     (_request, response, next) => {
@@ -23,8 +30,6 @@ mock.module('../../../utils/auth-session', () => ({
   getAuthSession: async () => null,
 }));
 
-// @repo/db only needs a URL at import; no request below reaches the database (every one stops at 401, 429 or 400).
-process.env.DATABASE_URL ??= 'postgresql://unused:unused@127.0.0.1:1/unused';
 const { plansRouter } = await import('./plans.routes');
 
 const planId = '6f1c1c1e-1d2b-4a4e-9a51-3c7d1a2b3c4d';

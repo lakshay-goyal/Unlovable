@@ -98,7 +98,15 @@ describe.skipIf(!reachable)('PostgresCodeGenerationsRepository', () => {
     expect(relevant.map((row) => row.id)).toEqual([withoutBodies, withBodies]);
     for (const row of relevant) {
       expect(Object.keys(row).sort()).toEqual(
-        ['artifactS3Key', 'hasArtifactXml', 'hasFiles', 'id', 'planId', 'projectId', 'status'].sort()
+        [
+          'artifactS3Key',
+          'hasArtifactXml',
+          'hasFiles',
+          'id',
+          'planId',
+          'projectId',
+          'status',
+        ].sort()
       );
     }
     expect(relevant[0]).toMatchObject({
