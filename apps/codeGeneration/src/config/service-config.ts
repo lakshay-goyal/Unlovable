@@ -76,6 +76,8 @@ const environmentSchema = z.object({
   OPENROUTER_CODEGEN_MODEL: z.preprocess(blankAsUnset, z.string().default('moonshotai/kimi-k2.5')),
   OPENROUTER_EDIT_MODEL: optionalText(),
   OPENROUTER_FALLBACK_MODEL: optionalText(),
+  OPENROUTER_SITE_URL: z.preprocess(blankAsUnset, z.string().default('https://unlovable.local')),
+  OPENROUTER_SITE_NAME: z.preprocess(blankAsUnset, z.string().default('Unlovable')),
   OPENROUTER_CODEGEN_TEMPERATURE: z.preprocess(
     blankAsUnset,
     z.coerce.number().min(0).max(2).default(0.2)
@@ -83,6 +85,7 @@ const environmentSchema = z.object({
   LLM_IDLE_TIMEOUT_MS: positiveInteger(60_000),
   LLM_TOTAL_TIMEOUT_MS: positiveInteger(600_000),
   LLM_MAX_CONTINUATIONS: z.preprocess(blankAsUnset, z.coerce.number().int().min(0).default(2)),
+  LLM_LEDGER_TIMEOUT_MS: positiveInteger(2_000),
   EDIT_CONTEXT_MAX_CHARACTERS: positiveInteger(60_000),
   EDIT_FUZZY_MINIMUM_SIMILARITY: z.preprocess(
     blankAsUnset,
@@ -131,9 +134,12 @@ export function readServiceConfiguration(
     editModel: values.OPENROUTER_EDIT_MODEL ?? values.OPENROUTER_CODEGEN_MODEL,
     fallbackModel: values.OPENROUTER_FALLBACK_MODEL ?? null,
     codegenTemperature: values.OPENROUTER_CODEGEN_TEMPERATURE,
+    openRouterSiteUrl: values.OPENROUTER_SITE_URL,
+    openRouterSiteName: values.OPENROUTER_SITE_NAME,
     llmIdleTimeoutMs: values.LLM_IDLE_TIMEOUT_MS,
     llmTotalTimeoutMs: values.LLM_TOTAL_TIMEOUT_MS,
     llmMaxContinuations: values.LLM_MAX_CONTINUATIONS,
+    llmLedgerTimeoutMs: values.LLM_LEDGER_TIMEOUT_MS,
     editContextMaxCharacters: values.EDIT_CONTEXT_MAX_CHARACTERS,
     editFuzzyMinimumSimilarity: values.EDIT_FUZZY_MINIMUM_SIMILARITY,
     editThreadHistoryTurns: values.EDIT_THREAD_HISTORY_TURNS,

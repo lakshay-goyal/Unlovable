@@ -1,0 +1,14 @@
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":"Good "},"finish_reason":null}]}
+
+data: {"choices":[{"delta":{"content":"oops"
+
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":"reply"},"finish_reason":null}]}
+
+data: not json at all
+
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":""},"finish_reason":"stop"}]}
+
+data: {"id":"gen-1","choices":[],"usage":{"prompt_tokens":20,"completion_tokens":2,"total_tokens":22}}
+
+data: [DONE]
+
