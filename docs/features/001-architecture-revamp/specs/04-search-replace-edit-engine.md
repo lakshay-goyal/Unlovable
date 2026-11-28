@@ -179,14 +179,17 @@ caller does
    substitutions to turn one text into the other" with a 3×3 worked example.
 4. `packages/revisions/src/search-replace/block-match.ts` (new) — the type.
 5. `packages/revisions/src/search-replace/exact-matcher.ts` (new) —
-   `countOccurrences` with an `indexOf` loop (advance by `part.length`);
-   `findExactMatch`: count 0 → `not_found`; >1 → `ambiguous`; 1 → `found` with
-   `strategy: 'exact'` and the REPLACE text unchanged.
+   `countOccurrences` with an `indexOf` loop (advance by 1, so overlapping
+   repeats count — TP19); insert REPLACE by slicing, never `String.replace`
+   (TP20); `findExactMatch`: count 0 → `not_found`; >1 → `ambiguous`; 1 →
+   `found` with `strategy: 'exact'` and the REPLACE text unchanged.
 6. `packages/revisions/src/search-replace/whitespace-tolerant-matcher.ts` (new)
    — Step 1 split file and search into lines; drop leading and trailing blank
-   lines from the search; Step 2 `trimmedSearch = searchLines.map(trim)`; Step 3
-   for every start line `i` where `i + searchLines.length <= fileLines.length`,
-   compare trimmed file lines one by one; collect matching starts; Step 4 0 →
+   lines from the search (`searchFirstLine` is the first non-blank line — TP18);
+   drop up to the same number of blank lines from the start and end of REPLACE,
+   removing only lines that are blank (TP17; review 04 F2); Step 2 `trimmedSearch = searchLines.map(trim)`; Step 3 for every
+   start line `i` where `i + searchLines.length <= fileLines.length`, compare
+   trimmed file lines one by one; collect matching starts; Step 4 0 →
    `not_found`, >1 → `ambiguous`; Step 5 one → compute character offsets of that
    line window (start of line `i` to end of the last matched line, without its
    trailing `\n`), `replacementText = reindentReplacementLines(…).join('\n')`.
@@ -292,8 +295,10 @@ property tests.
 - **TP04** (R3, E1) The indentation-drift and tabs fixtures match by trimmed
   lines and the replacement takes the file's indentation → expected content ·
   `packages/revisions/src/search-replace/whitespace-tolerant-matcher.test.ts`
-- **TP05** (R3, E10) The trailing-space and CRLF fixtures match through the
-  whitespace strategy → expected content ·
+- **TP05** (R3, E10) The trailing-space fixture matches through the whitespace
+  strategy; the CRLF fixture matches by trimmed lines when given to the matcher
+  raw, and exactly (`exact`) through the engine after R9 normalization →
+  expected content ·
   `packages/revisions/src/search-replace/whitespace-tolerant-matcher.test.ts`
 - **TP06** (R4, E3) The near-miss typo fixture is matched fuzzily at 0.9 and not
   at 0.99 → applied / not found ·
@@ -332,6 +337,37 @@ property tests.
   generated patch round-trips through `applyPatch` for every changed file → all
   equal ·
   `packages/revisions/src/search-replace/apply-file-edits.property.test.ts`
+- **TP17** (R3) Whitespace match where SEARCH and REPLACE both end with `\n`
+  (file `"    a\n    b\n"`, SEARCH `"  a\n  b\n"`, REPLACE `"  x\n  y\n"`) gives
+  `"    x\n    y\n"` with no extra blank line → expected content ·
+  `packages/revisions/src/search-replace/whitespace-tolerant-matcher.test.ts`
+- **TP18** (R3) A SEARCH starting with a blank line re-indents from its first
+  non-blank line → expected content ·
+  `packages/revisions/src/search-replace/whitespace-tolerant-matcher.test.ts`
+- **TP19** (R2) Overlapping repeats (`"x\nx\n"` inside `"x\nx\nx\n"`) count as
+  two occurrences → `ambiguous` ·
+  `packages/revisions/src/search-replace/exact-matcher.test.ts`
+- **TP20** (R1) REPLACE text containing `$&`, `$'` and `$$` is inserted
+  literally → expected content ·
+  `packages/revisions/src/search-replace/exact-matcher.test.ts`
+- **TP21** (R2, R3) A SEARCH with no exact hit and two trimmed-line hits fails
+  `search_ambiguous` at the block's index, file unchanged → result ·
+  `packages/revisions/src/search-replace/apply-patch-edit-to-file.test.ts`
+- **TP22** (R9) CRLF in `create`/`rewrite` content is stored as LF; an untouched
+  CRLF base file comes back as LF and is not in `changedPaths` → result ·
+  `packages/revisions/src/search-replace/apply-file-edits.test.ts`
+- **TP23** (R4) A SEARCH longer than the file gives `not_found` without
+  throwing; a file with exactly one window and a one-character typo is matched
+  fuzzily (second best counts as 0) → match results ·
+  `packages/revisions/src/search-replace/fuzzy-matcher.test.ts`
+- **TP24** (R8) `..` is rejected only as a whole path segment: `src/a..b.ts` and
+  `..config/x.ts` are accepted, `src/../src/a.ts` becomes `src/a.ts`, `src/..`
+  is rejected → normalized strings / null ·
+  `packages/revisions/src/search-replace/edit-file-paths.test.ts`
+- **TP25** (R10, R11) An added or removed empty file gives one `diff --git`
+  section with `/dev/null` on the missing side, the path in `changedPaths`, and
+  round-trips through `applyPatch` → patch text and equal strings ·
+  `packages/revisions/src/unified-diff.test.ts`
 
 ## Out of scope
 
@@ -348,6 +384,33 @@ property tests.
   nothing.
 - **Q2** Is 0.02 the right "clear winner" lead for fuzzy matches? — default:
   yes; revisit with the golden-prompt eval suite — blocks: nothing.
+- **Q3** Fuzzy matching inside the size bound can still be slow: a 3000-line
+  file with a 120-line SEARCH of 80-character lines is ~2.6×10¹¹ Levenshtein
+  cell updates. Add a character cap or a length-difference shortcut? — default:
+  no test pins a time budget inside the bound yet — blocks: nothing (spec 07
+  timeouts).
+- **Q4** Tab-indented file with a space-indented SEARCH: the character-count
+  difference (1 − 4 = −3) strips spaces from REPLACE and leaves one space where
+  the file uses a tab. Convert indentation style? — default: keep the
+  character-count rule; no test pins this case — blocks: nothing.
+- **Q5** Two base paths that collide after normalization (`./src/a.ts` and
+  `src/a.ts`): throw `InvalidRevisionFilePathError` or last wins? — default:
+  last wins, untested — blocks: nothing.
+- **Q6** A `patch` edit with `blocks: []` reports `applied exact` with no
+  change; should it fail? — default: applied, untested — blocks: nothing.
+- **Q7** Paths with a trailing slash (`src/dir/`) or a Windows drive
+  (`C:\\x.ts`) pass normalization; reject them as `invalid_path`? — default:
+  accepted, untested — blocks: nothing.
+- **Q8** `countOccurrences(text, '')` would loop forever if called directly;
+  return 0? — default: callers never pass empty (empty SEARCH fails first),
+  untested — blocks: nothing.
+- **Q9** `failedBlockIndex` for `invalid_path`, `file_missing` and
+  `file_already_exists` is not pinned; `null`? — default: `null`, not asserted —
+  blocks: nothing.
+- **Q10** `applyFileEditsToFiles` returns CRLF base files as LF, so diffing the
+  raw `baseFiles` against `result.files` lists them as modified while
+  `changedPaths` does not. Callers should diff normalized base files — spec 07 —
+  blocks: nothing.
 
 ## Verification
 

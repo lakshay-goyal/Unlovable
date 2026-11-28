@@ -483,6 +483,24 @@ TDD order: pure secret rules → limiter → middleware → quota → readiness.
 - **TP18** (R11) `getHealth` answers 200 `{ ok: true }` without calling the
   readiness checker → status and body ·
   `apps/backend/src/modules/health/controllers/health.controller.test.ts`
+- **TP19** (R4) Production getters with blank or whitespace-only secrets (as
+  docker compose passes an unset `${VAR}`) → `MissingRequiredSecretsError` ·
+  `packages/config/src/plans/stream-token-secrets.test.ts`
+- **TP20** (R4) Production getters where a variable holds the public development
+  default string → `MissingRequiredSecretsError` ·
+  `packages/config/src/plans/stream-token-secrets.test.ts`
+- **TP21** (R8) Counter returns a non-finite number → decision
+  `skipped_because_redis_is_unavailable` ·
+  `apps/backend/src/modules/limits/services/fixed-window-rate-limiter.service.test.ts`
+- **TP22** (R6) Anonymous request with no `request.ip` → counted under
+  `ip:unknown` ·
+  `apps/backend/src/modules/limits/middleware/rate-limit.middleware.test.ts`
+- **TP23** (R9) Repository rejects → `ServiceUnavailableError` (503) with
+  `Could not check your running generations. Please try again.` ·
+  `apps/backend/src/modules/limits/services/user-generation-quota.service.test.ts`
+- **TP24** (R10) Ping that rejects immediately or throws synchronously →
+  reported `'down'`, checker never rejects ·
+  `apps/backend/src/modules/health/services/readiness.service.test.ts`
 
 ## Out of scope
 
@@ -508,6 +526,30 @@ TDD order: pure secret rules → limiter → middleware → quota → readiness.
 - **Q3** `spec 00` places `stream-token-secrets.test.ts` (TP36 there) in this
   spec's owned file. — default: this spec extends that file; if a merge conflict
   appears, add a sibling `*.production.test.ts` instead — blocks: nothing.
+- **Q4** Once R4 makes the getters throw, `verify*StreamToken`
+  (`packages/config/src/plans/index.ts`) throws instead of returning `null` in a
+  misconfigured production. — default: accept the throw; the boot assertion (R1)
+  prevents reaching it — blocks: nothing.
+- **Q5** If `EXPIRE` fails after `INCR` returned 1, the key never gets a TTL.
+  `createRedisIncrementWindowCounter` takes a URL, so no test seam exists. —
+  default: send `EXPIRE` whenever `count === 1` or `TTL` is `-1`; cover in spec
+  01's Redis integration tests — blocks: nothing.
+- **Q6** Check-then-insert race: two parallel turn creates at `maximum - 1` both
+  pass. — default: accept overshoot of up to N-1; document in the learning note
+  — blocks: nothing.
+- **Q7** Behind the load balancer `request.ip` is the balancer address (no
+  `trust proxy` in `server.ts`), so anonymous callers share one bucket. —
+  default: spec 99 sets `trust proxy`; spec 14 keeps `ip:<request.ip>` — blocks:
+  nothing.
+- **Q8** Stuck legacy `code_generation` rows (`running` after a worker crash)
+  count forever and lock a user out. — default: no staleness cutoff in spec 14;
+  spec 01's reclaim fixes stuck rows — blocks: nothing.
+- **Q9** `createRedisCommandClient` is a stub until spec 01 merges, so rate
+  limiting fails open and `/health/ready` answers 503 in this branch. — default:
+  merge order 01 before 14 or accept until then — blocks: nothing.
+- **Q10** `NODE_ENV` is compared exactly to `'production'`; `prod` falls into
+  the development path. Session lookup in the middleware has no timeout. —
+  default: keep both as written — blocks: nothing.
 
 ## Verification
 

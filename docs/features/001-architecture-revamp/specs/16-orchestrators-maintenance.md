@@ -380,9 +380,10 @@ from `index.ts:95-104`. 15. `apps/planOrchestrator/src/server.ts` (new) — from
 stages (`orchestrator.websocket.*`, `orchestrator.health.request`). 16.
 `apps/planOrchestrator/src/maintenance/{run-every,stale-plan-rows.repository,stale-plan-reaper,dead-letter-monitor,legacy-list-drain,start-maintenance}.ts`
 (new) — as in Contracts; `drainLegacyPlanLists` pops `PLAN_REQUEST_QUEUE` then
-`PLAN_WORKER_QUEUE`; each item must have string `jobId`, `planId`, `userId`,
-`prompt`, `techStack`, `mode`, `createdAt` (plain `typeof` checks; else
-`item_failed`); enqueues
+`PLAN_WORKER_QUEUE`; each item must have a non-empty string `jobId` and its
+`{ kind: 'plan.generate', planId, userId, prompt, techStack, mode, createdAt }`
+must pass `parsePlanJobPayload` from `@repo/config/plans` (else `item_failed`,
+counted `failed`, nothing enqueued — E14); enqueues
 `{ jobId: item.jobId, payload: { kind: 'plan.generate', planId, userId, prompt, techStack, mode, createdAt } }`
 on the injected `planJobQueue` (production:
 `new RedisStreamJobQueue({ redisUrl, streamKey: PLAN_JOBS_STREAM, defaultDeduplicateForSeconds: JOB_DEDUPLICATE_SECONDS })`);
@@ -432,6 +433,23 @@ Docs: 21. `docs/learn/16-orchestrators-reaper-and-drain.md` (new).
   in 60 s (R12).
 - **E12** A pass takes longer than the interval → the next tick is skipped,
   never two passes at once (R12).
+- **E13** `blockingPopJson` throws `SyntaxError` (corrupt JSON — the item is
+  already off the list) → counted unreadable/failed, `item_failed` logged, the
+  drain keeps popping the same list and the next lists (R5).
+- **E14** Plan item passes `typeof` checks but not the job schema
+  (`techStack: 'angular'`, `planId: ''`) → `item_failed`, counted `failed`,
+  nothing enqueued, so the consumer never dead-letters it (R2, R5).
+- **E15** `blockingPopJson` rejects with a non-`SyntaxError` (Redis down) →
+  that list stops after the first failure with one `item_failed` log; the
+  drain moves to the next list and resolves, so boot is not held by the
+  10 000-item cap (R5, R12).
+- **E16** A repository call for one row's follow-up
+  (`failCodeGenerationIfActive`) throws → logged with the `turnId`; the other
+  rows' `turn_failed` events are still published and steps 3–4 still run (the
+  rows already moved, so a later pass could never recover their events)
+  (R6, R7, R12).
+- **E17** An event publish rejects → logged, the pass continues with the next
+  row and returns the true counts (Contracts "safely") (R6, R8, R9).
 
 ## Test plan
 
@@ -480,6 +498,25 @@ Docs: 21. `docs/learn/16-orchestrators-reaper-and-drain.md` (new).
   `{ ok: true, deadLetterCounts }` from the injected getter, unknown path 404,
   missing WebSocket credentials 400 · `apps/planOrchestrator/src/server.test.ts`
 
+- **TP13** (R2, R5, E14) Plan item with `techStack: 'angular'` and one with
+  `planId: ''` → `failed` 2, nothing enqueued, `item_failed` logged ·
+  `apps/planOrchestrator/src/maintenance/legacy-list-drain.test.ts`
+- **TP14** (R5, E13) Reader throws `SyntaxError` for one item between valid
+  ones → valid items still handled, one counted unreadable/failed ·
+  `apps/codegenOrchestrator/src/maintenance/legacy-list-drain.test.ts`,
+  `apps/planOrchestrator/src/maintenance/legacy-list-drain.test.ts`
+- **TP15** (R5, R12, E15) Reader that always rejects with `Error('connection
+  closed')` → drain resolves with exactly one `item_failed` per list ·
+  both `legacy-list-drain.test.ts`
+- **TP16** (R6, R7, R12, E16) Three stale create turns; `failCodeGenerationIfActive`
+  throws for the first → three `turn_failed`, the other two codegen rows
+  failed, a stale preview in the same pass still failed ·
+  `apps/codegenOrchestrator/src/maintenance/stale-codegen-reaper.test.ts`
+- **TP17** (R6, R8, R9, E17) First event publish rejects → the pass resolves,
+  later rows' events published, counts include every moved row ·
+  `apps/codegenOrchestrator/src/maintenance/stale-codegen-reaper.test.ts`,
+  `apps/planOrchestrator/src/maintenance/stale-plan-reaper.test.ts`
+
 `run-every.ts` accepts an optional `scheduler`
 (`{ setInterval, clearInterval }`, production default the globals) so TP11 needs
 no wall-clock sleeps.
@@ -502,6 +539,22 @@ no wall-clock sleeps.
 - **Q2** Turn stale threshold 45 min assumes spec 05's limits (10 min total × 3
   calls). — default: keep 45 min; if spec 05 changes its limits, adjust
   `STALE_TURN_AFTER_MS` in one place — blocks: R6.
+
+- **Q3** A legacy plan item requeued at boot whose `prompt_plan.updated_at` is
+  already > 15 min old is failed by the first reaper pass, then the worker's
+  unconditional `markRunning`/`markCompleted`
+  (`apps/planGeneration/src/features/plans/worker/repository.ts:22-53`) flips
+  it back. Should the drain bump `updated_at` (new repository method) or set
+  the row to `queued`? — default: none in this spec; spec 15 owns worker
+  writes — blocks: nothing (edge-case-finder #1).
+- **Q4** Legacy codegen worker writes (`apps/codeGeneration/src/features/codegen/repository.ts:59-82`)
+  are unconditional, so a reaped/drained row can go `failed` → `completed`.
+  Make them `WHERE status IN ('running')`? — default: out of scope (spec 99
+  retires the legacy worker) — blocks: nothing (edge-case-finder #7).
+- **Q5** Shutdown during the boot drain or a hung reaper pass: should
+  `startCodegenMaintenance` expose `stop` before the drain finishes and should
+  `stop()` have a grace timeout? — default: no requirement yet — blocks:
+  nothing (edge-case-finder #8).
 
 ## Verification
 

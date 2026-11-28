@@ -424,6 +424,19 @@ return new OpenRouterLlmStreamClient({
   throwing handler is a programming error that should surface) — documented,
   tested to propagate (R4).
 - **E13** Usage arrives in several chunks (some providers) → summed (R12).
+- **E14** The connection breaks after HTTP 200, partway through the body (not
+  our abort) → the read-loop error goes through
+  `convertAbortOrNetworkErrorIntoLlmFailure` like a `fetch` error:
+  `provider_error` "Could not reach the model provider: …", eligible for the
+  fallback when no text arrived, one `failed` ledger row (R11, R12).
+- **E15** A continuation request fails (429, idle) before its own first delta →
+  "has received first text" counts across the whole call, so no fallback; the
+  original error is thrown with `continuationCount` 1 in the ledger (R9, R11).
+- **E16** A usage-only final chunk with `"choices": []` parses as a chunk with
+  empty delta, null finish reason and the usage (R12).
+- **E17** An empty-string API key counts as missing (R1).
+- **E18** The total timer fires during a continuation request → `total_timeout`;
+  no timer stays pending after any success or failure (R2, R3).
 
 ## Test plan
 
@@ -521,6 +534,27 @@ fetch → ledger integration.
   the same values (skips when Postgres is unreachable) → row matches ·
   `apps/codeGeneration/src/features/llm/llm-call-ledger-repository.integration.test.ts`
 
+- **TP26** (R11, R12, E14) A body that breaks after a keep-alive fails with
+  `provider_error` starting "Could not reach the model provider" and one failed
+  ledger row; a `fetch` network error before any text retries once on the
+  fallback model → error reason, message prefix, requested models ·
+  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+- **TP27** (R9, R11, E15) A `length` cut, then a 429 on the continuation with a
+  fallback model set → `provider_error`, two requests, ledger row `failed`,
+  primary model, `continuationCount` 1 ·
+  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+- **TP28** (R12, E16) A usage-only chunk with an empty `choices` list parses to
+  `{ kind: 'chunk', textDelta: '', finishReason: null, usage }` → parsed value ·
+  `apps/codeGeneration/src/features/llm/openrouter-chunk-parser.test.ts`
+- **TP29** (R1, E17) An empty-string API key fails with `missing_api_key` and no
+  request → error reason, zero requests ·
+  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+- **TP30** (R2, R3, E18) Keep-alives on a continuation request keep the idle
+  timer reset until the total timer fires → `total_timeout`, two requests,
+  `continuationCount` 1; `pendingTimerCount()` is 0 after a success, a failure
+  and a missing key → error reason, pending timer counts ·
+  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+
 To make TP24 possible, `OpenRouterLlmStreamClientDependencies` accepts an
 optional `log` (defaults to `logPlanProcess`); tests pass a collecting logger.
 
@@ -544,6 +578,19 @@ optional `log` (defaults to `logPlanProcess`); tests pass a collecting logger.
 - **Q2** Spec 00's `OpenRouterLlmStreamClientDependencies` is owned here, but
   adding an optional `log` dependency is a local choice; no spec 00 change
   needed — default: optional `log` parameter — blocks: nothing.
+
+- **Q3** An awaited `onTextDelta` that runs longer than `idleTimeoutMs` (today
+  `openrouter.ts:136` awaits `sandboxPreview.syncXml` per delta) can fire a
+  false `idle_timeout`, with no fallback because text already arrived. Pause the
+  idle timer while the handler runs? — default: no change; the idle timer counts
+  silence while the handler runs, and spec 06/07 handlers must stay fast (they
+  publish to Redis) — blocks: nothing; no test row until decided.
+- **Q4** `serviceConfiguration.openRouterApiKey` is `string | null`
+  (`service-config.ts:129`), but `OpenRouterLlmStreamClientDependencies.apiKey`
+  is `string | undefined`, so `createOpenRouterLlmStreamClient` does not type
+  check as written. — default: widen the dependency to
+  `apiKey: string | null | undefined` and treat `null`, `undefined` and `''` as
+  missing (TP06, TP29 cover `undefined` and `''`) — blocks: nothing.
 
 ## Verification
 

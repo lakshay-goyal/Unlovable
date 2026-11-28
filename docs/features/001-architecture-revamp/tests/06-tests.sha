@@ -1,0 +1,12 @@
+09b3353c9a2133127d7c31a83baf0718dbe47744  apps/codeGeneration/src/features/codegen/__fixtures__/empty-create-reply.xml
+f784a8ca55488f0187010d4490689949fe4a37d0  apps/codeGeneration/src/features/codegen/__fixtures__/landing-page-create-reply.xml
+c8d144d585db038238abc8888ed7daa578e342f1  apps/codeGeneration/src/features/codegen/__fixtures__/unsafe-path-create-reply.xml
+876539ccb967c693966ab9e72c44404fe0b8f079  apps/codeGeneration/src/features/codegen/__test-helpers__/create-job-payload.ts
+7222713bd35704fd594f8bd059512f02262e6f5f  apps/codeGeneration/src/features/codegen/__test-helpers__/create-job-test-setup.ts
+313ae5ca49e48d2d31da203105593544c4bed0c4  apps/codeGeneration/src/features/codegen/__test-helpers__/fixture-bolt-artifact-parser.ts
+91f896671bf1e9bab77b0b4a21eeb4b8eac46b1c  apps/codeGeneration/src/features/codegen/__test-helpers__/in-memory-create-job-repository.ts
+f47c4828b9efb62a8350d7181a03328a8cf33682  apps/codeGeneration/src/features/codegen/codegen-job-consumer.test.ts
+7bb2285711b623d7fe7d22879d8a2b53b831ae66  apps/codeGeneration/src/features/codegen/create-job-processor.test.ts
+f6aaf652299e6d182e0c4d290e2a01c3dde5b908  apps/codeGeneration/src/features/codegen/create-job-repository.integration.test.ts
+f920a3fd0bd42d60cc2b2d520231f870de810629  apps/codeGeneration/src/features/codegen/create-prompts.test.ts
+7672246cff47c5ea7d0fdad9122a41174fdb2a65  apps/codeGeneration/src/features/codegen/starter-app-files.test.ts
