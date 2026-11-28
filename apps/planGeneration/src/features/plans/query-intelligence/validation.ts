@@ -2,7 +2,7 @@ import type { QueryValidationResult } from '@repo/types';
 
 import { INVALID_QUERY_MESSAGE } from '../config';
 import { assertOpenRouterConfigured, assertQuerySize, createQueryModel } from './model';
-import { validationSchema, type RawValidation } from './schemas';
+import { validationSchema, type RawValidation } from '@repo/validation';
 import type { QueryState, QueryStateUpdate } from './state';
 
 const VALIDATION_SYSTEM_PROMPT =

@@ -7,7 +7,8 @@ import {
   buildCodegenEventStreamKey,
   buildProjectEventStreamKey,
 } from '@repo/config/constants';
-import { logPlanProcess, parseCodegenJobPayload } from '@repo/config/plans';
+import { logPlanProcess } from '@repo/config/plans';
+import { parseCodegenJobPayload } from '@repo/validation';
 import type { JobConsumerOptions, JobEnvelope } from '@repo/pipeline-runtime';
 import { FakeClock, InMemoryJobEventStream } from '@repo/pipeline-runtime/testing';
 import type {

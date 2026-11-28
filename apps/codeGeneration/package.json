@@ -17,6 +17,7 @@
     "@repo/pipeline-runtime": "*",
     "@repo/revisions": "*",
     "@repo/types": "*",
+    "@repo/validation": "*",
     "drizzle-orm": "^0.45.2",
     "e2b": "^2.28.0",
     "zod": "4.4.3"

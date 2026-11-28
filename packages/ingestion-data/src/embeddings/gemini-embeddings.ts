@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { embeddingResponseSchema } from '@repo/validation';
 
 import {
   assertEmbeddingsConfigured,
@@ -11,15 +11,6 @@ import {
 } from '../config/index';
 import type { DocumentChunk, EmbeddedChunk } from '../types';
 import { log } from '../util/logger';
-
-const embeddingResponseSchema = z.object({
-  data: z.array(
-    z.object({
-      index: z.number(),
-      embedding: z.array(z.number()).min(1),
-    })
-  ),
-});
 
 function chunkArray<T>(items: T[], size: number): T[][] {
   const batches: T[][] = [];

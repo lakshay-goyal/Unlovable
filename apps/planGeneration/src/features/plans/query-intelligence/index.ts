@@ -5,5 +5,5 @@
 export { validatePlanQuery, extractPlanQueryMeaning } from './api';
 export { analyzePlanQuery } from './graph';
 export { streamPlanEnhancedPrompt, buildQueryMeaningFromEnhancedPrompt } from './meaning';
-export { validationSchema, meaningSchema } from './schemas';
+export { validationSchema, meaningSchema } from '@repo/validation';
 export { StateAnnotation, type QueryState, type QueryStateUpdate } from './state';
