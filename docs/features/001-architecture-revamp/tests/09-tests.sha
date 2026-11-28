@@ -1,0 +1,6 @@
+32cfae355143c64f3242bd6081b325a3145fc111  apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts
+cc827bb404d2461c60833ac086eff3c86346edee  apps/codeGeneration/src/features/preview-presence/__fixtures__/in-memory-presence-session-repository.ts
+dec8430785b1ac973e7924300780e6daaf502110  apps/codeGeneration/src/features/preview-presence/keepalive-decision.test.ts
+af9dcfb8a6517ba90f960690204d4e7b971abc20  apps/codeGeneration/src/features/preview-presence/presence-session-repository.integration.test.ts
+e3484080713b880c4f1d11b40d61614b944228d7  apps/codeGeneration/src/features/preview-presence/preview-keepalive-loop.test.ts
+6408ba80488cc203ec6170a563aa275e7b17e5e9  apps/codeGeneration/src/features/preview-presence/preview-keepalive-sweeper.test.ts

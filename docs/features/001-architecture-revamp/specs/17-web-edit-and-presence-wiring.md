@@ -106,8 +106,9 @@ export function applyProjectEventToChatMessages(
   event: ProjectStreamEvent
 ): PlaygroundChatMessage[];
 // turn_started   → append 'Applying your change…' (id `turn-<turnId>-started`, skipped if already present)
-// turn_completed → append summary ?? 'Your change is ready.' (id `turn-<turnId>-completed`)
+// turn_completed → append summary, or 'Your change is ready.' when summary is null/blank (id `turn-<turnId>-completed`)
 // turn_failed    → append `The change failed: <message>` (id `turn-<turnId>-failed`)
+// every append is skipped when a message with that id is already present (same array returned)
 // any other type → messages returned unchanged (same array)
 export function describeCreateTurnFailure(status: number): string; // 409 → CHANGE_ALREADY_IN_PROGRESS_MESSAGE, else COULD_NOT_START_CHANGE_MESSAGE
 
@@ -118,10 +119,10 @@ export function decideWhetherToSendHeartbeat(input: {
   lastHeartbeatSentAtMs: number | null;
   nowMs: number;
   nextHeartbeatInMs: number;
-}): boolean; // hidden → false; never sent → true; else nowMs - last >= nextHeartbeatInMs
+}): boolean; // hidden → false; never sent → true; clock went backwards (nowMs < last) → true; else nowMs - last >= nextHeartbeatInMs
 export function readNextHeartbeatDelay(
   response: PreviewHeartbeatResponseData | null
-): number; // falls back to default, min 5_000
+): number; // null or non-finite/non-number nextHeartbeatInMs → default; else max(value, 5_000)
 
 // apps/web/features/playground/hooks/use-project-edit-turns.ts (new)
 export function useProjectEditTurns(input: {
@@ -247,6 +248,27 @@ HTTP used (owned by specs 10/11/12): `POST /api/projects/:id/turns`,
   `null` (used by both hooks and the component's branch) ·
   `apps/web/features/playground/utils/project-turn-chat.test.ts`
 
+- **TP08** (R3, E4) `parseProjectStreamEventData` returns `null` for JSON that
+  is not an event object: `'null'`, `'42'`, `'"hello"'`, `'[]'`, `'{}'`,
+  `'{"type":123}'` · `apps/web/features/playground/utils/project-turn-chat.test.ts`
+- **TP09** (R6, E7) `readNextHeartbeatDelay` with a missing, `NaN` or string
+  `nextHeartbeatInMs` → 30 000; `0` and `-1` → 5 000 ·
+  `apps/web/features/playground/utils/preview-presence.test.ts`
+- **TP10** (R6) `decideWhetherToSendHeartbeat` when `nowMs` is earlier than
+  `lastHeartbeatSentAtMs` (clock moved back) → true ·
+  `apps/web/features/playground/utils/preview-presence.test.ts`
+- **TP11** (R3) `turn_completed` with summary `''` or `'   '` → "Your change is
+  ready." · `apps/web/features/playground/utils/project-turn-chat.test.ts`
+- **TP12** (R3, E3) the same `turn_failed` applied twice → one failure message,
+  same array returned the second time ·
+  `apps/web/features/playground/utils/project-turn-chat.test.ts`
+- **TP13** (R7, E8) `selectPlaygroundBackendMode` with `{ projectId: '' }` or
+  `{ projectId: undefined }` → `'legacy'` ·
+  `apps/web/features/playground/utils/project-turn-chat.test.ts`
+- **TP14** (R2) `describeCreateTurnFailure` for `0` (network error), `401` and
+  `4090` → could-not-start message; only exactly `409` → in-progress ·
+  `apps/web/features/playground/utils/project-turn-chat.test.ts`
+
 `buildOptimisticSubmissionMessages`, `selectPlaygroundBackendMode` and
 `parseProjectStreamEventData` are small exported helpers in
 `project-turn-chat.ts` so the branch logic is tested without rendering React.
@@ -271,6 +293,17 @@ dependencies).
 - **Q2** Should the composer be disabled until the first generation completes
   (HEAD exists)? — default: no; the backend answers 409 with a clear message —
   blocks: nothing.
+
+- **Q3** Shape of `buildOptimisticSubmissionMessages(message, now)`: `now` is a
+  `Date`; both ids contain `now.getTime()` and differ; `createdAt` is
+  `now.toISOString()`. Must two calls with the same `now` give distinct ids? —
+  default: no (one submit per click; `isSubmitting` blocks a second) — blocks:
+  nothing.
+- **Q4** Should a `401` from creating a turn say "sign in again" instead of the
+  generic message? — default: no, generic message (TP14) — blocks: nothing.
+- **Q5** Input of `selectPlaygroundBackendMode`: `{ projectId?: string | null } |
+  null | undefined` (a `CodeGeneration` fits) — default: as stated — blocks:
+  nothing.
 
 ## Verification
 

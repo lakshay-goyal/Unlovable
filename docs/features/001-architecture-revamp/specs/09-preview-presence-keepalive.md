@@ -360,9 +360,10 @@ Build order. (new) = new file.
    Postgres) — interface + `PostgresPresenceSessionRepository` per the SQL
    table;
    `export const presenceSessionRepository = new PostgresPresenceSessionRepository()`.
-4. `apps/codeGeneration/src/features/preview-presence/__test-helpers__/in-memory-presence-session-repository.ts`
-   (new) — arrays of sessions/code generations/projects with the same
-   conditional-update semantics; exposes `sessions` for assertions.
+4. `apps/codeGeneration/src/features/preview-presence/__fixtures__/in-memory-presence-session-repository.ts`
+   (new, written and frozen by `/feature-tdd`) — arrays of sessions/code
+   generations/projects with the same conditional-update semantics; exposes
+   `sessions` for assertions. Do not edit during execution.
 5. `apps/codeGeneration/src/features/preview-presence/preview-keepalive-sweeper.ts`
    (new) + `preview-keepalive-sweeper.test.ts` (new) — `runOneKeepAliveSweep`:
    - Step 1: `now = clock.now()`;
@@ -549,6 +550,20 @@ Postgres.
   stops only active ones, and touches the heartbeat only of the active session
   (skips without Postgres) ·
   `apps/codeGeneration/src/features/preview-presence/presence-session-repository.integration.test.ts`
+- **TP24** (R9) A heartbeat for a code generation whose `project_id` points to
+  a deleted project answers 200 with `status: 'none'` and enqueues nothing ·
+  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+- **TP25** (R13, R9) A queue that throws on enqueue while there is no active
+  session answers 200 with `status: 'none'`, never `'resuming'` ·
+  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+- **TP26** (R11, E14) A stop with no active session answers 200 with
+  `sandboxId: null` and marks the legacy row stopped; a repeated stop publishes
+  `preview_status stopped` only once ·
+  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+- **TP27** (R11) A gateway `killSandbox` that throws (not `missing`) makes the
+  stop handler reject; the session stays active, the legacy row is unchanged
+  and nothing is published ·
+  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
 
 ## Out of scope
 
@@ -569,6 +584,29 @@ Postgres.
 - **Q2** Is 5 minutes of absence before pause right for a personal project? —
   default: yes (`PREVIEW_SANDBOX_IDLE_TIMEOUT_MS=300000`, change by env only) —
   blocks: nothing.
+- **Q3** With more than `PRESENCE_SWEEP_BATCH_SIZE` active sessions, ordering
+  by `updated_at ASC` puts just-touched (present) sessions last, so 500 long-
+  paused rows can starve a watched preview of its extension. — default: keep
+  the contract; revisit with ordering by status priority or paging — blocks: R3
+  at scale (edge-case finder #1).
+- **Q4** `preview_status stopped` from the control-server stop needs a
+  `revisionId`, but `findActivePreviewSessionForProject` returns only
+  `{ id, sandboxId }`. — default: add `revisionId` to that result and publish
+  it; tests do not assert `revisionId` on this event — blocks: R11.
+- **Q5** A heartbeat that lands between the sweep's listing and its
+  `markPreviewSessionPaused` still pauses a returning user's sandbox, because
+  the update checks only `status = 'ready'`. — default: accept; the next
+  heartbeat sees `paused` and enqueues a resume — blocks: nothing
+  (edge-case finder #2).
+- **Q6** A session made `ready` again after a pause has a fresh `ready_at` but
+  an old `last_heartbeat_at`; `lastSeen = lastHeartbeatAt ?? readyAt` picks the
+  old one and checks for pause at once. — default: keep the table as written;
+  candidate fix is `max(lastHeartbeatAt, readyAt)` — blocks: R4
+  (edge-case finder #3).
+- **Q7** A heartbeat for an archived project (`archived_at` set) with a paused
+  or missing session enqueues `heartbeat_resume` and wakes it. — default:
+  out of scope until archiving ships; would need `archivedAt` in
+  `findProjectHeadRevision` — blocks: nothing (edge-case finder #8).
 
 ## Verification
 

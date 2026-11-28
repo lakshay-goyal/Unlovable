@@ -749,6 +749,36 @@ wiring → Postgres.
   the existing row, and the status writes only move active rows (skips without
   Postgres) ·
   `apps/codeGeneration/src/features/preview/preview-session-repository.integration.test.ts`
+- **TP32** (R2, R11) A command the SDK aborts with a non-`CommandExitError`
+  error (timeout) resolves with a non-zero exit code instead of throwing ·
+  `apps/codeGeneration/src/features/preview/e2b-sandbox-gateway.test.ts`
+- **TP33** (R15, E6) A probe command that throws (E2B timeout before `DOWN` is
+  printed) gives verdict `down` ·
+  `apps/codeGeneration/src/features/preview/dev-server-controller.test.ts`
+- **TP34** (R10) Previous paths are sanitised like target paths: an unchanged
+  `./src/App.tsx` is neither written nor deleted, and an unsafe previous path is
+  never listed for deletion ·
+  `apps/codeGeneration/src/features/preview/preview-file-sync.test.ts`
+- **TP35** (R11, E5) An install that exits non-zero does not record the new
+  package.json sha256, so the next ensure with the same package.json installs
+  again ·
+  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+- **TP36** (R16) The interval timer keeps ticking after a task throws, never
+  overlaps a slow task, and stops on `stop()` ·
+  `apps/codeGeneration/src/features/preview/job-keepalive-ticker.test.ts`
+- **TP37** (R16, R14) A lock lost before the unhealthy report creates no repair
+  turn, enqueues nothing, leaves build status untouched and throws
+  `PreviewLockLostError` ·
+  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+- **TP38** (R8) A sandbox reported `paused` that is `missing` on connect marks
+  the old session stopped and creates exactly one new sandbox ·
+  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+- **TP39** (R20) A stop job whose kill throws a non-missing error rejects,
+  leaves the session active and frees the lock ·
+  `apps/codeGeneration/src/features/preview/preview-stop-job-processor.test.ts`
+- **TP40** (R12, R2) A stderr publisher that rejects causes no unhandled
+  rejection; the tail and the 50-event cap still hold ·
+  `apps/codeGeneration/src/features/preview/dev-server-controller.test.ts`
 
 ## Out of scope
 
@@ -771,6 +801,23 @@ wiring → Postgres.
 - **Q2** Should a paused sandbox restart the dev server on resume, or trust that
   E2B kept the process alive? — default: restart (safe, a few seconds) — blocks:
   nothing.
+- **Q3** A worker that crashes between `createSandbox` and
+  `setPreviewSessionSandboxId` leaves a live sandbox no row points at;
+  `SandboxGateway` cannot list sandboxes by metadata, so step 7 cannot kill it.
+  Add `listSandboxIdsByMetadata` to the gateway, or accept the leak until the
+  E2B idle timeout? — default: accept (sandbox pauses on idle timeout) — blocks:
+  nothing in this spec (from edge-case-finder, no R-id).
+- **Q4** `triggeredByTurnId` names a turn that no longer exists (`findTurnById`
+  → `null`) — default: treat as `no_trigger`, `willRepair: false` — blocks:
+  nothing (no R-id; untested until decided).
+- **Q5** Archived project with an active session, and HEAD `null` outside warm
+  mode (steps 3–4) have no R-id or TP: should an archived project also stop its
+  sandbox? — default: steps 3–4 as written, no extra stop — blocks: nothing.
+- **Q6** Shape of `InMemoryPreviewSessionRepository` (Changes step 8) — tests
+  assume a no-argument constructor, a mutable `sessions: PreviewSessionRecord[]`
+  used for seeding, and `revisionBuildStatuses: Map<string, 'passing' |
+  'failing'>`; legacy row seeding is done by a test subclass — default: build it
+  that way — blocks: nothing.
 
 ## Verification
 

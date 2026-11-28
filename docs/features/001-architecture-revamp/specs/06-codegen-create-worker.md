@@ -285,7 +285,15 @@ export async function markDeadLetteredCodegenJobAsFailed(
   },
   dependencies: CodegenDeadLetterDependencies
 ): Promise<void>;
-export async function startCodegenJobConsumer(): Promise<void>; // replaces the spec 00 stub
+export type CodegenJobConsumerHandle = {
+  start(): Promise<void>;
+  stop(): Promise<void>;
+};
+export async function startCodegenJobConsumer(
+  createConsumer?: (
+    options: JobConsumerOptions<CodegenJobPayload>
+  ) => CodegenJobConsumerHandle // default: (options) => new RedisStreamJobConsumer(options)
+): Promise<void>; // replaces the spec 00 stub
 export async function stopCodegenJobConsumer(): Promise<void>; // replaces the spec 00 stub
 ```
 
@@ -342,6 +350,7 @@ Log stages: `codegen.create.start`, `codegen.create.replay_skipped`,
 `codegen.create.turn_no_longer_running`,
 `codegen.create.preview_enqueue_failed`, `codegen.create.failed` (`reason`),
 `codegen.consumer.dead_letter.unreadable`,
+`codegen.consumer.dead_letter.turn_already_finished`,
 `codegen.consumer.dead_letter.marked_failed`. Fields: `jobId`, `projectId`,
 `turnId`, `codeGenerationId`, `workerName` and counts only.
 
@@ -365,7 +374,7 @@ Log stages: `codegen.create.start`, `codegen.create.replay_skipped`,
 6. `apps/codeGeneration/src/features/codegen/codegen-job-consumer.ts` — replace
    the spec 00 stub (which called the legacy `startWorker`) with the durable
    consumer and the dead-letter handler. Module-level
-   `let activeCodegenJobConsumer: RedisStreamJobConsumer<CodegenJobPayload> | null = null;`
+   `let activeCodegenJobConsumer: CodegenJobConsumerHandle | null = null;`
    `start` creates it (injectable class for tests:
    `createConsumer = (options) => new RedisStreamJobConsumer(options)`), awaits
    `start()`, logs `codegen.consumer.start` with stream, group and concurrency.
@@ -466,8 +475,10 @@ on any error log `codegen.create.transcript.save_failed` and return `null`.
 
 ```
 if envelope === null → log error codegen.consumer.dead_letter.unreadable { rawEntryLength }; return
-payload = envelope.payload; message = `This job failed too many times: ${errorMessage}`.slice(0, 1000)
-await turnRepository.markTurnAsFailed({ turnId: payload.turnId, reason: 'dead_letter', message })
+payload = parseCodegenJobPayload(envelope.payload)   // throws (invalid payload) → same unreadable log; return
+message = `This job failed too many times: ${errorMessage}`.slice(0, 1000)
+moved = await turnRepository.markTurnAsFailed({ turnId: payload.turnId, reason: 'dead_letter', message })
+if !moved → log warn codegen.consumer.dead_letter.turn_already_finished { jobId, turnId }; return
 if payload.kind === 'codegen.create':
    await createJobRepository.markCodeGenerationAsFailed({ codeGenerationId: payload.codeGenerationId, message })
    publish legacy error { jobId: envelope.jobId, codeGenerationId, planId, workerId: 'dead-letter', message }
@@ -603,6 +614,35 @@ options and dead-letter handler → repository integration.
   status ·
   `apps/codeGeneration/src/features/codegen/create-job-repository.integration.test.ts`
 
+- **TP24** (R3) A dead-lettered create job whose turn is already `completed`
+  leaves the turn completed, does not fail the `code_generation` row and
+  publishes no `turn_failed` or legacy `error` → states and events ·
+  `apps/codeGeneration/src/features/codegen/codegen-job-consumer.test.ts`
+- **TP25** (R10, E6) A generated `package.json` that is not valid JSON is kept
+  exactly as generated and the build does not throw → file content ·
+  `apps/codeGeneration/src/features/codegen/starter-app-files.test.ts`
+- **TP26** (R3) A dead-letter envelope whose payload fails
+  `parseCodegenJobPayload` (a `codegen.create` without `codeGenerationId`)
+  changes no turn or row and publishes nothing → states and events ·
+  `apps/codeGeneration/src/features/codegen/codegen-job-consumer.test.ts`
+- **TP27** (R8, R10) When the streamed deltas differ from the final
+  `result.text` (a continuation dropped a cut-off file), every delta is still
+  published as `xml_chunk` with increasing `chunkIndex`, and the revision is
+  built from `result.text` only → events and store contents ·
+  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+- **TP28** (R13) `mapCreateJobErrorToTurnFailure` maps every `LlmFailureReason`
+  (`idle_timeout`, `total_timeout` → `llm_timeout`; `truncated` →
+  `llm_truncated`; `provider_error`, `empty_response`, `content_filtered`,
+  `missing_api_key` → `llm_provider_error`) and returns `null` for
+  `PermanentJobFailure` and plain errors → mapped values ·
+  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+
+- **TP29** (R10, E5) A create reply with `../../etc/passwd` and
+  `node_modules/x.js` commits a revision without them and publishes one warn
+  `stage_log` `starter.merge.unsafe_path_dropped` per dropped path → store
+  contents and events ·
+  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+
 ## Out of scope
 
 - The Redis Streams consumer itself, retries, reclaim and dead-letter stream —
@@ -626,6 +666,36 @@ options and dead-letter handler → repository integration.
   committed even though there is no preview? — default: yes, the revision is
   committed and the turn completes; only the preview is skipped — blocks:
   nothing.
+
+- **Q3** A retried create job (turn `running`) whose first attempt already
+  committed revision 1 calls the model again; if the second reply has no files
+  or the model fails, the turn fails with `no_changes`/`llm_*` although revision
+  1 is HEAD, and `xml_chunk` restarts at index 0 in the same legacy stream.
+  Should the processor look up an existing commit for the turn before calling
+  the model? — default: none chosen; blocks: E1 behaviour beyond TP10.
+- **Q4** A reply that ends with `stop` but leaves the artifact unclosed
+  (`isComplete: false`, `incompleteFilePath` set) is committed without the
+  cut-off file. Fail with `llm_truncated` or warn? — traces to no R-id.
+- **Q5** `sanitizeGeneratedFilePath` keeps `./` and trailing-slash paths
+  (`src/`); spec 03 then throws `InvalidRevisionFilePathError`, which the mapper
+  rethrows, so the job retries until dead-lettered. Drop such paths in the build
+  step, and map `InvalidRevisionFilePathError` to a permanent turn failure? —
+  conflicts with Change 3 "no behaviour change".
+- **Q6** `generatedPlan.title` may be `''`; `??` does not fall back, so the
+  revision title and turn summary become empty. Treat blank as missing?
+- **Q7** R1 stops the legacy BLPOP worker, the only consumer of
+  `codegen:workers` and `codegen:restore`, while the backend and orchestrator
+  still push there until spec 13 merges. Deploy-order rule or flag? — traces to
+  no R-id.
+- **Q8** `startCodegenJobConsumer` rejecting at boot (Redis down) is an
+  unhandled rejection in `index.ts`; SIGTERM before the consumer is assigned
+  makes `stop` a no-op. Expected behaviour? — traces to no R-id.
+- **Q9** A failed create turn leaves the warm sandbox running until idle
+  timeout; should failure enqueue `preview.stop`? — spec 08 cost question.
+- **Q10** (review F3) The dead-letter message embeds the raw last handler
+  error (often a driver message with hosts or SQL) in stored rows and browser
+  events. Store and publish a fixed sentence and log the raw error instead?
+  Needs R3, the algorithm line and TP21 amended together — traces to R3.
 
 ## Verification
 

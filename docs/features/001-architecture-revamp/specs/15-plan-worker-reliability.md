@@ -252,7 +252,10 @@ finished.
    `recordPlanJobFailure`: log `worker.job.failed`;
    `markPlanAsFailedIfNotFinished` inside `try/catch` (log
    `worker.db.mark_failed.failed` on error); publish `error` event with
-   `workerId` and message. Same behaviour as `runtime.ts:15-44`.
+   `workerId` and message when the mark returned `true` or threw. When it
+   returned `false` (row already finished, e.g. failed by the spec 16 reaper,
+   which published its own error) log `worker.job.failure_already_recorded` and
+   publish nothing (TP12). Otherwise same behaviour as `runtime.ts:15-44`.
 9. `apps/planGeneration/src/features/plans/worker/runtime.ts` — delete (BLPOP
    loop retired; failure helper moved in step 8).
 10. `apps/planGeneration/src/features/plans/worker/plan-job-consumer.ts` —
@@ -265,22 +268,31 @@ finished.
     - `createPlanDeadLetterHandler(deps)`: envelope `null` → log
       `worker.job.dead_letter_unreadable` with `rawEntry` length only; otherwise
       `markPlanAsFailedIfNotFinished({ planId, message: DEAD_LETTERED_PLAN_MESSAGE })`
-      and publish `error` (`workerId: 'dead-letter'`). Never throws (wrap in
-      `try/catch`, log `worker.job.dead_letter_record_failed`).
+      and publish `error` (`workerId: 'dead-letter'`) only when that returned
+      `true` (TP12). An envelope whose `payload.planId` is not a non-empty
+      string is treated like `null` (log only); any other invalid payload field
+      still fails the plan (TP13). Never throws (wrap in `try/catch`, log
+      `worker.job.dead_letter_record_failed`).
     - `startPlanJobConsumer()`: creates one `RedisStreamJobConsumer` with
       `{ redisUrl: REDIS_URL, streamKey: PLAN_JOBS_STREAM, groupName: PLAN_WORKERS_GROUP, workerNamePrefix: 'plan', concurrency: PLAN_WORKER_CONCURRENCY, maxAttempts: JOB_DEFAULT_MAX_ATTEMPTS, retryDelaysMs: JOB_RETRY_DELAYS_MS, leaseExtendIntervalMs, reclaimIdleAfterMs, blockTimeoutMs, parsePayload: parsePlanJobPayload, handleJob, onJobDeadLettered, log: logPlanProcess }`,
       stores it in a module variable, logs `worker.start` with the stream name,
       awaits `start()`. Calling it twice returns without creating a second
-      consumer.
-    - `stopPlanJobConsumer()`: `await consumer?.stop()`; logs `worker.stop`.
+      consumer. If `start()` rejects, clear the module variable and rethrow so
+      the next call builds a fresh consumer (TP17). Optional first parameter
+      `createConsumer` (see TP10 note).
+    - `stopPlanJobConsumer()`: `await consumer?.stop()`; clears the module
+      variable (so a later start builds a new consumer); logs `worker.stop`.
 11. `apps/planGeneration/src/features/plans/worker/index.ts` — remove
     `void startWorker();`; re-export `startPlanJobConsumer`,
     `stopPlanJobConsumer`.
 12. `apps/planGeneration/src/features/plans/worker/events.ts` — unchanged
     behaviour; export `publishSafely` (already exported) for the production
     dependencies.
-13. `apps/planGeneration/src/features/plans/worker/__test-helpers__/in-memory-plan-job-repository.ts`
-    (new) — `Map<planId, { status, … }>` with the same transition rules.
+13. `apps/planGeneration/src/features/plans/worker/__tests__/in-memory-plan-job-repository.ts`
+    (new, written in the TDD stage) — `Map<planId, { status, … }>` with the
+    same transition rules; shared fixtures in `__tests__/plan-job-test-fixtures.ts`.
+    Lives in `__tests__/` (not `__test-helpers__/`) so the TDD path guard
+    treats it as test code.
 14. Tests (new): `worker/plan-job-processor.test.ts`,
     `worker/plan-job-consumer.test.ts`,
     `worker/plan-job-repository.integration.test.ts`.
@@ -352,9 +364,38 @@ finished.
   without Postgres) ·
   `apps/planGeneration/src/features/plans/worker/plan-job-repository.integration.test.ts`
 
+- **TP12** (R4, R6, R7) A stage error on a plan already `failed` by someone
+  else, and a dead-lettered job whose plan is already `completed` → status
+  unchanged, zero `error` events ·
+  `apps/planGeneration/src/features/plans/worker/plan-job-processor.test.ts`,
+  `apps/planGeneration/src/features/plans/worker/plan-job-consumer.test.ts`
+- **TP13** (R6) Dead-letter envelope whose payload has no `planId` → logged
+  only, nothing written, no throw; payload with a `planId` but invalid
+  `techStack` → plan failed with `DEAD_LETTERED_PLAN_MESSAGE` and one `error`
+  event ·
+  `apps/planGeneration/src/features/plans/worker/plan-job-consumer.test.ts`
+- **TP14** (R4) `markPlanAsCompletedWhileRunning` and
+  `markPlanAsFailedIfNotFinished` both throw (Postgres drops after the claim) →
+  outcome `failed`, no throw, no `completed` event, exactly one `error` event ·
+  `apps/planGeneration/src/features/plans/worker/plan-job-processor.test.ts`
+- **TP15** (R7, E1) Postgres repository: plan `running` with `worker_id =
+  'plan-0'` claimed by `plan-1` → `'started'`, row holds `plan-1` (skips
+  without Postgres) ·
+  `apps/planGeneration/src/features/plans/worker/plan-job-repository.integration.test.ts`
+- **TP16** (R8, E4) `ChatOpenRouterWithDefaultTimeout.stream` against a local
+  server that sends one SSE delta then stalls → the first chunk arrives, then
+  iteration rejects with a timeout/abort error ·
+  `apps/planGeneration/src/features/plans/query-intelligence/model.test.ts`
+- **TP17** (R1) `createConsumer` whose first `start()` rejects →
+  `startPlanJobConsumer` rejects, and the next call builds a second consumer
+  that starts ·
+  `apps/planGeneration/src/features/plans/worker/plan-job-consumer.test.ts`
+
 For TP10, `startPlanJobConsumer` gets an optional `createConsumer` parameter
 (production default `(options) => new RedisStreamJobConsumer(options)`), so the
-test observes the options without Redis.
+test observes the options without Redis. Its type is
+`(options: JobConsumerOptions<PlanGenerateJobPayload>) => { start(): Promise<void>; stop(): Promise<void> }`
+(a `RedisStreamJobConsumer` satisfies it).
 
 ## Out of scope
 
@@ -375,6 +416,25 @@ test observes the options without Redis.
   its side effect, the legacy loop would start twice while only spec 00 is
   merged. — default: spec 00 imports `plan-job-consumer` directly; this spec
   removes the side effect from `worker/index.ts` either way — blocks: nothing.
+- **Q3** (edge-case-finder) Two attempts can run one plan at once when lease
+  extension fails longer than `PLAN_JOB_RECLAIM_IDLE_MS`: the claim allows
+  `running → running` without a `worker_id` check, so both stream into the same
+  socket. Add `AND worker_id = $workerId` to the `…WhileRunning` updates? —
+  default: no in this spec (depends on spec 01 lease behaviour); revisit in
+  spec 99 — blocks: nothing.
+- **Q4** (edge-case-finder) A model timeout stores LangChain's raw abort text
+  in `prompt_plan.error_message` and the client error event. Map timeouts to a
+  friendly message like `DEAD_LETTERED_PLAN_MESSAGE`? — default: keep raw text
+  (today's behaviour) — blocks: nothing.
+- **Q5** (edge-case-finder) The claim fallback SELECT has no rule for a row in
+  `saved` (or any status other than queued/assigned/running/completed/failed).
+  — default: throw `PermanentJobFailure` so the job dead-letters without
+  retries — blocks: nothing (untested until decided).
+- **Q6** (edge-case-finder) `validation.ts:102` / `meaning.ts:146` catch
+  "failed to parse" errors; a timeout must not be swallowed there into an
+  invalid-query result. Testing it needs a model seam in those modules, which
+  the spec does not name. — default: executor checks those catch blocks
+  rethrow non-parse errors; no test here — blocks: nothing.
 
 ## Verification
 
