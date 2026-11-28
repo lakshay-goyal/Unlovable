@@ -1,0 +1,9 @@
+{
+  "extends": "@repo/typescript-config/bun-app.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["ESNext", "DOM", "DOM.Iterable", "DOM.AsyncIterable"]
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "src/web"]
+}

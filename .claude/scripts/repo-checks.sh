@@ -29,7 +29,7 @@ check() {
 }
 
 TS='[.](ts|tsx)$'
-TESTS='[.](test|spec)[.]tsx?$|/__fixtures__/|/__tests__/'
+TESTS='[.](test|spec)[.]tsx?$|/__fixtures__/|/__tests__/|^packages/tests/'
 check "no-console-log"      "$TS" 'console[.]log[(]' "$TESTS|^scripts/|^unlovable/"
 check "no-any"              "$TS" '(:[[:space:]]*any([^A-Za-z_]|$)|as any([^A-Za-z_]|$))' "$TESTS"
 check "no-ts-ignore"        "$TS" '@ts-(ignore|nocheck)'
