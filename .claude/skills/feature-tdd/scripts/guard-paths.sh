@@ -5,7 +5,7 @@
 #   guard-paths.sh frozen   <worktree> <snapshot-file>     test files still match the snapshot
 set -u
 # A path is a test path when it matches this regex (set per repo).
-TEST_RE='(\.test\.tsx?$|\.spec\.tsx?$|(^|/)__tests__/|(^|/)__fixtures__/|(^|/)__test-helpers__/)'
+TEST_RE='(^packages/tests/|\.test\.tsx?$|\.spec\.tsx?$|(^|/)__tests__/|(^|/)__fixtures__/|(^|/)__test-helpers__/)'
 
 mode="${1:?mode: tests|snapshot|frozen}"; wt="${2:?worktree path}"
 [ -d "$wt" ] || { echo "VIOLATION worktree not found: $wt"; exit 1; }
