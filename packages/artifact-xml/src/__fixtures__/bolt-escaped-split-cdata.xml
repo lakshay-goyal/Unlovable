@@ -1,0 +1,5 @@
+<boltArtifact id="cdata-app" title="CDATA App">
+<boltAction type="file" filePath="src/cdata-marker.ts"><![CDATA[
+export const cdataEndMarker = "]]]]><![CDATA[>";
+]]></boltAction>
+</boltArtifact>

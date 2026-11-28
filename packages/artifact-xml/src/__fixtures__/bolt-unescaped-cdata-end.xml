@@ -1,0 +1,15 @@
+<boltArtifact id="grid-app" title="Grid App">
+<boltAction type="file" filePath="src/grid.ts"><![CDATA[
+type Grid = Array<Array<number>>;
+
+export function isCellAbove(matrix: number[], a: number[], i: number): boolean {
+  const isAbove = matrix[a[i]]>0;
+  return isAbove;
+}
+]]></boltAction>
+<boltAction type="file" filePath="src/main.ts"><![CDATA[
+import { isCellAbove } from './grid';
+
+console.log(isCellAbove([1, 2], [0, 1], 1));
+]]></boltAction>
+</boltArtifact>

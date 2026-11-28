@@ -1,0 +1,16 @@
+<boltArtifact id="todo-app" title="Todo App">
+<boltAction type="file" filePath="package.json"><![CDATA[
+{
+  "name": "todo-app",
+  "private": true
+}
+]]></boltAction>
+<boltAction type="file" filePath="src/App.tsx"><![CDATA[
+export default function App() {
+  return <h1>Todos</h1>;
+}
+]]></boltAction>
+<boltAction type="shell"><![CDATA[
+npm install
+]]></boltAction>
+</boltArtifact>

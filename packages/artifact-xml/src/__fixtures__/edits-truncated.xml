@@ -1,0 +1,17 @@
+<edits base="rev_04">
+  <summary><![CDATA[Added a footer.]]></summary>
+  <edit path="components/hero.tsx" op="patch"><![CDATA[
+<<<<<<< SEARCH
+    <h1>Welcome</h1>
+=======
+    <h1>Welcome back</h1>
+>>>>>>> REPLACE
+]]></edit>
+  <edit path="components/nav.tsx" op="rewrite"><![CDATA[
+export function Nav() {
+  return <nav>Home</nav>;
+}
+]]></edit>
+  <edit path="components/footer.tsx" op="create"><![CDATA[
+export function Footer() {
+  return <footer>

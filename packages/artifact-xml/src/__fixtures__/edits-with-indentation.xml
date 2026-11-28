@@ -1,0 +1,15 @@
+<edits base="rev_02">
+  <summary><![CDATA[Moved the counter limit into a constant.]]></summary>
+  <edit path="src/counter.ts" op="patch"><![CDATA[
+<<<<<<< SEARCH   
+	if (count > 10) {
+		resetCounter();
+	}
+=======  
+	if (count > maximumCount) {
+		resetCounter();
+	}
+>>>>>>> REPLACE	
+]]></edit>
+  <edit path="src/legacy-counter.ts" op="delete"/>
+</edits>
