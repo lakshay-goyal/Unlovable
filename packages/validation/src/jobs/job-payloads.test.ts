@@ -5,7 +5,7 @@ import {
   parseCodegenJobPayload,
   parsePlanJobPayload,
   parsePreviewJobPayload,
-} from './index';
+} from './job-payloads';
 
 function validCreateJobPayload() {
   return {
@@ -72,9 +72,9 @@ describe('job payload parsing', () => {
     const parsed = parseCodegenJobPayload(raw);
 
     expect(parsed).toBe(raw as never);
-    expect((parsed as { generatedPlan: { components?: unknown } }).generatedPlan.components).toEqual(
-      [{ id: 'button', score: 0.9 }]
-    );
+    expect(
+      (parsed as { generatedPlan: { components?: unknown } }).generatedPlan.components
+    ).toEqual([{ id: 'button', score: 0.9 }]);
   });
 
   test('TP09 valid edit, repair, plan, ensure and stop payloads all parse', () => {
@@ -104,7 +104,9 @@ describe('job payload parsing', () => {
     };
 
     expect(parseCodegenJobPayload(edit)).toBe(edit as never);
-    expect(parseCodegenJobPayload(validRepairJobPayload())).toEqual(validRepairJobPayload() as never);
+    expect(parseCodegenJobPayload(validRepairJobPayload())).toEqual(
+      validRepairJobPayload() as never
+    );
     expect(parsePlanJobPayload(validPlanJobPayload())).toEqual(validPlanJobPayload() as never);
     expect(parsePreviewJobPayload(ensure)).toBe(ensure as never);
     expect(parsePreviewJobPayload(stop)).toBe(stop as never);

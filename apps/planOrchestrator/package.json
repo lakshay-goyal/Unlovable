@@ -15,6 +15,7 @@
     "@repo/db": "*",
     "@repo/pipeline-runtime": "*",
     "@repo/types": "*",
+    "@repo/validation": "*",
     "drizzle-orm": "^0.45.2"
   },
   "devDependencies": {

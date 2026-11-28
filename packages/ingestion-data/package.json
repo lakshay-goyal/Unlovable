@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@qdrant/js-client-rest": "^1.15.0",
-    "zod": "4.4.3"
+    "@repo/validation": "*"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",

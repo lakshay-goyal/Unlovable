@@ -7,7 +7,7 @@ import {
   getMessageText,
   parseJsonObject,
 } from './model';
-import { meaningSchema } from './schemas';
+import { meaningSchema } from '@repo/validation';
 import type { QueryState } from './state';
 
 const ENHANCED_PROMPT_SYSTEM_PROMPT =
