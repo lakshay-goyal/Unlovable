@@ -1,0 +1,6 @@
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":"Here is the first part of the reply, "},"finish_reason":null}]}
+
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":"already streamed to the browser. "},"finish_reason":null}]}
+
+data: {"error":{"message":"Upstream overloaded","code":502}}
+

@@ -1,0 +1,6 @@
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":"A reply that never says it finished"},"finish_reason":null}]}
+
+data: {"id":"gen-1","choices":[],"usage":{"prompt_tokens":10,"completion_tokens":7,"total_tokens":17}}
+
+data: [DONE]
+

@@ -1,0 +1,12 @@
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":"<boltArtifact id=\"todo-app\" title=\"Todo app\">"},"finish_reason":null}]}
+
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":"<boltAction type=\"file\" filePath=\"src/a.ts\">export const a = 1;</boltAction>"},"finish_reason":null}]}
+
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":"<boltAction type=\"file\" filePath=\"src/b.ts\">export const b"},"finish_reason":null}]}
+
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":""},"finish_reason":"length"}]}
+
+data: {"id":"gen-1","choices":[],"usage":{"prompt_tokens":100,"completion_tokens":50,"total_tokens":150,"cost":0.01}}
+
+data: [DONE]
+
