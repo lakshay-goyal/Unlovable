@@ -5,7 +5,9 @@ import { createBlobStorageFromConfiguration } from './create-blob-storage';
 import { LocalDiskBlobStorage } from './local-disk-blob-storage';
 import { S3BlobStorage } from './s3-blob-storage';
 
-function configuration(overrides: Partial<RevisionStorageConfiguration>): RevisionStorageConfiguration {
+function configuration(
+  overrides: Partial<RevisionStorageConfiguration>
+): RevisionStorageConfiguration {
   return {
     driver: 'local',
     s3Bucket: null,
