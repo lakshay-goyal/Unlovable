@@ -6,6 +6,9 @@
  * (skipping binaries / build dirs), and reconcile them with the LLM output:
  * restoring shadcn infrastructure, merging starter deps into the generated
  * package.json, and sanitising generated paths so nothing escapes the app dir.
+ *
+ * Create jobs now apply these merge rules before the revision commit
+ * (`starter-app-files.ts`, spec 06), so the stored revision is the full app the sandbox runs.
  */
 
 import { type GeneratedCodeFile } from '@repo/config/plans';

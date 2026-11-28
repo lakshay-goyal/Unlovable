@@ -1,0 +1,32 @@
+<boltArtifact id="pet-adoption-landing" title="Pet adoption landing page">
+<boltAction type="file" filePath="package.json"><![CDATA[{
+  "name": "pet-adoption",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "^19.2.6",
+    "lucide-react": "^0.500.0"
+  }
+}
+]]></boltAction>
+<boltAction type="file" filePath="src/App.tsx"><![CDATA[import { Hero } from './components/hero';
+
+export default function App() {
+  return (
+    <main className="min-h-screen bg-amber-50">
+      <Hero />
+    </main>
+  );
+}
+]]></boltAction>
+<boltAction type="file" filePath="src/components/hero.tsx"><![CDATA[export function Hero() {
+  return (
+    <section className="px-6 py-24 text-center">
+      <h1 className="text-5xl font-bold">Find your new best friend</h1>
+      <p className="mt-4 text-lg text-stone-600">Adopt a pet from a shelter near you.</p>
+    </section>
+  );
+}
+]]></boltAction>
+<boltAction type="shell"><![CDATA[bun install]]></boltAction>
+</boltArtifact>
