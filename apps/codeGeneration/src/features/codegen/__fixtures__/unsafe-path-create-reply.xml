@@ -1,0 +1,10 @@
+<boltArtifact id="pet-adoption-unsafe" title="Pet adoption landing page">
+<boltAction type="file" filePath="src/App.tsx"><![CDATA[export default function App() {
+  return <main className="p-8">Pets</main>;
+}
+]]></boltAction>
+<boltAction type="file" filePath="../../etc/passwd"><![CDATA[root:x:0:0:root:/root:/bin/bash
+]]></boltAction>
+<boltAction type="file" filePath="node_modules/x.js"><![CDATA[module.exports = 'not allowed';
+]]></boltAction>
+</boltArtifact>
