@@ -48,7 +48,7 @@ class CodeGenerationResponseService {
         url: env.codegenerationControlPublicUrl || DEFAULT_CODEGENERATION_CONTROL_PUBLIC_URL,
         token,
         expiresAt,
-        heartbeatIntervalMs: env.codegenerationSandboxHeartbeatIntervalMs,
+        heartbeatIntervalMs: env.previewHeartbeatIntervalMs,
       },
     };
   }
