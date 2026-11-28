@@ -11,8 +11,9 @@ import { assertRequiredSecretsArePresent } from '@repo/config/env';
 import { logPlanProcess } from '@repo/config/plans';
 
 import { eventSubscriber } from './event-subscriber';
-import { startPlanMaintenance, type RunningMaintenance } from './maintenance/start-maintenance';
+import { startPlanMaintenance } from './maintenance/start-maintenance';
 import { startServer } from './server';
+import type { RunningMaintenance } from '@repo/types/planOrchestrator/maintenance/start-maintenance';
 
 assertRequiredSecretsArePresent('plan-orchestrator');
 

@@ -6,8 +6,7 @@
  * `create-job-processor.ts` when it builds the LLM request.
  */
 import type { CodegenCreateJobPayload, TechStack } from '@repo/types';
-
-import type { LlmChatMessage } from '../llm/llm-types';
+import type { LlmChatMessage } from '@repo/types/codeGeneration/features/llm/llm-types';
 
 /** Stored with every LLM call so a prompt change can be traced in the call ledger. */
 export const CREATE_PROMPT_VERSION = 'create@1';

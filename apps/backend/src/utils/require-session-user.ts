@@ -1,8 +1,7 @@
 import type { Request } from 'express';
 
 import { UnauthorizedError } from '../errors/api-error';
-
-type SessionReader = (request: Request) => Promise<unknown>;
+import type { SessionReader } from '@repo/types/backend/utils/require-session-user';
 
 /** Loaded on first use so importing this helper does not open a database connection. */
 async function readAuthSession(request: Request): Promise<unknown> {

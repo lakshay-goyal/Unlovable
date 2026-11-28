@@ -3,10 +3,10 @@
  * (system prompt, repository map, files) and the variable request last, so provider prompt caching
  * can reuse the prefix across a long edit session. Used by both processors and the apply pipeline.
  */
-import type { FileEdit } from '@repo/artifact-xml';
 
 import type { TurnRecord } from '../turns/turn-repository';
-import type { EditContext } from './context/edit-context-builder';
+import type { FileEdit } from '@repo/types/artifact-xml/artifact-xml-types';
+import type { EditContext } from '@repo/types/codeGeneration/features/edits/context/edit-context-builder';
 
 export const EDIT_PROMPT_VERSION = 'edit@1';
 export const REPAIR_PROMPT_VERSION = 'repair@1';

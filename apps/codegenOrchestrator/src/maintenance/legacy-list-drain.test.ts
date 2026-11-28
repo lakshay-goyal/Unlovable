@@ -5,13 +5,14 @@ import {
   CODEGEN_WORKER_QUEUE,
   buildCodegenEventStreamKey,
 } from '@repo/config/constants';
-import type { PipelineLogger } from '@repo/pipeline-runtime';
+
 import { InMemoryJobEventStream } from '@repo/pipeline-runtime/testing';
 
 import { LEGACY_QUEUED_REQUEST_MESSAGE } from '../config';
 import { FakeLegacyListReader } from './__test-helpers__/fake-legacy-list-reader';
 import { InMemoryStaleCodegenRowsRepository } from './__test-helpers__/in-memory-stale-codegen-rows.repository';
 import { drainLegacyCodegenLists } from './legacy-list-drain';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 
 type LogLine = { level: string; stage: string; fields: Record<string, unknown> };
 

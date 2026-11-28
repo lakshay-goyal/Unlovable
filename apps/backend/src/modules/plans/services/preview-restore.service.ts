@@ -1,6 +1,6 @@
 import { buildPreviewEnsureJobId, PREVIEW_ENSURE_DEDUPLICATE_SECONDS } from '@repo/config';
 import { logPlanProcess } from '@repo/config/plans';
-import type { JobQueueProducer } from '@repo/pipeline-runtime';
+
 import type { PreviewJobPayload } from '@repo/types';
 
 import {
@@ -30,6 +30,7 @@ import {
   legacyProjectBackfillService,
   type LegacyProjectBackfillService,
 } from './legacy-project-backfill.service';
+import type { JobQueueProducer } from '@repo/types/pipeline-runtime/job-queue-types';
 
 type PreviewRestoreDependencies = {
   codeGenerationsRepository: CodeGenerationsRepository;

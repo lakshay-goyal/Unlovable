@@ -1,5 +1,5 @@
 import { logPlanProcess } from '@repo/config/plans';
-import { type PipelineLogger, systemClock } from '@repo/pipeline-runtime';
+import { systemClock } from '@repo/pipeline-runtime';
 import type { Request, RequestHandler } from 'express';
 
 import { env } from '../../../config/env';
@@ -8,20 +8,14 @@ import {
   createRedisIncrementWindowCounter,
   FixedWindowRateLimiter,
 } from '../services/fixed-window-rate-limiter.service';
-
-export type RateLimitRuleName =
-  | 'plans.create'
-  | 'plans.approve'
-  | 'turns.create'
-  | 'revisions.revert'
-  | 'preview.ensure'
-  | 'preview.heartbeat'
-  | 'codegen.restore';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type {
+  GetAuthSession,
+  RateLimitRuleName,
+} from '@repo/types/backend/modules/limits/middleware/rate-limit.middleware';
 
 // A slow session lookup must not hold the request; past this the request is counted by IP.
 export const SESSION_LOOKUP_TIMEOUT_MS = 1_000;
-
-type GetAuthSession = (request: Request) => Promise<unknown>;
 
 /** auth-session is loaded on first use so importing this middleware does not open a database connection. */
 async function getProductionAuthSession(request: Request): Promise<unknown> {

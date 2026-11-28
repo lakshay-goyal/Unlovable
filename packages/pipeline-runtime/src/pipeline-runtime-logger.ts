@@ -3,7 +3,8 @@
 // `@repo/config` depends on this package, so `logPlanProcess` cannot be imported here. This
 // function writes the same one-line JSON shape. The consumer does not use it: it logs through
 // the `log` option its caller passes in. Fields are ids, counts and error messages only.
-import type { PipelineLogger } from './index';
+
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 
 const consoleMethodForLevel = {
   debug: console.debug,

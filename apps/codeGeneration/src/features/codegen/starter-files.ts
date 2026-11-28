@@ -12,15 +12,13 @@
  */
 
 import { type GeneratedCodeFile } from '@repo/config/plans';
-import {
-  getCodegenPreviewTemplateAlias,
-  type CodegenPreviewTemplate,
-} from '@repo/config/codegen-templates';
+import { getCodegenPreviewTemplateAlias } from '@repo/config/codegen-templates';
 import { Sandbox } from 'e2b';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getLanguageFromPath } from './artifact-parser';
+import type { CodegenPreviewTemplate } from '@repo/types/config/constants/codegen';
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const starterRootCandidates = [

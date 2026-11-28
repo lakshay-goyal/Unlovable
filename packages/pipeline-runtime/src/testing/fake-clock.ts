@@ -1,6 +1,6 @@
-import type { Clock } from '../job-queue-types';
-
 /** A clock tests move by hand. */
+import type { Clock } from '@repo/types/pipeline-runtime/job-queue-types';
+
 export class FakeClock implements Clock {
   private current: Date;
 

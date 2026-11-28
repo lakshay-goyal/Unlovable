@@ -4,9 +4,6 @@
  */
 import { describe, expect, test } from 'bun:test';
 
-import type { FileEdit } from '@repo/artifact-xml';
-import type { RevisionFile } from '@repo/revisions';
-
 import { FakeLlmStreamClient } from '../../testing/fake-llm-stream-client';
 import {
   TEST_EDIT_MODEL,
@@ -17,6 +14,8 @@ import {
 import { buildPatchReplyXml, parseFixtureEditsXml } from './__test-helpers__/fixture-edits-parser';
 import { applyEachEditWithExactMatchOnly } from './__test-helpers__/per-edit-exact-match-edit-applier';
 import { EditApplyPipeline, MAXIMUM_FILES_WITH_FALLBACK_CALLS } from './edit-apply-pipeline';
+import type { FileEdit } from '@repo/types/artifact-xml/artifact-xml-types';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 const APP_PATH = 'src/App.tsx';
 const HERO_LINE = '      <Hero />';

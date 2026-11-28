@@ -5,7 +5,6 @@
  */
 import { describe, expect, test } from 'bun:test';
 
-import type { JobConsumerOptions, JobEnvelope } from '@repo/pipeline-runtime';
 import type { PreviewJobPayload } from '@repo/types';
 
 import {
@@ -24,6 +23,7 @@ import {
   startPreviewJobConsumer,
   stopPreviewJobConsumer,
 } from './preview-job-consumer';
+import type { JobConsumerOptions, JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
 
 function envelope(payload: PreviewJobPayload): JobEnvelope<PreviewJobPayload> {
   return {

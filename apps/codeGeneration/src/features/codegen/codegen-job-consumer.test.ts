@@ -9,7 +9,7 @@ import {
 } from '@repo/config/constants';
 import { logPlanProcess } from '@repo/config/plans';
 import { parseCodegenJobPayload } from '@repo/validation';
-import type { JobConsumerOptions, JobEnvelope } from '@repo/pipeline-runtime';
+
 import { FakeClock, InMemoryJobEventStream } from '@repo/pipeline-runtime/testing';
 import type {
   CodeGenerationStreamEvent,
@@ -31,6 +31,7 @@ import {
   startCodegenJobConsumer,
   stopCodegenJobConsumer,
 } from './codegen-job-consumer';
+import type { JobConsumerOptions, JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
 
 const NOW = '2026-11-28T12:00:00.000Z';
 const DEAD_LETTER_MESSAGE = 'This job failed too many times: connection refused';

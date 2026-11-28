@@ -1,20 +1,11 @@
-import { View, type ViewProps } from 'react-native';
+import { View } from 'react-native';
+
+import type { PlanSummaryProps } from '@repo/types/ui-mobile/components/plan-summary';
 
 import { cn } from '../lib/cn';
 
 import { Card } from './card';
 import { Text } from './text';
-
-export interface PlanSummaryItem {
-  label: string;
-  value: string;
-}
-
-export type PlanSummaryProps = ViewProps & {
-  createdAt?: string;
-  items: PlanSummaryItem[];
-  prompt: string;
-};
 
 export const PlanSummary = ({
   className,

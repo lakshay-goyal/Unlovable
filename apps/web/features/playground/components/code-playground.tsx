@@ -45,12 +45,19 @@ import type {
   GeneratedCodeFile,
   PreviewSessionSummary,
 } from '@repo/types';
+import type {
+  ChatMessage,
+  CodegenDebugEvent,
+  ParsedXmlState,
+} from '@repo/types/web/features/playground/components/code-playground';
+import type { ProjectPreviewPatch } from '@repo/types/web/features/playground/utils/project-preview-state';
+import type { StatusTone } from '@repo/types/web/shared/components/layout/app-topbar';
 
 import { useProjectEditTurns } from '../hooks/use-project-edit-turns';
 import { useProjectPreviewPresence } from '../hooks/use-project-preview-presence';
 import { shouldApplyGenerationXmlFiles, shouldConnectCodegenStream } from '../utils/codegen-stream';
 import { clearComposerIfUnchanged } from '../utils/composer';
-import { previewPatchFromSummary, type ProjectPreviewPatch } from '../utils/project-preview-state';
+import { previewPatchFromSummary } from '../utils/project-preview-state';
 import { selectPlaygroundBackendMode } from '../utils/project-turn-chat';
 import { splitArtifactXmlIntoReplayChunks } from '../utils/replay-artifact-xml';
 
@@ -68,7 +75,6 @@ import {
   StatusPill,
   topbarPillClassName,
   topbarPrimaryPillClassName,
-  type StatusTone,
 } from '@/shared/components/layout/app-topbar';
 
 const MonacoEditor = dynamic(async () => await import('@monaco-editor/react'), {
@@ -171,22 +177,6 @@ function getActionStatement(action: GeneratedCodeAction, starterPaths: Set<strin
   return 'Processing build step';
 }
 
-interface ChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  createdAt: string;
-}
-
-interface CodegenDebugEvent {
-  id: string;
-  level: 'debug' | 'info' | 'warn' | 'error';
-  stage: string;
-  message: string;
-  metadata?: Record<string, string | number | boolean | null>;
-  createdAt: string;
-}
-
 // Timestamps alone collide when multiple events arrive in the same
 // millisecond (e.g. consecutive sandbox stdout logs), so React keys need a
 // monotonic sequence to stay unique.
@@ -196,13 +186,6 @@ function createDebugEventId(prefix: string) {
   debugEventSequence += 1;
 
   return `${prefix}-${debugEventSequence}`;
-}
-
-interface ParsedXmlState {
-  actions: GeneratedCodeAction[];
-  files: GeneratedCodeFile[];
-  activeFilePath: string | null;
-  errors: CodegenDebugEvent[];
 }
 
 function parseAttributes(value: string) {

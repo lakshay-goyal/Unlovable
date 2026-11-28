@@ -1,7 +1,6 @@
 import { DEFAULT_CODEGEN_STREAM_SECRET, DEFAULT_STREAM_TOKEN_SECRET } from '../constants/index';
 import { isPublicDevelopmentDefault, MissingRequiredSecretsError } from '../env/required-secrets';
-
-type Environment = Record<string, string | undefined>;
+import type { Environment } from '@repo/types/config/plans/stream-token-secrets';
 
 /**
  * In production a blank value (docker compose passes an unset `${VAR}` as "") or a public

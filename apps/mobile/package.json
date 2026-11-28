@@ -10,6 +10,7 @@
     "@repo/config": "*",
     "@repo/product-formatters": "*",
     "@repo/state-management": "*",
+    "@repo/types": "*",
     "@repo/ui-mobile": "*",
     "expo": "~56.0.9",
     "expo-constants": "~56.0.17",

@@ -1,12 +1,7 @@
 import type { CodeGenerationResponse } from '@repo/types';
+import type { FetchCodeGenerationResult } from '@repo/types/web/features/playground/utils/fetch-code-generation';
 
 import { fetchBackend } from '@/shared/api/backend-api';
-
-interface FetchCodeGenerationResult {
-  response: Response;
-  codeGeneration: CodeGenerationResponse['data']['codeGeneration'] | null;
-  sandboxControl: CodeGenerationResponse['data']['sandboxControl'] | null;
-}
 
 export async function fetchCodeGenerationById(
   id: string,

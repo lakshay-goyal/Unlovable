@@ -4,26 +4,10 @@ import type { db } from '@repo/db';
 import { previewSession } from '@repo/db/schema';
 import type { PreviewSessionStatus } from '@repo/types';
 import { and, eq, inArray } from 'drizzle-orm';
-
-export type PreviewSessionRow = {
-  id: string;
-  projectId: string;
-  revisionId: string | null;
-  status: PreviewSessionStatus;
-  previewUrl: string | null;
-  lastHeartbeatAt: Date | null;
-  readyAt: Date | null;
-  pausedAt: Date | null;
-  errorMessage: string | null;
-};
-
-export interface ProjectPreviewRepository {
-  findActivePreviewSession(projectId: string): Promise<PreviewSessionRow | null>;
-  recordPreviewHeartbeat(input: {
-    projectId: string;
-    now: Date;
-  }): Promise<PreviewSessionRow | null>;
-}
+import type {
+  PreviewSessionRow,
+  ProjectPreviewRepository,
+} from '@repo/types/backend/modules/projects/repositories/project-preview.repository';
 
 type Database = Pick<typeof db, 'select' | 'update'>;
 

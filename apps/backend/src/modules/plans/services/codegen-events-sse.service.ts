@@ -3,15 +3,13 @@ import type { CodeGenerationStreamEvent } from '@repo/types';
 import type { Request, Response } from 'express';
 
 import { NotFoundError } from '../../../errors/api-error';
-import {
-  streamResumableEventsToResponse,
-  type ResumableSseStreamOptions,
-} from '../../../shared/sse/resumable-sse-stream';
+import { streamResumableEventsToResponse } from '../../../shared/sse/resumable-sse-stream';
 import {
   codeGenerationsRepository,
   type CodeGenerationDetailRow,
   type CodeGenerationsRepository,
 } from '../repositories/code-generations.repository';
+import type { ResumableSseStreamOptions } from '@repo/types/backend/shared/sse/resumable-sse-stream';
 
 type CodegenEventsSseDependencies = {
   codeGenerationsRepository: CodeGenerationsRepository;

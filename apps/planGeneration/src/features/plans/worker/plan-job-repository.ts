@@ -9,23 +9,10 @@ import type { db } from '@repo/db';
 import { promptPlan } from '@repo/db/schema';
 import { PermanentJobFailure } from '@repo/pipeline-runtime';
 import { and, eq, inArray } from 'drizzle-orm';
-
-/**
- * Status writes for a plan job on its `prompt_plan` row. Every write only moves the plan forward
- * (queued → running → completed/failed), so a replayed or late job can never undo a finished plan.
- */
-export type PlanRunningClaim = 'started' | 'already_finished' | 'missing';
-
-export interface PlanJobRepository {
-  markPlanAsRunningIfStillWaiting(job: PlanWorkerJob): Promise<PlanRunningClaim>;
-  saveQueryValidationWhileRunning(
-    job: PlanWorkerJob,
-    validation: QueryValidationResult
-  ): Promise<boolean>;
-  saveQueryMeaningWhileRunning(job: PlanWorkerJob, meaning: QueryMeaning): Promise<boolean>;
-  markPlanAsCompletedWhileRunning(job: PlanWorkerJob, plan: GeneratedPlan): Promise<boolean>;
-  markPlanAsFailedIfNotFinished(input: { planId: string; message: string }): Promise<boolean>;
-}
+import type {
+  PlanJobRepository,
+  PlanRunningClaim,
+} from '@repo/types/planGeneration/features/plans/worker/plan-job-repository';
 
 /** Statuses a plan can still be started or failed from. */
 const NOT_FINISHED_STATUSES = ['queued', 'assigned', 'running'];

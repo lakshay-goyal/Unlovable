@@ -8,7 +8,8 @@ import {
   QDRANT_COLLECTION_PREFIX,
   RETRIEVAL_CANDIDATE_LIMIT,
 } from './config';
-import { rankComponents, type RankingCandidate } from './ranking';
+import { rankComponents } from './ranking';
+import type { RankingCandidate } from '@repo/types/planGeneration/features/plans/design/ranking';
 
 /** Read a string field from a Qdrant payload, falling back when absent. */
 function payloadString(payload: Record<string, unknown>, key: string, fallback = ''): string {

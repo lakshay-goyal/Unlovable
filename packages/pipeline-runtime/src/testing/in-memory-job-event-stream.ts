@@ -3,7 +3,7 @@ import type {
   JobEventStreamWriter,
   PublishedStreamEvent,
   StoredStreamEvent,
-} from '../job-queue-types';
+} from '@repo/types/pipeline-runtime/job-queue-types';
 
 type Subscriber = { channel: string; onMessage(message: PublishedStreamEvent<unknown>): void };
 

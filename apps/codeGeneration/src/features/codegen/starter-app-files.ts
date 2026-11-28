@@ -8,7 +8,7 @@
  */
 import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
 import type { GeneratedCodeFile } from '@repo/config/plans';
-import type { RevisionFile } from '@repo/revisions';
+
 import type { TechStack } from '@repo/types';
 
 import {
@@ -17,14 +17,11 @@ import {
   mergePackageJsonDependencies,
   sanitizeGeneratedFilePath,
 } from './starter-files';
-
-export type StarterAppBuildResult = {
-  files: RevisionFile[];
-  droppedUnsafePaths: string[];
-  starterFileCount: number;
-};
-
-type GeneratedFile = { path: string; content: string };
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
+import type {
+  GeneratedFile,
+  StarterAppBuildResult,
+} from '@repo/types/codeGeneration/features/codegen/starter-app-files';
 
 async function readStarterFilesForTechStack(techStack: TechStack): Promise<GeneratedCodeFile[]> {
   const template = getCodegenPreviewTemplate(techStack);

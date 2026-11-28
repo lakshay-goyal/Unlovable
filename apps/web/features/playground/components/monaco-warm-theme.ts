@@ -1,20 +1,4 @@
-/**
- * Minimal structural slice of the Monaco API we touch, so this helper stays
- * type-safe even where `monaco-editor` types are not resolvable.
- */
-interface MonacoThemeApi {
-  editor: {
-    defineTheme: (
-      themeName: string,
-      themeData: {
-        base: 'vs';
-        inherit: boolean;
-        rules: Array<{ token: string; foreground?: string; fontStyle?: string }>;
-        colors: Record<string, string>;
-      }
-    ) => void;
-  };
-}
+import type { MonacoThemeApi } from '@repo/types/web/features/playground/components/monaco-warm-theme';
 
 export const MONACO_WARM_THEME = 'unlovable-warm';
 

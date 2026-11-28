@@ -2,13 +2,8 @@
 import { randomUUID } from 'node:crypto';
 
 import { logPlanProcess } from '@repo/config/plans';
-import { type Clock, type JobQueueProducer, systemClock } from '@repo/pipeline-runtime';
-import type {
-  CodegenEditJobPayload,
-  CodegenJobPayload,
-  CreateTurnResponseData,
-  ProjectStreamEvent,
-} from '@repo/types';
+import { systemClock } from '@repo/pipeline-runtime';
+import type { CodegenEditJobPayload, CreateTurnResponseData } from '@repo/types';
 
 import { ConflictError, NotFoundError, ServiceUnavailableError } from '../../../errors/api-error';
 import { backendEventPublisher } from '../../../shared/events/backend-event-publisher';
@@ -17,35 +12,22 @@ import { assertUserCanStartAnotherGeneration } from '../../limits/services/user-
 import {
   ActiveTurnAlreadyExistsError,
   mapTurnRowToSummary,
-  type ProjectTurnsRepository,
   projectTurnsRepository,
-  type ThreadRow,
-  type TurnRow,
 } from '../repositories/project-turns.repository';
 import {
   ACTIVE_TURN_CONFLICT_MESSAGE,
   assertProjectHasHeadRevision,
-  type ProjectWithHead,
   requireOwnedProjectForTurns,
 } from './project-turn-guards';
-
-export type ProjectTurnsServiceDependencies = {
-  projectTurnsRepository: ProjectTurnsRepository;
-  codegenJobQueue: JobQueueProducer<CodegenJobPayload>;
-  eventPublisher: {
-    publishProjectEventSafely(event: ProjectStreamEvent): Promise<void>;
-  };
-  assertUserCanStartAnotherGeneration: (userId: string) => Promise<void>;
-  createId: () => string;
-  clock: Clock;
-};
-
-type CreateEditTurnInput = {
-  userId: string;
-  projectId: string;
-  message: string;
-  threadId: string | null;
-};
+import type {
+  ThreadRow,
+  TurnRow,
+} from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
+import type { ProjectWithHead } from '@repo/types/backend/modules/projects/services/project-turn-guards';
+import type {
+  CreateEditTurnInput,
+  ProjectTurnsServiceDependencies,
+} from '@repo/types/backend/modules/projects/services/project-turns.service';
 
 const QUEUE_UNAVAILABLE_TURN_MESSAGE = 'Code generation queue is unavailable.';
 

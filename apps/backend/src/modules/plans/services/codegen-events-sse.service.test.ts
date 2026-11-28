@@ -3,9 +3,10 @@ import type { CodeGenerationStreamEvent } from '@repo/types';
 import type { Request, Response } from 'express';
 
 import { NotFoundError } from '../../../errors/api-error';
-import type { ResumableSseStreamOptions } from '../../../shared/sse/resumable-sse-stream';
+
 import { createInMemoryPlansModuleRepositories } from '../repositories/__tests__/in-memory-plans-module-repositories';
 import { CodegenEventsSseService } from './codegen-events-sse.service';
+import type { ResumableSseStreamOptions } from '@repo/types/backend/shared/sse/resumable-sse-stream';
 
 const ownerId = 'user-owner';
 const strangerId = 'user-stranger';

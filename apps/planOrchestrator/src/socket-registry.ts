@@ -8,8 +8,7 @@
 
 import { logPlanProcess, type PlanStreamEvent } from '@repo/config/plans';
 import { SocketRegistry } from '@repo/pipeline-runtime';
-
-import { type WebSocketData } from './config';
+import type { WebSocketData } from '@repo/types/planOrchestrator/config';
 
 export const socketRegistry = new SocketRegistry<WebSocketData, PlanStreamEvent>({
   log: logPlanProcess,

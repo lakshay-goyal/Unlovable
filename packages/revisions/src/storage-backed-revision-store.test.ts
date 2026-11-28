@@ -7,20 +7,17 @@ import {
 } from './revision-keys';
 import { calculateSha256Hex } from './revision-manifest';
 import {
-  type CommitRevisionInput,
   EmptyRevisionError,
   InvalidRevisionFilePathError,
   RevisionConflictError,
-  type RevisionFile,
   RevisionIntegrityError,
   RevisionNotFoundError,
 } from './revision-types';
 import { InMemoryBlobStorage } from './storage/in-memory-blob-storage';
 import { InMemoryRevisionRepository } from './storage/in-memory-revision-repository';
-import {
-  type RevisionSnapshotCodec,
-  StorageBackedRevisionStore,
-} from './storage-backed-revision-store';
+import { StorageBackedRevisionStore } from './storage-backed-revision-store';
+import type { CommitRevisionInput, RevisionFile } from '@repo/types/revisions/revision-types';
+import type { RevisionSnapshotCodec } from '@repo/types/revisions/revision-commit-parts';
 
 // Cross-spec seams (spec 02 codec and language, spec 04 patch) are replaced by simple fakes.
 const fakeSnapshotCodec: RevisionSnapshotCodec = {

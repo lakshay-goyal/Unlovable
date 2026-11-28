@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { PLAN_EVENTS_CHANNEL } from '@repo/config';
 import { createPlanStreamToken, logPlanProcess } from '@repo/config/plans';
 import { redisJsonClient, type RedisJsonClient } from '@repo/config/redis';
-import type { JobQueueProducer } from '@repo/pipeline-runtime';
+
 import type { PlanGenerateJobPayload, PlanStreamEvent, StreamMetadata } from '@repo/types';
 
 import { env } from '../../../config/env';
@@ -16,6 +16,7 @@ import {
 } from '../repositories/plans.repository';
 import type { CreatePlanInput } from '../validators/plans.schema';
 import { planStreamUrlService } from './stream-url.service';
+import type { JobQueueProducer } from '@repo/types/pipeline-runtime/job-queue-types';
 
 /** The body of today's 202 for POST /api/plans in plan mode. */
 export type PlanSubmissionResult = {

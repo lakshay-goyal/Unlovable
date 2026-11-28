@@ -6,9 +6,9 @@
  */
 import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
-import { BlobNotFoundError, type BlobStorage } from './blob-storage';
-
-type S3ErrorShape = { name?: string; $metadata?: { httpStatusCode?: number } } | null;
+import { BlobNotFoundError } from './blob-storage';
+import type { BlobStorage } from '@repo/types/revisions/storage/blob-storage';
+import type { S3ErrorShape } from '@repo/types/revisions/storage/s3-blob-storage';
 
 /** S3 answers 412 Precondition Failed when `IfNoneMatch: '*'` finds an existing object. */
 function isObjectAlreadyExistsError(error: unknown): boolean {

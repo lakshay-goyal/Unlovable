@@ -1,9 +1,9 @@
-export type StoppableLoop = { name: string; stop: () => Promise<void> | void };
-
 /**
  * Stops every loop concurrently on shutdown. A stop that rejects (or throws) is reported through
  * `onFailure` and never prevents the other loops from draining.
  */
+import type { StoppableLoop } from '@repo/types/pipeline-runtime/stop-all-loops';
+
 export async function stopAllLoops(
   loops: StoppableLoop[],
   onFailure: (name: string, error: unknown) => void

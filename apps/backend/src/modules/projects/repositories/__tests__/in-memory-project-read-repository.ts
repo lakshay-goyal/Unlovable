@@ -3,13 +3,12 @@
 // updatedAt first, turns/revisions newest first with LIMIT, active preview = creating|ready|paused.
 import type { PreviewSessionStatus } from '@repo/types';
 
+import type { ProjectReadRepository, TurnRow } from '../project-read.repository';
 import type {
   PreviewSessionRow,
   ProjectListRow,
-  ProjectReadRepository,
   RevisionRow,
-  TurnRow,
-} from '../project-read.repository';
+} from '@repo/types/backend/modules/projects/repositories/project-read.repository';
 
 export type StoredProject = Omit<ProjectListRow, 'headRevisionNumber' | 'activePreviewStatus'> & {
   userId: string;

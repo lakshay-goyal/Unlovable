@@ -1,11 +1,10 @@
 import { Text } from '@repo/ui-mobile';
 import { SymbolView } from 'expo-symbols';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { MobileLogo } from '@/shared/brand/mobile-logo';
-
-type SymbolName = ComponentProps<typeof SymbolView>['name'];
+import type { SymbolName } from '@repo/types/mobile/shared/ui/app-header';
 
 function HeaderIconButton({
   accessibilityLabel,

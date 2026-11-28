@@ -1,23 +1,17 @@
 import { logPlanProcess } from '@repo/config/plans';
-import {
-  createRedisCommandClient,
-  type PipelineLogger,
-  type RedisCommandClient,
-} from '@repo/pipeline-runtime';
+import { createRedisCommandClient } from '@repo/pipeline-runtime';
 import { sql } from 'drizzle-orm';
 
 import { env } from '../../../config/env';
-
-export type DependencyHealth = 'ok' | 'down';
-export type ReadinessReport = {
-  database: DependencyHealth;
-  redis: DependencyHealth;
-};
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
+import type {
+  DependencyCheck,
+  DependencyHealth,
+  ReadinessReport,
+} from '@repo/types/backend/modules/health/services/readiness.service';
 
 export const READINESS_CHECK_TIMEOUT_MS = 2_000;
-
-/** A dependency check. The signal aborts when the timer wins, so the check can release what it holds. */
-export type DependencyCheck = (signal: AbortSignal) => Promise<void>;
 
 /**
  * Runs one dependency check against a timer. Answers 'ok' when the check finishes first,

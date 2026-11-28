@@ -16,40 +16,33 @@ import {
   PREVIEW_JOBS_STREAM,
 } from '@repo/config/constants';
 import { logPlanProcess, verifyCodeGenerationSandboxControlToken } from '@repo/config/plans';
-import {
-  type Clock,
-  type JobQueueProducer,
-  RedisStreamJobQueue,
-  systemClock,
-} from '@repo/pipeline-runtime';
+import { RedisStreamJobQueue, systemClock } from '@repo/pipeline-runtime';
 import type { CodeGenerationStreamEvent, PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
 import { Sandbox, SandboxNotFoundError } from 'e2b';
 
 import { serviceConfiguration } from '../../config/service-config';
 import { workerEventPublisher } from '../events/worker-event-publisher';
 import { createE2bSandboxGateway } from '../preview/e2b-sandbox-gateway';
-import type { SandboxGateway } from '../preview/sandbox-gateway';
+
 import {
   LEGACY_SANDBOX_HEARTBEAT_TIMEOUT_MS,
   PRESENCE_STOPPED_MESSAGE,
 } from '../preview-presence/presence-constants';
-import {
-  type ControlledCodeGenerationRow,
-  type PresenceSessionRepository,
-  presenceSessionRepository,
-} from '../preview-presence/presence-session-repository';
+import { presenceSessionRepository } from '../preview-presence/presence-session-repository';
 import { sandboxControlAllowedOrigins, sandboxControlPort } from './config';
+import type { Clock, JobQueueProducer } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { SandboxGateway } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
+import type {
+  ControlledCodeGenerationRow,
+  PresenceSessionRepository,
+} from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
+import type {
+  LegacySandboxClient,
+  ProjectPreviewStatus,
+  VerifiedControlRequest,
+} from '@repo/types/codeGeneration/features/codegen/sandbox-control-server';
 
 const LEGACY_SANDBOX_REQUEST_TIMEOUT_MS = 30_000;
-
-export type LegacySandboxClient = {
-  setTimeout(
-    sandboxId: string,
-    timeoutMs: number,
-    options: { requestTimeoutMs: number }
-  ): Promise<void>;
-  kill(sandboxId: string, options: { requestTimeoutMs: number }): Promise<unknown>;
-};
 
 export type SandboxControlDependencies = {
   presenceRepository: PresenceSessionRepository;
@@ -63,8 +56,6 @@ export type SandboxControlDependencies = {
   previewPresenceWindowMs: number;
   allowedOrigins: string[];
 };
-
-type ProjectPreviewStatus = 'creating' | 'ready' | 'paused' | 'resuming' | 'none';
 
 function getCorsHeaders(request: Request, allowedOrigins: string[]) {
   const origin = request.headers.get('origin');
@@ -125,8 +116,6 @@ async function readSandboxControlRequest(request: Request) {
 
   return { token, codeGenerationId };
 }
-
-type VerifiedControlRequest = { error: Response } | { record: ControlledCodeGenerationRow };
 
 /** Reads the credentials, checks the token and loads the row it controls (400 / 401 / 404). */
 async function verifyControlledCodeGeneration(

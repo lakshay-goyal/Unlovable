@@ -1,12 +1,11 @@
 // Test fake for spec 09: the PresenceSessionRepository contract over plain arrays,
 // with the same conditional-update rules as the Postgres SQL table in the spec.
 import type { CodeGenerationSandboxStatus } from '@repo/types';
-
 import type {
   ControlledCodeGenerationRow,
   PresenceSessionRepository,
   PresenceSessionRow,
-} from '../presence-session-repository';
+} from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
 
 type ActiveStatus = 'creating' | 'ready' | 'paused';
 const activeStatuses: readonly string[] = ['creating', 'ready', 'paused'];

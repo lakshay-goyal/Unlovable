@@ -1,44 +1,13 @@
 import type { db } from '@repo/db';
 import { previewSession, project, revision, thread, turn } from '@repo/db/schema';
-import type { PreviewSessionStatus, RevisionBuildStatus, RevisionSource } from '@repo/types';
+import type { PreviewSessionStatus } from '@repo/types';
 import { and, asc, desc, eq, inArray, isNull, lt, type SQL } from 'drizzle-orm';
-
-export type ProjectListRow = {
-  id: string;
-  name: string;
-  techStack: string;
-  headRevisionId: string | null;
-  headRevisionNumber: number | null;
-  activePreviewStatus: PreviewSessionStatus | null;
-  originPlanId: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-};
+import type {
+  PreviewSessionRow,
+  ProjectListRow,
+  RevisionRow,
+} from '@repo/types/backend/modules/projects/repositories/project-read.repository';
 export type TurnRow = typeof turn.$inferSelect;
-export type RevisionRow = {
-  id: string;
-  projectId: string;
-  number: number;
-  parentRevisionId: string | null;
-  turnId: string | null;
-  source: RevisionSource;
-  fileCount: number;
-  bytes: number;
-  sha256: string;
-  buildStatus: RevisionBuildStatus;
-  createdAt: Date;
-};
-export type PreviewSessionRow = {
-  id: string;
-  projectId: string;
-  revisionId: string | null;
-  status: PreviewSessionStatus;
-  previewUrl: string | null;
-  lastHeartbeatAt: Date | null;
-  readyAt: Date | null;
-  pausedAt: Date | null;
-  errorMessage: string | null;
-};
 
 export interface ProjectReadRepository {
   listProjectsForUser(userId: string): Promise<ProjectListRow[]>;

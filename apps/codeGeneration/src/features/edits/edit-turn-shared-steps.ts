@@ -5,13 +5,17 @@
  */
 import { logPlanProcess } from '@repo/config/plans';
 import { PermanentJobFailure } from '@repo/pipeline-runtime';
-import { EmptyRevisionError, RevisionConflictError, type RevisionFile } from '@repo/revisions';
-import type { ProjectStreamEvent, TechStack, TurnFailureReason } from '@repo/types';
+import { EmptyRevisionError, RevisionConflictError } from '@repo/revisions';
+import type { ProjectStreamEvent, TurnFailureReason } from '@repo/types';
 
-import { LlmCallFailedError, type LlmCallPurpose } from '../llm/llm-types';
-import type { ProjectRecord, TurnRecord, TurnStartResult } from '../turns/turn-repository';
+import { LlmCallFailedError } from '../llm/llm-types';
+import type { ProjectRecord, TurnRecord } from '../turns/turn-repository';
 import { EDIT_CONTINUATION_BOUNDARY_TAG } from './edit-prompts';
 import type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
+import type { LlmCallPurpose } from '@repo/types/codeGeneration/features/llm/llm-types';
+import type { TurnStartResult } from '@repo/types/codeGeneration/features/turns/turn-repository';
+import type { EditTurnDescription } from '@repo/types/codeGeneration/features/edits/edit-turn-shared-steps';
 
 export const PROJECT_CHANGED_MESSAGE = 'The project changed while this request was waiting.';
 export const NO_CHANGE_PROPOSED_MESSAGE = 'The model did not propose any change.';
@@ -32,19 +36,6 @@ export class NoChangesProposedError extends Error {
     this.name = 'NoChangesProposedError';
   }
 }
-
-/** What one edit or repair turn is about; both processors fill it from their job payload. */
-export type EditTurnDescription = {
-  kind: 'edit' | 'repair';
-  projectId: string;
-  threadId: string;
-  turnId: string;
-  userId: string;
-  baseRevisionId: string;
-  techStack: TechStack;
-  /** The user's request (edit) or the repair turn's own message (repair). */
-  userMessage: string;
-};
 
 export function logStageFor(turn: EditTurnDescription, event: string): string {
   return `codegen.${turn.kind}.${event}`;

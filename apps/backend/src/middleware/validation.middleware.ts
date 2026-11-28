@@ -1,9 +1,9 @@
 import type { Request, Response, NextFunction } from 'express';
 import { ZodError, type ZodType, type ZodTypeDef, type infer as zodInfer } from 'zod';
 import { ValidationError } from '../errors/api-error';
+import type { ValidationSource } from '@repo/types/backend/middleware/validation.middleware';
 
-type ValidationSource = 'body' | 'query' | 'params';
-
+// Tied to the backend's zod 3 install, so these stay beside the middleware instead of @repo/types.
 type ValidationIssue = ZodError['issues'][number];
 
 const formatPath = (issue: ValidationIssue): string => {

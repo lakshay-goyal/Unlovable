@@ -2,12 +2,12 @@
  * Mirrors preview progress onto the project's legacy `code_generation` row and its legacy
  * event stream, so the current web playground keeps working. Projects without a row are skipped.
  */
-import type { Clock } from '@repo/pipeline-runtime';
+
 import type { CodeGenerationSandboxStatus, CodeGenerationStreamEvent } from '@repo/types';
 
 import type { PreviewSessionRepository } from './preview-session-repository';
-
-type LegacyRow = { id: string; jobId: string | null; planId: string };
+import type { Clock } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { LegacyRow } from '@repo/types/codeGeneration/features/preview/legacy-codegen-preview-mirror';
 
 const LEGACY_READY_MESSAGE = 'Generated app preview is ready.';
 

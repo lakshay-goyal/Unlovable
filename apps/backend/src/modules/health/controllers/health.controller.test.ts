@@ -4,8 +4,9 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import express from 'express';
 
 import { errorHandler } from '../../../http/error-handler';
-import type { ReadinessReport } from '../services/readiness.service';
+
 import { createReadinessController, getHealth } from './health.controller';
+import type { ReadinessReport } from '@repo/types/backend/modules/health/services/readiness.service';
 
 let server: Server;
 let baseUrl = '';

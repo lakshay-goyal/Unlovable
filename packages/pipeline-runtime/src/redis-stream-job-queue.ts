@@ -6,6 +6,9 @@
 // Built by spec 01.
 import { randomUUID } from 'node:crypto';
 
+import { systemClock } from './job-queue-types';
+import { logPipelineRuntime, readErrorMessage } from './pipeline-runtime-logger';
+import { createRedisCommandClient } from './redis-command-client';
 import type {
   Clock,
   EnqueueJobInput,
@@ -13,25 +16,13 @@ import type {
   JobEnvelope,
   JobQueueProducer,
   RedisCommandClient,
-} from './job-queue-types';
-import { systemClock } from './job-queue-types';
-import { logPipelineRuntime, readErrorMessage } from './pipeline-runtime-logger';
-import { createRedisCommandClient } from './redis-command-client';
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type { RedisStreamJobQueueOptions } from '@repo/types/pipeline-runtime/redis-stream-job-queue';
 
 /** Safety cap on the job stream. Finished jobs are deleted, so it normally stays tiny. */
 export const JOB_STREAM_MAXIMUM_LENGTH = 100_000;
 /** Every stream entry has exactly one field, holding the job envelope as JSON. */
 export const JOB_ENVELOPE_FIELD_NAME = 'envelope';
-
-export type RedisStreamJobQueueOptions = {
-  redisUrl: string;
-  streamKey: string;
-  defaultDeduplicateForSeconds: number;
-  /** Tests pass a fake; production leaves it out. */
-  createCommandClient?: () => RedisCommandClient;
-  /** Tests pass a FakeClock; production leaves it out. */
-  clock?: Clock;
-};
 
 export class RedisStreamJobQueue<TPayload> implements JobQueueProducer<TPayload> {
   private readonly commandClient: RedisCommandClient;

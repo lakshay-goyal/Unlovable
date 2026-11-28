@@ -3,7 +3,8 @@
  * `PostgresCreateJobRepository` (spec 06 § Contracts): a status change only moves a row that is
  * still `queued`, `assigned` or `running`.
  */
-import type { CreateJobRepository } from '../create-job-repository';
+
+import type { CreateJobRepository } from '@repo/types/codeGeneration/features/codegen/create-job-repository';
 
 export type CodeGenerationTestRow = {
   id: string;

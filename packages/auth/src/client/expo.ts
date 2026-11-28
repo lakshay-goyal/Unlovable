@@ -1,14 +1,7 @@
 import { expoClient } from '@better-auth/expo/client';
 import { createAuthClient } from 'better-auth/react';
 
-type ExpoClientOptions = Parameters<typeof expoClient>[0];
-
-export interface CreateExpoAuthClientOptions {
-  baseURL: string;
-  scheme: string;
-  storagePrefix?: string;
-  storage: ExpoClientOptions['storage'];
-}
+import type { CreateExpoAuthClientOptions } from '@repo/types/auth/client/expo';
 
 // Return type intentionally inferred: plugin-provided methods (e.g.
 // getCookie from expoClient) only exist on the inferred client type.

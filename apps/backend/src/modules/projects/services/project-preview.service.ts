@@ -3,18 +3,11 @@
 // stream:jobs:preview for the Preview Manager (spec 08). Called by project-preview.controller.ts.
 import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/config';
 import { logPlanProcess } from '@repo/config/plans';
-import {
-  type Clock,
-  type EnqueueJobResult,
-  type JobQueueProducer,
-  systemClock,
-} from '@repo/pipeline-runtime';
+import { systemClock } from '@repo/pipeline-runtime';
 import type {
-  EnsurePreviewResponseData,
   PreviewEnsureReason,
   PreviewHeartbeatAction,
   PreviewHeartbeatResponseData,
-  PreviewJobPayload,
   PreviewSessionSummary,
   StopPreviewResponseData,
 } from '@repo/types';
@@ -23,33 +16,17 @@ import { env } from '../../../config/env';
 import { ConflictError, ServiceUnavailableError } from '../../../errors/api-error';
 import { requireProjectOwnedByUser } from '../../../shared/projects/project-ownership.repository';
 import { previewJobQueue } from '../../../shared/queues/backend-job-queues';
-import {
-  type PreviewSessionRow,
-  type ProjectPreviewRepository,
-  projectPreviewRepository,
-} from '../repositories/project-preview.repository';
-
-export type EnsurePreviewResult = {
-  httpStatus: 200 | 202;
-  data: EnsurePreviewResponseData;
-};
-
-export type HeartbeatFollowUp = {
-  action: PreviewHeartbeatAction;
-  shouldEnqueueEnsure: boolean;
-};
-
-type OwnedProject = { id: string; userId: string; headRevisionId: string | null };
-type ProjectWithHead = OwnedProject & { headRevisionId: string };
-type PreviewRequest = { userId: string; projectId: string };
-
-type ProjectPreviewServiceDependencies = {
-  repository: ProjectPreviewRepository;
-  previewJobQueue: JobQueueProducer<PreviewJobPayload>;
-  findOwnedProject: (input: PreviewRequest) => Promise<OwnedProject>;
-  clock: Clock;
-  configuration: { heartbeatIntervalMs: number };
-};
+import { projectPreviewRepository } from '../repositories/project-preview.repository';
+import type { EnqueueJobResult } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { PreviewSessionRow } from '@repo/types/backend/modules/projects/repositories/project-preview.repository';
+import type {
+  EnsurePreviewResult,
+  HeartbeatFollowUp,
+  OwnedProject,
+  PreviewRequest,
+  ProjectPreviewServiceDependencies,
+  ProjectWithHead,
+} from '@repo/types/backend/modules/projects/services/project-preview.service';
 
 const PREVIEW_QUEUE_UNAVAILABLE_MESSAGE = 'Preview queue is unavailable. Please try again.';
 

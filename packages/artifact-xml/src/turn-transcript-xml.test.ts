@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { TurnTranscriptXmlInput } from './artifact-xml-types';
 import { serializeTurnTranscriptXml } from './turn-transcript-xml';
 import { readCdataContentUntilClosingTag, readXmlAttributes } from './xml-scanner';
+import type { TurnTranscriptXmlInput } from '@repo/types/artifact-xml/artifact-xml-types';
 
 const RAW_MODEL_OUTPUT =
   '<edits base="rev_1">\n' +

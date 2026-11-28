@@ -2,19 +2,16 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
-  type CommitRevisionInput,
   InvalidRevisionFilePathError,
   RevisionConflictError,
-  type RevisionFile,
   RevisionIntegrityError,
 } from './revision-types';
 import { BlobNotFoundError } from './storage/blob-storage';
 import { InMemoryBlobStorage } from './storage/in-memory-blob-storage';
 import { InMemoryRevisionRepository } from './storage/in-memory-revision-repository';
-import {
-  type RevisionSnapshotCodec,
-  StorageBackedRevisionStore,
-} from './storage-backed-revision-store';
+import { StorageBackedRevisionStore } from './storage-backed-revision-store';
+import type { CommitRevisionInput, RevisionFile } from '@repo/types/revisions/revision-types';
+import type { RevisionSnapshotCodec } from '@repo/types/revisions/revision-commit-parts';
 
 const fakeSnapshotCodec: RevisionSnapshotCodec = {
   serialize: (input) => JSON.stringify(input),

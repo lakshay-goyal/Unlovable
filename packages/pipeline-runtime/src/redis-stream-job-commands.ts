@@ -3,22 +3,16 @@
 //
 // Kept apart from `redis-stream-job-consumer.ts` so each command sits in one small function a
 // beginner can read next to the spec's command table. Only the consumer calls these. Spec 01.
-import type { PipelineLogLevel } from './index';
-import type { Clock, JobEnvelope, RedisCommandClient } from './job-queue-types';
+
 import { readErrorMessage } from './pipeline-runtime-logger';
-import type { RawStreamEntry } from './redis-stream-entry-parsers';
+
 import { JOB_ENVELOPE_FIELD_NAME, JOB_STREAM_MAXIMUM_LENGTH } from './redis-stream-job-queue';
+import type { JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { RawStreamEntry } from '@repo/types/pipeline-runtime/redis-stream-entry-parsers';
+import type { StreamCommandContext } from '@repo/types/pipeline-runtime/redis-stream-job-commands';
 
 /** XACK is tried this many times: a job that succeeded must not run again over a network blip. */
 const ACKNOWLEDGE_TRIES = 2;
-
-export type StreamCommandContext = {
-  client: RedisCommandClient;
-  streamKey: string;
-  groupName: string;
-  clock: Clock;
-  log(level: PipelineLogLevel, stage: string, fields: Record<string, string | number>): void;
-};
 
 /** Renews the lease on a pending entry. Returns false when this worker no longer owns it. */
 export async function extendEntryLease(

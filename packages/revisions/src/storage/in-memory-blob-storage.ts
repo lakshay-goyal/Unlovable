@@ -2,7 +2,8 @@
  * Blob storage kept in a Map, for unit tests. Bytes are copied on the way in and
  * out so a test cannot change a stored object by accident.
  */
-import { BlobNotFoundError, type BlobStorage } from './blob-storage';
+import { BlobNotFoundError } from './blob-storage';
+import type { BlobStorage } from '@repo/types/revisions/storage/blob-storage';
 
 export class InMemoryBlobStorage implements BlobStorage {
   readonly objects = new Map<string, Uint8Array<ArrayBuffer>>();

@@ -1,30 +1,11 @@
-import type { LlmFinishReason } from './llm-types';
-
-export type OpenRouterUsage = {
-  inputTokens: number | null;
-  outputTokens: number | null;
-  costUsd: number | null;
-};
-
-export type ParsedOpenRouterLine =
-  | { kind: 'ignore' } // blank line, "event:" line, ": comment"
-  | { kind: 'done' } // data: [DONE]
-  | { kind: 'malformed' } // data: <not JSON>
-  | { kind: 'provider_error'; message: string }
-  | {
-      kind: 'chunk';
-      textDelta: string;
-      finishReason: string | null;
-      usage: OpenRouterUsage | null;
-    };
+import type { LlmFinishReason } from '@repo/types/codeGeneration/features/llm/llm-types';
+import type {
+  OpenRouterChunkPayload,
+  OpenRouterUsage,
+  ParsedOpenRouterLine,
+} from '@repo/types/codeGeneration/features/llm/openrouter-chunk-parser';
 
 const DEFAULT_PROVIDER_ERROR_MESSAGE = 'The model provider returned an error.';
-
-type OpenRouterChunkPayload = {
-  error?: { message?: unknown } | null;
-  choices?: Array<{ delta?: { content?: unknown }; finish_reason?: unknown }>;
-  usage?: { prompt_tokens?: unknown; completion_tokens?: unknown; cost?: unknown } | null;
-};
 
 /** Turns one SSE line from OpenRouter into what the client should do with it. */
 export function parseOpenRouterStreamLine(line: string): ParsedOpenRouterLine {

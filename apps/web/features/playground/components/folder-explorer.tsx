@@ -4,41 +4,18 @@ import { cn } from '@repo/ui-web/lib/utils';
 import { ChevronRightIcon, FolderIcon, FolderOpenIcon } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 
+import type {
+  ExplorerFile,
+  ExplorerItem,
+  FolderExplorerProps,
+  TreeItemProps,
+} from '@repo/types/web/features/playground/components/folder-explorer';
+
 import { FileTypeIcon } from './file-type-icon';
 
 import type { ReactNode } from 'react';
 
-export interface ExplorerFile {
-  path: string;
-  content: string;
-  language?: string;
-}
-
-interface FolderExplorerProps {
-  files?: ExplorerFile[];
-  onFileSelect?: (file: ExplorerFile) => void;
-  selectedFile?: string;
-}
-
-interface ExplorerItem {
-  name: string;
-  path: string;
-  language?: string;
-  content?: string;
-  children?: string[];
-}
-
 const ROOT_ITEM_ID = 'root';
-
-interface TreeItemProps {
-  item: ExplorerItem;
-  items: Record<string, ExplorerItem>;
-  level: number;
-  selectedFile: string | undefined;
-  visibleExpandedItems: Set<string>;
-  onToggleExpanded: (itemId: string) => void;
-  onFileSelect: ((file: ExplorerFile) => void) | undefined;
-}
 
 const TreeItem = ({
   item,

@@ -1,9 +1,5 @@
 import { downloadArtifactXml, isS3ArtifactStorageConfigured } from '@repo/config/storage';
-
-type ArtifactRecord = {
-  artifactXml?: string | null;
-  artifactS3Key?: string | null;
-};
+import type { ArtifactRecord } from '@repo/types/backend/modules/plans/services/artifact-storage.service';
 
 /**
  * A completed generation whose code can be shown or restored: it has a project (code lives in

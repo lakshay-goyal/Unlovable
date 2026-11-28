@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { RedisCommandClient } from '@repo/pipeline-runtime';
 
 import { createRedisIncrementWindowCounter } from './fixed-window-rate-limiter.service';
+import type { RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
 
 // In-memory stand-in for the Redis commands the counter sends: INCR, EXPIRE and TTL.
 function createFakeRedis() {

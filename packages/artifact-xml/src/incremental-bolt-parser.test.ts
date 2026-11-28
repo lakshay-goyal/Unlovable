@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { ParsedBoltArtifact } from './artifact-xml-types';
 import { parseBoltArtifactXml } from './bolt-artifact-parser';
 import { IncrementalBoltArtifactParser } from './incremental-bolt-parser';
+import type { ParsedBoltArtifact } from '@repo/types/artifact-xml/artifact-xml-types';
 
 const BOLT_FIXTURE_NAMES = [
   'bolt-clean.xml',

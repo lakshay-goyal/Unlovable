@@ -103,6 +103,7 @@
         "@repo/config": "*",
         "@repo/product-formatters": "*",
         "@repo/state-management": "*",
+        "@repo/types": "*",
         "@repo/ui-mobile": "*",
         "expo": "~56.0.9",
         "expo-constants": "~56.0.17",
@@ -147,6 +148,7 @@
         "@repo/db": "*",
         "@repo/ingestion-data": "*",
         "@repo/pipeline-runtime": "*",
+        "@repo/types": "*",
         "@repo/validation": "*",
         "drizzle-orm": "^0.45.2",
         "zod": "4.4.3",
@@ -245,6 +247,7 @@
         "@better-auth/expo": "1.6.12",
         "@repo/config": "*",
         "@repo/db": "*",
+        "@repo/types": "*",
         "bcryptjs": "^3.0.3",
         "better-auth": "1.6.12",
       },
@@ -316,6 +319,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@qdrant/js-client-rest": "^1.15.0",
+        "@repo/types": "*",
         "@repo/validation": "*",
       },
       "devDependencies": {
@@ -408,6 +412,9 @@
     "packages/ui-mobile": {
       "name": "@repo/ui-mobile",
       "version": "0.0.0",
+      "dependencies": {
+        "@repo/types": "*",
+      },
       "devDependencies": {
         "@expo/ui": "~56.0.15",
         "@repo/config": "*",
@@ -435,6 +442,7 @@
       "dependencies": {
         "@base-ui/react": "^1.0.0",
         "@repo/config": "*",
+        "@repo/types": "*",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "cmdk": "^1.1.1",

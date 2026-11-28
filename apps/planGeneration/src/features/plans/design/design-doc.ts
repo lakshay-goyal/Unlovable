@@ -1,9 +1,10 @@
 import { ChatOpenRouter } from '@langchain/openrouter';
-import type { PlanMode, QueryMeaning, RetrievedComponent, TechStack } from '@repo/types';
+import type { RetrievedComponent, TechStack } from '@repo/types';
 
 import { OPENROUTER_API_KEY, OPENROUTER_SITE_NAME, OPENROUTER_SITE_URL } from '../config';
 import { getMessageText } from '../query-intelligence/model';
 import { DESIGN_MAX_TOKENS, DESIGN_MODEL, DESIGN_TEMPERATURE } from './config';
+import type { DesignInput } from '@repo/types/planGeneration/features/plans/design/design-doc';
 
 /**
  * Stack scaffold contract. The generated `design.md` must assume this baseline is
@@ -93,13 +94,6 @@ function buildDesignSystemPrompt(techStack: TechStack): string {
     "retrieved components and the user's request.",
   ].join('\n');
 }
-
-type DesignInput = {
-  meaning: QueryMeaning;
-  techStack: TechStack;
-  mode: PlanMode;
-  components: RetrievedComponent[];
-};
 
 /** Build a configured OpenRouter chat model for long-format design generation. */
 function createDesignModel() {

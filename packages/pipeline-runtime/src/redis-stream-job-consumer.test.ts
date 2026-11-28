@@ -5,17 +5,17 @@ import {
   FakeRedisCommandClient,
   waitRealMilliseconds,
 } from './__tests__/fake-redis-command-client';
-import {
-  PermanentJobFailure,
-  type JobConsumerOptions,
-  type JobEnvelope,
-  type JobHandlerContext,
-} from './job-queue-types';
+import { PermanentJobFailure } from './job-queue-types';
 // The parser helpers do not exist before spec 01 is built. A namespace import keeps the other
 // tests in this file runnable (a named import of a missing export fails the whole file).
 import * as consumerModule from './redis-stream-job-consumer';
 import { RedisStreamJobConsumer } from './redis-stream-job-consumer';
 import { FakeClock } from './testing/fake-clock';
+import type {
+  JobConsumerOptions,
+  JobEnvelope,
+  JobHandlerContext,
+} from '@repo/types/pipeline-runtime/job-queue-types';
 
 const start = new Date('2026-11-28T10:00:00.000Z');
 const streamKey = 'stream:jobs:test';

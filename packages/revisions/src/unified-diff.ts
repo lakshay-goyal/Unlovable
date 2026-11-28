@@ -4,8 +4,7 @@
 // `--- a/…` / `+++ b/…` headers and hunks from the `diff` package.
 // `/dev/null` stands for the missing side of an added or removed file.
 import { createTwoFilesPatch, FILE_HEADERS_ONLY } from 'diff';
-
-import type { RevisionFile } from './revision-types';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 const DIFF_CONTEXT_LINES = 3;
 const MISSING_FILE_NAME = '/dev/null';

@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
 import { shouldRetryWithFallbackModel } from './llm-model-fallback';
-import { LlmCallFailedError, type LlmFailureReason } from './llm-types';
+import { LlmCallFailedError } from './llm-types';
+import type { LlmFailureReason } from '@repo/types/codeGeneration/features/llm/llm-types';
 
 const primaryModel = 'moonshotai/kimi-k2.5';
 const fallbackModel = 'anthropic/claude-sonnet-5-5';

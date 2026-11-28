@@ -1,19 +1,25 @@
 import { describe, expect, test } from 'bun:test';
 import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/config';
-import type { EnqueueJobInput, EnqueueJobResult, JobQueueProducer } from '@repo/pipeline-runtime';
+
 import { FakeClock, InMemoryJobQueueProducer } from '@repo/pipeline-runtime/testing';
 import type { PreviewJobPayload, PreviewSessionStatus } from '@repo/types';
 
 import { ConflictError, NotFoundError, ServiceUnavailableError } from '../../../errors/api-error';
-import type {
-  PreviewSessionRow,
-  ProjectPreviewRepository,
-} from '../repositories/project-preview.repository';
+
 import {
   ProjectPreviewService,
   decideHeartbeatFollowUp,
   toPreviewSessionSummary,
 } from './project-preview.service';
+import type {
+  EnqueueJobInput,
+  EnqueueJobResult,
+  JobQueueProducer,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type {
+  PreviewSessionRow,
+  ProjectPreviewRepository,
+} from '@repo/types/backend/modules/projects/repositories/project-preview.repository';
 
 const ownerId = 'user-owner';
 const strangerId = 'user-stranger';

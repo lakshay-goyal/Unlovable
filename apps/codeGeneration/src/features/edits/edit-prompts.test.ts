@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { buildTurnRecord } from './__test-helpers__/edit-test-setup';
-import type { EditContext } from './context/edit-context-builder';
+
 import {
   EDIT_PROMPT_VERSION,
   EDIT_SYSTEM_PROMPT,
@@ -13,6 +13,7 @@ import {
   buildSelfCorrectUserMessage,
   buildThreadHistoryText,
 } from './edit-prompts';
+import type { EditContext } from '@repo/types/codeGeneration/features/edits/context/edit-context-builder';
 
 const createdAt = new Date('2026-11-28T09:00:00.000Z');
 

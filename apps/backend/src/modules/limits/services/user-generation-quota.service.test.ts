@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 
 import { ServiceUnavailableError, TooManyRequestsError } from '../../../errors/api-error';
-import type { ActiveGenerationsRepository } from '../repositories/active-generations.repository';
+
 import { createUserGenerationQuotaChecker } from './user-generation-quota.service';
+import type { ActiveGenerationsRepository } from '@repo/types/backend/modules/limits/repositories/active-generations.repository';
 
 function repositoryReporting(activeGenerations: number): ActiveGenerationsRepository {
   return { countActiveGenerationsForUser: async () => activeGenerations };

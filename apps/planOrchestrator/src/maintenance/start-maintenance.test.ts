@@ -1,14 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import type { PlanStreamEvent } from '@repo/config/plans';
-import type { PipelineLogger, RedisCommandClient } from '@repo/pipeline-runtime';
+
 import { FakeClock, InMemoryJobQueueProducer } from '@repo/pipeline-runtime/testing';
 
 import { PLAN_REAPER_INTERVAL_MS, WATCHED_DEAD_LETTER_STREAMS } from '../config';
 import { FakeLegacyListReader } from './__test-helpers__/fake-legacy-list-reader';
 import { InMemoryStalePlanRowsRepository } from './__test-helpers__/in-memory-stale-plan-rows.repository';
-import type { LegacyListReader } from './legacy-list-drain';
-import type { IntervalScheduler } from './run-every';
-import { startPlanMaintenance, type PlanMaintenanceDependencies } from './start-maintenance';
+
+import { startPlanMaintenance } from './start-maintenance';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { LegacyListReader } from '@repo/types/planOrchestrator/maintenance/legacy-list-drain';
+import type { IntervalScheduler } from '@repo/types/planOrchestrator/maintenance/run-every';
+import type { PlanMaintenanceDependencies } from '@repo/types/planOrchestrator/maintenance/start-maintenance';
 
 // R5, R11, R12: the wiring in start-maintenance.ts (boot survives a failing drain, the first
 // dead-letter check runs at once, pass failures are logged under their stage names).

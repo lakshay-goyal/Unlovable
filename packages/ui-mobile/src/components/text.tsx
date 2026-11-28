@@ -1,10 +1,11 @@
 import { Text as NativeText, type TextProps as NativeTextProps } from 'react-native';
 
+import type { TextFamily } from '@repo/types/ui-mobile/components/text';
+
 import { cn } from '../lib/cn';
 import { mobileTheme } from '../theme';
 
 export type TextVariant = keyof typeof mobileTheme.text;
-export type TextFamily = 'body' | 'accent';
 
 export type TextProps = NativeTextProps & {
   className?: string;

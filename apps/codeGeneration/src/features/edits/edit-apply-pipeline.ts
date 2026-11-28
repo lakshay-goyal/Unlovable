@@ -3,64 +3,35 @@
  * exact/whitespace/fuzzy (the matcher) → one self-correct call → one file-rewrite call → failed
  * (spec 07, R9/R10). Used by the edit and repair processors; it never commits anything itself.
  */
-import type { FileEdit, ParsedEditsResponse } from '@repo/artifact-xml';
-import type { ApplyFileEditsResult, FileEditOutcome, RevisionFile } from '@repo/revisions';
+
 import type { EditApplyStrategy } from '@repo/types';
 
-import type { LlmCallPurpose, LlmStreamClient } from '../llm/llm-types';
 import {
   FILE_REWRITE_PROMPT_VERSION,
   SELF_CORRECT_PROMPT_VERSION,
   buildFileRewriteUserMessage,
   buildSelfCorrectUserMessage,
 } from './edit-prompts';
+import type { FileEdit } from '@repo/types/artifact-xml/artifact-xml-types';
+import type {
+  ApplyFileEditsResult,
+  FileEditOutcome,
+  RevisionFile,
+} from '@repo/types/revisions/revision-types';
+import type { LlmCallPurpose } from '@repo/types/codeGeneration/features/llm/llm-types';
+import type {
+  ApplyEditsWithFallbacksInput,
+  EditApplyPipelineDependencies,
+  EditApplyPipelineResult,
+  FailedOutcome,
+  FallbackAttempt,
+  FileApplyResult,
+  PipelineRun,
+} from '@repo/types/codeGeneration/features/edits/edit-apply-pipeline';
 
 export const MAXIMUM_FILES_WITH_FALLBACK_CALLS = 5;
 /** Used when the caller passes no temperature: a fallback is a copy-exactly task. */
 export const DEFAULT_FALLBACK_CALL_TEMPERATURE = 0;
-
-export type FileApplyResult =
-  | { path: string; status: 'applied'; strategy: EditApplyStrategy; changed: boolean }
-  | { path: string; status: 'failed'; reason: string };
-export type EditApplyPipelineResult = {
-  files: RevisionFile[];
-  fileResults: FileApplyResult[];
-  fallbackCallsMade: number;
-};
-export type EditApplyPipelineDependencies = {
-  applyEdits: (input: {
-    baseFiles: RevisionFile[];
-    edits: FileEdit[];
-    fuzzyMinimumSimilarity: number;
-  }) => ApplyFileEditsResult;
-  parseEdits: (xml: string) => ParsedEditsResponse;
-  llmStreamClient: LlmStreamClient;
-  fuzzyMinimumSimilarity: number;
-  model: string;
-  fallbackModel: string | null;
-  /** serviceConfiguration.codegenTemperature in production. */
-  temperature?: number;
-};
-export type EditPipelineStageLog = { stage: string; level: 'info' | 'warn'; message: string };
-export type ApplyEditsWithFallbacksInput = {
-  baseFiles: RevisionFile[];
-  edits: FileEdit[];
-  baseRevisionId: string;
-  userMessage: string;
-  turnId: string;
-  systemPrompt: string;
-  /** The processor passes this to turn fallback steps into project `stage_log` events. */
-  publishStageLog?: (log: EditPipelineStageLog) => Promise<void>;
-};
-
-type FailedOutcome = Extract<FileEditOutcome, { status: 'failed' }>;
-type PipelineRun = {
-  input: ApplyEditsWithFallbacksInput;
-  workingFiles: RevisionFile[];
-  fileResults: FileApplyResult[];
-  fallbackCallsMade: number;
-};
-type FallbackAttempt = { isApplied: true } | { isApplied: false; reason: string };
 
 const REASONS_NEEDING_MODEL_FALLBACK = new Set(['search_not_found', 'search_ambiguous']);
 

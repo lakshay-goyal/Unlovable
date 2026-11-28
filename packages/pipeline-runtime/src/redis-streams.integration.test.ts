@@ -5,9 +5,13 @@ import { RedisClient } from 'bun';
 
 import { isRedisReachable, testRedisUrl } from './__tests__/redis-availability';
 import { createJobEventStreamReader, createJobEventStreamWriter } from './job-event-stream';
-import type { JobEnvelope, PublishedStreamEvent } from './job-queue-types';
+
 import { RedisStreamJobConsumer } from './redis-stream-job-consumer';
 import { RedisStreamJobQueue } from './redis-stream-job-queue';
+import type {
+  JobEnvelope,
+  PublishedStreamEvent,
+} from '@repo/types/pipeline-runtime/job-queue-types';
 
 const redisIsReachable = await isRedisReachable();
 const runId = crypto.randomUUID();

@@ -13,19 +13,10 @@
 // Built by spec 01.
 import { hostname } from 'node:os';
 
-import type { PipelineLogLevel } from './index';
-import type {
-  Clock,
-  JobConsumerOptions,
-  JobEnvelope,
-  LeaseTimers,
-  RedisCommandClient,
-} from './job-queue-types';
 import { PermanentJobFailure, systemClock } from './job-queue-types';
 import { readErrorMessage } from './pipeline-runtime-logger';
 import { createRedisCommandClient } from './redis-command-client';
 import {
-  type RawStreamEntry,
   readEntriesFromAutoClaimReply,
   readEnvelopeFromStreamEntry,
   readStreamEntriesFromReply,
@@ -36,9 +27,18 @@ import {
   moveEntryToDeadLetterStream,
   scheduleRetryForFailedJob,
 } from './redis-stream-job-commands';
+import type { PipelineLogLevel } from '@repo/types/pipeline-runtime/index';
+import type {
+  Clock,
+  JobConsumerOptions,
+  JobEnvelope,
+  LeaseTimers,
+  RedisCommandClient,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type { RawStreamEntry } from '@repo/types/pipeline-runtime/redis-stream-entry-parsers';
+import type { JobOrError } from '@repo/types/pipeline-runtime/redis-stream-job-consumer';
 
 export {
-  type RawStreamEntry,
   readEnvelopeFromStreamEntry,
   readStreamEntriesFromReply,
 } from './redis-stream-entry-parsers';
@@ -66,10 +66,6 @@ export function chooseRetryDelayMs(retryDelaysMs: readonly number[], attempt: nu
 export function buildWorkerName(prefix: string, loopIndex: number | string): string {
   return `${prefix}-${hostname()}-${process.pid}-${loopIndex}`;
 }
-
-type JobOrError<TPayload> =
-  | { job: JobEnvelope<TPayload>; errorMessage: null }
-  | { job: null; errorMessage: string };
 
 export class RedisStreamJobConsumer<TPayload> {
   private isStopping = false;

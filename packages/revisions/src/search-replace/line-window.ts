@@ -1,13 +1,10 @@
 // Shared helpers for the two line-based matchers (whitespace-tolerant and
 // fuzzy). Both look at "windows": a run of consecutive file lines as long as
 // the SEARCH, and both turn a chosen window into a BlockMatch the same way.
-import type { BlockMatch } from './block-match';
-import type { EditMatchStrategy } from '../revision-types';
 
-export type PreparedSearchAndReplace = {
-  searchLines: string[];
-  replaceLines: string[];
-};
+import type { BlockMatch } from '@repo/types/revisions/search-replace/block-match';
+import type { EditMatchStrategy } from '@repo/types/revisions/revision-types';
+import type { PreparedSearchAndReplace } from '@repo/types/revisions/search-replace/line-window';
 
 function isBlankLine(line: string): boolean {
   return line.trim().length === 0;

@@ -1,10 +1,8 @@
-import { StyleSheet, View, type ViewProps } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import type { BrandBackgroundProps } from '@repo/types/ui-mobile/components/brand-background';
 
 import { cn } from '../lib/cn';
-
-type BrandBackgroundProps = ViewProps & {
-  intensity?: 'soft' | 'hero';
-};
 
 export const BrandBackground = ({
   children,

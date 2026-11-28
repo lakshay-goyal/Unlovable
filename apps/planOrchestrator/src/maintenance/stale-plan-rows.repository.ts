@@ -11,12 +11,10 @@
 import type { db } from '@repo/db';
 import { promptPlan } from '@repo/db/schema';
 import { and, inArray, lt } from 'drizzle-orm';
-
-export type FailedPlanRow = { planId: string; jobId: string | null };
-
-export interface StalePlanRowsRepository {
-  failStalePlans(input: { updatedBefore: Date; message: string }): Promise<FailedPlanRow[]>;
-}
+import type {
+  FailedPlanRow,
+  StalePlanRowsRepository,
+} from '@repo/types/planOrchestrator/maintenance/stale-plan-rows.repository';
 
 /** A plan is still in progress while it is in one of these statuses. */
 const ACTIVE_PLAN_STATUSES = ['queued', 'assigned', 'running'];

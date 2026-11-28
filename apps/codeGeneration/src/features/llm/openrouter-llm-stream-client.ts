@@ -6,23 +6,36 @@
  * was streamed yet, and writes one `llm_call` ledger row per call.
  */
 import { logPlanProcess } from '@repo/config/plans';
-import { type Clock, systemClock } from '@repo/pipeline-runtime';
+import { systemClock } from '@repo/pipeline-runtime';
 
 import { serviceConfiguration } from '../../config/service-config';
-import { type LlmCallLedger, PostgresLlmCallLedger } from './llm-call-ledger-repository';
+import { PostgresLlmCallLedger } from './llm-call-ledger-repository';
 import { shouldRetryWithFallbackModel } from './llm-model-fallback';
-import {
-  LlmCallFailedError,
-  type LlmChatMessage,
-  type LlmChatRequest,
-  type LlmChatResult,
-  type LlmFinishReason,
-  type LlmStreamClient,
-  type LlmStreamHandlers,
-} from './llm-types';
+import { LlmCallFailedError } from './llm-types';
 import { mapOpenRouterFinishReason, parseOpenRouterStreamLine } from './openrouter-chunk-parser';
 import { ServerSentEventLineReader } from './sse-line-reader';
-import { realTimerScheduler, type TimerHandle, type TimerScheduler } from './timer-scheduler';
+import { realTimerScheduler } from './timer-scheduler';
+import type { Clock } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { LlmCallLedger } from '@repo/types/codeGeneration/features/llm/llm-call-ledger-repository';
+import type {
+  LlmChatMessage,
+  LlmChatRequest,
+  LlmChatResult,
+  LlmStreamClient,
+  LlmStreamHandlers,
+} from '@repo/types/codeGeneration/features/llm/llm-types';
+import type {
+  TimerHandle,
+  TimerScheduler,
+} from '@repo/types/codeGeneration/features/llm/timer-scheduler';
+import type {
+  AttemptKind,
+  CallProgress,
+  ResponseBodyIterator,
+  ResponseBodyStream,
+  StreamOutcome,
+  StreamState,
+} from '@repo/types/codeGeneration/features/llm/openrouter-llm-stream-client';
 
 export const OPENROUTER_CHAT_COMPLETIONS_URL = 'https://openrouter.ai/api/v1/chat/completions';
 export const MAXIMUM_MALFORMED_LINES_PER_STREAM = 20;
@@ -49,36 +62,6 @@ export type OpenRouterLlmStreamClientDependencies = {
   /** Defaults to logPlanProcess; tests pass a collecting logger. */
   log?: typeof logPlanProcess;
 };
-
-/** Running text and counters of one streamChatCompletion call (all attempts and continuations). */
-type CallProgress = {
-  callStartedAtMs: number;
-  textSoFar: string;
-  chunkIndex: number;
-  continuationCount: number;
-  inputTokens: number | null;
-  outputTokens: number | null;
-  costUsd: number | null;
-  firstTextDeltaAtMs: number | null;
-  modelUsed: string;
-  lastFinishReason: LlmFinishReason | null;
-  totalDeadlineReached: boolean;
-  activeAbortController: AbortController | null;
-};
-
-type AttemptKind = 'primary' | 'fallback';
-
-/** rawFinishReason is the provider's own label, kept for error messages (review 05 F3). */
-type StreamOutcome = { finishReason: LlmFinishReason | null; rawFinishReason: string | null };
-
-type StreamState = {
-  finishReason: LlmFinishReason | null;
-  rawFinishReason: string | null;
-  malformedLineCount: number;
-};
-
-type ResponseBodyStream = NonNullable<Response['body']>;
-type ResponseBodyIterator = ReturnType<ResponseBodyStream[typeof Symbol.asyncIterator]>;
 
 export class OpenRouterLlmStreamClient implements LlmStreamClient {
   private readonly log: typeof logPlanProcess;

@@ -3,15 +3,15 @@
  * full while they fit the character budget. A file is never clipped; one that does not fit is skipped.
  * Used by `EditContextBuilder` in the edit and repair processors.
  */
-import type { RevisionFile } from '@repo/revisions';
 
+import { ENTRY_FILE_PATHS, scoreFilesByRelevanceToMessage } from './relevance-scoring';
+import { buildRepositoryMapText } from './repo-map';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 import type {
   ContextSnippet,
   ContextSourceProvider,
   EditContextRequest,
-} from './context-source-provider';
-import { ENTRY_FILE_PATHS, scoreFilesByRelevanceToMessage } from './relevance-scoring';
-import { buildRepositoryMapText } from './repo-map';
+} from '@repo/types/codeGeneration/features/edits/context/context-source-provider';
 
 export const MAXIMUM_SINGLE_EDITABLE_FILE_CHARACTERS = 40_000;
 export const FILES_NEVER_SHOWN_IN_FULL = [

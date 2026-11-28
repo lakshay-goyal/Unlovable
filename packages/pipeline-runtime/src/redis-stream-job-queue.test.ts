@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 
 import { FakeRedisCommandClient } from './__tests__/fake-redis-command-client';
-import type { JobEnvelope } from './job-queue-types';
+
 import { RedisStreamJobQueue } from './redis-stream-job-queue';
 import { FakeClock } from './testing/fake-clock';
+import type { JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
 
 const start = new Date('2026-11-28T10:00:00.000Z');
 const streamKey = 'stream:jobs:test';

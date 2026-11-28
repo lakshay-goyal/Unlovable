@@ -10,38 +10,19 @@
 
 import { PLAN_REQUEST_QUEUE, PLAN_WORKER_QUEUE } from '@repo/config/constants';
 import { parsePlanJobPayload } from '@repo/validation';
-import type { JobQueueProducer, PipelineLogger } from '@repo/pipeline-runtime';
-import type { PlanGenerateJobPayload } from '@repo/types';
 
 import { LEGACY_DRAIN_MAX_ITEMS_PER_LIST } from '../config';
-
-/** The one method of `RedisJsonClient` the drain needs (BLPOP + JSON.parse). */
-export type LegacyListReader = {
-  blockingPopJson<TValue>(queue: string, timeoutSeconds?: number): Promise<TValue | null>;
-};
+import type {
+  DrainPlanInput,
+  LegacyPlanItem,
+  PlanDrainResult,
+  PopOutcome,
+} from '@repo/types/planOrchestrator/maintenance/legacy-list-drain';
 
 /** Wait at most one second on an empty list: an empty drain costs one short BLPOP per list. */
 const LEGACY_POP_TIMEOUT_SECONDS = 1;
 
 const DRAIN_ITEM_FAILED_STAGE = 'orchestrator.legacy_drain.item_failed';
-
-type DrainPlanInput = {
-  listReader: LegacyListReader;
-  planJobQueue: JobQueueProducer<PlanGenerateJobPayload>;
-  log: PipelineLogger;
-};
-
-export type PlanDrainResult = { requeued: number; failed: number };
-
-/** What happened to one pop; `empty` means the list is drained. */
-type PopOutcome =
-  | { kind: 'empty' }
-  | { kind: 'item'; item: unknown }
-  | { kind: 'corrupt' }
-  | { kind: 'reader_broken' };
-
-/** A legacy list item as the old backend wrote it; every field is checked before use. */
-type LegacyPlanItem = Record<string, unknown>;
 
 export async function drainLegacyPlanLists(input: DrainPlanInput): Promise<PlanDrainResult> {
   const result: PlanDrainResult = { requeued: 0, failed: 0 };

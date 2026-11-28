@@ -9,8 +9,9 @@ import {
   OPENROUTER_SITE_NAME,
   OPENROUTER_SITE_URL,
 } from '../config/index';
-import type { DocumentChunk, EmbeddedChunk } from '../types';
+
 import { log } from '../util/logger';
+import type { DocumentChunk, EmbeddedChunk } from '@repo/types/ingestion-data/types';
 
 function chunkArray<T>(items: T[], size: number): T[][] {
   const batches: T[][] = [];

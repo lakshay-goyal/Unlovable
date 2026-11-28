@@ -8,14 +8,7 @@ import { PermanentJobFailure } from '@repo/pipeline-runtime';
 import { RevisionConflictError, RevisionNotFoundError } from '@repo/revisions';
 import type { CodeGenerationStreamEvent, ProjectStreamEvent, TurnFailureReason } from '@repo/types';
 
-import {
-  LlmCallFailedError,
-  type LlmChatRequest,
-  type LlmChatResult,
-  type LlmFailureReason,
-  type LlmStreamClient,
-  type LlmStreamHandlers,
-} from '../llm/llm-types';
+import { LlmCallFailedError } from '../llm/llm-types';
 import {
   TEST_CODEGEN_MODEL,
   TEST_FALLBACK_MODEL,
@@ -27,6 +20,13 @@ import {
 import { readCreateReplyFixture } from './__test-helpers__/fixture-bolt-artifact-parser';
 import { mapCreateJobErrorToTurnFailure } from './create-job-processor';
 import { buildCreateGenerationMessages } from './create-prompts';
+import type {
+  LlmChatRequest,
+  LlmChatResult,
+  LlmFailureReason,
+  LlmStreamClient,
+  LlmStreamHandlers,
+} from '@repo/types/codeGeneration/features/llm/llm-types';
 
 const NOW = '2026-11-28T10:00:00.000Z';
 const FIXTURE_TITLE = 'Pet adoption landing page';

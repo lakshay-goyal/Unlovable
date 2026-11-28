@@ -6,13 +6,7 @@ import {
 } from '@repo/config';
 import { logPlanProcess, type PlanWorkerJob } from '@repo/config/plans';
 import { parsePlanJobPayload } from '@repo/validation';
-import {
-  RedisStreamJobConsumer,
-  type Clock,
-  type JobConsumerOptions,
-  type JobEnvelope,
-  type JobHandlerContext,
-} from '@repo/pipeline-runtime';
+import { RedisStreamJobConsumer } from '@repo/pipeline-runtime';
 import type { PlanGenerateJobPayload } from '@repo/types';
 
 import {
@@ -28,17 +22,16 @@ import {
   runPlanJob,
   type PlanJobDependencies,
 } from './plan-job-processor';
-
-/**
- * Reads plan jobs from the durable stream `stream:jobs:plan`. The stream keeps a job pending until
- * its handler finishes, retries thrown jobs with back-off, and dead-letters a job after
- * `JOB_DEFAULT_MAX_ATTEMPTS`, so a crash or deploy mid-job no longer loses it.
- */
-type PlanJobEnvelope = JobEnvelope<PlanGenerateJobPayload>;
-type PlanJobConsumer = { start(): Promise<void>; stop(): Promise<void> };
-type CreatePlanJobConsumer = (
-  options: JobConsumerOptions<PlanGenerateJobPayload>
-) => PlanJobConsumer;
+import type {
+  Clock,
+  JobConsumerOptions,
+  JobHandlerContext,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type {
+  CreatePlanJobConsumer,
+  PlanJobConsumer,
+  PlanJobEnvelope,
+} from '@repo/types/planGeneration/features/plans/worker/plan-job-consumer';
 type LoadPlanJobDependencies = () => Promise<PlanJobDependencies>;
 
 function buildPlanWorkerJobFromEnvelope(

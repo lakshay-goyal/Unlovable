@@ -9,7 +9,6 @@
  * cap. It also publishes every status transition over Redis.
  */
 
-import { type CodegenPreviewTemplate } from '@repo/config/codegen-templates';
 import {
   type CodeGenerationSandboxStatus,
   type CodeGenerationWorkerJob,
@@ -44,6 +43,7 @@ import {
   mergePackageJsonDependencies,
   sanitizeGeneratedFilePath,
 } from './starter-files';
+import type { CodegenPreviewTemplate } from '@repo/types/config/constants/codegen';
 
 export class SandboxPreviewRunner {
   private sandbox: Sandbox | null = null;

@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { FakeClock } from '@repo/pipeline-runtime/testing';
 
-import {
-  FixedWindowRateLimiter,
-  type IncrementWindowCounter,
-} from './fixed-window-rate-limiter.service';
+import { FixedWindowRateLimiter } from './fixed-window-rate-limiter.service';
+import type { IncrementWindowCounter } from '@repo/types/backend/modules/limits/services/fixed-window-rate-limiter.service';
 
 // In-memory stand-in for Redis INCR/EXPIRE: one count per counter key.
 function createFakeWindowCounter() {

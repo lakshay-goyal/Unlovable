@@ -1,9 +1,10 @@
 import type { QdrantClient } from '@qdrant/js-client-rest';
 
 import { QDRANT_DISTANCE, QDRANT_UPSERT_BATCH_SIZE } from '../config/index';
-import type { EmbeddedChunk } from '../types';
+
 import { log } from '../util/logger';
 import { collectionNameForCategory, getQdrantClient } from './qdrant-client';
+import type { EmbeddedChunk } from '@repo/types/ingestion-data/types';
 
 /** Payload fields indexed as keywords so chunks are filterable by taxonomy. */
 const KEYWORD_PAYLOAD_FIELDS = ['category', 'subcategory', 'source', 'fileName', 'kind'] as const;

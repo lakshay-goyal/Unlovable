@@ -3,11 +3,9 @@ import { FakeClock } from '@repo/pipeline-runtime/testing';
 import type { Request, Response } from 'express';
 
 import { TooManyRequestsError } from '../../../errors/api-error';
-import {
-  FixedWindowRateLimiter,
-  type IncrementWindowCounter,
-} from '../services/fixed-window-rate-limiter.service';
+import { FixedWindowRateLimiter } from '../services/fixed-window-rate-limiter.service';
 import { createRateLimitMiddlewareFactory } from './rate-limit.middleware';
+import type { IncrementWindowCounter } from '@repo/types/backend/modules/limits/services/fixed-window-rate-limiter.service';
 
 // In-memory stand-in for Redis INCR/EXPIRE: one count per counter key.
 function createFakeWindowCounter() {

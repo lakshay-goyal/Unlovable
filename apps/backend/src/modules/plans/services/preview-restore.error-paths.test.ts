@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { EnqueueJobInput, EnqueueJobResult, JobQueueProducer } from '@repo/pipeline-runtime';
+
 import { InMemoryJobQueueProducer } from '@repo/pipeline-runtime/testing';
 import { InMemoryRevisionStore } from '@repo/revisions/testing';
 import type { PreviewJobPayload } from '@repo/types';
@@ -9,6 +9,11 @@ import { createInMemoryPlansModuleRepositories } from '../repositories/__tests__
 import { CodeGenerationReadService } from './code-generation-read.service';
 import { LegacyProjectBackfillService } from './legacy-project-backfill.service';
 import { PreviewRestoreService } from './preview-restore.service';
+import type {
+  EnqueueJobInput,
+  EnqueueJobResult,
+  JobQueueProducer,
+} from '@repo/types/pipeline-runtime/job-queue-types';
 
 const ownerId = 'user-owner';
 

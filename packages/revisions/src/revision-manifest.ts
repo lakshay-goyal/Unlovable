@@ -4,8 +4,7 @@
  * without downloading either snapshot.
  */
 import { createHash } from 'node:crypto';
-
-import type { RevisionFile, RevisionManifest } from './revision-types';
+import type { RevisionFile, RevisionManifest } from '@repo/types/revisions/revision-types';
 
 export function calculateSha256Hex(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('hex');

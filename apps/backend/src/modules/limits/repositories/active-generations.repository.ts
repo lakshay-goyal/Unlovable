@@ -1,6 +1,7 @@
 import type { db } from '@repo/db';
 import { codeGeneration, turn } from '@repo/db/schema';
 import { and, count, eq, inArray, isNull } from 'drizzle-orm';
+import type { ActiveGenerationsRepository } from '@repo/types/backend/modules/limits/repositories/active-generations.repository';
 
 type Database = Pick<typeof db, 'select'>;
 
@@ -10,10 +11,6 @@ const ACTIVE_LEGACY_CODE_GENERATION_STATUSES = ['queued', 'assigned', 'running']
 /** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
 async function defaultDatabase(): Promise<Database> {
   return (await import('@repo/db')).db;
-}
-
-export interface ActiveGenerationsRepository {
-  countActiveGenerationsForUser(userId: string): Promise<number>;
 }
 
 export class PostgresActiveGenerationsRepository implements ActiveGenerationsRepository {

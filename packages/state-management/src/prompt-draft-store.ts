@@ -3,18 +3,7 @@ import { create } from 'zustand';
 export { buildModeLabels, defaultPromptDraft, techStackLabels } from '@repo/config';
 export type { BuildMode, PromptDraft, TechStack } from '@repo/types';
 import { defaultPromptDraft } from '@repo/config';
-import type { BuildMode, PromptDraft, TechStack } from '@repo/types';
-
-type PromptDraftState = PromptDraft & {
-  isSubmitting: boolean;
-  errorMessage: string | null;
-  setPrompt: (prompt: string) => void;
-  setTechStack: (techStack: TechStack) => void;
-  setMode: (mode: BuildMode) => void;
-  setSubmitting: (isSubmitting: boolean) => void;
-  setErrorMessage: (errorMessage: string | null) => void;
-  resetDraft: () => void;
-};
+import type { PromptDraftState } from '@repo/types/state-management/prompt-draft-store';
 
 export const usePromptDraftStore = create<PromptDraftState>()((set) => ({
   ...defaultPromptDraft,

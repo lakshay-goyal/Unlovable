@@ -6,6 +6,10 @@ import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
 import { ConflictError } from '../../../errors/api-error';
 import type { CodeGenerationDetailRow } from './code-generations.repository';
+import type {
+  BackfillClaimResult,
+  ProjectHead,
+} from '@repo/types/backend/modules/plans/repositories/generation-start.repository';
 
 type Database = typeof db;
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
@@ -21,17 +25,6 @@ export type CreatedGenerationRecords = {
   turn: { id: string; jobId: string };
   codeGeneration: CodeGenerationDetailRow;
 };
-
-export type ProjectHead = {
-  id: string;
-  headRevisionId: string | null;
-  techStack: string;
-  name: string;
-};
-
-export type BackfillClaimResult =
-  | { status: 'claimed'; projectId: string; threadId: string; turnId: string }
-  | { status: 'already_linked'; projectId: string };
 
 export interface GenerationStartRepository {
   /** One transaction; reuses the plan's head-less project. */

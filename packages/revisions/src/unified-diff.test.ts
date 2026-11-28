@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { applyPatch } from 'diff';
 
-import type { RevisionFile } from './revision-types';
 import { createUnifiedPatchBetweenFileSets } from './unified-diff';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 function splitIntoSections(patchText: string): string[] {
   return patchText.split(/(?=^diff --git )/m).filter((section) => section.length > 0);

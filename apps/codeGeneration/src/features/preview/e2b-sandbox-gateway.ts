@@ -6,15 +6,17 @@
 import { CommandExitError, NotFoundError, Sandbox } from 'e2b';
 
 import { serviceConfiguration } from '../../config/service-config';
-import type { SandboxCommandResult, SandboxGateway, SandboxRuntimeState } from './sandbox-gateway';
+import type {
+  SandboxCommandResult,
+  SandboxGateway,
+  SandboxRuntimeState,
+} from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
+import type { SandboxSdk } from '@repo/types/codeGeneration/features/preview/e2b-sandbox-gateway';
 
 /** Same default as `features/codegen/config.ts` `sandboxRequestTimeoutMs`. */
 export const E2B_REQUEST_TIMEOUT_MS = 120_000;
 /** Exit code reported when the SDK aborts a command without one (timeout, lost connection). */
 const COMMAND_ABORTED_EXIT_CODE = 124;
-
-/** The e2b `Sandbox` class; tests pass a fake class with the same static methods. */
-type SandboxSdk = typeof Sandbox;
 
 /** `SandboxNotFoundError` (and file-not-found) both extend `NotFoundError`. */
 function isNotFoundError(error: unknown): boolean {

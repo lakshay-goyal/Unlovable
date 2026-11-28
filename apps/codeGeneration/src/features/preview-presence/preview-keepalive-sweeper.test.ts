@@ -9,9 +9,10 @@ import {
   InMemoryPresenceSessionRepository,
   type StoredPresenceSession,
 } from './__fixtures__/in-memory-presence-session-repository';
-import type { PresenceSessionRepository } from './presence-session-repository';
+
 import { PRESENCE_PAUSED_MESSAGE, PRESENCE_STOPPED_MESSAGE } from './presence-constants';
 import { PreviewKeepAliveSweeper } from './preview-keepalive-sweeper';
+import type { PresenceSessionRepository } from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
 
 const SECOND = 1_000;
 const MINUTE = 60 * SECOND;

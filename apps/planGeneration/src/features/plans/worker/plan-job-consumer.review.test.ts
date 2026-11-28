@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 
-import type { JobConsumerOptions, JobEnvelope } from '@repo/pipeline-runtime';
 import type { PlanGenerateJobPayload } from '@repo/types';
 
 import { DEAD_LETTERED_PLAN_MESSAGE } from '../config';
 import { createPlanJobTestHarness } from './__tests__/plan-job-test-fixtures';
 import { startPlanJobConsumer, stopPlanJobConsumer } from './plan-job-consumer';
+import type { JobConsumerOptions, JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
 
 // Review 15 F1: the dead-letter callback the consumer is built with must never throw (spec R6),
 // even when loading the production dependencies fails (missing DATABASE_URL, import error).

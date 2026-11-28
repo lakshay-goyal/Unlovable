@@ -8,7 +8,7 @@ import { PermanentJobFailure } from '@repo/pipeline-runtime';
 import { EmptyRevisionError, RevisionConflictError } from '@repo/revisions';
 import type { ProjectStreamEvent, TurnFailureReason } from '@repo/types';
 
-import { LlmCallFailedError, type LlmFailureReason } from '../llm/llm-types';
+import { LlmCallFailedError } from '../llm/llm-types';
 import {
   BASE_REVISION_ID,
   EDIT_TURN_ID,
@@ -24,6 +24,7 @@ import {
 } from './__test-helpers__/edit-test-setup';
 import { buildPatchReplyXml } from './__test-helpers__/fixture-edits-parser';
 import { EDIT_SYSTEM_PROMPT } from './edit-prompts';
+import type { LlmFailureReason } from '@repo/types/codeGeneration/features/llm/llm-types';
 
 const HERO_PATH = 'src/components/hero.tsx';
 const HERO_OVERLAY_PATH = 'src/components/hero-overlay.tsx';

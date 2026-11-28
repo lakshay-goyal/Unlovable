@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
-
-import type { Clock, RedisLockHandle, RedisLockProvider } from '../job-queue-types';
+import type {
+  Clock,
+  RedisLockHandle,
+  RedisLockProvider,
+} from '@repo/types/pipeline-runtime/job-queue-types';
 
 type HeldLock = { token: string; expiresAtMs: number };
 

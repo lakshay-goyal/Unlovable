@@ -1,22 +1,5 @@
 import type { ServerWebSocket } from 'bun';
-
-export type PipelineLogLevel = 'debug' | 'info' | 'warn' | 'error';
-export type PipelineLogger = (
-  level: PipelineLogLevel,
-  stage: string,
-  fields?: Record<string, string | number | boolean | null | undefined>
-) => void;
-
-export type JsonQueueClient = {
-  blockingPopJson<TValue>(queue: string, timeoutSeconds?: number): Promise<TValue | null>;
-  pushJson<TValue>(queue: string, value: TValue): Promise<unknown>;
-  publishJson<TValue>(channel: string, value: TValue): Promise<unknown>;
-  subscribeJson<TValue>(
-    channel: string,
-    listener: (value: TValue, channel: string) => void | Promise<void>
-  ): Promise<unknown>;
-  disconnect(): unknown;
-};
+import type { JsonQueueClient, PipelineLogger } from '@repo/types/pipeline-runtime/index';
 
 export function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -256,8 +239,8 @@ export class QueueRouter<TRequestJob extends { jobId: string }, TWorkerJob> {
 
 export * from './job-queue-types';
 export { createRedisCommandClient } from './redis-command-client';
-export { RedisStreamJobQueue, type RedisStreamJobQueueOptions } from './redis-stream-job-queue';
+export { RedisStreamJobQueue } from './redis-stream-job-queue';
 export { RedisStreamJobConsumer } from './redis-stream-job-consumer';
 export { createJobEventStreamReader, createJobEventStreamWriter } from './job-event-stream';
 export { RedisCommandLockProvider } from './redis-lock';
-export { stopAllLoops, type StoppableLoop } from './stop-all-loops';
+export { stopAllLoops } from './stop-all-loops';

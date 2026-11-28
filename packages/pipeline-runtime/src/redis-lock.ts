@@ -5,9 +5,13 @@
 // resource forever. Built by spec 01.
 import { randomUUID } from 'node:crypto';
 
-import type { RedisCommandClient, RedisLockHandle, RedisLockProvider } from './job-queue-types';
 import { logPipelineRuntime } from './pipeline-runtime-logger';
 import { createRedisCommandClient } from './redis-command-client';
+import type {
+  RedisCommandClient,
+  RedisLockHandle,
+  RedisLockProvider,
+} from '@repo/types/pipeline-runtime/job-queue-types';
 
 // Redis runs a Lua script in one step: no other client can change the key between the "is this
 // still my token?" check and the delete/extend. Doing GET then DEL from here would leave a gap

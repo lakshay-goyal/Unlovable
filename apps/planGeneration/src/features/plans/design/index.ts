@@ -10,12 +10,7 @@ import type { PlanMode, QueryMeaning, RetrievedComponent, TechStack } from '@rep
 import { streamDesignDocument } from './design-doc';
 import { buildFallbackDesignMarkdown, buildGeneratedPlan } from './plan-builder';
 import { retrieveRankedComponents } from './retrieval';
-
-/** Live callbacks so the worker can stream design progress to the client. */
-export type DesignPlanCallbacks = {
-  onComponentsRetrieved?: (components: RetrievedComponent[]) => void | Promise<void>;
-  onDesignDocDelta?: (delta: string) => void | Promise<void>;
-};
+import type { DesignPlanCallbacks } from '@repo/types/planGeneration/features/plans/design/index';
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unknown error';

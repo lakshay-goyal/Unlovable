@@ -12,7 +12,8 @@ import {
   buildStoredCodeGeneration,
   InMemoryPresenceSessionRepository,
 } from '../preview-presence/__fixtures__/in-memory-presence-session-repository';
-import type { LegacySandboxClient, SandboxControlDependencies } from './sandbox-control-server';
+import type { SandboxControlDependencies } from './sandbox-control-server';
+import type { LegacySandboxClient } from '@repo/types/codeGeneration/features/codegen/sandbox-control-server';
 
 // The production module wires @repo/db at import time; a placeholder URL lets it load.
 // No query is ever sent: every dependency below is an in-memory fake.

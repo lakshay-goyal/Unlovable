@@ -6,7 +6,7 @@ import { describe, expect, test } from 'bun:test';
 
 import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/types';
 
-import { LlmCallFailedError, type LlmStreamClient } from '../llm/llm-types';
+import { LlmCallFailedError } from '../llm/llm-types';
 import {
   buildCreateJobPayload,
   createCreateJobTestSetup,
@@ -14,6 +14,7 @@ import {
 import { readCreateReplyFixture } from './__test-helpers__/fixture-bolt-artifact-parser';
 import { InMemoryCreateJobRepository } from './__test-helpers__/in-memory-create-job-repository';
 import { buildFullAppFilesFromStarterAndGeneratedFiles } from './starter-app-files';
+import type { LlmStreamClient } from '@repo/types/codeGeneration/features/llm/llm-types';
 
 /** Row repository whose next completed/failed write throws once, like a Postgres blip. */
 class FlakyFinishCreateJobRepository extends InMemoryCreateJobRepository {

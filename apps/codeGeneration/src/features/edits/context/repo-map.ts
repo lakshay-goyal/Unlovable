@@ -2,7 +2,8 @@
  * Builds the repository map: one line per file with its exported names, so the model sees the
  * whole project even when only a few files are shown in full. Used by `EditContextBuilder`.
  */
-import type { RevisionFile } from '@repo/revisions';
+
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 export const EXPORTED_NAME_PATTERN =
   /export\s+(?:default\s+)?(?:async\s+)?(?:function|const|let|class|type|interface|enum)\s+(\w+)/g;
