@@ -1,0 +1,11 @@
+{
+  "description": "The anchor </div> appears three times, so the engine cannot know which one the model meant.",
+  "baseFile": "<div>\n  <div>A</div>\n  <div>B</div>\n</div>\n",
+  "blocks": [
+    {
+      "search": "</div>",
+      "replace": "</div>\n<footer />"
+    }
+  ],
+  "expectedFailure": "search_ambiguous"
+}
