@@ -8,7 +8,7 @@ argument-hint: "<feature slug> <spec number NN>"
 
 **You are the test author. Every row of the spec's test plan becomes a test that fails today for the right reason, so "green" later means the behaviour exists.**
 
-Paths: `F=docs/features/<slug>`, `WT=.claude/worktrees/<slug>-NN`, `BASE` = the sha in the `worktree NN` line of `progress.md`, `G=.claude/skills/feature-tdd/scripts/guard-paths.sh`.
+Paths: `F=docs/features/<slug>`, `WT=../Unlovable-worktrees/<slug>-NN`, `BASE` = the sha in the `worktree NN` line of `progress.md`, `G=.claude/skills/feature-tdd/scripts/guard-paths.sh`.
 
 1. **Preconditions.** `WT` exists and the spec check prints `OK`. If either fails, stop and name the missing skill. If `$F/tests/NN-manifest.md` exists with every row red, stop: this stage is done.
 2. **Find missing edges.** Launch the `edge-case-finder` agent with the spec path and the files in its Changes list. Add each case it returns that traces to an R-id as a new `TP` row in the spec; a case that traces to nothing becomes an open question. Rerun the spec check.

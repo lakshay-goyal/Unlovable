@@ -60,7 +60,7 @@ Workers (`apps/<worker>/src/features/<feature>/`): `config.ts` (env + model ids)
 `bash .claude/scripts/repo-checks.sh <worktree> <base-sha>` greps added lines only and must print `OK` for new code.
 
 ## Worktree setup
-Inside `.claude/worktrees/<slug>-NN`: `bun install`; symlink the main checkout's root `.env` (services load `--env-file=../../.env`) and any `apps/*/.env*` present. Smoke: `bunx turbo run check-types --filter='!mobile'`.
+Worktrees sit beside the main checkout, never inside it: `../Unlovable-worktrees/<slug>-NN` (relative to the main checkout root), so each is a plain folder you can open in VS Code. Inside it: `bun install`; symlink the main checkout's root `.env` (services load `--env-file=../../.env`) and any `apps/*/.env*` present, with absolute symlink targets. Smoke: `bunx turbo run check-types --filter='!mobile'`.
 
 ## Definition of done
 - Every added or changed behaviour has a test that fails without the change, error paths included.
