@@ -1,0 +1,31 @@
+{
+  "name": "@repo/tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "check-types": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.web.json"
+  },
+  "dependencies": {
+    "@repo/api-client": "*",
+    "@repo/artifact-xml": "*",
+    "@repo/config": "*",
+    "@repo/db": "*",
+    "@repo/pipeline-runtime": "*",
+    "@repo/revisions": "*",
+    "@repo/types": "*",
+    "@repo/validation": "*",
+    "backend": "*",
+    "codegen-orchestrator": "*",
+    "codegeneration": "*",
+    "plan-orchestrator": "*",
+    "plangeneration": "*",
+    "web": "*"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "*",
+    "@types/bun": "latest",
+    "typescript": "5.9.2"
+  }
+}

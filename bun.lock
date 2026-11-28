@@ -397,6 +397,31 @@
         "tailwindcss": "^4.1.5",
       },
     },
+    "packages/tests": {
+      "name": "@repo/tests",
+      "version": "0.0.0",
+      "dependencies": {
+        "@repo/api-client": "*",
+        "@repo/artifact-xml": "*",
+        "@repo/config": "*",
+        "@repo/db": "*",
+        "@repo/pipeline-runtime": "*",
+        "@repo/revisions": "*",
+        "@repo/types": "*",
+        "@repo/validation": "*",
+        "backend": "*",
+        "codegen-orchestrator": "*",
+        "codegeneration": "*",
+        "plan-orchestrator": "*",
+        "plangeneration": "*",
+        "web": "*",
+      },
+      "devDependencies": {
+        "@repo/typescript-config": "*",
+        "@types/bun": "latest",
+        "typescript": "5.9.2",
+      },
+    },
     "packages/types": {
       "name": "@repo/types",
       "version": "0.0.0",
@@ -1331,6 +1356,8 @@
     "@repo/state-management": ["@repo/state-management@workspace:packages/state-management"],
 
     "@repo/tailwind-config": ["@repo/tailwind-config@workspace:packages/tailwind-config"],
+
+    "@repo/tests": ["@repo/tests@workspace:packages/tests"],
 
     "@repo/types": ["@repo/types@workspace:packages/types"],
 

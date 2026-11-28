@@ -6,7 +6,8 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
-    "./schema": "./src/schema.ts"
+    "./schema": "./src/schema.ts",
+    "./src/*": "./src/*"
   },
   "scripts": {
     "check-types": "tsc --noEmit",
