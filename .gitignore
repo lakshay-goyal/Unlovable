@@ -72,7 +72,7 @@ example/
 *.tfstate.*
 *.tfvars
 
-# Claude Code: per-spec worktrees and personal settings
+# Claude Code: built-in worktrees (feature worktrees live in ../Unlovable-worktrees) and personal settings
 .claude/worktrees/
 .claude/settings.local.json
 

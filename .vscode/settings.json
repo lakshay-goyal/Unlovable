@@ -1,0 +1,7 @@
+{
+  // Feature worktrees live beside this checkout in ../Unlovable-worktrees/ (see /feature-worktree).
+  // List each worktree as its own repository in the Source Control view.
+  "git.detectWorktrees": true,
+  "git.detectWorktreesLimit": 50,
+  "scm.alwaysShowRepositories": true
+}
