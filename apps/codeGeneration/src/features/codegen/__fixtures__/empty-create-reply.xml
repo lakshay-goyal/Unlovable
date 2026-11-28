@@ -1,0 +1,3 @@
+<boltArtifact id="pet-adoption-empty" title="Pet adoption landing page">
+<boltAction type="shell"><![CDATA[bun install]]></boltAction>
+</boltArtifact>

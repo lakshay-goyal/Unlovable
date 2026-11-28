@@ -1,0 +1,85 @@
+/** Payload, turn and job-context builders shared by the spec 06 tests. Imports no code under test. */
+import type { JobHandlerContext } from '@repo/pipeline-runtime';
+import type { CodegenCreateJobPayload, TurnStatus } from '@repo/types';
+
+import type { TurnRecord } from '../../turns/turn-repository';
+
+export const TEST_CODEGEN_MODEL = 'test/codegen-model';
+export const TEST_FALLBACK_MODEL = 'test/fallback-model';
+export const TEST_WORKER_NAME = 'codegen-test-worker-1';
+export const TEST_JOB_ID = 'job-create-1';
+
+export function buildCreateJobPayload(
+  overrides: Partial<CodegenCreateJobPayload> = {}
+): CodegenCreateJobPayload {
+  return {
+    kind: 'codegen.create',
+    projectId: 'project-1',
+    threadId: 'thread-1',
+    turnId: 'turn-1',
+    codeGenerationId: 'code-generation-1',
+    planId: 'plan-1',
+    userId: 'user-1',
+    prompt: 'Build a landing page for a pet adoption shelter',
+    techStack: 'reactjs',
+    mode: 'build',
+    generatedPlan: {
+      title: 'Pet adoption plan',
+      summary: 'A friendly landing page that helps people adopt pets.',
+      sections: [{ title: 'Hero', items: ['Headline', 'Call to action'] }],
+    },
+    queryMeaning: {
+      intent: 'landing_page',
+      conciseSummary: 'Pet adoption landing page',
+      enhancedPrompt: 'A warm landing page for a pet adoption shelter',
+      targetAudience: 'Families looking to adopt',
+      requestedOutcome: 'More adoptions',
+      constraints: [],
+      assumptions: [],
+      missingContext: [],
+    },
+    ...overrides,
+  };
+}
+
+export function buildTurnRecord(
+  payload: CodegenCreateJobPayload,
+  status: TurnStatus,
+  overrides: Partial<TurnRecord> = {}
+): TurnRecord {
+  const createdAt = new Date('2026-01-01T00:00:00.000Z');
+  return {
+    id: payload.turnId,
+    projectId: payload.projectId,
+    threadId: payload.threadId,
+    userId: payload.userId,
+    kind: 'create',
+    status,
+    jobId: TEST_JOB_ID,
+    userMessage: payload.prompt,
+    assistantSummary: null,
+    planId: payload.planId,
+    codeGenerationId: payload.codeGenerationId,
+    baseRevisionId: null,
+    resultRevisionId: null,
+    parentTurnId: null,
+    repairAttempt: 0,
+    turnXmlKey: null,
+    failureReason: null,
+    errorMessage: null,
+    startedAt: status === 'queued' ? null : createdAt,
+    completedAt: null,
+    createdAt,
+    updatedAt: createdAt,
+    ...overrides,
+  };
+}
+
+export function buildJobHandlerContext(): JobHandlerContext {
+  return {
+    jobId: TEST_JOB_ID,
+    workerName: TEST_WORKER_NAME,
+    attempt: 1,
+    extendLease: async () => undefined,
+  };
+}
