@@ -7,11 +7,11 @@ AI app builder: a prompt becomes a plan, an approved plan becomes generated code
 - `apps/planOrchestrator` (:3003) — routes `plans:requests` → `plans:workers`, WebSocket `/ws/plans` (HMAC stream token).
 - `apps/planGeneration` — worker: BLPOP `plans:workers` → LangGraph validate → meaning → Qdrant retrieval + ranking → design.md; OpenRouter LLMs; publishes `plans:events`.
 - `apps/codegenOrchestrator` (:3004) — routes `codegen:requests` → `codegen:workers`, WebSocket `/ws/codegen`.
-- `apps/codeGeneration` (:3005) — worker: BLPOP `codegen:restore`/`codegen:workers` → OpenRouter stream → Bolt XML parse → S3 → E2B preview; sandbox control server.
+- `apps/codeGeneration` (:3005) — worker: BLPOP `codegen:restore`/`codegen:workers` → OpenRouter stream → Bolt XML parse → S3 → E2B preview; sandbox control server. Roles (`CODEGENERATION_ROLES`): codegen consumer, Preview Manager (`features/preview`), presence keep-alive (`features/preview-presence`).
 - `apps/web` (Next 16, :3001) · `apps/mobile` (Expo SDK 56; read `apps/mobile/AGENTS.md`).
 - `unlovable/` — E2B template builder (`template.ts`, `starters/{vite,next}`).
-- Packages: `config` (constants, queue names `src/constants/queues.ts`, job/event types `src/plans`, Redis client, S3, websocket), `pipeline-runtime` (`QueueRouter`, `EventSubscriber`, `SocketRegistry`), `db` (drizzle), `auth`, `types`, `api-client`, `state-management` (zustand), `product-formatters`, `ui-web`, `ui-mobile`, `ingestion-data` (Qdrant ingest).
-- Plan path: client → backend `POST` plan → `promptPlan` row + RPUSH `plans:requests` → planOrchestrator → planGeneration → `plans:events` → orchestrator socket → client. Codegen follows the same shape on `codegen:*`.
+- Packages: `config` (constants, queue names `src/constants/queues.ts`, job/event types `src/plans`, Redis client, S3, websocket), `pipeline-runtime` (`QueueRouter`, `EventSubscriber`, `SocketRegistry`), `db` (drizzle; projects domain in `schema/projects.ts`), `auth`, `types`, `artifact-xml` (Bolt/snapshot/edits XML), `revisions` (`RevisionStore`, search/replace edit engine), `api-client`, `state-management` (zustand), `product-formatters`, `ui-web`, `ui-mobile`, `ingestion-data` (Qdrant ingest).
+- Plan path: client → backend `POST` plan → `promptPlan` row + RPUSH `plans:requests` → planOrchestrator → planGeneration → `plans:events` → orchestrator socket → client. Codegen follows the same shape on `codegen:*`. Feature 001 moves jobs to Redis Streams `stream:jobs:{plan,codegen,preview}` (groups `*-workers`, dead letters `…:dead`) and project events to `stream:events:project:{id}` + channel `project:events`; names in `queues.ts`.
 
 ## Layers
 Backend (`apps/backend/src/modules/<feature>/`), top to bottom, never skipping a layer:
@@ -19,28 +19,29 @@ Backend (`apps/backend/src/modules/<feature>/`), top to bottom, never skipping a
 - `controllers/<feature>.controller.ts` — read request, call one service method, respond through `ResponseWriter`. No business rules, no DB.
 - `services/<feature>.service.ts` — decisions, guards, queue pushes, logging. Data access in a repository class (`PlanRepository`) with constructor-injected `db`; new features put it in `repositories/<feature>.repository.ts`.
 - `validators/<feature>.schema.ts` — zod request schemas.
-- `errors/api-error.ts` — `ApiError` subclasses; the central `errorHandler` in `server.ts` maps them to HTTP.
+- `errors/api-error.ts` — `ApiError` subclasses; the central `errorHandler` in `http/error-handler.ts` maps them to HTTP.
 Workers (`apps/<worker>/src/features/<feature>/`): `config.ts` (env + model ids) → `runtime.ts`/`worker.ts` (BLPOP loop) → `processor.ts` (one job) → stage modules → `repository.ts` (drizzle status writes) → `events.ts` (`publishSafely`). LLM prompts are named constants beside the stage that uses them; LLM output is parsed with a zod schema.
 
 ## Reference examples
 - API route: `apps/backend/src/modules/plans/routes/plans.routes.ts` + `validators/plans.schema.ts`; register in `server.ts`. Skill: `/add-api-endpoint`.
 - Service: `modules/plans/services/stream-url.service.ts` (small), `code-generation-events.service.ts`.
 - DB table + query: `packages/db/src/schema/auth.ts` (`promptPlan`, `codeGeneration`); queries in `apps/planGeneration/src/features/plans/worker/repository.ts`. Skill: `/add-db-table`.
-- Pipeline stage / queue worker: `packages/pipeline-runtime/src/index.ts` (`QueueRouter`), `apps/codegenOrchestrator/src/queue-router.ts`, `apps/planGeneration/src/features/plans/worker/{runtime,processor}.ts`, LangGraph `query-intelligence/graph.ts`. Skill: `/add-pipeline-stage`.
+- Pipeline stage / queue worker: durable consumer `apps/codeGeneration/src/features/codegen/codegen-job-consumer.ts` + `features/jobs/codegen-job-router.ts`; legacy `packages/pipeline-runtime/src/index.ts` (`QueueRouter`), `apps/codegenOrchestrator/src/queue-router.ts`, `apps/planGeneration/src/features/plans/worker/{runtime,processor}.ts`, LangGraph `query-intelligence/graph.ts`. Skill: `/add-pipeline-stage`.
 - LLM prompt: `apps/planGeneration/src/features/plans/query-intelligence/validation.ts`, `apps/codeGeneration/src/features/codegen/prompts.ts`. Skill: `/add-llm-prompt`.
 - Web page: `apps/web/app/plan/page.tsx` → `features/plan/utils/fetch-plan.ts` + `features/plan/components/*`. Skill: `/add-web-page`.
 - Mobile screen: `apps/mobile/src/app/plan.tsx`; large screens `src/features/*/…-screen.tsx` re-exported by `app/execution.tsx`. Skill: `/add-mobile-screen`.
-- Shared type: `packages/types/src/index.ts`, re-exported by `packages/api-client/src/index.ts`; job/event types in `packages/config/src/plans/index.ts`.
+- Revision store: `packages/revisions` (`RevisionStore`, fake `@repo/revisions/testing`).
+- Shared type: `packages/types/src/index.ts` (+ `projects.ts`), re-exported by `packages/api-client/src/index.ts`; job/event types in `packages/config/src/plans/index.ts`.
 
 ## Shared code to reuse
-`ApiError` subclasses, `ResponseWriter`, `asyncHandler`, `validateRequest`, `RedisJsonClient` (`@repo/config/redis`), queue/channel constants, `logPlanProcess(level, 'dot.stage.name', fields)`, stream-token helpers (`@repo/config/plans`), S3 artifact storage (`@repo/config/storage`), `QueueRouter`/`EventSubscriber`/`SocketRegistry`, `parseJsonObject` (`query-intelligence/model.ts`), `@repo/product-formatters`, `@repo/ui-web`, `@repo/ui-mobile`, `@repo/state-management`.
+`ApiError` subclasses, `ResponseWriter`, `asyncHandler`, `validateRequest`, `RedisJsonClient` (`@repo/config/redis`), queue/channel constants, `logPlanProcess(level, 'dot.stage.name', fields)`, stream-token helpers (`@repo/config/plans`), S3 artifact storage (`@repo/config/storage`), `QueueRouter`/`EventSubscriber`/`SocketRegistry`, `RedisStreamJobQueue`/`JobEventStreamWriter`/`RedisLockProvider` (`@repo/pipeline-runtime`), job payload parsers (`@repo/config/plans`), `RevisionStore` (`@repo/revisions`), fakes under `@repo/pipeline-runtime/testing`, `@repo/revisions/testing`, `apps/codeGeneration/src/testing`, `parseJsonObject` (`query-intelligence/model.ts`), `@repo/product-formatters`, `@repo/ui-web`, `@repo/ui-mobile`, `@repo/state-management`.
 
 ## Deliberate repetition and known debt
 - Each Bun service keeps its own `config.ts` reading env; new env vars go there (zod-validated for new config), never inline in feature code.
 - `PlanRepository` lives inside `plans.service.ts` and `plans.controller.ts` is 600+ lines: debt. New modules split repository and keep controllers thin; do not grow those two files.
 - Web calls the backend through `shared/api/backend-api.ts` `fetchBackend`; mobile through `@repo/api-client`. Keep each app on its own path.
 - All tables sit in `schema/auth.ts`; new domains add `schema/<domain>.ts` re-exported from `schema.ts`.
-- Known open risks (from `docs/architecture-revamp.html`): BLPOP loses jobs on worker crash, no LLM timeout/`finish_reason` check, non-idempotent restore. New queue/LLM code must not repeat them.
+- Known open risks (from `docs/architecture-revamp.html`), being fixed by feature 001: BLPOP loses jobs on worker crash, no LLM timeout/`finish_reason` check, non-idempotent restore. New queue/LLM code must not repeat them.
 
 ## Generated files (never hand-edit)
 `packages/db/drizzle/*.sql` and `drizzle/meta/*` (from `bun run db:generate`), `apps/web/next-env.d.ts`, Next typegen output.

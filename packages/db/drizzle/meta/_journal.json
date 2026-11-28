@@ -57,6 +57,20 @@
       "when": 1780765000000,
       "tag": "0007_artifact_s3_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795810641433,
+      "tag": "0008_snapshot_catchup",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795810658242,
+      "tag": "0009_projects_and_revisions",
+      "breakpoints": true
     }
   ]
 }

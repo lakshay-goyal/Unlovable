@@ -1,9 +1,6 @@
 /**
- * Worker entrypoint: boots the queue-processing loop. Importing this module for
- * its side effect starts the worker.
+ * Plan worker exports. Importing this module starts nothing; the service entrypoint calls
+ * `startPlanJobConsumer()`.
  */
-import { startWorker } from './runtime';
-
 export { startWorker } from './runtime';
-
-void startWorker();
+export { startPlanJobConsumer, stopPlanJobConsumer } from './plan-job-consumer';

@@ -1,0 +1,75 @@
+import type { ErrorRequestHandler, RequestHandler } from 'express';
+
+import { ApiError, TooManyRequestsError } from '../errors/api-error';
+import ResponseWriter from './response-writer';
+
+export const notFoundHandler: RequestHandler = (_request, response) => {
+  ResponseWriter.notFound(response, 'Route not found.');
+};
+
+/** express.json() marks a body it cannot parse with this type. */
+function isJsonBodyParseError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { type?: unknown }).type === 'entity.parse.failed'
+  );
+}
+
+export const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
+  if (isJsonBodyParseError(error)) {
+    ResponseWriter.badRequest(response, 'The request body is not valid JSON.');
+    return;
+  }
+
+  if (error instanceof ApiError) {
+    if (error.statusCode === 400) {
+      if ('errors' in error && Array.isArray(error.errors)) {
+        ResponseWriter.badRequest(
+          response,
+          `${error.message}: ${error.errors.map((e) => `${e.field} - ${e.message}`).join(', ')}`
+        );
+      } else {
+        ResponseWriter.badRequest(response, error.message);
+      }
+      return;
+    }
+
+    if (error.statusCode === 401) {
+      ResponseWriter.unauthorized(response, error.message);
+      return;
+    }
+
+    if (error.statusCode === 403) {
+      ResponseWriter.forbidden(response, error.message);
+      return;
+    }
+
+    if (error.statusCode === 404) {
+      ResponseWriter.notFound(response, error.message);
+      return;
+    }
+
+    if (error instanceof TooManyRequestsError) {
+      // Retry-After must be a whole number of seconds >= 1; a non-finite wait falls back to 60.
+      const retryAfterSeconds = Number.isFinite(error.retryAfterSeconds)
+        ? Math.max(1, Math.ceil(error.retryAfterSeconds))
+        : 60;
+      response.setHeader('Retry-After', String(retryAfterSeconds));
+      ResponseWriter.error(response, 429, error.message);
+      return;
+    }
+
+    if (error.statusCode === 503) {
+      ResponseWriter.serviceUnavailable(response, error.message);
+      return;
+    }
+
+    ResponseWriter.error(response, error.statusCode, error.message);
+    return;
+  }
+
+  const message = error instanceof Error ? error.message : 'Backend request failed.';
+
+  ResponseWriter.internalServerError(response, message);
+};
