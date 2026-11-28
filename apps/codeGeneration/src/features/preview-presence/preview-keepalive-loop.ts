@@ -1,8 +1,94 @@
-// Built by spec 09 of feature 001-architecture-revamp. Until then the presence role logs and idles.
+/**
+ * Runs the preview keep-alive sweep on a timer (spec 09), for the `presence` role.
+ * One sweep at a time: a tick that fires while a sweep still runs is skipped.
+ * `index.ts` calls startPreviewKeepAliveLoop / stopPreviewKeepAliveLoop.
+ */
 import { logPlanProcess } from '@repo/config/plans';
+import { systemClock } from '@repo/pipeline-runtime';
 
-export async function startPreviewKeepAliveLoop(): Promise<void> {
-  logPlanProcess('info', 'codegen.preview.keepalive.not_implemented_yet', { ownerSpec: 'spec 09' });
+import { serviceConfiguration } from '../../config/service-config';
+import { workerEventPublisher } from '../events/worker-event-publisher';
+import { createE2bSandboxGateway } from '../preview/e2b-sandbox-gateway';
+import { presenceSessionRepository } from './presence-session-repository';
+import { PreviewKeepAliveSweeper } from './preview-keepalive-sweeper';
+
+type PreviewKeepAliveLoopDependencies = {
+  sweeper: Pick<PreviewKeepAliveSweeper, 'runOneKeepAliveSweep'>;
+  intervalMs: number;
+  setIntervalFunction?: (task: () => void, ms: number) => unknown; // tests pass a manual timer
+  clearIntervalFunction?: (handle: unknown) => void;
+};
+
+export class PreviewKeepAliveLoop {
+  private intervalHandle: unknown = null;
+  private currentSweep: Promise<void> | null = null;
+
+  constructor(private readonly dependencies: PreviewKeepAliveLoopDependencies) {}
+
+  start(): void {
+    const setIntervalFunction = this.dependencies.setIntervalFunction ?? setInterval;
+    this.intervalHandle = setIntervalFunction(
+      () => void this.runTickUnlessBusy(),
+      this.dependencies.intervalMs
+    );
+  }
+
+  async stop(): Promise<void> {
+    if (this.intervalHandle !== null) {
+      const clearIntervalFunction =
+        this.dependencies.clearIntervalFunction ??
+        ((handle: unknown) => clearInterval(handle as ReturnType<typeof setInterval>));
+      clearIntervalFunction(this.intervalHandle);
+      this.intervalHandle = null;
+    }
+    await this.currentSweep;
+  }
+
+  private async runTickUnlessBusy(): Promise<void> {
+    if (this.currentSweep) {
+      logPlanProcess('debug', 'codegen.presence.loop.tick_skipped', {});
+      return;
+    }
+    this.currentSweep = this.runSweepAndLogFailure();
+    try {
+      await this.currentSweep;
+    } finally {
+      this.currentSweep = null;
+    }
+  }
+
+  /** A failed sweep is logged and never rethrown, so the timer keeps going. */
+  private async runSweepAndLogFailure(): Promise<void> {
+    try {
+      await this.dependencies.sweeper.runOneKeepAliveSweep();
+    } catch (error) {
+      logPlanProcess('error', 'codegen.presence.sweep.failed', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
 }
 
-export async function stopPreviewKeepAliveLoop(): Promise<void> {}
+let loop: PreviewKeepAliveLoop | null = null;
+
+export async function startPreviewKeepAliveLoop(): Promise<void> {
+  const sweeper = new PreviewKeepAliveSweeper({
+    presenceRepository: presenceSessionRepository,
+    sandboxGateway: createE2bSandboxGateway(),
+    publishProjectEventSafely: workerEventPublisher.publishProjectEventSafely,
+    clock: systemClock,
+    configuration: serviceConfiguration,
+  });
+  loop = new PreviewKeepAliveLoop({
+    sweeper,
+    intervalMs: serviceConfiguration.previewKeepAliveIntervalMs,
+  });
+  logPlanProcess('info', 'codegen.presence.loop.start', {
+    intervalMs: serviceConfiguration.previewKeepAliveIntervalMs,
+  });
+  loop.start();
+}
+
+export async function stopPreviewKeepAliveLoop(): Promise<void> {
+  await loop?.stop();
+}
