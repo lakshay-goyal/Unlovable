@@ -52,6 +52,13 @@ export type JobConsumerOptions<TPayload> = {
   clock?: Clock;
   /** Tests pass an instant sleep; production leaves it out (real setTimeout). */
   sleep?: (milliseconds: number) => Promise<void>;
+  /** Tests pass hand-fired timers; production leaves it out (real setInterval/clearInterval). */
+  leaseTimers?: LeaseTimers;
+};
+/** The timer pair that keeps a running job's lease alive. */
+export type LeaseTimers = {
+  setInterval(callback: () => void, intervalMs: number): unknown;
+  clearInterval(handle: unknown): void;
 };
 /** Throw this from a job handler when retrying cannot help (bad input, unknown kind). */
 export class PermanentJobFailure extends Error {
