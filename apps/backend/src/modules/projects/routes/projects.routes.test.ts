@@ -40,17 +40,7 @@ async function send(method: string, path: string, body?: unknown) {
 
 // Spec 10 routes now answer real data (spec 10 Q10); only routes still stubbed stay here.
 const routeTable: Array<{ method: string; path: string; body?: unknown; ownerSpec: string }> = [
-  {
-    method: 'POST',
-    path: `/api/projects/${projectId}/turns`,
-    body: { message: 'Make the header blue' },
-    ownerSpec: 'spec 11',
-  },
-  {
-    method: 'POST',
-    path: `/api/projects/${projectId}/revisions/${revisionId}/revert`,
-    ownerSpec: 'spec 11',
-  },
+  // spec 11 routes are built; project-turns.controller.test.ts covers them.
   { method: 'GET', path: `/api/projects/${projectId}/preview`, ownerSpec: 'spec 12' },
   { method: 'POST', path: `/api/projects/${projectId}/preview`, ownerSpec: 'spec 12' },
   { method: 'POST', path: `/api/projects/${projectId}/preview/heartbeat`, ownerSpec: 'spec 12' },
@@ -64,7 +54,9 @@ describe('projects router', () => {
       const { status, body } = await send(route.method, route.path, route.body);
 
       expect(status).toBe(501);
-      expect(body.message).toContain(`It is built by ${route.ownerSpec} of feature 001-architecture-revamp.`);
+      expect(body.message).toContain(
+        `It is built by ${route.ownerSpec} of feature 001-architecture-revamp.`
+      );
     });
   }
 
@@ -89,10 +81,12 @@ describe('projects router', () => {
     expect((await send('GET', `/api/projects/${projectId}/revisions/nope`)).status).toBe(400);
     expect((await send('GET', `/api/projects/${projectId}/turns?limit=0`)).status).toBe(400);
     expect((await send('GET', `/api/projects/${projectId}/revisions?limit=101`)).status).toBe(400);
-    expect((await send('GET', `/api/projects/${projectId}/events?lastEventId=abc`)).status).toBe(400);
-    expect((await send('POST', `/api/projects/${projectId}/turns`, { message: '   ' })).status).toBe(
+    expect((await send('GET', `/api/projects/${projectId}/events?lastEventId=abc`)).status).toBe(
       400
     );
+    expect(
+      (await send('POST', `/api/projects/${projectId}/turns`, { message: '   ' })).status
+    ).toBe(400);
     expect(
       (await send('POST', `/api/projects/${projectId}/turns`, { message: 'x'.repeat(4001) })).status
     ).toBe(400);

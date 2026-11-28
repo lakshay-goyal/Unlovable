@@ -1,17 +1,51 @@
-// Controller stubs: built by spec 11 of feature 001-architecture-revamp.
-import type { RequestHandler } from 'express';
+// Built by spec 11 of feature 001-architecture-revamp: ask for a change, or go back to a revision.
+import type { Request, Response } from 'express';
+import type { z } from 'zod';
 
-import { NotImplementedError } from '../../../errors/api-error';
-import { notImplementedMessage } from './not-implemented-message';
+import ResponseWriter from '../../../http/response-writer';
+import { requireSessionUserId } from '../../../utils/require-session-user';
+import { projectRevertService } from '../services/project-revert.service';
+import { projectTurnsService } from '../services/project-turns.service';
+import type {
+  CreateTurnBodySchema,
+  ProjectIdParamsSchema,
+  ProjectRevisionParamsSchema,
+} from '../validators/projects.schema';
 
-export const createProjectTurnController: RequestHandler = async () => {
-  throw new NotImplementedError(
-    notImplementedMessage('POST /api/projects/:projectId/turns', 'spec 11')
-  );
-};
+type ProjectIdParams = z.infer<typeof ProjectIdParamsSchema>;
+type ProjectRevisionParams = z.infer<typeof ProjectRevisionParamsSchema>;
+type CreateTurnBody = z.infer<typeof CreateTurnBodySchema>;
 
-export const revertProjectToRevisionController: RequestHandler = async () => {
-  throw new NotImplementedError(
-    notImplementedMessage('POST /api/projects/:projectId/revisions/:revisionId/revert', 'spec 11')
-  );
-};
+export async function createProjectTurnController(
+  request: Request,
+  response: Response
+): Promise<Response> {
+  const userId = await requireSessionUserId(request);
+  const { projectId } = request.params as ProjectIdParams;
+  const body = request.body as CreateTurnBody;
+
+  const data = await projectTurnsService.createEditTurnForUser({
+    userId,
+    projectId,
+    message: body.message,
+    threadId: body.threadId ?? null,
+  });
+
+  return ResponseWriter.accepted(response, data, 'Change request queued.');
+}
+
+export async function revertProjectToRevisionController(
+  request: Request,
+  response: Response
+): Promise<Response> {
+  const userId = await requireSessionUserId(request);
+  const { projectId, revisionId } = request.params as ProjectRevisionParams;
+
+  const data = await projectRevertService.revertProjectToRevisionForUser({
+    userId,
+    projectId,
+    revisionId,
+  });
+
+  return ResponseWriter.accepted(response, data, 'Revert committed.');
+}
