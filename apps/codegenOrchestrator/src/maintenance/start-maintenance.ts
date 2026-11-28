@@ -1,0 +1,127 @@
+/**
+ * Starts the codegen orchestrator's maintenance work, called once from `index.ts`.
+ *
+ * Step 1 drains the legacy Redis lists left over from the old router, Step 2
+ * starts the stale-row reaper (every 60 s), Step 3 starts the dead-letter
+ * monitor (every 5 min, first check right away). Returns `stop()` for shutdown
+ * and the latest dead-letter counts for `GET /health`.
+ */
+
+import { logPlanProcess } from '@repo/config/plans';
+import { redisJsonClient } from '@repo/config/redis';
+import {
+  createJobEventStreamWriter,
+  createRedisCommandClient,
+  systemClock,
+  type Clock,
+  type JobEventStreamWriter,
+  type PipelineLogger,
+  type RedisCommandClient,
+} from '@repo/pipeline-runtime';
+
+import {
+  CODEGEN_REAPER_INTERVAL_MS,
+  DEAD_LETTER_MONITOR_INTERVAL_MS,
+  WATCHED_DEAD_LETTER_STREAMS,
+  redisUrl,
+} from '../config';
+import { DeadLetterMonitor } from './dead-letter-monitor';
+import { drainLegacyCodegenLists, type LegacyListReader } from './legacy-list-drain';
+import { runEvery, type IntervalScheduler } from './run-every';
+import { StaleCodegenReaper } from './stale-codegen-reaper';
+import {
+  PostgresStaleCodegenRowsRepository,
+  type StaleCodegenRowsRepository,
+} from './stale-codegen-rows.repository';
+
+const SERVICE_NAME = 'codegen.orchestrator';
+
+export type CodegenMaintenanceDependencies = {
+  repository: StaleCodegenRowsRepository;
+  eventWriter: JobEventStreamWriter;
+  commandClient: RedisCommandClient;
+  listReader: LegacyListReader;
+  clock: Clock;
+  log: PipelineLogger;
+  /** Tests pass a manual scheduler; production leaves it out (the global timers). */
+  scheduler?: IntervalScheduler;
+};
+
+export type RunningMaintenance = {
+  stop(): Promise<void>;
+  getDeadLetterCounts(): Record<string, number>;
+};
+
+function createProductionDependencies(): CodegenMaintenanceDependencies {
+  return {
+    repository: new PostgresStaleCodegenRowsRepository(),
+    eventWriter: createJobEventStreamWriter(redisUrl),
+    commandClient: createRedisCommandClient(redisUrl),
+    listReader: redisJsonClient(redisUrl),
+    clock: systemClock,
+    log: logPlanProcess,
+  };
+}
+
+function describeError(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+export async function startCodegenMaintenance(
+  dependencies: CodegenMaintenanceDependencies = createProductionDependencies()
+): Promise<RunningMaintenance> {
+  const { log } = dependencies;
+
+  // Step 1: drain the legacy lists once. Boot continues even if the drain throws.
+  try {
+    await drainLegacyCodegenLists(dependencies);
+  } catch (error) {
+    log('error', `${SERVICE_NAME}.legacy_drain.failed`, { error: describeError(error) });
+  }
+
+  // Step 2: the reaper fails stuck rows every minute.
+  const reaper = new StaleCodegenReaper(dependencies);
+  const reaperLoop = runEvery({
+    intervalMs: CODEGEN_REAPER_INTERVAL_MS,
+    runOnce: async () => {
+      await reaper.runOneReaperPass();
+    },
+    onError: (error) => {
+      log('error', `${SERVICE_NAME}.reaper.pass_failed`, { error: describeError(error) });
+    },
+    scheduler: dependencies.scheduler,
+  });
+
+  // Step 3: the dead-letter monitor counts dead jobs; the first check runs right away.
+  const monitor = new DeadLetterMonitor({
+    commandClient: dependencies.commandClient,
+    streamKeys: WATCHED_DEAD_LETTER_STREAMS,
+    log,
+    serviceName: SERVICE_NAME,
+  });
+  const checkDeadLetterCountsOnce = async (): Promise<void> => {
+    await monitor.checkDeadLetterCounts();
+  };
+  const reportMonitorError = (error: unknown): void => {
+    log('error', `${SERVICE_NAME}.dead_letters.pass_failed`, { error: describeError(error) });
+  };
+  try {
+    await checkDeadLetterCountsOnce();
+  } catch (error) {
+    reportMonitorError(error);
+  }
+  const monitorLoop = runEvery({
+    intervalMs: DEAD_LETTER_MONITOR_INTERVAL_MS,
+    runOnce: checkDeadLetterCountsOnce,
+    onError: reportMonitorError,
+    scheduler: dependencies.scheduler,
+  });
+
+  return {
+    async stop() {
+      // Both loops stop together; each waits for its own running pass.
+      await Promise.all([reaperLoop.stop(), monitorLoop.stop()]);
+    },
+    getDeadLetterCounts: () => monitor.getLatestCounts(),
+  };
+}
