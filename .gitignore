@@ -75,3 +75,6 @@ example/
 # Claude Code: per-spec worktrees and personal settings
 .claude/worktrees/
 .claude/settings.local.json
+
+# Local revision storage (feature 001-architecture-revamp)
+.data/

@@ -1,5 +1,5 @@
 import { relations } from 'drizzle-orm';
-import { boolean, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -63,57 +63,71 @@ export const jwks = pgTable('jwks', {
   expiresAt: timestamp('expires_at', { withTimezone: true }),
 });
 
-export const promptPlan = pgTable('prompt_plan', {
-  id: text('id').primaryKey(),
-  jobId: text('job_id'),
-  userId: text('user_id')
-    .notNull()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  prompt: text('prompt').notNull(),
-  techStack: text('tech_stack').notNull(),
-  mode: text('mode').notNull(),
-  status: text('status').default('saved').notNull(),
-  workerId: text('worker_id'),
-  queryValidation: jsonb('query_validation'),
-  queryMeaning: jsonb('query_meaning'),
-  generatedPlan: jsonb('generated_plan'),
-  errorMessage: text('error_message'),
-  startedAt: timestamp('started_at', { withTimezone: true }),
-  completedAt: timestamp('completed_at', { withTimezone: true }),
-  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
-});
+export const promptPlan = pgTable(
+  'prompt_plan',
+  {
+    id: text('id').primaryKey(),
+    jobId: text('job_id'),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    prompt: text('prompt').notNull(),
+    techStack: text('tech_stack').notNull(),
+    mode: text('mode').notNull(),
+    status: text('status').default('saved').notNull(),
+    workerId: text('worker_id'),
+    queryValidation: jsonb('query_validation'),
+    queryMeaning: jsonb('query_meaning'),
+    generatedPlan: jsonb('generated_plan'),
+    errorMessage: text('error_message'),
+    startedAt: timestamp('started_at', { withTimezone: true }),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('prompt_plan_user_created_idx').on(table.userId, table.createdAt.desc())]
+);
 
-export const codeGeneration = pgTable('code_generation', {
-  id: text('id').primaryKey(),
-  jobId: text('job_id'),
-  planId: text('plan_id')
-    .notNull()
-    .references(() => promptPlan.id, { onDelete: 'cascade' }),
-  userId: text('user_id')
-    .notNull()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  status: text('status').default('queued').notNull(),
-  workerId: text('worker_id'),
-  artifactXml: text('artifact_xml'),
-  artifactS3Key: text('artifact_s3_key'),
-  files: jsonb('files'),
-  actions: jsonb('actions'),
-  sandboxStatus: text('sandbox_status'),
-  sandboxId: text('sandbox_id'),
-  sandboxTemplate: text('sandbox_template'),
-  sandboxPreviewUrl: text('sandbox_preview_url'),
-  sandboxPort: integer('sandbox_port'),
-  sandboxErrorMessage: text('sandbox_error_message'),
-  errorMessage: text('error_message'),
-  approvedAt: timestamp('approved_at', { withTimezone: true }),
-  startedAt: timestamp('started_at', { withTimezone: true }),
-  sandboxStartedAt: timestamp('sandbox_started_at', { withTimezone: true }),
-  sandboxReadyAt: timestamp('sandbox_ready_at', { withTimezone: true }),
-  completedAt: timestamp('completed_at', { withTimezone: true }),
-  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
-});
+export const codeGeneration = pgTable(
+  'code_generation',
+  {
+    id: text('id').primaryKey(),
+    jobId: text('job_id'),
+    planId: text('plan_id')
+      .notNull()
+      .references(() => promptPlan.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    status: text('status').default('queued').notNull(),
+    workerId: text('worker_id'),
+    artifactXml: text('artifact_xml'),
+    artifactS3Key: text('artifact_s3_key'),
+    projectId: text('project_id'), // no FK: projects.ts imports auth.ts (avoid a module cycle)
+    turnId: text('turn_id'),
+    files: jsonb('files'),
+    actions: jsonb('actions'),
+    sandboxStatus: text('sandbox_status'),
+    sandboxId: text('sandbox_id'),
+    sandboxTemplate: text('sandbox_template'),
+    sandboxPreviewUrl: text('sandbox_preview_url'),
+    sandboxPort: integer('sandbox_port'),
+    sandboxErrorMessage: text('sandbox_error_message'),
+    errorMessage: text('error_message'),
+    approvedAt: timestamp('approved_at', { withTimezone: true }),
+    startedAt: timestamp('started_at', { withTimezone: true }),
+    sandboxStartedAt: timestamp('sandbox_started_at', { withTimezone: true }),
+    sandboxReadyAt: timestamp('sandbox_ready_at', { withTimezone: true }),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('code_generation_user_created_idx').on(table.userId, table.createdAt.desc()),
+    index('code_generation_plan_idx').on(table.planId),
+    index('code_generation_project_idx').on(table.projectId),
+  ]
+);
 
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),

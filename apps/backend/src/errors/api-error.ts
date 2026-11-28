@@ -63,3 +63,18 @@ export class InternalServerError extends ApiError {
     super(message, 500, false);
   }
 }
+
+export class TooManyRequestsError extends ApiError {
+  constructor(
+    message = 'Too many requests. Please wait a moment and try again.',
+    public readonly retryAfterSeconds = 60
+  ) {
+    super(message, 429);
+  }
+}
+
+export class NotImplementedError extends ApiError {
+  constructor(message = 'This endpoint is not implemented yet.') {
+    super(message, 501);
+  }
+}

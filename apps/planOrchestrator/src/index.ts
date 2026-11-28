@@ -1,3 +1,4 @@
+import { assertRequiredSecretsArePresent } from '@repo/config/env';
 import { PLAN_EVENTS_CHANNEL, PLAN_REQUEST_QUEUE, PLAN_WORKER_QUEUE } from '@repo/config';
 import {
   logPlanProcess,
@@ -15,6 +16,8 @@ import {
   createWorkerId,
   sendWebSocketJson,
 } from '@repo/pipeline-runtime';
+
+assertRequiredSecretsArePresent('plan-orchestrator');
 
 type WebSocketData = Pick<PlanStreamTokenPayload, 'jobId' | 'planId' | 'userId'>;
 

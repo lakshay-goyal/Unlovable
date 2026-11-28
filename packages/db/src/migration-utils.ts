@@ -29,7 +29,7 @@ export function resolveDatabaseUrl() {
 export function readMigrationHashes(migrationsFolder = './drizzle') {
   const journalPath = path.join(migrationsFolder, 'meta/_journal.json');
   const journal = JSON.parse(readFileSync(journalPath, 'utf8')) as {
-    entries: Array<{ tag: string }>;
+    entries: Array<{ tag: string; when: number }>;
   };
 
   return journal.entries.map((entry) => {
@@ -39,6 +39,9 @@ export function readMigrationHashes(migrationsFolder = './drizzle') {
     return {
       tag: entry.tag,
       hash,
+      // drizzle's migrator compares the journal "when" with the newest created_at, so a
+      // baselined row must carry its own "when" or every later migration would be skipped.
+      createdAt: entry.when,
     };
   });
 }

@@ -18,3 +18,14 @@ export const REDIS_BLOCKING_POP_GUARD_MS = 20_000;
 
 // Heartbeat intervals
 export const CODEGENERATION_SANDBOX_HEARTBEAT_INTERVAL_MS = 60_000;
+
+// Preview presence and durable job defaults (feature 001-architecture-revamp).
+export const PREVIEW_HEARTBEAT_INTERVAL_MS = 30_000;
+export const PREVIEW_PRESENCE_WINDOW_MS = 90_000;
+export const PREVIEW_SANDBOX_IDLE_TIMEOUT_MS = 300_000;
+export const PREVIEW_PAUSED_KILL_AFTER_MS = 86_400_000;
+export const PREVIEW_ENSURE_DEDUPLICATE_SECONDS = 60;
+export const JOB_DEFAULT_MAX_ATTEMPTS = 3;
+export const JOB_RETRY_DELAYS_MS = [2_000, 10_000, 30_000] as const;
+export const JOB_DEDUPLICATE_SECONDS = 86_400;
+export const EVENT_STREAM_EXPIRE_AFTER_FINISH_SECONDS = 86_400;
