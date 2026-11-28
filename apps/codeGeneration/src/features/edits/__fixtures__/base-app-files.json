@@ -1,0 +1,38 @@
+[
+  {
+    "path": "package.json",
+    "content": "{\n  \"name\": \"pet-shelter\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": { \"dev\": \"vite\", \"build\": \"vite build\" },\n  \"dependencies\": { \"react\": \"^19.0.0\", \"react-dom\": \"^19.0.0\" }\n}\n"
+  },
+  {
+    "path": "index.html",
+    "content": "<!doctype html>\n<html lang=\"en\">\n  <body>\n    <div id=\"root\"></div>\n    <script type=\"module\" src=\"/src/main.tsx\"></script>\n  </body>\n</html>\n"
+  },
+  {
+    "path": "src/main.tsx",
+    "content": "import { createRoot } from 'react-dom/client';\nimport App from './App';\nimport './index.css';\n\ncreateRoot(document.getElementById('root')!).render(<App />);\n"
+  },
+  {
+    "path": "src/App.tsx",
+    "content": "import { Hero } from './components/hero';\nimport { Features } from './components/features';\nimport { Footer } from './components/footer';\n\nexport default function App() {\n  return (\n    <main className=\"min-h-screen bg-background text-foreground\">\n      <Hero />\n      <Features />\n      <Footer />\n    </main>\n  );\n}\n"
+  },
+  {
+    "path": "src/index.css",
+    "content": "@import 'tailwindcss';\n\n:root {\n  --background: #ffffff;\n  --foreground: #111827;\n}\n"
+  },
+  {
+    "path": "src/components/hero.tsx",
+    "content": "import { cn } from '../lib/utils';\n\nexport function Hero() {\n  return (\n    <section className={cn('px-6 py-24 bg-white')}>\n      <h1 className=\"text-4xl font-bold\">Find your new best friend</h1>\n      <p className=\"mt-4 text-lg\">Adopt a pet from our shelter today.</p>\n    </section>\n  );\n}\n"
+  },
+  {
+    "path": "src/components/features.tsx",
+    "content": "export function Features() {\n  return (\n    <section className=\"grid gap-6 px-6 py-16 md:grid-cols-3\">\n      <article>Vaccinated pets</article>\n      <article>Free first check-up</article>\n      <article>Lifetime support</article>\n    </section>\n  );\n}\n"
+  },
+  {
+    "path": "src/components/footer.tsx",
+    "content": "export function Footer() {\n  return <footer className=\"px-6 py-8 text-sm\">Pet Shelter</footer>;\n}\n"
+  },
+  {
+    "path": "src/lib/utils.ts",
+    "content": "export function cn(...classNames: Array<string | false | null | undefined>) {\n  return classNames.filter(Boolean).join(' ');\n}\n"
+  }
+]

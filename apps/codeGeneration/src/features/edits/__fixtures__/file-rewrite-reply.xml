@@ -1,0 +1,13 @@
+<edits base="rev_1">
+  <summary><![CDATA[Rewrote the features section with bold cards.]]></summary>
+  <edit path="src/components/features.tsx" op="rewrite"><![CDATA[export function Features() {
+  return (
+    <section className="grid gap-6 px-6 py-16 md:grid-cols-3">
+      <article className="font-bold">Vaccinated pets</article>
+      <article className="font-bold">Free first check-up</article>
+      <article className="font-bold">Lifetime support</article>
+    </section>
+  );
+}
+]]></edit>
+</edits>

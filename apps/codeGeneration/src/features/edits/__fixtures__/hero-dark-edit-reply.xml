@@ -1,0 +1,28 @@
+<edits base="rev_1">
+  <summary><![CDATA[Made the hero background darker and added a soft overlay.]]></summary>
+  <edit path="src/components/hero.tsx" op="patch"><![CDATA[
+<<<<<<< SEARCH
+    <section className={cn('px-6 py-24 bg-white')}>
+=======
+    <section className={cn('relative px-6 py-24 bg-slate-900 text-white')}>
+      <HeroOverlay />
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+import { cn } from '../lib/utils';
+=======
+import { cn } from '../lib/utils';
+import { HeroOverlay } from './hero-overlay';
+>>>>>>> REPLACE
+]]></edit>
+  <edit path="src/index.css" op="patch"><![CDATA[
+<<<<<<< SEARCH
+  --background: #ffffff;
+=======
+  --background: #0f172a;
+>>>>>>> REPLACE
+]]></edit>
+  <edit path="src/components/hero-overlay.tsx" op="create"><![CDATA[export function HeroOverlay() {
+  return <div className="pointer-events-none absolute inset-0 bg-black/30" />;
+}
+]]></edit>
+</edits>

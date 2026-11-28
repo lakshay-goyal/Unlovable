@@ -1,0 +1,4 @@
+<edits base="rev_1">
+  <summary><![CDATA[I looked at the app but did not find anything to change.]]></summary>
+  <edit path="src/components/hero.tsx" op="move"><![CDATA[src/components/banner.tsx]]></edit>
+</edits>
