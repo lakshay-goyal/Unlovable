@@ -112,7 +112,7 @@ Coding rules for every task: `coding-style.md`. Every task also writes
 - Wave 0: T00 (alone, merge before anything else)
 - Wave 1: T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T12, T13, T14,
   T15, T16, T17 (all parallel, each in
-  `.claude/worktrees/001-architecture-revamp-NN`, branched from T00's merged
+  `../Unlovable-worktrees/001-architecture-revamp-NN`, branched from T00's merged
   commit)
 - Wave 2: T99 (after every wave-1 branch is merged)
 
