@@ -1,0 +1,11 @@
+{
+  "description": "The model misspelled one identifier (setCuont) in the SEARCH. Similarity is about 0.98, so a fuzzy match at 0.9 succeeds and one at 0.99 does not.",
+  "baseFile": "import { useState } from 'react';\n\nexport function Counter() {\n  const [count, setCount] = useState(0);\n  return <button onClick={() => setCount(count + 1)}>{count}</button>;\n}\n",
+  "blocks": [
+    {
+      "search": "  const [count, setCuont] = useState(0);\n  return <button onClick={() => setCount(count + 1)}>{count}</button>;",
+      "replace": "  const [count, setCount] = useState(10);\n  return <button onClick={() => setCount(count + 1)}>{count}</button>;"
+    }
+  ],
+  "expectedContent": "import { useState } from 'react';\n\nexport function Counter() {\n  const [count, setCount] = useState(10);\n  return <button onClick={() => setCount(count + 1)}>{count}</button>;\n}\n"
+}

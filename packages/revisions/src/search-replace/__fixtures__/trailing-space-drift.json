@@ -1,0 +1,11 @@
+{
+  "description": "The file has trailing spaces the model did not copy. Trimmed lines still match.",
+  "baseFile": "const items = [];   \nitems.push(1);  \nexport default items;\n",
+  "blocks": [
+    {
+      "search": "const items = [];\nitems.push(1);",
+      "replace": "const items = [];\nitems.push(2);"
+    }
+  ],
+  "expectedContent": "const items = [];\nitems.push(2);\nexport default items;\n"
+}

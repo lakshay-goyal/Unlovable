@@ -1,0 +1,11 @@
+{
+  "description": "The file was saved with Windows line endings (CRLF) and the model answered with LF. The engine matches it as if the file were LF and returns LF content.",
+  "baseFile": "import React from 'react';\r\nexport function Title() {\r\n  return <h1>Old</h1>;\r\n}\r\n",
+  "blocks": [
+    {
+      "search": "export function Title() {\n  return <h1>Old</h1>;\n}",
+      "replace": "export function Title() {\n  return <h1>New</h1>;\n}"
+    }
+  ],
+  "expectedContent": "import React from 'react';\nexport function Title() {\n  return <h1>New</h1>;\n}\n"
+}
