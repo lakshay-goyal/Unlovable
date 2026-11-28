@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, mock, spyOn, test } 
 import express, { type Request } from 'express';
 
 import { FakeClock, InMemoryJobQueueProducer } from '@repo/pipeline-runtime/testing';
-import type { CommittedRevision, RevisionFile, RevisionStore } from '@repo/revisions';
+
 import type { CodegenJobPayload, PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
 
 import { errorHandler, notFoundHandler } from '../../../http/error-handler';
@@ -12,6 +12,11 @@ import { InMemoryProjectTurnsRepository } from '../repositories/__fixtures__/in-
 import { projectsRouter } from '../routes/projects.routes';
 import { ProjectRevertService, projectRevertService } from '../services/project-revert.service';
 import { ProjectTurnsService, projectTurnsService } from '../services/project-turns.service';
+import type {
+  CommittedRevision,
+  RevisionFile,
+  RevisionStore,
+} from '@repo/types/revisions/revision-types';
 
 // The session seam: a request is signed in as the user named in the x-test-user header.
 mock.module('../../../utils/auth-session', () => ({

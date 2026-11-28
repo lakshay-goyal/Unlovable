@@ -12,44 +12,12 @@
 import type { db } from '@repo/db';
 import { codeGeneration, previewSession, turn } from '@repo/db/schema';
 import { and, eq, inArray, isNull, lt, or } from 'drizzle-orm';
-
-export type StaleTurnRow = {
-  turnId: string;
-  projectId: string;
-  codeGenerationId: string | null;
-};
-
-export type FailedCodeGenerationRow = {
-  codeGenerationId: string;
-  jobId: string | null;
-  planId: string;
-};
-
-export type FailedPreviewSessionRow = {
-  sessionId: string;
-  projectId: string;
-  revisionId: string | null;
-};
-
-export interface StaleCodegenRowsRepository {
-  failStaleTurns(input: {
-    startedBefore: Date;
-    queuedBefore: Date;
-    message: string;
-  }): Promise<StaleTurnRow[]>;
-  failCodeGenerationIfActive(input: {
-    codeGenerationId: string;
-    message: string;
-  }): Promise<FailedCodeGenerationRow | null>;
-  failStaleLegacyCodeGenerations(input: {
-    updatedBefore: Date;
-    message: string;
-  }): Promise<FailedCodeGenerationRow[]>;
-  failStalePreviewCreations(input: {
-    updatedBefore: Date;
-    message: string;
-  }): Promise<FailedPreviewSessionRow[]>;
-}
+import type {
+  FailedCodeGenerationRow,
+  FailedPreviewSessionRow,
+  StaleCodegenRowsRepository,
+  StaleTurnRow,
+} from '@repo/types/codegenOrchestrator/maintenance/stale-codegen-rows.repository';
 
 /** A legacy code_generation row is still in progress while it is in one of these statuses. */
 const ACTIVE_CODE_GENERATION_STATUSES = ['queued', 'assigned', 'running'];

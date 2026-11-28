@@ -31,6 +31,7 @@ import type {
   RetrievedComponent,
   StreamMetadata,
 } from '@repo/types';
+import type { StoredStream } from '@repo/types/web/features/plan/components/plan-stream-details';
 
 import { formatPlanDate, getBuildModeLabel, getTechStackLabel } from '../utils/plan-formatters';
 
@@ -108,12 +109,6 @@ const CardHeading = ({
     {trailing}
   </div>
 );
-
-interface StoredStream {
-  url?: string;
-  token?: string;
-  expiresAt?: string;
-}
 
 function logPlanClient(stage: string, fields: Record<string, unknown> = {}) {
   console.info('[plan-generation]', {

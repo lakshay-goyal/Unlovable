@@ -1,4 +1,4 @@
-import type { LegacyListReader } from '../legacy-list-drain';
+import type { LegacyListReader } from '@repo/types/planOrchestrator/maintenance/legacy-list-drain';
 
 const UNPARSEABLE_ITEM = Symbol('unparseable legacy list item');
 

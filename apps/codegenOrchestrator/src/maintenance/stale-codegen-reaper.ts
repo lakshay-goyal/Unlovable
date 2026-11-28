@@ -7,8 +7,6 @@
  * moved, so the client stops spinning and shows the error.
  */
 
-import type { Clock, JobEventStreamWriter, PipelineLogger } from '@repo/pipeline-runtime';
-
 import {
   PREVIEW_CREATION_STALE_MESSAGE,
   STALE_JOB_MESSAGE,
@@ -20,13 +18,13 @@ import {
   publishLegacyCodegenErrorSafely,
   publishProjectEventSafely,
 } from './codegen-maintenance-events';
-import type { StaleCodegenRowsRepository, StaleTurnRow } from './stale-codegen-rows.repository';
-
-export type CodegenReaperPassCounts = {
-  turns: number;
-  legacyCodeGenerations: number;
-  previewSessions: number;
-};
+import type { Clock, JobEventStreamWriter } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type {
+  StaleCodegenRowsRepository,
+  StaleTurnRow,
+} from '@repo/types/codegenOrchestrator/maintenance/stale-codegen-rows.repository';
+import type { CodegenReaperPassCounts } from '@repo/types/codegenOrchestrator/maintenance/stale-codegen-reaper';
 
 export class StaleCodegenReaper {
   constructor(

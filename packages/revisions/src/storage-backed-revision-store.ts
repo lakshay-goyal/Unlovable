@@ -14,43 +14,44 @@ import { logPlanProcess } from '@repo/config/plans';
 import {
   describeRevision,
   listChangedPathsBetweenManifests,
-  type PreparedRevision,
   prepareRevisionForCommit,
-  type RevisionSnapshotCodec,
 } from './revision-commit-parts';
 import { normalizeAndValidateRevisionFiles } from './revision-file-paths';
 import { buildTurnTranscriptKey } from './revision-keys';
 import { calculateSha256Hex } from './revision-manifest';
 import {
-  type NewRevisionValues,
   PostgresRevisionRepository,
   type RevisionRecord,
   type RevisionRepository,
 } from './revision-repository';
 import { readRevisionStorageConfiguration } from './revision-storage-config';
 import {
-  type CommitRevisionInput,
-  type CommittedRevision,
   EmptyRevisionError,
   RevisionConflictError,
-  type RevisionFile,
   RevisionIntegrityError,
-  type RevisionManifest,
   RevisionNotFoundError,
-  type RevisionStore,
 } from './revision-types';
-import { BlobNotFoundError, type BlobStorage } from './storage/blob-storage';
+import { BlobNotFoundError } from './storage/blob-storage';
 import { createBlobStorageFromConfiguration } from './storage/create-blob-storage';
 import { createUnifiedPatchBetweenFileSets } from './unified-diff';
-
-export type { RevisionSnapshotCodec } from './revision-commit-parts';
-
-type Clock = { now(): Date };
-
-type CreatePatch = (input: { baseFiles: RevisionFile[]; nextFiles: RevisionFile[] }) => {
-  patchText: string;
-  changedPaths: string[];
-};
+import type {
+  PreparedRevision,
+  RevisionSnapshotCodec,
+} from '@repo/types/revisions/revision-commit-parts';
+import type { NewRevisionValues } from '@repo/types/revisions/revision-repository';
+import type {
+  CommitRevisionInput,
+  CommittedRevision,
+  RevisionFile,
+  RevisionManifest,
+  RevisionStore,
+} from '@repo/types/revisions/revision-types';
+import type { BlobStorage } from '@repo/types/revisions/storage/blob-storage';
+import type {
+  Clock,
+  CreatePatch,
+  RevisionLocation,
+} from '@repo/types/revisions/storage-backed-revision-store';
 
 export type StorageBackedRevisionStoreDependencies = {
   blobStorage: BlobStorage;
@@ -61,8 +62,6 @@ export type StorageBackedRevisionStoreDependencies = {
   getLanguage?: (path: string) => string;
   clock?: Clock;
 };
-
-type RevisionLocation = { projectId: string; revisionId: string };
 
 const SNAPSHOT_CONTENT_TYPE = 'application/gzip';
 const MANIFEST_CONTENT_TYPE = 'application/json';

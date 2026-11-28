@@ -7,29 +7,14 @@
 // CDATA. Used by the Bolt parser, the snapshot parser, the edits parser and
 // the tests of the serializers.
 
+import type {
+  CdataReadResult,
+  CdataResumeState,
+  ResumableCdataReadResult,
+} from '@repo/types/artifact-xml/xml-scanner';
+
 const CDATA_START = '<![CDATA[';
-const CDATA_END = ']]>';
-
-export type CdataReadResult =
-  | { status: 'closed'; content: string; endIndex: number } // endIndex = first index after the closing tag
-  | { status: 'not_closed_yet' };
-
-/**
- * Where a streamed read stopped when the element was not closed yet. `content`
- * is the decided content before `pieceStartIndex` (raw, not yet entity-decoded,
- * for a plain-text body); the text from `pieceStartIndex` to `searchFromIndex`
- * is content too; the search for the end continues at `searchFromIndex`.
- */
-export type CdataResumeState = {
-  mode: 'cdata' | 'plain';
-  content: string;
-  pieceStartIndex: number;
-  searchFromIndex: number;
-};
-
-export type ResumableCdataReadResult =
-  | { status: 'closed'; content: string; endIndex: number }
-  | { status: 'not_closed_yet'; resumeState: CdataResumeState | null }; // null: nothing decided yet, start again
+const CDATA_END = ']]>'; // null: nothing decided yet, start again
 
 // Returns the index of the first character at or after `startIndex` that is not whitespace.
 function skipWhitespace(text: string, startIndex: number): number {

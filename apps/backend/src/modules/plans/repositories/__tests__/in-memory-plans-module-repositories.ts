@@ -8,13 +8,13 @@ import type { codeGeneration, project, promptPlan, thread, turn } from '@repo/db
 import { ConflictError } from '../../../../errors/api-error';
 import type {
   CodeGenerationDetailRow,
-  CodeGenerationHistoryRow,
   CodeGenerationsRepository,
 } from '../code-generations.repository';
 import type {
   CreatedGenerationRecords,
   GenerationStartRepository,
 } from '../generation-start.repository';
+import type { CodeGenerationHistoryRow } from '@repo/types/backend/modules/plans/repositories/code-generations.repository';
 
 export type PlanRow = typeof promptPlan.$inferSelect;
 export type ProjectRow = typeof project.$inferSelect;

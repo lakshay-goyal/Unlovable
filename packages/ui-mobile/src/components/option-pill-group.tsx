@@ -1,19 +1,10 @@
-import { Pressable, ScrollView, type ScrollViewProps } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
+
+import type { OptionPillGroupProps } from '@repo/types/ui-mobile/components/option-pill-group';
 
 import { cn } from '../lib/cn';
 
 import { Text } from './text';
-
-export interface OptionPill<TValue extends string> {
-  label: string;
-  value: TValue;
-}
-
-export type OptionPillGroupProps<TValue extends string> = ScrollViewProps & {
-  options: Array<OptionPill<TValue>>;
-  value: TValue;
-  onValueChange: (value: TValue) => void;
-};
 
 function handlePressFactory<TValue extends string>(
   onValueChange: (value: TValue) => void,

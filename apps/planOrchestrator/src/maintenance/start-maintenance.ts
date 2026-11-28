@@ -14,15 +14,7 @@ import {
 } from '@repo/config/constants';
 import { logPlanProcess, type PlanStreamEvent } from '@repo/config/plans';
 import { redisJsonClient } from '@repo/config/redis';
-import {
-  RedisStreamJobQueue,
-  createRedisCommandClient,
-  systemClock,
-  type Clock,
-  type JobQueueProducer,
-  type PipelineLogger,
-  type RedisCommandClient,
-} from '@repo/pipeline-runtime';
+import { RedisStreamJobQueue, createRedisCommandClient, systemClock } from '@repo/pipeline-runtime';
 import type { PlanGenerateJobPayload } from '@repo/types';
 
 import {
@@ -32,32 +24,16 @@ import {
   redisUrl,
 } from '../config';
 import { DeadLetterMonitor } from './dead-letter-monitor';
-import { drainLegacyPlanLists, type LegacyListReader } from './legacy-list-drain';
-import { runEvery, type IntervalScheduler } from './run-every';
+import { drainLegacyPlanLists } from './legacy-list-drain';
+import { runEvery } from './run-every';
 import { StalePlanReaper } from './stale-plan-reaper';
-import {
-  PostgresStalePlanRowsRepository,
-  type StalePlanRowsRepository,
-} from './stale-plan-rows.repository';
+import { PostgresStalePlanRowsRepository } from './stale-plan-rows.repository';
+import type {
+  PlanMaintenanceDependencies,
+  RunningMaintenance,
+} from '@repo/types/planOrchestrator/maintenance/start-maintenance';
 
 const SERVICE_NAME = 'orchestrator';
-
-export type PlanMaintenanceDependencies = {
-  repository: StalePlanRowsRepository;
-  planJobQueue: JobQueueProducer<PlanGenerateJobPayload>;
-  publishPlanEvent(event: PlanStreamEvent): Promise<void>;
-  commandClient: RedisCommandClient;
-  listReader: LegacyListReader;
-  clock: Clock;
-  log: PipelineLogger;
-  /** Tests pass a manual scheduler; production leaves it out (the global timers). */
-  scheduler?: IntervalScheduler;
-};
-
-export type RunningMaintenance = {
-  stop(): Promise<void>;
-  getDeadLetterCounts(): Record<string, number>;
-};
 
 function createProductionDependencies(): PlanMaintenanceDependencies {
   const redisClient = redisJsonClient(redisUrl);

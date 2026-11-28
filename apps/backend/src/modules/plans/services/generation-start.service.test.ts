@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { EnqueueJobInput, EnqueueJobResult, JobQueueProducer } from '@repo/pipeline-runtime';
+
 import { InMemoryJobEventStream, InMemoryJobQueueProducer } from '@repo/pipeline-runtime/testing';
 import type { CodegenJobPayload } from '@repo/types';
 
@@ -12,6 +12,11 @@ import {
 import { createBackendEventPublisher } from '../../../shared/events/backend-event-publisher';
 import { createInMemoryPlansModuleRepositories } from '../repositories/__tests__/in-memory-plans-module-repositories';
 import { GenerationStartService } from './generation-start.service';
+import type {
+  EnqueueJobInput,
+  EnqueueJobResult,
+  JobQueueProducer,
+} from '@repo/types/pipeline-runtime/job-queue-types';
 
 const ownerId = 'user-owner';
 const strangerId = 'user-stranger';

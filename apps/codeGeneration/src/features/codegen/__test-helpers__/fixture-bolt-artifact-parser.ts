@@ -4,12 +4,11 @@
  */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-
 import type {
   IncrementalBoltParserHandlers,
   ParsedBoltArtifact,
   ParsedBoltFile,
-} from '@repo/artifact-xml';
+} from '@repo/types/artifact-xml/artifact-xml-types';
 
 const artifactOpeningTagPattern = /<boltArtifact\s+id="([^"]*)"\s+title="([^"]*)"\s*>/;
 const fileActionPattern =

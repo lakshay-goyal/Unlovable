@@ -7,9 +7,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
-import { getAuthCallbackURL } from '@/features/auth/utils/auth-callback-url';
+import type { SocialProvider } from '@repo/types/web/shared/components/login-form';
 
-type SocialProvider = 'google' | 'github';
+import { getAuthCallbackURL } from '@/features/auth/utils/auth-callback-url';
 
 const labelClass = 'text-ink-soft pl-1 text-[13px] font-medium';
 

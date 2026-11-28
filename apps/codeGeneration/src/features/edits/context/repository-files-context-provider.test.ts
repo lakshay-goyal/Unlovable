@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { RevisionFile } from '@repo/revisions';
-
-import type { EditContextRequest } from './context-source-provider';
 import { buildRepositoryMapText } from './repo-map';
 import { RepositoryFilesContextProvider } from './repository-files-context-provider';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
+import type { EditContextRequest } from '@repo/types/codeGeneration/features/edits/context/context-source-provider';
 
 function padTo(text: string, length: number): string {
   return text + '\n' + '/'.repeat(Math.max(0, length - text.length - 1));

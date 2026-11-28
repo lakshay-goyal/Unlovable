@@ -14,13 +14,7 @@ import {
 } from '@repo/config/constants';
 import { logPlanProcess } from '@repo/config/plans';
 import { parseCodegenJobPayload } from '@repo/validation';
-import {
-  RedisStreamJobConsumer,
-  systemClock,
-  type Clock,
-  type JobConsumerOptions,
-  type JobEnvelope,
-} from '@repo/pipeline-runtime';
+import { RedisStreamJobConsumer, systemClock } from '@repo/pipeline-runtime';
 import type { CodegenJobPayload } from '@repo/types';
 
 import { serviceConfiguration } from '../../config/service-config';
@@ -30,8 +24,15 @@ import {
 } from '../events/worker-event-publisher';
 import { routeCodegenJobToProcessor } from '../jobs/codegen-job-router';
 import { turnRepository, type TurnRepository } from '../turns/turn-repository';
-import { createJobRepository, type CreateJobRepository } from './create-job-repository';
+import { createJobRepository } from './create-job-repository';
 import { buildLegacyErrorEvent, buildTurnFailedEvent } from './create-job-events';
+import type {
+  Clock,
+  JobConsumerOptions,
+  JobEnvelope,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type { CreateJobRepository } from '@repo/types/codeGeneration/features/codegen/create-job-repository';
+import type { CodegenJobConsumerHandle } from '@repo/types/codeGeneration/features/codegen/codegen-job-consumer';
 
 const DEAD_LETTER_MESSAGE_MAX_CHARACTERS = 1_000;
 
@@ -40,11 +41,6 @@ export type CodegenDeadLetterDependencies = {
   createJobRepository: CreateJobRepository;
   eventPublisher: ReturnType<typeof createWorkerEventPublisher>;
   clock: Clock;
-};
-
-export type CodegenJobConsumerHandle = {
-  start(): Promise<void>;
-  stop(): Promise<void>;
 };
 
 let activeCodegenJobConsumer: CodegenJobConsumerHandle | null = null;

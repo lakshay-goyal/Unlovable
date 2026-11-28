@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import type { PipelineLogger, RedisCommandClient } from '@repo/pipeline-runtime';
 
 import { WATCHED_DEAD_LETTER_STREAMS } from '../config';
 import { DeadLetterMonitor } from './dead-letter-monitor';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
 
 const CODEGEN_DEAD = 'stream:jobs:codegen:dead';
 const PREVIEW_DEAD = 'stream:jobs:preview:dead';

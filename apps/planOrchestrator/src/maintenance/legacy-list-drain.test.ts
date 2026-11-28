@@ -1,16 +1,17 @@
 import { describe, expect, test } from 'bun:test';
 import { PLAN_REQUEST_QUEUE, PLAN_WORKER_QUEUE } from '@repo/config/constants';
-import type {
-  EnqueueJobInput,
-  EnqueueJobResult,
-  JobQueueProducer,
-  PipelineLogger,
-} from '@repo/pipeline-runtime';
+
 import { InMemoryJobQueueProducer } from '@repo/pipeline-runtime/testing';
 import type { PlanGenerateJobPayload } from '@repo/types';
 
 import { FakeLegacyListReader } from './__test-helpers__/fake-legacy-list-reader';
 import { drainLegacyPlanLists } from './legacy-list-drain';
+import type {
+  EnqueueJobInput,
+  EnqueueJobResult,
+  JobQueueProducer,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 
 type LogLine = { level: string; stage: string; fields: Record<string, unknown> };
 

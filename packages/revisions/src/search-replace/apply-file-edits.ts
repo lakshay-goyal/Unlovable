@@ -2,11 +2,15 @@
 // Pure and synchronous: no I/O, no model calls. Edits run in the given order,
 // each file is all-or-nothing, and the result says which edits failed and why
 // so the codegen worker (spec 07) can ask the model to correct itself.
-import type { FileEdit } from '@repo/artifact-xml';
 
-import type { ApplyFileEditsResult, FileEditOutcome, RevisionFile } from '../revision-types';
 import { applyPatchEditToFileContent } from './apply-patch-edit-to-file';
 import { normalizeEditFilePath } from './edit-file-paths';
+import type { FileEdit } from '@repo/types/artifact-xml/artifact-xml-types';
+import type {
+  ApplyFileEditsResult,
+  FileEditOutcome,
+  RevisionFile,
+} from '@repo/types/revisions/revision-types';
 
 function convertWindowsLineEndings(text: string): string {
   return text.replace(/\r\n/g, '\n');

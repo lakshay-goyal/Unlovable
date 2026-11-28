@@ -1,22 +1,11 @@
 import { Host, Picker } from '@expo/ui';
-import { StyleSheet, View, type ViewProps } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import type { NativePickerMenuProps } from '@repo/types/ui-mobile/components/native-picker-menu';
 
 import { cn } from '../lib/cn';
 
 import { Text } from './text';
-
-export interface NativePickerOption<TValue extends string> {
-  label: string;
-  value: TValue;
-}
-
-export type NativePickerMenuProps<TValue extends string> = ViewProps & {
-  label?: string;
-  options: Array<NativePickerOption<TValue>>;
-  size?: 'default' | 'compact';
-  value: TValue;
-  onValueChange: (value: TValue) => void;
-};
 
 export const NativePickerMenu = <TValue extends string>({
   className,

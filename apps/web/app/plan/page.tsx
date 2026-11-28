@@ -1,17 +1,12 @@
 import { headers } from 'next/headers';
 
+import type { PlanPageProps } from '@repo/types/web/app/plan/page';
+
 import { PlanStreamDetails } from '@/features/plan/components/plan-stream-details';
 import { fetchPlanByPath } from '@/features/plan/utils/fetch-plan';
 import { BuilderBackdrop } from '@/shared/components/layout/app-topbar';
 
 export const dynamic = 'force-dynamic';
-
-interface PlanPageProps {
-  searchParams: Promise<{
-    id?: string;
-    jobId?: string;
-  }>;
-}
 
 const PlanPage = async ({ searchParams }: PlanPageProps) => {
   const requestHeaders = await headers();

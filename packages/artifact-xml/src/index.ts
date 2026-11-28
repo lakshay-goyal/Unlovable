@@ -1,4 +1,3 @@
-export * from './artifact-xml-types';
 export { parseBoltArtifactXml } from './bolt-artifact-parser';
 export { IncrementalBoltArtifactParser } from './incremental-bolt-parser';
 export { escapeTextForCdata } from './cdata';

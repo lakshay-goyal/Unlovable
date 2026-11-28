@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import type { ProjectStreamEvent } from '@repo/types';
+import type { PlaygroundChatMessage } from '@repo/types/web/features/playground/utils/project-turn-chat';
 
 import {
   applyProjectEventToChatMessages,
@@ -9,7 +10,6 @@ import {
   COULD_NOT_START_CHANGE_MESSAGE,
   describeCreateTurnFailure,
   parseProjectStreamEventData,
-  type PlaygroundChatMessage,
   selectPlaygroundBackendMode,
   WORKING_ON_CHANGE_MESSAGE,
 } from './project-turn-chat';

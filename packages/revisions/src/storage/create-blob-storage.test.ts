@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { RevisionStorageConfiguration } from '../revision-storage-config';
 import { createBlobStorageFromConfiguration } from './create-blob-storage';
 import { LocalDiskBlobStorage } from './local-disk-blob-storage';
 import { S3BlobStorage } from './s3-blob-storage';
+import type { RevisionStorageConfiguration } from '@repo/types/revisions/revision-storage-config';
 
 function configuration(
   overrides: Partial<RevisionStorageConfiguration>

@@ -1,8 +1,12 @@
 import Image from 'next/image';
 
-import type { CSSProperties, ReactNode } from 'react';
+import type {
+  AccentTone,
+  DoodleProps,
+  SectionIntroProps,
+} from '@repo/types/web/features/landing/components/landing-decor';
 
-export type AccentTone = 'coral' | 'sky' | 'sun' | 'sage' | 'lilac' | 'blush';
+import type { CSSProperties } from 'react';
 
 /** Soft tinted chip classes per accent (full strings so Tailwind can see them). */
 export const toneChipClassNames: Record<AccentTone, string> = {
@@ -25,15 +29,6 @@ export const toneDotClassNames: Record<AccentTone, string> = {
 };
 
 export const landingContainerClassName = 'relative mx-auto w-full max-w-[1180px] px-4 sm:px-6';
-
-interface SectionIntroProps {
-  eyebrow: string;
-  title: ReactNode;
-  description?: ReactNode;
-  tone?: AccentTone;
-  align?: 'center' | 'left';
-  headingId?: string;
-}
 
 export const SectionIntro = ({
   eyebrow,
@@ -61,13 +56,6 @@ export const SectionIntro = ({
     ) : null}
   </div>
 );
-
-interface DoodleProps {
-  src: string;
-  className: string;
-  size?: number;
-  rotate?: number;
-}
 
 /** Decorative floating illustration. Hidden from assistive tech; position via className. */
 export const Doodle = ({ src, className, size = 56, rotate = 0 }: DoodleProps) => (

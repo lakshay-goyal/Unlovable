@@ -10,13 +10,10 @@
 import { logPlanProcess, verifyPlanStreamToken, type PlanStreamEvent } from '@repo/config/plans';
 import { sendWebSocketJson } from '@repo/pipeline-runtime';
 
-import { port, type WebSocketData } from './config';
+import { port } from './config';
 import { socketRegistry } from './socket-registry';
-
-export type StartServerOptions = {
-  /** Latest dead-letter counts for `/health`; empty until the monitor has run. */
-  getDeadLetterCounts?: () => Record<string, number>;
-};
+import type { WebSocketData } from '@repo/types/planOrchestrator/config';
+import type { StartServerOptions } from '@repo/types/planOrchestrator/server';
 
 export function startServer(options: StartServerOptions = {}) {
   const getDeadLetterCounts = options.getDeadLetterCounts ?? (() => ({}));

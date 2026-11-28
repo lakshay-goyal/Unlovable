@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { createCodeGenerationStreamToken, logPlanProcess } from '@repo/config/plans';
-import type { JobQueueProducer } from '@repo/pipeline-runtime';
+
 import type {
   CodegenJobPayload,
   GeneratedPlan,
@@ -34,6 +34,11 @@ import {
 import type { CreatePlanInput } from '../validators/plans.schema';
 import { codeGenerationResponseService } from './code-generation-response.service';
 import { planStreamUrlService } from './stream-url.service';
+import type { JobQueueProducer } from '@repo/types/pipeline-runtime/job-queue-types';
+import type {
+  GenerationStartResult,
+  PlanForGeneration,
+} from '@repo/types/backend/modules/plans/services/generation-start.service';
 
 type BackendEventPublisher = ReturnType<typeof createBackendEventPublisher>;
 
@@ -45,21 +50,6 @@ type GenerationStartDependencies = {
   eventPublisher: BackendEventPublisher;
   assertUserCanStartAnotherGeneration(userId: string): Promise<void>;
   createId(): string;
-};
-
-export type GenerationStartResult<TStatusCode extends 200 | 202> = {
-  statusCode: TStatusCode;
-  message: string;
-  data: unknown;
-};
-
-/** The plan fields a generation is started from. */
-type PlanForGeneration = {
-  id: string;
-  userId: string;
-  prompt: string;
-  techStack: string;
-  mode: string;
 };
 
 /** Statuses that mean the plan already has a generation worth returning instead of a new one. */

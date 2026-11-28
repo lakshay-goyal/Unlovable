@@ -1,11 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import type { EnqueueJobInput, EnqueueJobResult, JobQueueProducer } from '@repo/pipeline-runtime';
+
 import { InMemoryJobQueueProducer } from '@repo/pipeline-runtime/testing';
 import type { PlanGenerateJobPayload, PlanStreamEvent } from '@repo/types';
 
 import { ServiceUnavailableError } from '../../../errors/api-error';
 import { createInMemoryPlansModuleRepositories } from '../repositories/__tests__/in-memory-plans-module-repositories';
 import { PlanSubmissionService } from './plan-submission.service';
+import type {
+  EnqueueJobInput,
+  EnqueueJobResult,
+  JobQueueProducer,
+} from '@repo/types/pipeline-runtime/job-queue-types';
 
 const userId = 'user-owner';
 const payload = { prompt: 'Build a todo app', techStack: 'reactjs', mode: 'plan' } as const;

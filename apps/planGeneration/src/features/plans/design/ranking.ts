@@ -2,18 +2,7 @@ import type { RetrievedComponent } from '@repo/types';
 
 import { ANCHOR_RELATIVE_FLOOR, COMPONENT_EXCERPT_CHARS, MAX_PLAN_COMPONENTS } from './config';
 import { impactWeightFor, normalizeComponentType } from './impact';
-
-/** A raw vector-search hit before the anchor pass collapses it by type. */
-export type RankingCandidate = {
-  componentType: string;
-  category: string;
-  title: string;
-  source: string;
-  /** Raw cosine similarity for this chunk (0–1). */
-  similarity: number;
-  /** Full chunk content; truncated into the excerpt during ranking. */
-  content: string;
-};
+import type { RankingCandidate } from '@repo/types/planGeneration/features/plans/design/ranking';
 
 function truncate(text: string, max: number): string {
   const trimmed = text.trim();

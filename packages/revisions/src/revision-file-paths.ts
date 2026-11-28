@@ -3,7 +3,8 @@
  * one spelling per path, no duplicates, a fixed order, and no path that could
  * point outside the app folder.
  */
-import { InvalidRevisionFilePathError, type RevisionFile } from './revision-types';
+import { InvalidRevisionFilePathError } from './revision-types';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 /**
  * `.\src\a.ts`, `./src/a.ts`, `src/./a.ts`, `src//a.ts` and `src/a.ts/` all become

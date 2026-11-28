@@ -1,8 +1,9 @@
 // Step 2 of the matching ladder: the model may have changed indentation or
 // dropped trailing spaces, so compare lines after trimming them. Exactly one
 // window of file lines must match; the REPLACE lines are re-indented to fit.
-import type { BlockMatch } from './block-match';
+
 import { createLineWindowMatch, prepareSearchAndReplaceLines } from './line-window';
+import type { BlockMatch } from '@repo/types/revisions/search-replace/block-match';
 
 export { reindentReplacementLines } from './line-window';
 

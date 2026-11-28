@@ -1,17 +1,10 @@
-import { View, type ViewProps } from 'react-native';
+import { View } from 'react-native';
+
+import type { BrandHeaderProps } from '@repo/types/ui-mobile/components/brand-header';
 
 import { cn } from '../lib/cn';
 
 import { Text } from './text';
-
-import type { ReactNode } from 'react';
-
-export type BrandHeaderProps = ViewProps & {
-  mark: ReactNode;
-  name?: string;
-  leftAccessory?: ReactNode;
-  rightAccessory?: ReactNode;
-};
 
 export const BrandHeader = ({
   className,

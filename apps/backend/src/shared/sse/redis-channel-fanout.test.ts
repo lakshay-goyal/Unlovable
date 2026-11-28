@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { PipelineLogger, PublishedStreamEvent } from '@repo/pipeline-runtime';
 import { InMemoryJobEventStream } from '@repo/pipeline-runtime/testing';
 
 import { RedisChannelFanout } from './redis-channel-fanout';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { PublishedStreamEvent } from '@repo/types/pipeline-runtime/job-queue-types';
 
 const channel = 'project:events';
 const silentLog: PipelineLogger = () => {};

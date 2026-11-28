@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { SnapshotXmlInput } from './artifact-xml-types';
 import {
   parseRevisionSnapshotXml,
   serializeRevisionSnapshotXml,
@@ -8,6 +7,7 @@ import {
   SnapshotXmlFormatError,
 } from './snapshot-xml';
 import { readXmlAttributes } from './xml-scanner';
+import type { SnapshotXmlInput } from '@repo/types/artifact-xml/artifact-xml-types';
 
 function buildSnapshotInput(overrides: Partial<SnapshotXmlInput> = {}): SnapshotXmlInput {
   return {

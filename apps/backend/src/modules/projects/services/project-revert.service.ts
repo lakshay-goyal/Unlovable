@@ -4,19 +4,14 @@ import { randomUUID } from 'node:crypto';
 
 import { buildPreviewEnsureJobId, PREVIEW_ENSURE_DEDUPLICATE_SECONDS } from '@repo/config';
 import { logPlanProcess } from '@repo/config/plans';
-import { type Clock, type JobQueueProducer, systemClock } from '@repo/pipeline-runtime';
+import { systemClock } from '@repo/pipeline-runtime';
 import {
-  type CommittedRevision,
   createRevisionStoreFromEnvironment,
   EmptyRevisionError,
   RevisionConflictError,
-  type RevisionFile,
-  type RevisionStore,
 } from '@repo/revisions';
 import type {
   PreviewEnsureJobPayload,
-  PreviewJobPayload,
-  ProjectStreamEvent,
   RevertRevisionResponseData,
   RevisionSummary,
   TurnFailureReason,
@@ -28,30 +23,23 @@ import { previewJobQueue } from '../../../shared/queues/backend-job-queues';
 import {
   ActiveTurnAlreadyExistsError,
   mapTurnRowToSummary,
-  type ProjectTurnsRepository,
   projectTurnsRepository,
-  type RevisionInProjectRow,
-  type TurnRow,
 } from '../repositories/project-turns.repository';
 import {
   ACTIVE_TURN_CONFLICT_MESSAGE,
   assertProjectHasHeadRevision,
-  type ProjectWithHead,
   requireOwnedProjectForTurns,
 } from './project-turn-guards';
-
-export type ProjectRevertServiceDependencies = {
-  projectTurnsRepository: ProjectTurnsRepository;
-  revisionStore: RevisionStore;
-  previewJobQueue: JobQueueProducer<PreviewJobPayload>;
-  eventPublisher: {
-    publishProjectEventSafely(event: ProjectStreamEvent): Promise<void>;
-  };
-  createId: () => string;
-  clock: Clock;
-};
-
-type RevertInput = { userId: string; projectId: string; revisionId: string };
+import type { CommittedRevision, RevisionFile } from '@repo/types/revisions/revision-types';
+import type {
+  RevisionInProjectRow,
+  TurnRow,
+} from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
+import type { ProjectWithHead } from '@repo/types/backend/modules/projects/services/project-turn-guards';
+import type {
+  ProjectRevertServiceDependencies,
+  RevertInput,
+} from '@repo/types/backend/modules/projects/services/project-revert.service';
 
 const ALREADY_CURRENT_MESSAGE = 'This revision is already the current version.';
 

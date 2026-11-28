@@ -6,7 +6,7 @@
 import { serializeTurnTranscriptXml, parseEditsXml } from '@repo/artifact-xml';
 import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, PREVIEW_JOBS_STREAM } from '@repo/config/constants';
 import { logPlanProcess } from '@repo/config/plans';
-import { RedisStreamJobQueue, systemClock, type JobHandlerContext } from '@repo/pipeline-runtime';
+import { RedisStreamJobQueue, systemClock } from '@repo/pipeline-runtime';
 import { applyFileEditsToFiles, createRevisionStoreFromEnvironment } from '@repo/revisions';
 import type { CodegenEditJobPayload, PreviewJobPayload } from '@repo/types';
 
@@ -37,8 +37,9 @@ import {
   publishTurnEvent,
   runTurnAndFailItOnKnownErrors,
   streamEditReplyFromModel,
-  type EditTurnDescription,
 } from './edit-turn-shared-steps';
+import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { EditTurnDescription } from '@repo/types/codeGeneration/features/edits/edit-turn-shared-steps';
 
 export type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
 

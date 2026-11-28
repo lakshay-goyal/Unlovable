@@ -5,15 +5,13 @@
  */
 import {
   type InsertRevisionResult,
-  type NewRevisionValues,
   PROJECT_CHANGED_DURING_SAVE_MESSAGE,
   type RevisionRecord,
   type RevisionRepository,
 } from '../revision-repository';
 import { RevisionConflictError } from '../revision-types';
-
-/** The other writer's revision; it always has the caller's project and turn. */
-type ConcurrentWinner = Omit<NewRevisionValues, 'projectId' | 'turnId'>;
+import type { NewRevisionValues } from '@repo/types/revisions/revision-repository';
+import type { ConcurrentWinner } from '@repo/types/revisions/storage/in-memory-revision-repository';
 
 export class InMemoryRevisionRepository implements RevisionRepository {
   /** A project with no entry here has no project row. */

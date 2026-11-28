@@ -4,8 +4,9 @@
  * extended) and switches for the failures the spec talks about (E2B quota on create, a sandbox
  * vanishing on connect, a kill that errors, a hook that runs before a matching command).
  */
-import type { SandboxCommandResult } from '../sandbox-gateway';
+
 import { InMemorySandboxGateway } from '../../../testing/in-memory-sandbox-gateway';
+import type { SandboxCommandResult } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
 
 export type RanCommand = {
   sandboxId: string;

@@ -7,6 +7,7 @@ import type {
   PreviewHeartbeatResponseData,
   PreviewSessionSummary,
 } from '@repo/types';
+import type { UseProjectPreviewPresenceResult } from '@repo/types/web/features/playground/hooks/use-project-preview-presence';
 
 import {
   decideWhetherToSendHeartbeat,
@@ -17,11 +18,6 @@ import {
 import { fetchBackend } from '@/shared/api/backend-api';
 
 const HEARTBEAT_TICK_INTERVAL_MS = 5_000;
-
-export interface UseProjectPreviewPresenceResult {
-  lastHeartbeat: PreviewHeartbeatResponseData | null;
-  heartbeatError: string | null;
-}
 
 export function useProjectPreviewPresence(input: {
   projectId: string | null;

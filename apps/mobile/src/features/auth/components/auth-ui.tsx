@@ -1,6 +1,7 @@
-import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import { Text } from '@repo/ui-mobile';
+import type { AuthIconInputProps, AuthSocialButtonsProps } from '@repo/types/mobile/features/auth/components/auth-ui';
 
 export const authColors = {
   background: '#FFF9F6',
@@ -44,14 +45,6 @@ export function AuthDivider({ label = 'or continue with' }: { label?: string }) 
     </View>
   );
 }
-
-type SocialProvider = 'google' | 'github';
-
-type AuthSocialButtonsProps = {
-  disabled?: boolean;
-  onPress: (provider: SocialProvider) => void;
-  pendingProvider: SocialProvider | null;
-};
 
 export function AuthSocialButtons({ disabled, onPress, pendingProvider }: AuthSocialButtonsProps) {
   return (
@@ -99,12 +92,6 @@ export function AuthLegalFooter() {
     </Text>
   );
 }
-
-type AuthIconInputProps = TextInputProps & {
-  icon: 'envelope' | 'lock' | 'person';
-  label: string;
-  labelRight?: React.ReactNode;
-};
 
 export function AuthIconInput({ icon, label, labelRight, ...props }: AuthIconInputProps) {
   return (

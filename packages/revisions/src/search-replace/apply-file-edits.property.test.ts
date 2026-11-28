@@ -4,9 +4,9 @@
 import { describe, expect, test } from 'bun:test';
 import { applyPatch } from 'diff';
 
-import type { RevisionFile } from '../revision-types';
 import { createUnifiedPatchBetweenFileSets } from '../unified-diff';
 import { applyFileEditsToFiles } from './apply-file-edits';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 // mulberry32: a tiny random number generator. Same seed, same numbers, so a
 // failure is repeatable: rerun the test and you get the exact same case.

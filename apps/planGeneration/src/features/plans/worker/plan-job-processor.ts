@@ -7,12 +7,14 @@ import {
   type PlanStreamEvent,
   type PlanWorkerJob,
 } from '@repo/config/plans';
-import { PermanentJobFailure, type Clock } from '@repo/pipeline-runtime';
+import { PermanentJobFailure } from '@repo/pipeline-runtime';
 
 import type { buildDesignPlan } from '../design';
 import type { extractPlanQueryMeaning, validatePlanQuery } from '../query-intelligence';
 import { recordPlanJobFailure } from './plan-job-failure';
-import type { PlanJobRepository } from './plan-job-repository';
+import type { Clock } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { PlanJobRepository } from '@repo/types/planGeneration/features/plans/worker/plan-job-repository';
+import type { PlanJobOutcome } from '@repo/types/planGeneration/features/plans/worker/plan-job-processor';
 
 export type PlanStageFunctions = {
   validatePlanQuery: typeof validatePlanQuery;
@@ -27,8 +29,6 @@ export type PlanJobDependencies = {
   stages: PlanStageFunctions;
   clock: Clock;
 };
-
-export type PlanJobOutcome = 'completed' | 'completed_invalid_query' | 'failed' | 'replay_skipped';
 
 /** Loads the real collaborators on first use so importing this module opens no database or Redis. */
 export async function loadProductionPlanJobDependencies(): Promise<PlanJobDependencies> {

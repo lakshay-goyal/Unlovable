@@ -1,12 +1,13 @@
 // Step 1 of the matching ladder: find the SEARCH text exactly as written.
 // It must appear exactly once; a repeat means we cannot know which one the
 // model meant, so the match is ambiguous.
-import type { BlockMatch } from './block-match';
 
 /**
  * Counts how often `part` appears in `text`, overlapping hits included
  * ("aa" appears twice in "aaa"). Callers never pass an empty `part`.
  */
+import type { BlockMatch } from '@repo/types/revisions/search-replace/block-match';
+
 export function countOccurrences(text: string, part: string): number {
   if (part.length === 0) return 0;
   let occurrenceCount = 0;

@@ -2,7 +2,7 @@ import type {
   SandboxCommandResult,
   SandboxGateway,
   SandboxRuntimeState,
-} from '../features/preview/sandbox-gateway';
+} from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
 
 type InMemorySandbox = {
   state: Exclude<SandboxRuntimeState, 'missing'>;

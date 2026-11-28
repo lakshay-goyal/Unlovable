@@ -64,11 +64,7 @@ import type {
   PlanResponse,
   PlansResponse,
 } from '@repo/types';
-
-export type BackendApiClientOptions = {
-  baseURL?: string;
-  getAuthCookie?: () => string | null | undefined | Promise<string | null | undefined>;
-};
+import type { BackendApiClientOptions } from '@repo/types/api-client/index';
 
 function getDefaultBaseURL() {
   return (

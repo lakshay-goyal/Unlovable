@@ -1,7 +1,7 @@
 import type { Server } from 'node:http';
 
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import type { EnqueueJobInput, EnqueueJobResult, JobQueueProducer } from '@repo/pipeline-runtime';
+
 import { FakeClock, InMemoryJobQueueProducer } from '@repo/pipeline-runtime/testing';
 import type { PreviewJobPayload, PreviewSessionStatus } from '@repo/types';
 import express, { type Request, Router } from 'express';
@@ -9,13 +9,19 @@ import express, { type Request, Router } from 'express';
 import { NotFoundError, UnauthorizedError } from '../../../errors/api-error';
 import { errorHandler, notFoundHandler } from '../../../http/error-handler';
 import { asyncHandler, validateRequest } from '../../../middleware';
-import type {
-  PreviewSessionRow,
-  ProjectPreviewRepository,
-} from '../repositories/project-preview.repository';
+
 import { ProjectPreviewService } from '../services/project-preview.service';
 import { ProjectIdParamsSchema } from '../validators/projects.schema';
 import { createProjectPreviewControllers } from './project-preview.controller';
+import type {
+  EnqueueJobInput,
+  EnqueueJobResult,
+  JobQueueProducer,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type {
+  PreviewSessionRow,
+  ProjectPreviewRepository,
+} from '@repo/types/backend/modules/projects/repositories/project-preview.repository';
 
 const ownerId = 'user-owner';
 const readyProjectId = '6f1c1c1e-1d2b-4a4e-9a51-3c7d1a2b3c4d';

@@ -6,12 +6,13 @@
 import { describe, expect, test } from 'bun:test';
 
 import { FakeRedisCommandClient } from './__tests__/fake-redis-command-client';
-import type { JobEnvelope, RedisCommandClient } from './job-queue-types';
+
 import {
   RedisStreamJobConsumer,
   STOP_WAIT_FOR_IN_FLIGHT_JOBS_MS,
 } from './redis-stream-job-consumer';
 import { FakeClock } from './testing/fake-clock';
+import type { JobEnvelope, RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
 
 const start = new Date('2026-11-28T10:00:00.000Z');
 const streamKey = 'stream:jobs:review';

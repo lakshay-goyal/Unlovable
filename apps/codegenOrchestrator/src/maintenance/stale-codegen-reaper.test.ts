@@ -5,12 +5,13 @@ import {
   buildCodegenEventStreamKey,
   buildProjectEventStreamKey,
 } from '@repo/config/constants';
-import type { PipelineLogger } from '@repo/pipeline-runtime';
+
 import { FakeClock, InMemoryJobEventStream } from '@repo/pipeline-runtime/testing';
 
 import { PREVIEW_CREATION_STALE_MESSAGE, STALE_JOB_MESSAGE } from '../config';
 import { InMemoryStaleCodegenRowsRepository } from './__test-helpers__/in-memory-stale-codegen-rows.repository';
 import { StaleCodegenReaper } from './stale-codegen-reaper';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 
 const NOW = new Date('2026-06-01T12:00:00.000Z');
 const minutesAgo = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000);

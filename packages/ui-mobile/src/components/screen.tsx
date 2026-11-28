@@ -1,12 +1,10 @@
-import { View, type ViewProps } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import type { ScreenProps } from '@repo/types/ui-mobile/components/screen';
 
 import { cn } from '../lib/cn';
 import { mobileTheme } from '../theme';
-
-export type ScreenProps = ViewProps & {
-  contentClassName?: string;
-};
 
 export const Screen = ({ children, className, contentClassName, style, ...props }: ScreenProps) => {
   const insets = useSafeAreaInsets();

@@ -2,23 +2,11 @@
  * Decides what the keep-alive sweep should do with one preview session (spec 09).
  * Pure function: no database, no E2B, no clock. The sweeper only carries out the answer.
  */
-import type { PresenceSessionRow } from './presence-session-repository';
 
-export type KeepAliveAction =
-  | 'extend_because_server_is_building'
-  | 'extend_because_user_is_present'
-  | 'wait_for_automatic_pause'
-  | 'check_whether_sandbox_paused'
-  | 'kill_because_paused_too_long'
-  | 'leave_paused_session_alone';
-
-type KeepAliveDecisionInput = {
-  session: PresenceSessionRow;
-  now: Date;
-  presenceWindowMs: number;
-  sandboxIdleTimeoutMs: number;
-  pausedKillAfterMs: number;
-};
+import type {
+  KeepAliveAction,
+  KeepAliveDecisionInput,
+} from '@repo/types/codeGeneration/features/preview-presence/keepalive-decision';
 
 function millisecondsSince(moment: Date, now: Date): number {
   return now.getTime() - moment.getTime();

@@ -13,13 +13,12 @@ import {
   buildProjectEventStreamKey,
 } from '@repo/config/constants';
 import type { CodeGenerationStreamEvent } from '@repo/config/plans';
-import type { JobEventStreamWriter, PipelineLogger } from '@repo/pipeline-runtime';
+
 import type { ProjectStreamEvent } from '@repo/types';
 
 import { CODEGEN_REAPER_WORKER_ID } from '../config';
-import type { FailedCodeGenerationRow } from './stale-codegen-rows.repository';
-
-type PublishDependencies = { eventWriter: JobEventStreamWriter; log: PipelineLogger };
+import type { FailedCodeGenerationRow } from '@repo/types/codegenOrchestrator/maintenance/stale-codegen-rows.repository';
+import type { PublishDependencies } from '@repo/types/codegenOrchestrator/maintenance/codegen-maintenance-events';
 
 /** Appends a project event (turn_failed, preview_failed); logs instead of throwing. */
 export async function publishProjectEventSafely(

@@ -3,13 +3,10 @@
 // Bun's RedisClient speaks RESP3, where `XREADGROUP` may come back as an object map instead of
 // nested arrays, so one parser accepts both shapes. Used by the job consumer (re-exported from
 // `redis-stream-job-consumer.ts` for its tests) and by the event stream reader. Built by spec 01.
-import type { JobEnvelope } from './job-queue-types';
-import { JOB_ENVELOPE_FIELD_NAME } from './redis-stream-job-queue';
 
-export type RawStreamEntry = {
-  entryId: string;
-  fields: Record<string, string>;
-};
+import { JOB_ENVELOPE_FIELD_NAME } from './redis-stream-job-queue';
+import type { JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { RawStreamEntry } from '@repo/types/pipeline-runtime/redis-stream-entry-parsers';
 
 /**
  * Reads `XREADGROUP` / `XRANGE`-style replies: `null`, an array of `[streamKey, entries]` pairs,

@@ -1,6 +1,6 @@
 import { ArrowUpRightIcon, FlameIcon } from 'lucide-react';
 
-import type { FooterLink } from '@repo/config';
+import type { FooterLink } from '@repo/types/config/constants/ui';
 
 import { unlovableLandingConfig } from '../config/unlovable-landing-config';
 import { cn } from '../lib/utils';

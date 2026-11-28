@@ -11,8 +11,9 @@ import { assertRequiredSecretsArePresent } from '@repo/config/env';
 import { logPlanProcess } from '@repo/config/plans';
 
 import { eventSubscriber } from './event-subscriber';
-import { startCodegenMaintenance, type RunningMaintenance } from './maintenance/start-maintenance';
+import { startCodegenMaintenance } from './maintenance/start-maintenance';
 import { startServer } from './server';
+import type { RunningMaintenance } from '@repo/types/codegenOrchestrator/maintenance/start-maintenance';
 
 assertRequiredSecretsArePresent('codegen-orchestrator');
 

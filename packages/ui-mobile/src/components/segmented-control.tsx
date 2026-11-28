@@ -1,18 +1,9 @@
 import { SegmentedControl as NativeSegmentedControl } from '@expo/ui/community/segmented-control';
-import { View, type ViewProps } from 'react-native';
+import { View } from 'react-native';
+
+import type { SegmentedControlProps } from '@repo/types/ui-mobile/components/segmented-control';
 
 import { cn } from '../lib/cn';
-
-export interface SegmentedControlOption<TValue extends string> {
-  label: string;
-  value: TValue;
-}
-
-export type SegmentedControlProps<TValue extends string> = ViewProps & {
-  options: Array<SegmentedControlOption<TValue>>;
-  value: TValue;
-  onValueChange: (value: TValue) => void;
-};
 
 export const SegmentedControl = <TValue extends string>({
   className,

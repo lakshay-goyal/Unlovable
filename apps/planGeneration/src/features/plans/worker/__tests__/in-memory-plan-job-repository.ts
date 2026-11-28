@@ -4,8 +4,10 @@ import type {
   QueryMeaning,
   QueryValidationResult,
 } from '@repo/config/plans';
-
-import type { PlanJobRepository, PlanRunningClaim } from '../plan-job-repository';
+import type {
+  PlanJobRepository,
+  PlanRunningClaim,
+} from '@repo/types/planGeneration/features/plans/worker/plan-job-repository';
 
 /**
  * Test double for the Postgres plan repository (spec 15, change 13). It keeps one row per plan in a

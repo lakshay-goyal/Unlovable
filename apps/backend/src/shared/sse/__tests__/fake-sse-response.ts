@@ -1,9 +1,9 @@
 // Test helpers for the resumable SSE helper (spec 10 of feature 001-architecture-revamp).
 import { EventEmitter } from 'node:events';
 
-import type { PublishedStreamEvent } from '@repo/pipeline-runtime';
 import { InMemoryJobEventStream } from '@repo/pipeline-runtime/testing';
 import type { Request, Response } from 'express';
+import type { PublishedStreamEvent } from '@repo/types/pipeline-runtime/job-queue-types';
 
 /** The express request the helper sees: only headers and the 'close' event matter. */
 export class FakeSseRequest extends EventEmitter {

@@ -13,13 +13,10 @@ import {
   type CodeGenerationStreamEvent,
 } from '@repo/config/plans';
 import { sendWebSocketJson } from '@repo/pipeline-runtime';
-import { port, type WebSocketData } from './config';
+import { port } from './config';
 import { socketRegistry } from './socket-registry';
-
-export type StartServerOptions = {
-  /** Latest dead-letter counts for `/health`; empty until the monitor has run. */
-  getDeadLetterCounts?: () => Record<string, number>;
-};
+import type { WebSocketData } from '@repo/types/codegenOrchestrator/config';
+import type { StartServerOptions } from '@repo/types/codegenOrchestrator/server';
 
 export function startServer(options: StartServerOptions = {}) {
   const getDeadLetterCounts = options.getDeadLetterCounts ?? (() => ({}));

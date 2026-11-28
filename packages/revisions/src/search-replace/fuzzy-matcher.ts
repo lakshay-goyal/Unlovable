@@ -2,7 +2,7 @@
 // the SEARCH. Score every window of file lines by text similarity and accept
 // the best one only when it is similar enough AND clearly better than the
 // runner-up. Bounded by size so a huge file cannot stall a worker.
-import type { BlockMatch } from './block-match';
+
 import { calculateLevenshteinDistance } from './levenshtein-distance';
 import { createLineWindowMatch, prepareSearchAndReplaceLines } from './line-window';
 import {
@@ -10,6 +10,7 @@ import {
   FUZZY_MATCH_MAXIMUM_SEARCH_LINES,
   FUZZY_MATCH_MINIMUM_LEAD,
 } from './search-replace-constants';
+import type { BlockMatch } from '@repo/types/revisions/search-replace/block-match';
 
 /** 1 minus distance over the longer length; 1 when both texts are empty. */
 export function calculateTextSimilarity(first: string, second: string): number {

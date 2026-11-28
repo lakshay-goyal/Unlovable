@@ -4,13 +4,7 @@ import type {
   CodeGenerationStreamEvent,
 } from '@repo/api-client';
 import { Screen, Text } from '@repo/ui-mobile';
-import {
-  isActiveStatus,
-  isPreviewTerminal,
-  isTerminalStatus,
-  parseCodegenFileProgress,
-  type CodegenFileProgress,
-} from '@repo/product-formatters';
+import { isActiveStatus, isPreviewTerminal, isTerminalStatus, parseCodegenFileProgress } from '@repo/product-formatters';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -19,14 +13,13 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { mobileApiClient } from '@/shared/api/mobile-api';
 import { getParam } from '@/shared/navigation/params';
 import { routes } from '@/shared/navigation/routes';
-import { type StageCard } from '@/shared/progress/progress-card';
+
 import { readStoredStream, removeStoredStream } from '@/shared/storage/stream-storage';
 import { AppHeader } from '@/shared/ui/app-header';
-import {
-  BuildProcessStepper,
-  BuildTipBanner,
-  type BuildStepIndex,
-} from '@/shared/ui/build-process-stepper';
+import { BuildProcessStepper, BuildTipBanner } from '@/shared/ui/build-process-stepper';
+import type { CodegenFileProgress } from '@repo/types/product-formatters/index';
+import type { StageCard } from '@repo/types/mobile/shared/progress/progress-card';
+import type { BuildStepIndex } from '@repo/types/mobile/shared/ui/build-process-stepper';
 
 const POLL_INTERVAL_MS = 2_500;
 

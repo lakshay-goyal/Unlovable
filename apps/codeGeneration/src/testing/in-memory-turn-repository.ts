@@ -1,15 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
-import { type Clock, systemClock } from '@repo/pipeline-runtime';
+import { systemClock } from '@repo/pipeline-runtime';
 import type { TurnFailureReason } from '@repo/types';
 
 import { AUTOMATIC_REPAIR_USER_MESSAGE } from '../features/turns/repair-turn-message';
-import type {
-  ProjectRecord,
-  TurnRecord,
-  TurnRepository,
-  TurnStartResult,
-} from '../features/turns/turn-repository';
+import type { ProjectRecord, TurnRecord, TurnRepository } from '../features/turns/turn-repository';
+import type { Clock } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { TurnStartResult } from '@repo/types/codeGeneration/features/turns/turn-repository';
 
 const activeStatuses = new Set(['queued', 'running']);
 

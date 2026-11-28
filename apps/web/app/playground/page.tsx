@@ -1,21 +1,14 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
+import type { PlaygroundPageProps } from '@repo/types/web/app/playground/page';
+
 import { CodePlayground } from '@/features/playground/components/code-playground';
 import { fetchCodeGenerationById } from '@/features/playground/utils/fetch-code-generation';
 import { readStarterFilesForTechStack } from '@/features/playground/utils/starter-files';
 import { BuilderBackdrop } from '@/shared/components/layout/app-topbar';
 
 export const dynamic = 'force-dynamic';
-
-interface PlaygroundPageProps {
-  searchParams: Promise<{
-    id?: string;
-    jobId?: string;
-    replay?: string;
-    stack?: string;
-  }>;
-}
 
 const PlaygroundPage = async ({ searchParams }: PlaygroundPageProps) => {
   const { id, jobId, replay, stack } = await searchParams;

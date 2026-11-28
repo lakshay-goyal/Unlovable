@@ -4,14 +4,10 @@ import type { db } from '@repo/db';
 import { promptPlan } from '@repo/db/schema';
 import type { CreatePlanPayload } from '@repo/types';
 import { and, desc, eq } from 'drizzle-orm';
+import type { CreatePlanOptions } from '@repo/types/backend/modules/plans/repositories/plans.repository';
 
 export type PlanRow = typeof promptPlan.$inferSelect;
 type Database = typeof db;
-
-export type CreatePlanOptions = {
-  planId?: string;
-  jobId?: string;
-};
 
 /** The plan reads and writes the plans module needs; every method answers rows as an array, as drizzle does. */
 export interface PlanRepository {

@@ -2,7 +2,12 @@
  * Test-only stand-in for spec 02's `parseEditsXml`, good enough for the `__fixtures__` replies:
  * `<edits base>`, `<summary>`, `<edit path op>` with CDATA, and SEARCH/REPLACE blocks.
  */
-import type { FileEdit, ParsedEditsResponse, SearchReplaceBlock } from '@repo/artifact-xml';
+
+import type {
+  FileEdit,
+  ParsedEditsResponse,
+  SearchReplaceBlock,
+} from '@repo/types/artifact-xml/artifact-xml-types';
 
 const EDITS_OPEN_PATTERN = /<edits(?:\s+base="([^"]*)")?\s*>/;
 const SUMMARY_PATTERN = /<summary><!\[CDATA\[([\s\S]*?)\]\]><\/summary>/;

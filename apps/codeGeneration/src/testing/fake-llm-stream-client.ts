@@ -3,7 +3,7 @@ import type {
   LlmChatResult,
   LlmStreamClient,
   LlmStreamHandlers,
-} from '../features/llm/llm-types';
+} from '@repo/types/codeGeneration/features/llm/llm-types';
 
 type ScriptedReply =
   | { kind: 'result'; result: Partial<LlmChatResult> & { text: string } }

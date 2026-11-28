@@ -6,13 +6,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { buildProjectEventStreamKey } from '@repo/config/constants';
-import type { EnqueueJobInput, EnqueueJobResult, JobHandlerContext } from '@repo/pipeline-runtime';
+
 import {
   FakeClock,
   InMemoryJobEventStream,
   InMemoryJobQueueProducer,
 } from '@repo/pipeline-runtime/testing';
-import type { RevisionFile } from '@repo/revisions';
+
 import { InMemoryRevisionStore } from '@repo/revisions/testing';
 import type {
   CodegenEditJobPayload,
@@ -34,6 +34,12 @@ import { EditTurnJobProcessor, type EditTurnJobProcessorDependencies } from '../
 import { RepairTurnJobProcessor } from '../repair-job-processor';
 import { applyEditsWithExactMatchOnly } from './exact-match-edit-applier';
 import { parseFixtureEditsXml } from './fixture-edits-parser';
+import type {
+  EnqueueJobInput,
+  EnqueueJobResult,
+  JobHandlerContext,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 export const TEST_EDIT_MODEL = 'test/edit-model';
 export const TEST_FALLBACK_MODEL = 'test/fallback-model';

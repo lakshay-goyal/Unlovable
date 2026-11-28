@@ -4,14 +4,7 @@
  */
 import { buildPreviewLockKey } from '@repo/config/constants';
 import { logPlanProcess } from '@repo/config/plans';
-import {
-  PermanentJobFailure,
-  type Clock,
-  type JobConsumerOptions,
-  type JobEnvelope,
-  type JobHandlerContext,
-  type RedisLockProvider,
-} from '@repo/pipeline-runtime';
+import { PermanentJobFailure } from '@repo/pipeline-runtime';
 import type { CodegenJobPayload, PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
 
 import type {
@@ -21,7 +14,15 @@ import type {
 import { isPreviewLockContentionMessage } from './preview-errors';
 import type { PreviewSessionRepository } from './preview-session-repository';
 import type { PreviewStopJobProcessor } from './preview-stop-job-processor';
-import type { SandboxGateway } from './sandbox-gateway';
+import type {
+  Clock,
+  JobConsumerOptions,
+  JobEnvelope,
+  JobHandlerContext,
+  RedisLockProvider,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type { SandboxGateway } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
+import type { PreviewJobConsumerHandle } from '@repo/types/codeGeneration/features/preview/preview-job-consumer';
 
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -142,9 +143,6 @@ async function failActivePreviewSession(
     createdAt: dependencies.clock.now().toISOString(),
   });
 }
-
-/** What `startPreviewJobConsumer` needs from a consumer; tests pass a fake. */
-export type PreviewJobConsumerHandle = { start(): Promise<void>; stop(): Promise<void> };
 
 let consumer: PreviewJobConsumerHandle | null = null;
 

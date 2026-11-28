@@ -2,38 +2,25 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { GeneratedCodeFile, RevisionFilesResponseData } from '@repo/types';
+import type { RevisionFilesResponseData } from '@repo/types';
+import type {
+  UseProjectEditTurnsInput,
+  UseProjectEditTurnsResult,
+} from '@repo/types/web/features/playground/hooks/use-project-edit-turns';
+import type { PlaygroundChatMessage } from '@repo/types/web/features/playground/utils/project-turn-chat';
 
-import {
-  previewPatchFromProjectEvent,
-  type ProjectPreviewPatch,
-} from '../utils/project-preview-state';
+import { previewPatchFromProjectEvent } from '../utils/project-preview-state';
 import {
   applyProjectEventToChatMessages,
   buildOptimisticSubmissionMessages,
   describeCreateTurnFailure,
   parseProjectStreamEventData,
-  type PlaygroundChatMessage,
 } from '../utils/project-turn-chat';
 import { createRevisionLoadTracker } from '../utils/revision-load-tracker';
 
 import { fetchBackend, getBackendUrl } from '@/shared/api/backend-api';
 
-type ChatMessagesUpdate = (messages: PlaygroundChatMessage[]) => PlaygroundChatMessage[];
-
 const NETWORK_ERROR_STATUS = 0;
-
-export interface UseProjectEditTurnsInput {
-  projectId: string | null;
-  onChatMessagesChange: (update: ChatMessagesUpdate) => void;
-  onFilesReplaced: (files: GeneratedCodeFile[], revisionNumber: number) => void;
-  onPreviewPatch: (patch: ProjectPreviewPatch) => void;
-}
-
-export interface UseProjectEditTurnsResult {
-  isSubmitting: boolean;
-  submitChange: (message: string) => Promise<'started' | 'rejected'>;
-}
 
 export function useProjectEditTurns(input: UseProjectEditTurnsInput): UseProjectEditTurnsResult {
   const { projectId } = input;

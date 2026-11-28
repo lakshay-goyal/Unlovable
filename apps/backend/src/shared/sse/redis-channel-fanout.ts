@@ -1,19 +1,16 @@
 import { logPlanProcess } from '@repo/config/plans';
-import {
-  createJobEventStreamReader,
-  type JobEventStreamReader,
-  type PipelineLogger,
-  type PublishedStreamEvent,
-} from '@repo/pipeline-runtime';
+import { createJobEventStreamReader } from '@repo/pipeline-runtime';
 
 import { env } from '../../config/env';
-
-export type ChannelMessageListener = (message: PublishedStreamEvent<{ type: string }>) => void;
-
-type ChannelEntry = {
-  subscribed: Promise<unknown> | null;
-  listenersByStreamKey: Map<string, Set<ChannelMessageListener>>;
-};
+import type {
+  JobEventStreamReader,
+  PublishedStreamEvent,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type {
+  ChannelEntry,
+  ChannelMessageListener,
+} from '@repo/types/backend/shared/sse/redis-channel-fanout';
 
 function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

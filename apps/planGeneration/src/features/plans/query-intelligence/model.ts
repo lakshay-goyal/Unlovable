@@ -11,8 +11,7 @@ import {
   QUERY_MODEL,
   QUERY_MODEL_TIMEOUT_MS,
 } from '../config';
-
-type QueryModelCallOptions = Parameters<ChatOpenRouter['invoke']>[1];
+import type { QueryModelCallOptions } from '@repo/types/planGeneration/features/plans/query-intelligence/model';
 
 /** The abort raised by LangChain's `timeout` only says "The operation timed out."; name the cause. */
 function describeTimeout(error: unknown, timeoutMs: number): unknown {

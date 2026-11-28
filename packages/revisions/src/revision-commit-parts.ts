@@ -5,35 +5,23 @@
  */
 import { randomUUID } from 'node:crypto';
 
-import type { ParsedRevisionSnapshot, SnapshotXmlInput } from '@repo/artifact-xml';
-
 import {
   buildRevisionManifestKey,
   buildRevisionPatchKey,
   buildRevisionSnapshotKey,
 } from './revision-keys';
 import { buildRevisionManifest, calculateSha256Hex } from './revision-manifest';
-import type { NewRevisionValues, RevisionRecord } from './revision-repository';
+import type { RevisionRecord } from './revision-repository';
 import type {
   CommitRevisionInput,
   CommittedRevision,
   RevisionFile,
   RevisionManifest,
-} from './revision-types';
-
-export type RevisionSnapshotCodec = {
-  serialize(input: SnapshotXmlInput): string;
-  parse(xml: string): ParsedRevisionSnapshot;
-};
-
-/** Everything a commit writes, built in memory before anything is stored. */
-export type PreparedRevision = {
-  values: NewRevisionValues;
-  gzippedSnapshot: Uint8Array;
-  manifest: RevisionManifest;
-  patchText: string | null;
-  changedPaths: string[];
-};
+} from '@repo/types/revisions/revision-types';
+import type {
+  PreparedRevision,
+  RevisionSnapshotCodec,
+} from '@repo/types/revisions/revision-commit-parts';
 
 export function prepareRevisionForCommit(input: {
   commit: CommitRevisionInput;

@@ -6,8 +6,9 @@
 import { describe, expect, test } from 'bun:test';
 
 import { FakeRedisCommandClient } from './__tests__/fake-redis-command-client';
-import { type RedisSubscriberClient, createJobEventStreamReader } from './job-event-stream';
+import { createJobEventStreamReader } from './job-event-stream';
 import { FakeClock } from './testing/fake-clock';
+import type { RedisSubscriberClient } from '@repo/types/pipeline-runtime/job-event-stream';
 
 const channel = 'codegen:events';
 type SampleEvent = { type: string; jobId: string };

@@ -15,7 +15,7 @@ import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/config/codegen-templates';
 
 import { InMemorySandboxGateway } from '../../testing/in-memory-sandbox-gateway';
 import { DevServerController } from './dev-server-controller';
-import type { SandboxCommandResult } from './sandbox-gateway';
+import type { SandboxCommandResult } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
 
 const viteTemplate = CODEGEN_PREVIEW_TEMPLATES.reactjs;
 const START_EPOCH_SECONDS = 1_000_000;

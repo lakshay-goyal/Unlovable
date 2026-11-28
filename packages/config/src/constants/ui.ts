@@ -3,6 +3,13 @@
  */
 
 // Breakpoints
+import type {
+  ExamplePrompt,
+  FooterColumn,
+  FooterLink,
+  NavItem,
+} from '@repo/types/config/constants/ui';
+
 export const MOBILE_BREAKPOINT = 768;
 
 // Max content widths
@@ -10,29 +17,6 @@ export const MAX_CONTENT_WIDTH = 800;
 export const LANDING_MAX_WIDTH = '1110px';
 export const LANDING_ANNOUNCEMENT_WIDTH = '1088px';
 export const LANDING_NAVBAR_HEIGHT = '112px';
-
-// Nav item type definition
-export interface NavItem {
-  label: string;
-  href?: string;
-  hasMenu?: boolean;
-}
-
-export interface FooterLink {
-  label: string;
-  href: string;
-  external?: boolean;
-}
-
-export interface FooterColumn {
-  title: string;
-  links: FooterLink[];
-}
-
-export interface ExamplePrompt {
-  label: string;
-  prompt: string;
-}
 
 export const UNLOVABLE_GITHUB_URL = 'https://github.com/lakshay-goyal/Unlovable';
 

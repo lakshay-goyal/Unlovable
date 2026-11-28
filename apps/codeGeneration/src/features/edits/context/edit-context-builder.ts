@@ -4,22 +4,14 @@
  * logged and skipped, so one broken source never blocks an edit.
  */
 import { logPlanProcess } from '@repo/config/plans';
-import type { RevisionFile } from '@repo/revisions';
 
+import { buildRepositoryMapText } from './repo-map';
 import type {
   ContextSnippet,
   ContextSourceProvider,
   EditContextRequest,
-} from './context-source-provider';
-import { buildRepositoryMapText } from './repo-map';
-
-export type EditContext = {
-  repositoryMapText: string;
-  editableFiles: RevisionFile[];
-  extraSnippets: ContextSnippet[];
-  contextFilePaths: string[];
-  usedCharacters: number;
-};
+} from '@repo/types/codeGeneration/features/edits/context/context-source-provider';
+import type { EditContext } from '@repo/types/codeGeneration/features/edits/context/edit-context-builder';
 
 export class EditContextBuilder {
   constructor(private readonly providers: ContextSourceProvider[]) {}

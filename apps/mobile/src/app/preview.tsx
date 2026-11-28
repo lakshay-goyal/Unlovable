@@ -10,13 +10,10 @@ import { mobileApiClient } from '@/shared/api/mobile-api';
 import { getParam } from '@/shared/navigation/params';
 import { routes } from '@/shared/navigation/routes';
 import { PreviewHeader } from '@/shared/ui/app-header';
+import type { WebViewHandle } from '@repo/types/mobile/app/preview';
 
 const DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS = 60_000;
 const WebView = loadWebView();
-
-type WebViewHandle = {
-  reload: () => void;
-};
 
 function loadWebView() {
   try {

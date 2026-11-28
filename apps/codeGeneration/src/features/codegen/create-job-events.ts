@@ -4,30 +4,14 @@
  * processor's main flow readable. Legacy events go to the web playground's code generation stream;
  * project events go to the new project stream. Called by `create-job-processor.ts`.
  */
-import type { CommittedRevision } from '@repo/revisions';
+
+import type { TurnFailureReason } from '@repo/types';
+import type { CommittedRevision } from '@repo/types/revisions/revision-types';
 import type {
-  CodeGenerationStreamEvent,
-  CodegenCreateJobPayload,
-  ProjectStreamEvent,
-  TurnFailureReason,
-} from '@repo/types';
-
-/** Who is publishing and when: shared by every legacy event of one job. */
-export type CreateJobEventContext = {
-  payload: CodegenCreateJobPayload;
-  jobId: string;
-  workerName: string;
-  createdAt: string;
-};
-
-type LegacyEventOf<TType extends CodeGenerationStreamEvent['type']> = Extract<
-  CodeGenerationStreamEvent,
-  { type: TType }
->;
-type ProjectEventOf<TType extends ProjectStreamEvent['type']> = Extract<
-  ProjectStreamEvent,
-  { type: TType }
->;
+  CreateJobEventContext,
+  LegacyEventOf,
+  ProjectEventOf,
+} from '@repo/types/codeGeneration/features/codegen/create-job-events';
 
 function legacyEventIds(context: CreateJobEventContext) {
   return {

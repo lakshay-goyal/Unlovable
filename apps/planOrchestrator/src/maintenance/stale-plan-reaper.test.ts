@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import type { PlanStreamEvent } from '@repo/config/plans';
-import type { PipelineLogger } from '@repo/pipeline-runtime';
+
 import { FakeClock } from '@repo/pipeline-runtime/testing';
 
 import { STALE_PLAN_MESSAGE } from '../config';
 import { InMemoryStalePlanRowsRepository } from './__test-helpers__/in-memory-stale-plan-rows.repository';
 import { StalePlanReaper } from './stale-plan-reaper';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 
 const NOW = new Date('2026-06-01T12:00:00.000Z');
 const minutesAgo = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000);

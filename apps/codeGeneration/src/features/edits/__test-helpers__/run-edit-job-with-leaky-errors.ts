@@ -3,10 +3,14 @@
  * edit job whose context provider, transcript save and preview enqueue throw errors whose message
  * carries a credential URL. The test reads this process's stderr, where `logPlanProcess` writes warnings.
  */
-import type { ContextSnippet, ContextSourceProvider } from '../context/context-source-provider';
+
 import { EditContextBuilder } from '../context/edit-context-builder';
 import { RepositoryFilesContextProvider } from '../context/repository-files-context-provider';
 import { createEditJobTestSetup, readEditFixture } from './edit-test-setup';
+import type {
+  ContextSnippet,
+  ContextSourceProvider,
+} from '@repo/types/codeGeneration/features/edits/context/context-source-provider';
 
 export const LEAKY_SECRET_URL = 'https://admin:hunter2@internal.example/bucket';
 

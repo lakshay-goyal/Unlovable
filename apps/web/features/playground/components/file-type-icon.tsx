@@ -9,15 +9,7 @@ import {
   Settings2Icon,
 } from 'lucide-react';
 
-import type { LucideIcon } from 'lucide-react';
-
-interface FileTone {
-  icon: LucideIcon;
-  /** Icon color class. */
-  text: string;
-  /** Soft tinted tile background class. */
-  tile: string;
-}
+import type { FileTone } from '@repo/types/web/features/playground/components/file-type-icon';
 
 const neutralTone: FileTone = { icon: FileIcon, text: 'text-ink-faint', tile: 'bg-cream-deep' };
 
