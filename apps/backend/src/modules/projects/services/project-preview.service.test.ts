@@ -101,7 +101,7 @@ function expectedEnsureJob(reason: 'user_opened_project' | 'heartbeat_resume') {
     jobId: buildPreviewEnsureJobId(projectId, headRevisionId),
     deduplicateForSeconds: PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
     payload: {
-      kind: 'preview.ensure',
+      kind: 'preview.ensure' as const,
       projectId,
       userId: ownerId,
       revisionId: headRevisionId,
