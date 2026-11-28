@@ -223,6 +223,8 @@ export type CodeGeneration = {
   workerId?: string | null;
   artifactXml?: string | null;
   artifactS3Key?: string | null;
+  projectId?: string | null;
+  turnId?: string | null;
   files?: GeneratedCodeFile[] | null;
   actions?: GeneratedCodeAction[] | null;
   sandboxStatus?: CodeGenerationSandboxStatus | null;
@@ -413,6 +415,7 @@ export type PlanCodeGenerationSummary = {
   status: CodeGenerationStatus;
   artifactS3Key?: string | null;
   artifactReady: boolean;
+  projectId?: string | null;
 };
 
 export type PromptPlanWithCodeGeneration = PromptPlan & {
@@ -550,3 +553,6 @@ export type CodeGenerationSandboxControlTokenPayload = {
   expiresAt: string;
   nonce: string;
 };
+
+export * from './projects.js';
+export { NotImplementedYetError } from './not-implemented-yet-error.js';

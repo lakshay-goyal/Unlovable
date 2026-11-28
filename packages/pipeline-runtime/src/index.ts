@@ -253,3 +253,11 @@ export class QueueRouter<TRequestJob extends { jobId: string }, TWorkerJob> {
     }
   }
 }
+
+export * from './job-queue-types';
+export { createRedisCommandClient } from './redis-command-client';
+export { RedisStreamJobQueue, type RedisStreamJobQueueOptions } from './redis-stream-job-queue';
+export { RedisStreamJobConsumer } from './redis-stream-job-consumer';
+export { createJobEventStreamReader, createJobEventStreamWriter } from './job-event-stream';
+export { RedisCommandLockProvider } from './redis-lock';
+export { stopAllLoops, type StoppableLoop } from './stop-all-loops';

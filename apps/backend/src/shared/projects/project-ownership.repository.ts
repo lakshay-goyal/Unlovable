@@ -1,0 +1,41 @@
+import type { db } from '@repo/db';
+import { project } from '@repo/db/schema';
+import { and, eq } from 'drizzle-orm';
+
+import { NotFoundError } from '../../errors/api-error';
+
+export type ProjectRecord = typeof project.$inferSelect;
+type Database = Pick<typeof db, 'select'>;
+
+/** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
+async function defaultDatabase(): Promise<Database> {
+  return (await import('@repo/db')).db;
+}
+
+/** The project when it belongs to the user, otherwise null (missing and foreign look the same). */
+export async function findProjectOwnedByUser(
+  input: { userId: string; projectId: string },
+  database?: Database
+): Promise<ProjectRecord | null> {
+  const [row] = await (database ?? (await defaultDatabase()))
+    .select()
+    .from(project)
+    .where(and(eq(project.id, input.projectId), eq(project.userId, input.userId)))
+    .limit(1);
+
+  return row ?? null;
+}
+
+/** Same lookup; another user's or a missing project throws NotFoundError (404). */
+export async function requireProjectOwnedByUser(
+  input: { userId: string; projectId: string },
+  database?: Database
+): Promise<ProjectRecord> {
+  const found = await findProjectOwnedByUser(input, database);
+
+  if (!found) {
+    throw new NotFoundError('Project not found.');
+  }
+
+  return found;
+}

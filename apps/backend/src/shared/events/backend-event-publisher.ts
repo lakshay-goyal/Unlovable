@@ -1,0 +1,56 @@
+import {
+  buildCodegenEventStreamKey,
+  buildProjectEventStreamKey,
+  CODEGEN_EVENTS_CHANNEL,
+  PROJECT_EVENTS_CHANNEL,
+} from '@repo/config';
+import { logPlanProcess } from '@repo/config/plans';
+import { createJobEventStreamWriter, type JobEventStreamWriter } from '@repo/pipeline-runtime';
+import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/types';
+
+import { env } from '../../config/env';
+
+function errorMessageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** Appends events to their Redis stream and channel; a failure is logged, never thrown. */
+export function createBackendEventPublisher(writer: JobEventStreamWriter) {
+  return {
+    async publishProjectEventSafely(event: ProjectStreamEvent): Promise<void> {
+      try {
+        await writer.appendEvent({
+          streamKey: buildProjectEventStreamKey(event.projectId),
+          pubSubChannel: PROJECT_EVENTS_CHANNEL,
+          event,
+        });
+      } catch (error) {
+        logPlanProcess('error', 'backend.events.publish.failed', {
+          eventType: event.type,
+          projectId: event.projectId,
+          error: errorMessageOf(error),
+        });
+      }
+    },
+
+    async publishLegacyCodegenEventSafely(event: CodeGenerationStreamEvent): Promise<void> {
+      try {
+        await writer.appendEvent({
+          streamKey: buildCodegenEventStreamKey(event.codeGenerationId),
+          pubSubChannel: CODEGEN_EVENTS_CHANNEL,
+          event,
+        });
+      } catch (error) {
+        logPlanProcess('error', 'backend.events.publish.failed', {
+          eventType: event.type,
+          codeGenerationId: event.codeGenerationId,
+          error: errorMessageOf(error),
+        });
+      }
+    },
+  };
+}
+
+export const backendEventPublisher = createBackendEventPublisher(
+  createJobEventStreamWriter(env.redisUrl)
+);

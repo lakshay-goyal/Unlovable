@@ -12,7 +12,9 @@
   },
   "dependencies": {
     "@repo/config": "*",
-    "@repo/pipeline-runtime": "*"
+    "@repo/db": "*",
+    "@repo/pipeline-runtime": "*",
+    "drizzle-orm": "^0.45.2"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",

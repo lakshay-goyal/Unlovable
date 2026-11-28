@@ -11,12 +11,14 @@
     "./plans": "./src/plans/index.ts",
     "./redis": "./src/redis/index.ts",
     "./storage": "./src/storage/s3-artifact-storage.ts",
-    "./websocket": "./src/websocket/index.ts"
+    "./websocket": "./src/websocket/index.ts",
+    "./env": "./src/env/required-secrets.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1065.0",
     "@repo/types": "*",
-    "@repo/pipeline-runtime": "*"
+    "@repo/pipeline-runtime": "*",
+    "zod": "4.4.3"
   },
   "scripts": {
     "check-types": "tsc --noEmit"
