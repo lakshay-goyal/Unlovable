@@ -149,6 +149,7 @@ services:
     environment:
       - PLAN_ORCHESTRATOR_PORT=3003
       - PLAN_ORCHESTRATOR_URL=http://plan-orchestrator:3003
+      - DATABASE_URL=postgresql://unlovable:unlovable@postgres:5432/unlovable
       - REDIS_URL=redis://redis:6379
       - PLAN_STREAM_TOKEN_SECRET=${PLAN_STREAM_TOKEN_SECRET}
     volumes:
@@ -156,6 +157,8 @@ services:
       - /app/node_modules
       - /app/apps/planOrchestrator/node_modules
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
       backend:
@@ -218,6 +221,7 @@ services:
     environment:
       - CODEGEN_ORCHESTRATOR_PORT=3004
       - CODEGEN_ORCHESTRATOR_URL=http://codegen-orchestrator:3004
+      - DATABASE_URL=postgresql://unlovable:unlovable@postgres:5432/unlovable
       - REDIS_URL=redis://redis:6379
       - CODEGEN_STREAM_TOKEN_SECRET=${CODEGEN_STREAM_TOKEN_SECRET}
     volumes:
@@ -225,6 +229,8 @@ services:
       - /app/node_modules
       - /app/apps/codegenOrchestrator/node_modules
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
       backend:

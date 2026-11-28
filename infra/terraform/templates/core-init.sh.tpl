@@ -186,8 +186,11 @@ services:
     environment:
       PLAN_ORCHESTRATOR_PORT: "3003"
       PLAN_ORCHESTRATOR_URL: http://plan-orchestrator:3003
+      DATABASE_URL: postgresql://unlovable:$${DB_PASSWORD}@postgres:5432/unlovable
       REDIS_URL: redis://redis:6379
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
 
@@ -206,8 +209,11 @@ services:
     environment:
       CODEGEN_ORCHESTRATOR_PORT: "3004"
       CODEGEN_ORCHESTRATOR_URL: http://codegen-orchestrator:3004
+      DATABASE_URL: postgresql://unlovable:$${DB_PASSWORD}@postgres:5432/unlovable
       REDIS_URL: redis://redis:6379
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
 

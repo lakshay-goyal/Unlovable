@@ -1,7 +1,7 @@
 /**
  * WebSocket server: the client-facing edge of the orchestrator.
  *
- * `/health` is a liveness probe; `/ws/codegen` upgrades a connection after
+ * `/health` is a liveness probe that also reports dead-letter counts; `/ws/codegen` upgrades a connection after
  * verifying the stream token against the requested jobId, then registers the
  * socket and replies with heartbeats (on open and on every inbound message) to
  * keep the connection warm. Broadcasts originate from the event subscriber.
@@ -16,14 +16,21 @@ import { sendWebSocketJson } from '@repo/pipeline-runtime';
 import { port, type WebSocketData } from './config';
 import { socketRegistry } from './socket-registry';
 
-export function startServer() {
-  Bun.serve<WebSocketData>({
+export type StartServerOptions = {
+  /** Latest dead-letter counts for `/health`; empty until the monitor has run. */
+  getDeadLetterCounts?: () => Record<string, number>;
+};
+
+export function startServer(options: StartServerOptions = {}) {
+  const getDeadLetterCounts = options.getDeadLetterCounts ?? (() => ({}));
+
+  const server = Bun.serve<WebSocketData>({
     port,
     fetch(request, server) {
       const url = new URL(request.url);
 
       if (url.pathname === '/health') {
-        return Response.json({ ok: true });
+        return Response.json({ ok: true, deadLetterCounts: getDeadLetterCounts() });
       }
 
       if (url.pathname !== '/ws/codegen') {
@@ -83,4 +90,5 @@ export function startServer() {
   logPlanProcess('info', 'codegen.orchestrator.server.listening', {
     port,
   });
+  return server;
 }
