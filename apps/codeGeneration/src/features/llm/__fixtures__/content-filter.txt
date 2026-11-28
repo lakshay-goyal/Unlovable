@@ -1,0 +1,8 @@
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":"Some text before "},"finish_reason":null}]}
+
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":""},"finish_reason":"content_filter"}]}
+
+data: {"id":"gen-1","choices":[],"usage":{"prompt_tokens":10,"completion_tokens":4,"total_tokens":14}}
+
+data: [DONE]
+

@@ -1,0 +1,10 @@
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":"<boltAction type=\"file\" filePath=\"src/b.ts\">export const b = 2;</boltAction>"},"finish_reason":null}]}
+
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":"</boltArtifact>"},"finish_reason":null}]}
+
+data: {"id":"gen-1","choices":[{"index":0,"delta":{"content":""},"finish_reason":"stop"}]}
+
+data: {"id":"gen-1","choices":[],"usage":{"prompt_tokens":140,"completion_tokens":30,"total_tokens":170,"cost":0.005}}
+
+data: [DONE]
+
