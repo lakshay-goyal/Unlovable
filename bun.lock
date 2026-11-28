@@ -78,7 +78,9 @@
         "@repo/config": "*",
         "@repo/db": "*",
         "@repo/pipeline-runtime": "*",
+        "@repo/types": "*",
         "drizzle-orm": "^0.45.2",
+        "zod": "4.4.3",
       },
       "devDependencies": {
         "@repo/typescript-config": "*",
@@ -163,6 +165,7 @@
         "@repo/config": "*",
         "@repo/db": "*",
         "@repo/pipeline-runtime": "*",
+        "@repo/types": "*",
         "drizzle-orm": "^0.45.2",
       },
       "devDependencies": {
