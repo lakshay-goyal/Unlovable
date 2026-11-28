@@ -1,2 +1,52 @@
-// Built by spec 14 of feature 001-architecture-revamp; today every user may start another generation.
-export async function assertUserCanStartAnotherGeneration(_userId: string): Promise<void> {}
+import { logPlanProcess } from '@repo/config/plans';
+import type { PipelineLogger } from '@repo/pipeline-runtime';
+
+import { env } from '../../../config/env';
+import { ServiceUnavailableError, TooManyRequestsError } from '../../../errors/api-error';
+import {
+  type ActiveGenerationsRepository,
+  PostgresActiveGenerationsRepository,
+} from '../repositories/active-generations.repository';
+
+const QUOTA_RETRY_AFTER_SECONDS = 30;
+
+export function createUserGenerationQuotaChecker(dependencies: {
+  activeGenerationsRepository: ActiveGenerationsRepository;
+  maximumActiveGenerationsPerUser: number;
+  /** Tests pass a recording logger; production leaves it out (logPlanProcess). */
+  log?: PipelineLogger;
+}): (userId: string) => Promise<void> {
+  const log = dependencies.log ?? logPlanProcess;
+  return async (userId) => {
+    let activeGenerations: number;
+    try {
+      activeGenerations =
+        await dependencies.activeGenerationsRepository.countActiveGenerationsForUser(userId);
+    } catch (error) {
+      // The raw database message is logged for operators and stays out of the response.
+      log('error', 'backend.quota.count_failed', {
+        userId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      throw new ServiceUnavailableError(
+        'Could not check your running generations. Please try again.'
+      );
+    }
+
+    if (activeGenerations >= dependencies.maximumActiveGenerationsPerUser) {
+      throw new TooManyRequestsError(
+        `You already have ${activeGenerations} generations running. Wait for one to finish.`,
+        QUOTA_RETRY_AFTER_SECONDS
+      );
+    }
+  };
+}
+
+const productionQuotaChecker = createUserGenerationQuotaChecker({
+  activeGenerationsRepository: new PostgresActiveGenerationsRepository(),
+  maximumActiveGenerationsPerUser: env.maxActiveGenerationsPerUser,
+});
+
+export async function assertUserCanStartAnotherGeneration(userId: string): Promise<void> {
+  return productionQuotaChecker(userId);
+}

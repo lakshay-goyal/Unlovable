@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
 import { DEFAULT_CODEGEN_STREAM_SECRET, DEFAULT_STREAM_TOKEN_SECRET } from '../constants/auth';
+import { MissingRequiredSecretsError } from '../env/required-secrets';
 import { createCodeGenerationStreamToken, verifyCodeGenerationStreamToken } from './index';
 import { getCodegenStreamTokenSecret, getPlanStreamTokenSecret } from './stream-token-secrets';
 
@@ -61,5 +62,87 @@ describe('stream token secrets', () => {
     process.env.PLAN_STREAM_TOKEN_SECRET = 'plan-secret';
     expect(getPlanStreamTokenSecret()).toBe('plan-secret');
     expect(getPlanStreamTokenSecret('override')).toBe('override');
+  });
+});
+
+describe('stream token secrets in production (spec 14)', () => {
+  // TP05 (R4, E7)
+  test('TP05 production codegen getter falls back to the plan secret and never to the public default', () => {
+    expect(
+      getCodegenStreamTokenSecret(undefined, {
+        NODE_ENV: 'production',
+        PLAN_STREAM_TOKEN_SECRET: 'plan-secret-from-environment',
+      })
+    ).toBe('plan-secret-from-environment');
+
+    let error: unknown;
+    try {
+      getCodegenStreamTokenSecret(undefined, { NODE_ENV: 'production' });
+    } catch (caught) {
+      error = caught;
+    }
+    expect(error).toBeInstanceOf(MissingRequiredSecretsError);
+    expect((error as MissingRequiredSecretsError).problemVariableNames).toEqual([
+      'CODEGEN_STREAM_TOKEN_SECRET',
+    ]);
+  });
+
+  test('TP05 production plan getter with nothing set throws naming PLAN_STREAM_TOKEN_SECRET', () => {
+    let error: unknown;
+    try {
+      getPlanStreamTokenSecret(undefined, { NODE_ENV: 'production' });
+    } catch (caught) {
+      error = caught;
+    }
+    expect(error).toBeInstanceOf(MissingRequiredSecretsError);
+    expect((error as MissingRequiredSecretsError).problemVariableNames).toEqual([
+      'PLAN_STREAM_TOKEN_SECRET',
+    ]);
+  });
+
+  // TP06 (R5, E6)
+  test('TP06 development getters keep the fallback order read from the injected environment', () => {
+    expect(getPlanStreamTokenSecret(undefined, { NODE_ENV: 'development' })).toBe(
+      DEFAULT_STREAM_TOKEN_SECRET
+    );
+    expect(getCodegenStreamTokenSecret(undefined, { NODE_ENV: 'development' })).toBe(
+      DEFAULT_CODEGEN_STREAM_SECRET
+    );
+    const onlyAuthSecret = { NODE_ENV: 'development', BETTER_AUTH_SECRET: 'auth-only-secret' };
+    expect(getPlanStreamTokenSecret(undefined, onlyAuthSecret)).toBe('auth-only-secret');
+    expect(getCodegenStreamTokenSecret(undefined, onlyAuthSecret)).toBe('auth-only-secret');
+  });
+
+  // TP19 (R4) — docker compose passes `${VAR}` as "" when unset; blank must not become the signing key.
+  test('TP19 production getters treat blank secrets as missing and throw', () => {
+    const blankEnvironment = {
+      NODE_ENV: 'production',
+      CODEGEN_STREAM_TOKEN_SECRET: '',
+      PLAN_STREAM_TOKEN_SECRET: '   ',
+      BETTER_AUTH_SECRET: '',
+    };
+
+    expect(() => getCodegenStreamTokenSecret(undefined, blankEnvironment)).toThrow(
+      MissingRequiredSecretsError
+    );
+    expect(() => getPlanStreamTokenSecret(undefined, blankEnvironment)).toThrow(
+      MissingRequiredSecretsError
+    );
+  });
+
+  // TP20 (R4) — a variable set to the repo's public default string is not a configured secret.
+  test('TP20 production getters refuse a variable whose value is the public development default', () => {
+    expect(() =>
+      getCodegenStreamTokenSecret(undefined, {
+        NODE_ENV: 'production',
+        BETTER_AUTH_SECRET: DEFAULT_CODEGEN_STREAM_SECRET,
+      })
+    ).toThrow(MissingRequiredSecretsError);
+    expect(() =>
+      getPlanStreamTokenSecret(undefined, {
+        NODE_ENV: 'production',
+        PLAN_STREAM_TOKEN_SECRET: DEFAULT_STREAM_TOKEN_SECRET,
+      })
+    ).toThrow(MissingRequiredSecretsError);
   });
 });
