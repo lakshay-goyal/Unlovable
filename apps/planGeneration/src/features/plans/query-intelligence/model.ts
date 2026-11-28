@@ -1,3 +1,6 @@
+import type { BaseLanguageModelInput } from '@langchain/core/language_models/base';
+import type { AIMessageChunk } from '@langchain/core/messages';
+import { IterableReadableStream } from '@langchain/core/utils/stream';
 import { ChatOpenRouter } from '@langchain/openrouter';
 
 import {
@@ -6,20 +9,84 @@ import {
   OPENROUTER_SITE_NAME,
   OPENROUTER_SITE_URL,
   QUERY_MODEL,
+  QUERY_MODEL_TIMEOUT_MS,
 } from '../config';
 
-/** Build a configured OpenRouter chat model for query intelligence calls. */
-export function createQueryModel() {
-  return new ChatOpenRouter({
-    model: QUERY_MODEL,
-    apiKey: OPENROUTER_API_KEY,
-    temperature: 0,
-    maxTokens: 600,
-    siteName: OPENROUTER_SITE_NAME,
-    siteUrl: OPENROUTER_SITE_URL,
-    appCategories: ['programming-app'],
-    streamUsage: false,
-  });
+type QueryModelCallOptions = Parameters<ChatOpenRouter['invoke']>[1];
+
+/** The abort raised by LangChain's `timeout` only says "The operation timed out."; name the cause. */
+function describeTimeout(error: unknown, timeoutMs: number): unknown {
+  if (error instanceof Error && error.name === 'TimeoutError') {
+    return new Error(`OpenRouter request aborted: no answer within the ${timeoutMs} ms timeout.`);
+  }
+  return error;
+}
+
+/**
+ * ChatOpenRouter has no timeout field of its own, but every LangChain call accepts a `timeout`
+ * option. This subclass adds that option to `invoke` and `stream` when the caller left it out.
+ * It is a subclass (not `withConfig`) so `withStructuredOutput` keeps working and every existing
+ * call site gets the timeout without being edited: structured output calls `invoke` underneath.
+ */
+export class ChatOpenRouterWithDefaultTimeout extends ChatOpenRouter {
+  constructor(
+    fields: ConstructorParameters<typeof ChatOpenRouter>[0],
+    private readonly defaultTimeoutMs: number
+  ) {
+    super(fields);
+  }
+
+  override async invoke(
+    input: BaseLanguageModelInput,
+    options?: QueryModelCallOptions
+  ): Promise<AIMessageChunk> {
+    const timeout = options?.timeout ?? this.defaultTimeoutMs;
+    try {
+      return await super.invoke(input, { ...options, timeout });
+    } catch (error) {
+      throw describeTimeout(error, timeout);
+    }
+  }
+
+  override async stream(
+    input: BaseLanguageModelInput,
+    options?: QueryModelCallOptions
+  ): Promise<IterableReadableStream<AIMessageChunk>> {
+    const timeout = options?.timeout ?? this.defaultTimeoutMs;
+    let chunks: IterableReadableStream<AIMessageChunk>;
+    try {
+      chunks = await super.stream(input, { ...options, timeout });
+    } catch (error) {
+      throw describeTimeout(error, timeout);
+    }
+    async function* chunksWithNamedTimeout(): AsyncGenerator<AIMessageChunk> {
+      try {
+        yield* chunks;
+      } catch (error) {
+        throw describeTimeout(error, timeout);
+      }
+    }
+    return IterableReadableStream.fromAsyncGenerator(chunksWithNamedTimeout());
+  }
+}
+
+/** Build a configured OpenRouter chat model for query intelligence calls (aborted after 30 s). */
+export function createQueryModel(): ChatOpenRouterWithDefaultTimeout {
+  return new ChatOpenRouterWithDefaultTimeout(
+    {
+      model: QUERY_MODEL,
+      apiKey: OPENROUTER_API_KEY,
+      temperature: 0,
+      maxTokens: 600,
+      siteName: OPENROUTER_SITE_NAME,
+      siteUrl: OPENROUTER_SITE_URL,
+      appCategories: ['programming-app'],
+      streamUsage: false,
+      // LangChain's own retry would multiply the wait; retries belong to the durable queue.
+      maxRetries: 1,
+    },
+    QUERY_MODEL_TIMEOUT_MS
+  );
 }
 
 /** Throw if OpenRouter credentials are missing before making a request. */
