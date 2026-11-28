@@ -20,5 +20,6 @@ export const DEFAULT_EXPO_DEV_ORIGINS = [
 ] as const;
 
 // Default fallback secrets for development
+// Development only. assertRequiredSecretsArePresent rejects these values in production (spec 14).
 export const DEFAULT_STREAM_TOKEN_SECRET = 'unlovable-dev-stream-secret';
 export const DEFAULT_CODEGEN_STREAM_SECRET = 'unlovable-dev-codegen-stream-secret';
