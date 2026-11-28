@@ -38,18 +38,8 @@ async function send(method: string, path: string, body?: unknown) {
   return { status: response.status, body: (await response.json()) as { message?: string } };
 }
 
+// Spec 10 routes now answer real data (spec 10 Q10); only routes still stubbed stay here.
 const routeTable: Array<{ method: string; path: string; body?: unknown; ownerSpec: string }> = [
-  { method: 'GET', path: '/api/projects', ownerSpec: 'spec 10' },
-  { method: 'GET', path: `/api/projects/${projectId}`, ownerSpec: 'spec 10' },
-  { method: 'GET', path: `/api/projects/${projectId}/turns`, ownerSpec: 'spec 10' },
-  { method: 'GET', path: `/api/projects/${projectId}/revisions`, ownerSpec: 'spec 10' },
-  { method: 'GET', path: `/api/projects/${projectId}/revisions/${revisionId}`, ownerSpec: 'spec 10' },
-  {
-    method: 'GET',
-    path: `/api/projects/${projectId}/revisions/${revisionId}/diff`,
-    ownerSpec: 'spec 10',
-  },
-  { method: 'GET', path: `/api/projects/${projectId}/events`, ownerSpec: 'spec 10' },
   {
     method: 'POST',
     path: `/api/projects/${projectId}/turns`,
@@ -86,12 +76,12 @@ describe('projects router', () => {
     expect(body.message).toContain('Invalid project ID format. Must be a valid UUID.');
   });
 
-  test('TP29 a valid project id reaches the stub and is answered 501 naming spec 10', async () => {
-    const { status, body } = await send('GET', `/api/projects/${projectId}`);
+  test('TP29 a valid project id reaches the stub and is answered 501 naming spec 12', async () => {
+    const { status, body } = await send('GET', `/api/projects/${projectId}/preview`);
 
     expect(status).toBe(501);
     expect(body.message).toBe(
-      'GET /api/projects/:projectId is not implemented yet. It is built by spec 10 of feature 001-architecture-revamp.'
+      'GET /api/projects/:projectId/preview is not implemented yet. It is built by spec 12 of feature 001-architecture-revamp.'
     );
   });
 
