@@ -1,0 +1,11 @@
+{
+  "description": "The model copied the lines with a 2-space indent, but the file uses 4 spaces. The replacement must come out with 4 spaces.",
+  "baseFile": "function greet(name) {\n    const message = 'Hello ' + name;\n    return message;\n}\n",
+  "blocks": [
+    {
+      "search": "  const message = 'Hello ' + name;\n  return message;",
+      "replace": "  const message = `Hello ${name}!`;\n  console.log(message);\n  return message;"
+    }
+  ],
+  "expectedContent": "function greet(name) {\n    const message = `Hello ${name}!`;\n    console.log(message);\n    return message;\n}\n"
+}

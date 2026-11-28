@@ -1,0 +1,15 @@
+{
+  "description": "The second block searches for text that only exists after the first block ran, so blocks must apply in order.",
+  "baseFile": "const title = 'Draft';\nexport default title;\n",
+  "blocks": [
+    {
+      "search": "const title = 'Draft';",
+      "replace": "const title = 'Final';\nconst subtitle = 'v1';"
+    },
+    {
+      "search": "const subtitle = 'v1';",
+      "replace": "const subtitle = 'v2';"
+    }
+  ],
+  "expectedContent": "const title = 'Final';\nconst subtitle = 'v2';\nexport default title;\n"
+}

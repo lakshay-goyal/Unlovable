@@ -1,0 +1,11 @@
+{
+  "description": "The file is indented with tabs and the model dropped the indentation. The replacement must be indented with the file's tab, nested lines keep their extra spaces.",
+  "baseFile": "export function add(a, b) {\n\tconst sum = a + b;\n\treturn sum;\n}\n",
+  "blocks": [
+    {
+      "search": "const sum = a + b;\nreturn sum;",
+      "replace": "const total = a + b;\nif (total > 10) {\n  return 10;\n}\nreturn total;"
+    }
+  ],
+  "expectedContent": "export function add(a, b) {\n\tconst total = a + b;\n\tif (total > 10) {\n\t  return 10;\n\t}\n\treturn total;\n}\n"
+}
