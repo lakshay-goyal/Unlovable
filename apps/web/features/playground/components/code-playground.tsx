@@ -43,8 +43,15 @@ import type {
   CodeGenerationStreamEvent,
   GeneratedCodeAction,
   GeneratedCodeFile,
+  PreviewSessionSummary,
 } from '@repo/types';
 
+import { useProjectEditTurns } from '../hooks/use-project-edit-turns';
+import { useProjectPreviewPresence } from '../hooks/use-project-preview-presence';
+import { shouldApplyGenerationXmlFiles, shouldConnectCodegenStream } from '../utils/codegen-stream';
+import { clearComposerIfUnchanged } from '../utils/composer';
+import { previewPatchFromSummary, type ProjectPreviewPatch } from '../utils/project-preview-state';
+import { selectPlaygroundBackendMode } from '../utils/project-turn-chat';
 import { splitArtifactXmlIntoReplayChunks } from '../utils/replay-artifact-xml';
 
 import { FileTypeIcon } from './file-type-icon';
@@ -399,6 +406,87 @@ export const CodePlayground = ({
   const effectiveJobId = jobId ?? codeGeneration?.jobId ?? null;
   const searchParams = useSearchParams();
 
+  // Generations with a project use the project APIs (edit turns, preview
+  // presence); older generations keep the legacy restore + control server path.
+  const projectId =
+    selectPlaygroundBackendMode(codeGeneration) === 'project'
+      ? (codeGeneration?.projectId ?? null)
+      : null;
+  // Once a committed revision is shown, files parsed from the first
+  // generation's XML (replay or legacy stream) must not overwrite it.
+  const appliedRevisionNumberRef = useRef<number | null>(null);
+  const replaceFilesWithRevisionFiles = useCallback(
+    (revisionFiles: GeneratedCodeFile[], revisionNumber: number) => {
+      appliedRevisionNumberRef.current = revisionNumber;
+      setFiles(mergeTemplateAndGeneratedFiles(starterFiles, revisionFiles));
+    },
+    [starterFiles]
+  );
+  const applyGenerationXmlFiles = useCallback(
+    (generatedFiles: GeneratedCodeFile[], activeFilePath?: string | null) => {
+      if (
+        !shouldApplyGenerationXmlFiles({
+          appliedRevisionNumber: appliedRevisionNumberRef.current,
+        })
+      ) {
+        return;
+      }
+
+      setFiles(mergeTemplateAndGeneratedFiles(starterFiles, generatedFiles));
+
+      if (activeFilePath) {
+        setSelectedFilePath(activeFilePath);
+      }
+    },
+    [starterFiles]
+  );
+  // Project previews reuse the same preview pane state as legacy sandboxes.
+  const applyPreviewPatch = useCallback((patch: ProjectPreviewPatch) => {
+    setSandboxStatus(patch.status);
+    setSandboxError(patch.errorMessage);
+
+    if (patch.previewUrl) {
+      setSandboxPreviewUrl(patch.previewUrl);
+    }
+  }, []);
+  const applyPreviewSummary = useCallback(
+    (summary: PreviewSessionSummary | null) => {
+      const patch = previewPatchFromSummary(summary);
+
+      if (patch) {
+        applyPreviewPatch(patch);
+      }
+    },
+    [applyPreviewPatch]
+  );
+  const { submitChange, isSubmitting } = useProjectEditTurns({
+    projectId,
+    onChatMessagesChange: setChatMessages,
+    onFilesReplaced: replaceFilesWithRevisionFiles,
+    onPreviewPatch: applyPreviewPatch,
+  });
+  const { heartbeatError } = useProjectPreviewPresence({
+    projectId,
+    onPreviewSummary: applyPreviewSummary,
+  });
+
+  useEffect(() => {
+    if (!heartbeatError) {
+      return;
+    }
+
+    setDebugEvents((currentEvents) => [
+      ...currentEvents,
+      {
+        id: createDebugEventId('web.preview.heartbeat'),
+        level: 'warn',
+        stage: 'web.preview.heartbeat',
+        message: heartbeatError,
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+  }, [heartbeatError]);
+
   // In prod the session cookie is cross-site/Partitioned and invisible to the
   // web-origin SSR fetch, so `initialCodeGeneration` arrives null even for
   // authenticated users. Recover by loading the record client-side (with
@@ -490,7 +578,7 @@ export const CodePlayground = ({
     liveXmlRef.current = '';
     setLiveXml('');
     setActions([]);
-    setFiles(starterFiles);
+    applyGenerationXmlFiles([]);
     setStatus('running');
     setChatMessages([
       {
@@ -516,20 +604,17 @@ export const CodePlayground = ({
 
       const parsed = parseLiveBoltXml(nextXml);
       setActions(parsed.actions);
-      setFiles(mergeTemplateAndGeneratedFiles(starterFiles, parsed.files));
-
-      if (parsed.activeFilePath) {
-        setSelectedFilePath(parsed.activeFilePath);
-      }
+      applyGenerationXmlFiles(parsed.files, parsed.activeFilePath);
     }, 180);
 
     return () => {
       window.clearInterval(interval);
     };
-  }, [initialCodeGeneration?.artifactXml, replayMode, starterFiles]);
+  }, [applyGenerationXmlFiles, initialCodeGeneration?.artifactXml, replayMode]);
 
   useEffect(() => {
-    if (!replayMode || !codeGeneration?.id) {
+    // Project generations ensure their preview through useProjectPreviewPresence.
+    if (!replayMode || !codeGeneration?.id || projectId) {
       return;
     }
 
@@ -539,7 +624,7 @@ export const CodePlayground = ({
         method: 'POST',
       }
     ).catch(() => null);
-  }, [codeGeneration?.id, replayMode]);
+  }, [codeGeneration?.id, projectId, replayMode]);
 
   useEffect(() => {
     if (sandboxStatus === 'ready' && sandboxPreviewUrl) {
@@ -549,7 +634,8 @@ export const CodePlayground = ({
   }, [sandboxPreviewUrl, sandboxStatus]);
 
   useEffect(() => {
-    if (!codeGeneration?.id || !sandboxId || !sandboxControl?.url) {
+    // Project generations heartbeat the backend through useProjectPreviewPresence.
+    if (!codeGeneration?.id || !sandboxId || !sandboxControl?.url || projectId) {
       return;
     }
 
@@ -581,7 +667,7 @@ export const CodePlayground = ({
     return () => {
       window.clearInterval(interval);
     };
-  }, [codeGeneration?.id, sandboxControl, sandboxId]);
+  }, [codeGeneration?.id, projectId, sandboxControl, sandboxId]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -599,10 +685,13 @@ export const CodePlayground = ({
   }, [selectedFile]);
 
   useEffect(() => {
-    const shouldConnectStream =
-      Boolean(codeGeneration?.id) &&
-      status !== 'failed' &&
-      (!replayMode ? status !== 'completed' : sandboxStatus !== 'ready');
+    const shouldConnectStream = shouldConnectCodegenStream({
+      codeGenerationId: codeGeneration?.id,
+      status,
+      replayMode,
+      sandboxStatus,
+      projectId,
+    });
 
     if (!shouldConnectStream || !codeGeneration?.id) {
       return;
@@ -670,11 +759,7 @@ export const CodePlayground = ({
 
         const parsed = parseLiveBoltXml(nextXml);
         setActions(parsed.actions);
-        setFiles(mergeTemplateAndGeneratedFiles(starterFiles, parsed.files));
-
-        if (parsed.activeFilePath) {
-          setSelectedFilePath(parsed.activeFilePath);
-        }
+        applyGenerationXmlFiles(parsed.files, parsed.activeFilePath);
 
         if (parsed.errors.length) {
           setDebugEvents((currentEvents) => [...currentEvents, ...parsed.errors]);
@@ -786,7 +871,7 @@ export const CodePlayground = ({
         setWorkerId(event.workerId);
         {
           const parsed = parseLiveBoltXml(liveXmlRef.current);
-          setFiles(mergeTemplateAndGeneratedFiles(starterFiles, parsed.files));
+          applyGenerationXmlFiles(parsed.files);
           setActions(parsed.actions);
         }
         setCodeGeneration((currentCodeGeneration) =>
@@ -833,7 +918,15 @@ export const CodePlayground = ({
       intentionalClose = true;
       source.close();
     };
-  }, [codeGeneration?.id, effectiveJobId, replayMode, sandboxStatus, starterFiles, status]);
+  }, [
+    applyGenerationXmlFiles,
+    codeGeneration?.id,
+    effectiveJobId,
+    projectId,
+    replayMode,
+    sandboxStatus,
+    status,
+  ]);
 
   const editorPath = selectedFile?.path ?? 'No file selected';
 
@@ -853,7 +946,16 @@ export const CodePlayground = ({
       event.preventDefault();
       const value = composerValue.trim();
 
-      if (!value) {
+      if (!value || isSubmitting) {
+        return;
+      }
+
+      if (projectId) {
+        void submitChange(value).then((result) => {
+          if (result === 'started') {
+            setComposerValue((current) => clearComposerIfUnchanged(current, value));
+          }
+        });
         return;
       }
 
@@ -875,7 +977,7 @@ export const CodePlayground = ({
       ]);
       setComposerValue('');
     },
-    [composerValue]
+    [composerValue, isSubmitting, projectId, submitChange]
   );
 
   const handleTabChange = useCallback((value: string) => {
@@ -1171,10 +1273,15 @@ export const CodePlayground = ({
                   />
                   <button
                     aria-label="Send message"
-                    className="bg-coral shadow-soft hover:bg-coral-deep focus-visible:shadow-glow flex size-9 shrink-0 items-center justify-center rounded-full text-white transition-colors focus-visible:outline-none"
+                    className="bg-coral shadow-soft hover:bg-coral-deep focus-visible:shadow-glow flex size-9 shrink-0 items-center justify-center rounded-full text-white transition-colors focus-visible:outline-none disabled:opacity-60"
+                    disabled={isSubmitting}
                     type="submit"
                   >
-                    <ArrowUpIcon className="size-4" aria-hidden="true" />
+                    {isSubmitting ? (
+                      <Loader2Icon className="size-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <ArrowUpIcon className="size-4" aria-hidden="true" />
+                    )}
                   </button>
                 </div>
                 <p className="text-ink-faint mt-1.5 px-3 text-[11px]">
