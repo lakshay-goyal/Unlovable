@@ -1,16 +1,28 @@
-/**
- * The revision store: commits an immutable revision of a whole app and loads it
- * back. Blob storage (S3 or local disk) holds the snapshot, manifest and patch;
- * Postgres holds the `revision` row and the project's HEAD pointer.
- * Workers (specs 06, 07) and the backend (spec 11) call it through `RevisionStore`.
- */
 import {
   getLanguageFromFilePath,
   parseRevisionSnapshotXml,
   serializeRevisionSnapshotXml,
 } from '@repo/artifact-xml';
 import { logPlanProcess } from '@repo/config/plans';
-
+import type {
+  PreparedRevision,
+  RevisionSnapshotCodec,
+} from '@repo/types/revisions/revision-commit-parts';
+import type { NewRevisionValues } from '@repo/types/revisions/revision-repository';
+import type {
+  CommitRevisionInput,
+  CommittedRevision,
+  RevisionFile,
+  RevisionManifest,
+  RevisionStore,
+} from '@repo/types/revisions/revision-types';
+import type {
+  Clock,
+  CreatePatch,
+  RevisionLocation,
+  StorageBackedRevisionStoreDependencies,
+} from '@repo/types/revisions/storage-backed-revision-store';
+import type { BlobStorage } from '@repo/types/revisions/storage/blob-storage';
 import {
   describeRevision,
   listChangedPathsBetweenManifests,
@@ -34,34 +46,14 @@ import {
 import { BlobNotFoundError } from './storage/blob-storage';
 import { createBlobStorageFromConfiguration } from './storage/create-blob-storage';
 import { createUnifiedPatchBetweenFileSets } from './unified-diff';
-import type {
-  PreparedRevision,
-  RevisionSnapshotCodec,
-} from '@repo/types/revisions/revision-commit-parts';
-import type { NewRevisionValues } from '@repo/types/revisions/revision-repository';
-import type {
-  CommitRevisionInput,
-  CommittedRevision,
-  RevisionFile,
-  RevisionManifest,
-  RevisionStore,
-} from '@repo/types/revisions/revision-types';
-import type { BlobStorage } from '@repo/types/revisions/storage/blob-storage';
-import type {
-  Clock,
-  CreatePatch,
-  RevisionLocation,
-} from '@repo/types/revisions/storage-backed-revision-store';
 
-export type StorageBackedRevisionStoreDependencies = {
-  blobStorage: BlobStorage;
-  revisionRepository: RevisionRepository;
-  keyPrefix: string;
-  snapshotCodec?: RevisionSnapshotCodec;
-  createPatch?: CreatePatch;
-  getLanguage?: (path: string) => string;
-  clock?: Clock;
-};
+export type { StorageBackedRevisionStoreDependencies } from '@repo/types/revisions/storage-backed-revision-store';
+/**
+ * The revision store: commits an immutable revision of a whole app and loads it
+ * back. Blob storage (S3 or local disk) holds the snapshot, manifest and patch;
+ * Postgres holds the `revision` row and the project's HEAD pointer.
+ * Workers (specs 06, 07) and the backend (spec 11) call it through `RevisionStore`.
+ */
 
 const SNAPSHOT_CONTENT_TYPE = 'application/gzip';
 const MANIFEST_CONTENT_TYPE = 'application/json';

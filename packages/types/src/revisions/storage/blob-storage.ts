@@ -14,3 +14,10 @@ export interface BlobStorage {
   /** Reads the object, or throws `BlobNotFoundError` when the key does not exist. */
   getObject(key: string): Promise<Uint8Array>;
 }
+
+export class BlobNotFoundError extends Error {
+  constructor(key: string) {
+    super(`No stored object was found at "${key}".`);
+    this.name = 'BlobNotFoundError';
+  }
+}

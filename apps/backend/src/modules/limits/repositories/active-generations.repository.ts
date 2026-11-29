@@ -1,9 +1,9 @@
-import type { db } from '@repo/db';
 import { codeGeneration, turn } from '@repo/db/schema';
+import type {
+  ActiveGenerationsRepository,
+  Database,
+} from '@repo/types/backend/modules/limits/repositories/active-generations.repository';
 import { and, count, eq, inArray, isNull } from 'drizzle-orm';
-import type { ActiveGenerationsRepository } from '@repo/types/backend/modules/limits/repositories/active-generations.repository';
-
-type Database = Pick<typeof db, 'select'>;
 
 const ACTIVE_TURN_STATUSES = ['queued', 'running'] as const;
 const ACTIVE_LEGACY_CODE_GENERATION_STATUSES = ['queued', 'assigned', 'running'];

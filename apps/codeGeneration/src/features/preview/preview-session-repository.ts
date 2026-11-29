@@ -1,69 +1,24 @@
+import { codeGeneration, previewSession, revision } from '@repo/db/schema';
+import type { CodeGenerationSandboxStatus } from '@repo/types';
+import type {
+  Database,
+  PreviewSessionRecord,
+  PreviewSessionRepository,
+} from '@repo/types/codeGeneration/features/preview/preview-session-repository';
+import { and, desc, eq, inArray } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+
+export type {
+  PreviewSessionRecord,
+  PreviewSessionRepository,
+} from '@repo/types/codeGeneration/features/preview/preview-session-repository';
 /**
  * Preview session and legacy sandbox-column writes for the Preview Manager (spec 08). Every
  * status write is one conditional UPDATE that only moves active rows (creating, ready, paused),
  * and the partial unique index keeps at most one active session per project.
  */
-import { randomUUID } from 'node:crypto';
-
-import type { db as defaultDatabase } from '@repo/db';
-import { codeGeneration, previewSession, revision } from '@repo/db/schema';
-import type { CodeGenerationSandboxStatus } from '@repo/types';
-import { and, desc, eq, inArray } from 'drizzle-orm';
-
-export type PreviewSessionRecord = typeof previewSession.$inferSelect;
-
-type Database = typeof defaultDatabase;
 
 export const ACTIVE_PREVIEW_SESSION_STATUSES = ['creating', 'ready', 'paused'] as const;
-
-export interface PreviewSessionRepository {
-  findActivePreviewSessionForProject(projectId: string): Promise<PreviewSessionRecord | null>;
-  insertCreatingPreviewSession(input: {
-    projectId: string;
-    userId: string;
-    templateAlias: string;
-    now: Date;
-  }): Promise<PreviewSessionRecord>;
-  setPreviewSessionSandboxId(input: {
-    sessionId: string;
-    sandboxId: string;
-    now: Date;
-  }): Promise<void>;
-  markPreviewSessionReady(input: {
-    sessionId: string;
-    revisionId: string;
-    previewUrl: string;
-    port: number;
-    packageJsonSha256: string | null;
-    readyAt: Date;
-    /** Set when the server answered with errors (verdict `up`), so the next ensure restarts it. */
-    errorMessage?: string | null;
-  }): Promise<void>;
-  markPreviewSessionStopped(input: { sessionId: string; endedAt: Date }): Promise<void>;
-  markPreviewSessionFailed(input: {
-    sessionId: string;
-    errorMessage: string;
-    endedAt: Date;
-  }): Promise<void>;
-  updateRevisionBuildStatus(input: {
-    revisionId: string;
-    buildStatus: 'passing' | 'failing';
-  }): Promise<void>;
-  findLatestCodeGenerationForProject(
-    projectId: string
-  ): Promise<{ id: string; jobId: string | null; planId: string } | null>;
-  updateLegacyCodeGenerationSandboxColumns(input: {
-    codeGenerationId: string;
-    status: CodeGenerationSandboxStatus;
-    sandboxId: string | null;
-    templateAlias: string | null;
-    previewUrl?: string | null;
-    port?: number | null;
-    errorMessage?: string | null;
-    readyAt?: Date | null;
-    now: Date;
-  }): Promise<void>;
-}
 
 /** Postgres reports a unique violation as 23505; drizzle may wrap the driver error in `cause`. */
 function isUniqueViolation(error: unknown): boolean {

@@ -1,9 +1,10 @@
+import type { db } from '@repo/db';
 import type {
+  RevisionBuildStatus,
+  RevisionSource,
+  TurnFailureReason,
   TurnKind,
   TurnStatus,
-  TurnFailureReason,
-  RevisionSource,
-  RevisionBuildStatus,
 } from '../../../../projects';
 
 export type ProjectForTurnRow = {
@@ -83,3 +84,11 @@ export interface ProjectTurnsRepository {
     message: string;
   }): Promise<TurnRow | null>;
 }
+
+export class ActiveTurnAlreadyExistsError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ActiveTurnAlreadyExistsError';
+  }
+}
+export type Database = typeof db;

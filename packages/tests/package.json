@@ -27,6 +27,7 @@
   "devDependencies": {
     "@repo/typescript-config": "*",
     "@types/bun": "latest",
-    "typescript": "5.9.2"
+    "typescript": "5.9.2",
+    "zod": "4.4.3"
   }
 }

@@ -1,8 +1,9 @@
+import type { db } from '@repo/db';
 import type {
-  PlanWorkerJob,
-  QueryValidationResult,
-  QueryMeaning,
   GeneratedPlan,
+  PlanWorkerJob,
+  QueryMeaning,
+  QueryValidationResult,
 } from '../../../../index';
 
 /**
@@ -21,3 +22,4 @@ export interface PlanJobRepository {
   markPlanAsCompletedWhileRunning(job: PlanWorkerJob, plan: GeneratedPlan): Promise<boolean>;
   markPlanAsFailedIfNotFinished(input: { planId: string; message: string }): Promise<boolean>;
 }
+export type PlanDatabase = typeof db;

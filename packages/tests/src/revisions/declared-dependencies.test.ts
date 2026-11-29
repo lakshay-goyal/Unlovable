@@ -1,8 +1,7 @@
-import { workspaceDirectory } from '../support/paths';
+import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-
-import { describe, expect, test } from 'bun:test';
+import { workspaceDirectory } from '../support/paths';
 
 // TP19 (R16): wave-1 specs must never touch package.json or bun.lock.
 const packageJsonPath = path.join(workspaceDirectory('packages/revisions'), 'package.json');
@@ -15,7 +14,7 @@ const expectedDependencies: Record<string, string> = {
   '@aws-sdk/client-s3': '^3.1065.0',
   diff: '8.0.4',
   'drizzle-orm': '^0.45.2',
-  zod: '4.4.3',
+  '@repo/validation': '*',
 };
 
 describe('revisions package dependencies', () => {
@@ -42,7 +41,7 @@ describe('revisions package dependencies', () => {
       '@aws-sdk/client-s3',
       'diff',
       'drizzle-orm',
-      'zod',
+      '@repo/validation',
     ]) {
       await expect(import(specifier)).resolves.toBeDefined();
     }

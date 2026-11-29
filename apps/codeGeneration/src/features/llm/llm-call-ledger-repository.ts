@@ -1,13 +1,10 @@
-import { randomUUID } from 'node:crypto';
-
-import type { db as defaultDatabase } from '@repo/db';
 import { llmCall } from '@repo/db/schema';
 import type {
+  Database,
   LlmCallLedger,
   LlmCallLedgerEntry,
 } from '@repo/types/codeGeneration/features/llm/llm-call-ledger-repository';
-
-type Database = Pick<typeof defaultDatabase, 'insert'>;
+import { randomUUID } from 'node:crypto';
 
 /** Writes ledger rows to Postgres. The shared client loads lazily (same as PostgresTurnRepository). */
 export class PostgresLlmCallLedger implements LlmCallLedger {

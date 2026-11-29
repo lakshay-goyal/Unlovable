@@ -1,23 +1,17 @@
-/**
- * Runs the preview keep-alive sweep on a timer (spec 09), for the `presence` role.
- * One sweep at a time: a tick that fires while a sweep still runs is skipped.
- * `index.ts` calls startPreviewKeepAliveLoop / stopPreviewKeepAliveLoop.
- */
 import { logPlanProcess } from '@repo/config/plans';
 import { systemClock } from '@repo/pipeline-runtime';
-
+import type { PreviewKeepAliveLoopDependencies } from '@repo/types/codeGeneration/features/preview-presence/preview-keepalive-loop';
 import { serviceConfiguration } from '../../config/service-config';
 import { workerEventPublisher } from '../events/worker-event-publisher';
 import { createE2bSandboxGateway } from '../preview/e2b-sandbox-gateway';
 import { presenceSessionRepository } from './presence-session-repository';
 import { PreviewKeepAliveSweeper } from './preview-keepalive-sweeper';
 
-type PreviewKeepAliveLoopDependencies = {
-  sweeper: Pick<PreviewKeepAliveSweeper, 'runOneKeepAliveSweep'>;
-  intervalMs: number;
-  setIntervalFunction?: (task: () => void, ms: number) => unknown; // tests pass a manual timer
-  clearIntervalFunction?: (handle: unknown) => void;
-};
+/**
+ * Runs the preview keep-alive sweep on a timer (spec 09), for the `presence` role.
+ * One sweep at a time: a tick that fires while a sweep still runs is skipped.
+ * `index.ts` calls startPreviewKeepAliveLoop / stopPreviewKeepAliveLoop.
+ */
 
 export class PreviewKeepAliveLoop {
   private intervalHandle: unknown = null;

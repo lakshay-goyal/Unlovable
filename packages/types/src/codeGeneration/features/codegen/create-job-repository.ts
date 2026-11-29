@@ -1,3 +1,5 @@
+import type { db as defaultDatabase } from '@repo/db';
+
 export interface CreateJobRepository {
   markCodeGenerationAsRunning(input: {
     codeGenerationId: string;
@@ -13,3 +15,4 @@ export interface CreateJobRepository {
     message: string;
   }): Promise<void>;
 }
+export type Database = typeof defaultDatabase;

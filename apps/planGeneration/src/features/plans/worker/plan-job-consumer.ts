@@ -5,10 +5,20 @@ import {
   PLAN_WORKERS_GROUP,
 } from '@repo/config';
 import { logPlanProcess, type PlanWorkerJob } from '@repo/config/plans';
-import { parsePlanJobPayload } from '@repo/validation';
 import { RedisStreamJobConsumer } from '@repo/pipeline-runtime';
 import type { PlanGenerateJobPayload } from '@repo/types';
-
+import type {
+  Clock,
+  JobConsumerOptions,
+  JobHandlerContext,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type {
+  CreatePlanJobConsumer,
+  PlanJobConsumer,
+  PlanJobEnvelope,
+} from '@repo/types/planGeneration/features/plans/worker/plan-job-consumer';
+import type { LoadPlanJobDependencies } from '@repo/types/planGeneration/features/plans/worker/plan-job-processor';
+import { parsePlanJobPayload } from '@repo/validation';
 import {
   DEAD_LETTERED_PLAN_MESSAGE,
   PLAN_JOB_BLOCK_TIMEOUT_MS,
@@ -22,17 +32,6 @@ import {
   runPlanJob,
   type PlanJobDependencies,
 } from './plan-job-processor';
-import type {
-  Clock,
-  JobConsumerOptions,
-  JobHandlerContext,
-} from '@repo/types/pipeline-runtime/job-queue-types';
-import type {
-  CreatePlanJobConsumer,
-  PlanJobConsumer,
-  PlanJobEnvelope,
-} from '@repo/types/planGeneration/features/plans/worker/plan-job-consumer';
-type LoadPlanJobDependencies = () => Promise<PlanJobDependencies>;
 
 function buildPlanWorkerJobFromEnvelope(
   envelope: PlanJobEnvelope,

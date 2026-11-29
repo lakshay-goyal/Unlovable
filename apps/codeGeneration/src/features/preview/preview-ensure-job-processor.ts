@@ -1,104 +1,39 @@
+import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
+import { logPlanProcess } from '@repo/config/plans';
+import { RevisionNotFoundError } from '@repo/revisions';
+import type {
+  CodeGenerationSandboxStatus,
+  PreviewEnsureJobPayload,
+  PreviewProgressStatus,
+  TechStack,
+} from '@repo/types';
+import type { DevServerProbeVerdict } from '@repo/types/codeGeneration/features/preview/dev-server-controller';
+import type {
+  EnsureJob,
+  PreviewProcessorDependencies,
+} from '@repo/types/codeGeneration/features/preview/preview-ensure-job-processor';
+import type { CodegenPreviewTemplate } from '@repo/types/config/constants/codegen';
+import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
+import { isUnfixableBuildError } from '../codegen/errors';
+import { getSandboxTemplateAlias } from '../codegen/starter-files';
+import type { ProjectRecord } from '../turns/turn-repository';
+import {
+  PREVIEW_STDERR_TAIL_MAX_CHARACTERS,
+  PREVIEW_UNSUPPORTED_STACK_MESSAGE,
+} from './preview-constants';
+import { PreviewLockLostError } from './preview-errors';
+import { calculatePackageJsonSha256, calculatePreviewFileChanges } from './preview-file-sync';
+import { PreviewJobLock } from './preview-job-lock';
+import type { PreviewSessionRecord } from './preview-session-repository';
+
+export type { PreviewProcessorDependencies } from '@repo/types/codeGeneration/features/preview/preview-ensure-job-processor';
 /**
  * One `preview.ensure` job: make the project's single preview sandbox show the project's HEAD
  * revision. Reuses a running sandbox, resumes a paused one or creates a new one; writes only
  * changed files, installs only when package.json changed, restarts the dev server only when
  * needed, probes it, and reports the result (starting a repair turn when the preview is broken).
  */
-import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
-import { logPlanProcess } from '@repo/config/plans';
-
-import { RevisionNotFoundError } from '@repo/revisions';
-import type {
-  CodeGenerationSandboxStatus,
-  CodegenJobPayload,
-  PreviewEnsureJobPayload,
-  PreviewProgressStatus,
-  ProjectStreamEvent,
-  TechStack,
-} from '@repo/types';
-
-import type { ServiceConfiguration } from '../../config/service-config';
-import { isUnfixableBuildError } from '../codegen/errors';
-import { getSandboxTemplateAlias } from '../codegen/starter-files';
-import type { ProjectRecord, TurnRepository } from '../turns/turn-repository';
-import type { DevServerController } from './dev-server-controller';
-
-import type { LegacyCodegenPreviewMirror } from './legacy-codegen-preview-mirror';
-import {
-  PREVIEW_STDERR_TAIL_MAX_CHARACTERS,
-  PREVIEW_UNSUPPORTED_STACK_MESSAGE,
-} from './preview-constants';
-import { calculatePackageJsonSha256, calculatePreviewFileChanges } from './preview-file-sync';
-import { PreviewLockLostError } from './preview-errors';
-import { PreviewJobLock } from './preview-job-lock';
-import type { PreviewSessionRecord, PreviewSessionRepository } from './preview-session-repository';
-import type { CodegenPreviewTemplate } from '@repo/types/config/constants/codegen';
-import type {
-  Clock,
-  JobHandlerContext,
-  JobQueueProducer,
-  RedisLockProvider,
-} from '@repo/types/pipeline-runtime/job-queue-types';
-import type { RevisionFile, RevisionStore } from '@repo/types/revisions/revision-types';
-import type {
-  DevServerProbeVerdict,
-  PublishPreviewStageLog,
-} from '@repo/types/codeGeneration/features/preview/dev-server-controller';
-import type { RepeatingTimer } from '@repo/types/codeGeneration/features/preview/job-keepalive-ticker';
-import type { SandboxGateway } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
-
-export type PreviewProcessorDependencies = {
-  sessionRepository: PreviewSessionRepository;
-  sandboxGateway: SandboxGateway;
-  revisionStore: RevisionStore;
-  turnRepository: TurnRepository;
-  lockProvider: RedisLockProvider;
-  codegenJobQueue: JobQueueProducer<CodegenJobPayload>;
-  publishProjectEventSafely: (event: ProjectStreamEvent) => Promise<void>;
-  legacyMirror: LegacyCodegenPreviewMirror;
-  createDevServerController: (publishStageLog: PublishPreviewStageLog) => DevServerController;
-  createRepeatingTimer: () => RepeatingTimer;
-  clock: Clock;
-  configuration: Pick<
-    ServiceConfiguration,
-    | 'previewLockTtlMs'
-    | 'previewSandboxIdleTimeoutMs'
-    | 'previewInstallTimeoutMs'
-    | 'previewProbeTimeoutMs'
-    | 'previewMaxRepairAttempts'
-  >;
-};
-
-/** What the job knows so far. */
-type EnsureJobProgress = {
-  session: PreviewSessionRecord | null;
-  sandboxId: string | null;
-  /** Sandboxes of sessions this job closed; killed before a new sandbox is created. */
-  leftoverSandboxIds: string[];
-  /** True when the sandbox already showed a revision (reused or resumed), so only a diff is written. */
-  wasSandboxReused: boolean;
-  wasSandboxJustStarted: boolean;
-  didInstall: boolean;
-  /** True once this job restarted the dev server, so its stderr tail belongs to this job. */
-  didRestartDevServer: boolean;
-  installOutput: string;
-  /** The package.json fingerprint the session may record once the preview is reported. */
-  packageJsonSha256ToRecord: string | null;
-  previewHost: string | null;
-};
-
-/** Everything one ensure job works with, passed from step to step. */
-type EnsureJob = {
-  payload: PreviewEnsureJobPayload;
-  context: JobHandlerContext;
-  lock: PreviewJobLock;
-  project: ProjectRecord;
-  targetRevisionId: string | null;
-  template: CodegenPreviewTemplate;
-  templateAlias: string;
-  devServer: DevServerController;
-  progress: EnsureJobProgress;
-};
 
 const STALE_SESSION_MESSAGE = 'The previous preview attempt did not finish.';
 const NO_RESPONSE_MESSAGE = 'The preview server did not respond.';

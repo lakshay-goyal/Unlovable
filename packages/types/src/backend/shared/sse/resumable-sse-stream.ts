@@ -1,8 +1,11 @@
 import type { Request, Response } from 'express';
+import type { PipelineLogger } from '../../../pipeline-runtime/index';
 import type {
+  JobEventStreamReader,
   PublishedStreamEvent,
   StreamEventParser,
 } from '../../../pipeline-runtime/job-queue-types';
+import type { RedisChannelFanoutContract as RedisChannelFanout } from './redis-channel-fanout';
 
 export type ResumableSseStreamOptions<TEvent> = {
   request: Request;
@@ -27,4 +30,12 @@ export type StreamState = {
   sentCount: number;
   removeListener: (() => void) | null;
   pingTimer: ReturnType<typeof setInterval> | null;
+};
+
+export type StreamerDependencies = {
+  reader: JobEventStreamReader;
+  fanout: RedisChannelFanout;
+  log: PipelineLogger;
+  setIntervalFunction?: typeof setInterval;
+  clearIntervalFunction?: typeof clearInterval;
 };

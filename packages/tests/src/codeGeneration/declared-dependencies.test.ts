@@ -1,8 +1,7 @@
-import { workspaceDirectory } from '../support/paths';
+import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-
-import { describe, expect, test } from 'bun:test';
+import { workspaceDirectory } from '../support/paths';
 
 // TP20 (R16): wave-1 specs must never touch package.json or bun.lock.
 const packageJsonPath = path.join(workspaceDirectory('apps/codeGeneration'), 'package.json');
@@ -16,7 +15,7 @@ describe('codeGeneration dependencies', () => {
     expect(manifest.dependencies?.['@repo/artifact-xml']).toBe('*');
     expect(manifest.dependencies?.['@repo/revisions']).toBe('*');
     expect(manifest.dependencies?.['@repo/types']).toBe('*');
-    expect(manifest.dependencies?.zod).toBe('4.4.3');
+    expect(manifest.dependencies?.['@repo/validation']).toBe('*');
   });
 
   test('TP20 every declared dependency resolves from the codeGeneration app', async () => {
@@ -25,7 +24,7 @@ describe('codeGeneration dependencies', () => {
       '@repo/revisions',
       '@repo/types',
       '@repo/pipeline-runtime',
-      'zod',
+      '@repo/validation',
       'e2b',
     ]) {
       await expect(import(specifier)).resolves.toBeDefined();

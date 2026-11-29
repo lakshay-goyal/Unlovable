@@ -1,3 +1,30 @@
+import {
+  buildPreviewEnsureJobId,
+  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
+  PREVIEW_JOBS_STREAM,
+} from '@repo/config/constants';
+import { logPlanProcess, verifyCodeGenerationSandboxControlToken } from '@repo/config/plans';
+import { RedisStreamJobQueue, systemClock } from '@repo/pipeline-runtime';
+import type { PreviewJobPayload } from '@repo/types';
+import type {
+  ProjectPreviewStatus,
+  SandboxControlDependencies,
+  VerifiedControlRequest,
+} from '@repo/types/codeGeneration/features/codegen/sandbox-control-server';
+import type { ControlledCodeGenerationRow } from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
+import { sandboxControlBodySchema, sandboxControlRequestSchema } from '@repo/validation';
+import { Sandbox, SandboxNotFoundError } from 'e2b';
+import { serviceConfiguration } from '../../config/service-config';
+import { workerEventPublisher } from '../events/worker-event-publisher';
+import {
+  LEGACY_SANDBOX_HEARTBEAT_TIMEOUT_MS,
+  PRESENCE_STOPPED_MESSAGE,
+} from '../preview-presence/presence-constants';
+import { presenceSessionRepository } from '../preview-presence/presence-session-repository';
+import { createE2bSandboxGateway } from '../preview/e2b-sandbox-gateway';
+import { sandboxControlAllowedOrigins, sandboxControlPort } from './config';
+
+export type { SandboxControlDependencies } from '@repo/types/codeGeneration/features/codegen/sandbox-control-server';
 /**
  * HTTP control plane for live preview sandboxes.
  *
@@ -10,53 +37,8 @@
  * only writes a timestamp, and a heartbeat for a paused or missing preview asks the Preview
  * Manager to resume it. Rows created before projects existed keep today's behaviour.
  */
-import {
-  buildPreviewEnsureJobId,
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-  PREVIEW_JOBS_STREAM,
-} from '@repo/config/constants';
-import { logPlanProcess, verifyCodeGenerationSandboxControlToken } from '@repo/config/plans';
-import { RedisStreamJobQueue, systemClock } from '@repo/pipeline-runtime';
-import { sandboxControlBodySchema, sandboxControlRequestSchema } from '@repo/validation';
-import type { CodeGenerationStreamEvent, PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
-import { Sandbox, SandboxNotFoundError } from 'e2b';
-
-import { serviceConfiguration } from '../../config/service-config';
-import { workerEventPublisher } from '../events/worker-event-publisher';
-import { createE2bSandboxGateway } from '../preview/e2b-sandbox-gateway';
-
-import {
-  LEGACY_SANDBOX_HEARTBEAT_TIMEOUT_MS,
-  PRESENCE_STOPPED_MESSAGE,
-} from '../preview-presence/presence-constants';
-import { presenceSessionRepository } from '../preview-presence/presence-session-repository';
-import { sandboxControlAllowedOrigins, sandboxControlPort } from './config';
-import type { Clock, JobQueueProducer } from '@repo/types/pipeline-runtime/job-queue-types';
-import type { SandboxGateway } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
-import type {
-  ControlledCodeGenerationRow,
-  PresenceSessionRepository,
-} from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
-import type {
-  LegacySandboxClient,
-  ProjectPreviewStatus,
-  VerifiedControlRequest,
-} from '@repo/types/codeGeneration/features/codegen/sandbox-control-server';
 
 const LEGACY_SANDBOX_REQUEST_TIMEOUT_MS = 30_000;
-
-export type SandboxControlDependencies = {
-  presenceRepository: PresenceSessionRepository;
-  sandboxGateway: SandboxGateway;
-  legacySandboxClient: LegacySandboxClient;
-  previewJobQueue: JobQueueProducer<PreviewJobPayload>;
-  verifyControlToken: typeof verifyCodeGenerationSandboxControlToken;
-  publishProjectEventSafely: (event: ProjectStreamEvent) => Promise<void>;
-  publishLegacyCodegenEventSafely: (event: CodeGenerationStreamEvent) => Promise<void>;
-  clock: Clock;
-  previewPresenceWindowMs: number;
-  allowedOrigins: string[];
-};
 
 function getCorsHeaders(request: Request, allowedOrigins: string[]) {
   const origin = request.headers.get('origin');

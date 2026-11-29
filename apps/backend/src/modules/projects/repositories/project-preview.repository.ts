@@ -1,15 +1,14 @@
-// Reads and writes preview_session rows for the project preview API (spec 12).
-// The preview service calls it; the Preview Manager worker (spec 08) owns every other write.
-import type { db } from '@repo/db';
 import { previewSession } from '@repo/db/schema';
 import type { PreviewSessionStatus } from '@repo/types';
-import { and, eq, inArray } from 'drizzle-orm';
 import type {
+  Database,
   PreviewSessionRow,
   ProjectPreviewRepository,
 } from '@repo/types/backend/modules/projects/repositories/project-preview.repository';
+import { and, eq, inArray } from 'drizzle-orm';
 
-type Database = Pick<typeof db, 'select' | 'update'>;
+// Reads and writes preview_session rows for the project preview API (spec 12).
+// The preview service calls it; the Preview Manager worker (spec 08) owns every other write.
 
 /** A session counts as "active" while it is being built, running, or paused. */
 const ACTIVE_PREVIEW_STATUSES: PreviewSessionStatus[] = ['creating', 'ready', 'paused'];

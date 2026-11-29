@@ -1,1 +1,40 @@
+import type {
+  GeneratedPlan,
+  PlanMode,
+  PlanStreamEvent,
+  QueryMeaning,
+  QueryValidationResult,
+  TechStack,
+} from '../../../../index';
+import type { Clock } from '../../../../pipeline-runtime/job-queue-types';
+import type { DesignPlanCallbacks } from '../design/index';
+import type { PlanJobRepository } from './plan-job-repository';
+
 export type PlanJobOutcome = 'completed' | 'completed_invalid_query' | 'failed' | 'replay_skipped';
+export type PlanStageFunctions = {
+  validatePlanQuery(input: {
+    query: string;
+    techStack: TechStack;
+    mode: PlanMode;
+  }): Promise<QueryValidationResult>;
+  extractPlanQueryMeaning(input: {
+    query: string;
+    techStack: TechStack;
+    mode: PlanMode;
+    validation: QueryValidationResult;
+    onEnhancedPromptDelta?: (delta: string) => void | Promise<void>;
+  }): Promise<QueryMeaning>;
+  buildDesignPlan(input: {
+    meaning: QueryMeaning;
+    techStack: TechStack;
+    mode: PlanMode;
+    callbacks?: DesignPlanCallbacks;
+  }): Promise<GeneratedPlan>;
+};
+export type PlanJobDependencies = {
+  repository: PlanJobRepository;
+  publishEvent(event: PlanStreamEvent): Promise<void>;
+  stages: PlanStageFunctions;
+  clock: Clock;
+};
+export type LoadPlanJobDependencies = () => Promise<PlanJobDependencies>;

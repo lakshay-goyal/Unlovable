@@ -1,7 +1,9 @@
+import type { db } from '@repo/db';
+import type { turn } from '@repo/db/schema';
 import type {
   PreviewSessionStatus,
-  RevisionSource,
   RevisionBuildStatus,
+  RevisionSource,
 } from '../../../../projects';
 
 export type ProjectListRow = {
@@ -41,3 +43,26 @@ export type PreviewSessionRow = {
   pausedAt: Date | null;
   errorMessage: string | null;
 };
+
+export type TurnRow = typeof turn.$inferSelect;
+
+export interface ProjectReadRepository {
+  listProjectsForUser(userId: string): Promise<ProjectListRow[]>;
+  findProjectForUser(input: { userId: string; projectId: string }): Promise<ProjectListRow | null>;
+  findDefaultThreadIdForProject(projectId: string): Promise<string | null>;
+  findActivePreviewSessionForProject(projectId: string): Promise<PreviewSessionRow | null>;
+  /** Newest first. */
+  listTurnsForProject(input: {
+    projectId: string;
+    threadId: string | null;
+    limit: number;
+    before: Date | null;
+  }): Promise<TurnRow[]>;
+  /** Newest revision number first. */
+  listRevisionsForProject(input: { projectId: string; limit: number }): Promise<RevisionRow[]>;
+  findRevisionInProject(input: {
+    projectId: string;
+    revisionId: string;
+  }): Promise<RevisionRow | null>;
+}
+export type Database = Pick<typeof db, 'select'>;

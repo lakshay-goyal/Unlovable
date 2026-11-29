@@ -1,25 +1,17 @@
-import { ActivityIndicator, Pressable, type PressableProps } from 'react-native';
+import { ActivityIndicator, Pressable } from 'react-native';
+
+import type { ButtonProps } from '@repo/types/ui-mobile/components/button';
 
 import { cn } from '../lib/cn';
 import { mobileTheme } from '../theme';
 
 import { Text } from './text';
 
-import type { ReactNode } from 'react';
-
-export type ButtonVariant = keyof typeof mobileTheme.button.variant;
-export type ButtonSize = keyof typeof mobileTheme.button.size;
-
-export type ButtonProps = PressableProps & {
-  children: ReactNode;
-  className?: string;
-  leftIcon?: ReactNode;
-  loading?: boolean;
-  rightIcon?: ReactNode;
-  size?: ButtonSize;
-  textClassName?: string;
-  variant?: ButtonVariant;
-};
+export type {
+  ButtonProps,
+  ButtonSize,
+  ButtonVariant,
+} from '@repo/types/ui-mobile/components/button';
 
 export const Button = ({
   children,
