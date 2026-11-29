@@ -20,6 +20,7 @@ import {
   removeStoredStream,
   writeStoredStream,
 } from '@/shared/storage/stream-storage';
+import { parsePlanStreamMessage } from '@/shared/stream/parse-stream-message';
 import { AppHeader } from '@/shared/ui/app-header';
 import { PlanStreamEditor } from '@/shared/ui/plan-stream-editor';
 
@@ -228,8 +229,16 @@ export default function ExecutionScreen() {
       planSocketRef.current = socket;
 
       socket.onmessage = (message) => {
+        const event = parsePlanStreamMessage(message.data);
+
+        if (!event) {
+          if (__DEV__) {
+            console.warn('[plan-stream] ignored an invalid plan stream message');
+          }
+          return;
+        }
+
         try {
-          const event = JSON.parse(message.data as string) as PlanStreamEvent;
           handlePlanEvent(event);
         } catch {
           setErrorMessage('Unable to read plan stream event.');

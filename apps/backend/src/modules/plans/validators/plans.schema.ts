@@ -41,6 +41,14 @@ export const CodeGenerationIdParamSchema = z.object({
     .uuid('Invalid Code Generation ID format. Must be a valid UUID.'),
 });
 
+/** `?lastEventId=` resumes the SSE stream after that Redis stream entry id (`<ms>-<seq>`). */
+export const CodeGenerationEventsQuerySchema = z.object({
+  lastEventId: z
+    .string()
+    .regex(/^\d+-\d+$/, 'lastEventId must be a stream entry id like 1700000000000-0.')
+    .optional(),
+});
+
 export type CreatePlanInput = z.infer<typeof CreatePlanSchema>;
 export type PlanIdParam = z.infer<typeof PlanIdParamSchema>;
 export type CodeGenerationIdParam = z.infer<typeof CodeGenerationIdParamSchema>;

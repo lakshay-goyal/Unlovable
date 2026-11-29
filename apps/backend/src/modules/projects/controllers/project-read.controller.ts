@@ -4,8 +4,15 @@ import type { z } from 'zod';
 import ResponseWriter from '../../../http/response-writer';
 import { requireSessionUserId } from '../../../utils/require-session-user';
 import { projectReadService, type ProjectReadService } from '../services/project-read.service';
-import type { ListRevisionsQuerySchema, ListTurnsQuerySchema } from '../validators/projects.schema';
+import type {
+  ListRevisionsQuerySchema,
+  ListTurnsQuerySchema,
+  ProjectIdParamsSchema,
+  ProjectRevisionParamsSchema,
+} from '../validators/projects.schema';
 import type { ReadSessionUserId } from '@repo/types/backend/modules/projects/controllers/project-read.controller';
+type ProjectIdParams = z.infer<typeof ProjectIdParamsSchema>;
+type ProjectRevisionParams = z.infer<typeof ProjectRevisionParamsSchema>;
 type ListTurnsQuery = z.infer<typeof ListTurnsQuerySchema>;
 type ListRevisionsQuery = z.infer<typeof ListRevisionsQuerySchema>;
 
@@ -24,7 +31,7 @@ export function createProjectReadControllers(
     const userId = await readUserId(request);
     const data = await service.getProjectDetailForUser({
       userId,
-      projectId: String(request.params.projectId),
+      projectId: (request.params as ProjectIdParams).projectId,
     });
     ResponseWriter.success(response, data, 'Project loaded.');
   };
@@ -34,7 +41,7 @@ export function createProjectReadControllers(
     const query = request.query as ListTurnsQuery;
     const data = await service.listTurnsForUser({
       userId,
-      projectId: String(request.params.projectId),
+      projectId: (request.params as ProjectIdParams).projectId,
       threadId: query.threadId ?? null,
       limit: query.limit ?? null,
       before: query.before ?? null,
@@ -47,7 +54,7 @@ export function createProjectReadControllers(
     const query = request.query as ListRevisionsQuery;
     const data = await service.listRevisionsForUser({
       userId,
-      projectId: String(request.params.projectId),
+      projectId: (request.params as ProjectIdParams).projectId,
       limit: query.limit ?? null,
     });
     ResponseWriter.success(response, data, 'Revisions loaded.');
@@ -55,21 +62,15 @@ export function createProjectReadControllers(
 
   const getProjectRevisionController: RequestHandler = async (request, response) => {
     const userId = await readUserId(request);
-    const data = await service.getRevisionFilesForUser({
-      userId,
-      projectId: String(request.params.projectId),
-      revisionId: String(request.params.revisionId),
-    });
+    const { projectId, revisionId } = request.params as ProjectRevisionParams;
+    const data = await service.getRevisionFilesForUser({ userId, projectId, revisionId });
     ResponseWriter.success(response, data, 'Revision loaded.');
   };
 
   const getProjectRevisionDiffController: RequestHandler = async (request, response) => {
     const userId = await readUserId(request);
-    const data = await service.getRevisionDiffForUser({
-      userId,
-      projectId: String(request.params.projectId),
-      revisionId: String(request.params.revisionId),
-    });
+    const { projectId, revisionId } = request.params as ProjectRevisionParams;
+    const data = await service.getRevisionDiffForUser({ userId, projectId, revisionId });
     ResponseWriter.success(response, data, 'Revision diff loaded.');
   };
 

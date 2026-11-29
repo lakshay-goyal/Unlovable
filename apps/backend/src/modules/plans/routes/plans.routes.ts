@@ -16,6 +16,7 @@ import {
   CreatePlanSchema,
   PlanIdParamSchema,
   CodeGenerationIdParamSchema,
+  CodeGenerationEventsQuerySchema,
 } from '../validators/plans.schema';
 
 export const plansRouter = Router();
@@ -54,6 +55,7 @@ plansRouter.get(
 plansRouter.get(
   '/api/code-generations/:id/events',
   validateRequest(CodeGenerationIdParamSchema, 'params'),
+  validateRequest(CodeGenerationEventsQuerySchema, 'query'),
   asyncHandler(streamCodeGenerationEventsController)
 );
 

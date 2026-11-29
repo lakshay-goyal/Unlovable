@@ -128,6 +128,34 @@ describe('plans router', () => {
     expect(body.message).toBe('Rate limited by codegen.restore.');
   });
 
+  test('a code generation events lastEventId that is not a stream entry id is answered 400', async () => {
+    const { status, body } = await send(
+      'GET',
+      `/api/code-generations/${codeGenerationId}/events?lastEventId=abc`
+    );
+
+    expect(status).toBe(400);
+    expect(body.message).toContain('lastEventId must be a stream entry id like 1700000000000-0.');
+  });
+
+  test('a repeated lastEventId query parameter is answered 400', async () => {
+    const { status } = await send(
+      'GET',
+      `/api/code-generations/${codeGenerationId}/events?lastEventId=1-0&lastEventId=2-0`
+    );
+
+    expect(status).toBe(400);
+  });
+
+  test('a well-formed lastEventId passes validation and reaches the session check', async () => {
+    const { status } = await send(
+      'GET',
+      `/api/code-generations/${codeGenerationId}/events?lastEventId=1700000000000-0`
+    );
+
+    expect(status).toBe(401);
+  });
+
   test('TP22 read routes are not rate limited by the plans rules', async () => {
     // Arrange
     blockedRules.add('plans.create');

@@ -23,6 +23,24 @@ const keysToDelete: string[] = [];
 type SamplePayload = { kind: string };
 type SampleEvent = { type: string; jobId: string; step?: number };
 
+/** Accepts `{ type, jobId, step? }`; throws like a zod event parser otherwise. */
+function parseSampleEvent(raw: unknown): SampleEvent {
+  if (
+    typeof raw === 'object' &&
+    raw !== null &&
+    'type' in raw &&
+    typeof raw.type === 'string' &&
+    'jobId' in raw &&
+    typeof raw.jobId === 'string'
+  ) {
+    const step = 'step' in raw && typeof raw.step === 'number' ? raw.step : undefined;
+    return step === undefined
+      ? { type: raw.type, jobId: raw.jobId }
+      : { type: raw.type, jobId: raw.jobId, step };
+  }
+  throw new Error('not a sample event');
+}
+
 /** Real sleep, but never longer than 50 ms so the reclaim loop runs often in tests. */
 const shortRealSleep = (milliseconds: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, Math.min(milliseconds, 50)));
@@ -114,6 +132,7 @@ describe.skipIf(!redisIsReachable)('Redis streams against a real Redis', () => {
       streamKey: eventStream,
       afterStreamId: '0-0',
       maxCount: 10,
+      parseEvent: parseSampleEvent,
     });
     expect(events.map((stored) => stored.event.step)).toEqual([1, 2]);
   });
@@ -171,6 +190,7 @@ describe.skipIf(!redisIsReachable)('Redis streams against a real Redis', () => {
     const received: PublishedStreamEvent<SampleEvent>[] = [];
     const unsubscribe = await reader.subscribeToChannel<SampleEvent>({
       channel,
+      parseEvent: parseSampleEvent,
       onMessage: (message) => received.push(message),
     });
     const admin = new RedisClient(testRedisUrl);
@@ -225,6 +245,7 @@ describe.skipIf(!redisIsReachable)('Redis streams against a real Redis', () => {
     const steps: number[] = [];
     const unsubscribe = await reader.subscribeToChannel<SampleEvent>({
       channel,
+      parseEvent: parseSampleEvent,
       onMessage: (message) => {
         steps.push(message.step ?? 0);
         if (message.step === 1) throw new Error('The SSE response is already closed.');

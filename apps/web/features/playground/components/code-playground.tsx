@@ -40,7 +40,6 @@ import type {
   CodeGenerationResponse,
   CodeGenerationSandboxControl,
   CodeGenerationSandboxStatus,
-  CodeGenerationStreamEvent,
   GeneratedCodeAction,
   GeneratedCodeFile,
   PreviewSessionSummary,
@@ -76,6 +75,7 @@ import {
   topbarPillClassName,
   topbarPrimaryPillClassName,
 } from '@/shared/components/layout/app-topbar';
+import { parseCodeGenerationStreamMessage } from '@/shared/stream/parse-stream-message';
 
 const MonacoEditor = dynamic(async () => await import('@monaco-editor/react'), {
   ssr: false,
@@ -706,7 +706,12 @@ export const CodePlayground = ({
     };
 
     source.onmessage = (message) => {
-      const event = JSON.parse(message.data as string) as CodeGenerationStreamEvent;
+      const event = parseCodeGenerationStreamMessage(message.data);
+
+      if (!event) {
+        console.warn('[code-generation] ignored an invalid code generation stream message');
+        return;
+      }
 
       if (event.type === 'heartbeat') {
         return;

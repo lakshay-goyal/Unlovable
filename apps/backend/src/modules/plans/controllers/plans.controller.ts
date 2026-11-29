@@ -57,7 +57,7 @@ export const getPlanByIdController: RequestHandler = async (
   response: Response
 ) => {
   const userId = await requireSessionUserId(request);
-  const { id: planId } = request.params as unknown as PlanIdParam;
+  const { id: planId } = request.params as PlanIdParam;
   const body = await getPlanForUser(userId, planId);
   ResponseWriter.success(response, body, 'Plan loaded.');
 };
@@ -67,7 +67,7 @@ export const approvePlanController: RequestHandler = async (
   response: Response
 ) => {
   const userId = await requireSessionUserId(request);
-  const { id: planId } = request.params as unknown as PlanIdParam;
+  const { id: planId } = request.params as PlanIdParam;
   const result = await generationStartService.startGenerationForApprovedPlan({ userId, planId });
 
   if (result.statusCode === 202) {
@@ -82,7 +82,7 @@ export const streamCodeGenerationEventsController: RequestHandler = async (
   response: Response
 ) => {
   const userId = await requireSessionUserId(request);
-  const { id: codeGenerationId } = request.params as unknown as CodeGenerationIdParam;
+  const { id: codeGenerationId } = request.params as CodeGenerationIdParam;
   await codegenEventsSseService.streamCodeGenerationEvents({
     request,
     response,
@@ -96,7 +96,7 @@ export const getCodeGenerationByIdController: RequestHandler = async (
   response: Response
 ) => {
   const userId = await requireSessionUserId(request);
-  const { id: codeGenerationId } = request.params as unknown as CodeGenerationIdParam;
+  const { id: codeGenerationId } = request.params as CodeGenerationIdParam;
   const body = await codeGenerationReadService.getCodeGenerationForUser({
     userId,
     codeGenerationId,
@@ -109,7 +109,7 @@ export const restoreCodeGenerationPreviewController: RequestHandler = async (
   response: Response
 ) => {
   const userId = await requireSessionUserId(request);
-  const { id: codeGenerationId } = request.params as unknown as CodeGenerationIdParam;
+  const { id: codeGenerationId } = request.params as CodeGenerationIdParam;
   const body = await previewRestoreService.restorePreviewForCodeGeneration({
     userId,
     codeGenerationId,

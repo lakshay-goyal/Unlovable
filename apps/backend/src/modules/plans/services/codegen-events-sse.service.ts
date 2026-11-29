@@ -1,5 +1,6 @@
 import { buildCodegenEventStreamKey, CODEGEN_EVENTS_CHANNEL } from '@repo/config';
 import type { CodeGenerationStreamEvent } from '@repo/types';
+import { parseCodeGenerationStreamEvent } from '@repo/validation';
 import type { Request, Response } from 'express';
 
 import { NotFoundError } from '../../../errors/api-error';
@@ -89,6 +90,7 @@ export class CodegenEventsSseService {
       pubSubChannel: CODEGEN_EVENTS_CHANNEL,
       lastEventId: readLastEventId(input.request),
       eventsToSendWhenStreamIsEmpty: buildTerminalEventsForLegacyRow(record),
+      parseEvent: parseCodeGenerationStreamEvent,
       logContext: { userId: input.userId, codeGenerationId: record.id },
     });
   }

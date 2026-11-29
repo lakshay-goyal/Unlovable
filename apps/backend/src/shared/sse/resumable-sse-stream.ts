@@ -150,6 +150,7 @@ export function createResumableSseStreamer(dependencies: StreamerDependencies) {
       const removeListener = await fanout.addListener({
         channel: pubSubChannel,
         streamKey,
+        parseEvent: options.parseEvent,
         listener: (message) => {
           if (streamState.mode === 'buffering') {
             streamState.buffer.push(message);
@@ -175,6 +176,8 @@ export function createResumableSseStreamer(dependencies: StreamerDependencies) {
           streamKey,
           afterStreamId: cursor,
           maxCount: SSE_CATCH_UP_PAGE_SIZE,
+          // The reader logs and skips a stored event that fails this parser.
+          parseEvent: options.parseEvent,
         });
         if (isStreamClosed()) {
           return;

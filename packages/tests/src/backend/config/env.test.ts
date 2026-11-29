@@ -4,6 +4,8 @@ import path from 'node:path';
 
 import { describe, expect, test } from 'bun:test';
 
+import { parseBackendEnv } from 'backend/src/config/env.ts';
+
 // env.ts reads process.env once at import, so each case loads it in a fresh Bun process.
 const backendRoot = workspaceDirectory('apps/backend');
 const newVariableNames = [
@@ -93,5 +95,73 @@ describe('backend environment', () => {
       expect(exampleFile).toMatch(new RegExp(`^#?\\s*${name}=`, 'm'));
       expect(turbo.globalEnv).toContain(name);
     }
+  });
+});
+
+describe('parseBackendEnv', () => {
+  function errorMessageOf(run: () => unknown): string {
+    try {
+      run();
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
+    }
+    throw new Error('expected the environment to be rejected');
+  }
+
+  test('uses the documented defaults when nothing is set', () => {
+    expect(parseBackendEnv({})).toEqual({
+      port: 3002,
+      redisUrl: 'redis://localhost:6379',
+      planOrchestratorUrl: 'http://localhost:3003',
+      planOrchestratorWsUrl: undefined,
+      codegenOrchestratorUrl: 'http://localhost:3004',
+      codegenOrchestratorWsUrl: undefined,
+      codegenerationControlUrl: 'http://localhost:3005',
+      codegenerationControlPublicUrl: 'http://localhost:3005',
+      codegenerationSandboxHeartbeatIntervalMs: 60_000,
+      allowedOrigins: ['http://localhost:3001', 'http://127.0.0.1:3001'],
+      previewHeartbeatIntervalMs: 30_000,
+      previewPresenceWindowMs: 90_000,
+      maxActiveGenerationsPerUser: 2,
+    });
+  });
+
+  test('reads valid overrides and falls the public control URL back to the control URL', () => {
+    const parsed = parseBackendEnv({
+      PORT: '4002',
+      PLAN_ORCHESTRATOR_WS_URL: 'wss://plans.example.com/ws/plans',
+      CODEGENERATION_CONTROL_URL: 'http://codegeneration:3005',
+      BACKEND_ALLOWED_ORIGINS: 'https://app.example.com, http://localhost:3001',
+    });
+
+    expect(parsed).toMatchObject({
+      port: 4002,
+      planOrchestratorWsUrl: 'wss://plans.example.com/ws/plans',
+      codegenerationControlUrl: 'http://codegeneration:3005',
+      codegenerationControlPublicUrl: 'http://codegeneration:3005',
+      allowedOrigins: ['https://app.example.com', 'http://localhost:3001'],
+    });
+  });
+
+  test('rejects a non-numeric PORT naming the variable instead of listening on NaN', () => {
+    expect(errorMessageOf(() => parseBackendEnv({ PORT: 'abc' }))).toContain('PORT');
+  });
+
+  test('rejects an orchestrator URL that is not a URL naming the variable', () => {
+    expect(errorMessageOf(() => parseBackendEnv({ PLAN_ORCHESTRATOR_URL: 'plans' }))).toContain(
+      'PLAN_ORCHESTRATOR_URL'
+    );
+  });
+
+  test('rejects an allowed origin that is not a URL naming the variable', () => {
+    expect(
+      errorMessageOf(() => parseBackendEnv({ BACKEND_ALLOWED_ORIGINS: 'localhost' }))
+    ).toContain('BACKEND_ALLOWED_ORIGINS');
+  });
+
+  test('rejects a zero sandbox heartbeat interval naming the variable', () => {
+    expect(
+      errorMessageOf(() => parseBackendEnv({ CODEGENERATION_SANDBOX_HEARTBEAT_INTERVAL_MS: '0' }))
+    ).toContain('CODEGENERATION_SANDBOX_HEARTBEAT_INTERVAL_MS');
   });
 });

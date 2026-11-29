@@ -18,6 +18,7 @@
     "@repo/pipeline-runtime": "*",
     "@repo/revisions": "*",
     "@repo/types": "*",
+    "@repo/validation": "*",
     "better-auth": "1.6.12",
     "cors": "^2.8.5",
     "drizzle-orm": "^0.45.2",

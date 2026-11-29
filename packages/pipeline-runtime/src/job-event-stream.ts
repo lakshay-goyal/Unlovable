@@ -4,6 +4,7 @@
 // Workers write events (`createJobEventStreamWriter`). The backend's SSE code reads the stream
 // to catch up (`readEventsAfter`) and listens on pub/sub for live events (`subscribeToChannel`);
 // the stream ids on live messages let it skip events it already sent. Built by spec 01.
+import { parsePublishedStreamEventMeta } from '@repo/validation';
 import { RedisClient } from 'bun';
 
 import { logPipelineRuntime, readErrorMessage } from './pipeline-runtime-logger';
@@ -18,6 +19,7 @@ import type {
   PublishedStreamEvent,
   RedisCommandClient,
   StoredStreamEvent,
+  StreamEventParser,
 } from '@repo/types/pipeline-runtime/job-queue-types';
 import type { RedisSubscriberClient } from '@repo/types/pipeline-runtime/job-event-stream';
 
@@ -89,6 +91,7 @@ export function createJobEventStreamReader(
     streamKey: string;
     afterStreamId: string;
     maxCount: number;
+    parseEvent: StreamEventParser<TEvent>;
   }): Promise<StoredStreamEvent<TEvent>[]> {
     // "(" means "strictly after". From the very start we ask for "-", the smallest id.
     const startId = input.afterStreamId === '0-0' ? '-' : `(${input.afterStreamId}`;
@@ -105,13 +108,14 @@ export function createJobEventStreamReader(
     const events: StoredStreamEvent<TEvent>[] = [];
     for (const entry of readStreamEntriesFromReply([[input.streamKey, reply]])) {
       try {
-        const event = JSON.parse(entry.fields[EVENT_FIELD_NAME] ?? '') as TEvent;
+        const event = input.parseEvent(JSON.parse(entry.fields[EVENT_FIELD_NAME] ?? ''));
         events.push({ streamId: entry.entryId, event });
-      } catch {
-        // Safe to skip: one broken event must not hide the ones after it.
+      } catch (error) {
+        // Safe to skip: one broken event (bad JSON or wrong shape) must not hide the ones after it.
         logPipelineRuntime('warn', 'events.read.invalid_event', {
           streamKey: input.streamKey,
           streamId: entry.entryId,
+          errorMessage: readErrorMessage(error),
         });
       }
     }
@@ -120,6 +124,7 @@ export function createJobEventStreamReader(
 
   async function subscribeToChannel<TEvent>(input: {
     channel: string;
+    parseEvent: StreamEventParser<TEvent>;
     onMessage(message: PublishedStreamEvent<TEvent>): void;
   }): Promise<() => Promise<void>> {
     const subscriber = createSubscriberClient?.() ?? createBunSubscriberClient(redisUrl);
@@ -138,11 +143,15 @@ function createBunSubscriberClient(redisUrl: string): RedisSubscriberClient {
 
 async function subscribeOnDedicatedConnection<TEvent>(
   subscriber: RedisSubscriberClient,
-  input: { channel: string; onMessage(message: PublishedStreamEvent<TEvent>): void }
+  input: {
+    channel: string;
+    parseEvent: StreamEventParser<TEvent>;
+    onMessage(message: PublishedStreamEvent<TEvent>): void;
+  }
 ): Promise<() => Promise<void>> {
   // Step 1: the caller built a dedicated connection for this one subscription.
   const handleMessage = (rawMessage: string): void => {
-    deliverPublishedMessage(input.channel, rawMessage, input.onMessage);
+    deliverPublishedMessage(input.channel, rawMessage, input.parseEvent, input.onMessage);
   };
   let isSubscribed = false;
 
@@ -207,17 +216,32 @@ async function resubscribeAfterReconnect(
   }
 }
 
+/** JSON → `{ streamId, streamKey }` checked → event checked by the caller's parser. Throws when invalid. */
+function readPublishedMessage<TEvent>(
+  rawMessage: string,
+  parseEvent: StreamEventParser<TEvent>
+): PublishedStreamEvent<TEvent> {
+  const raw: unknown = JSON.parse(rawMessage);
+  const { streamId, streamKey } = parsePublishedStreamEventMeta(raw);
+  const event = parseEvent(raw);
+  return { ...event, streamId, streamKey };
+}
+
 function deliverPublishedMessage<TEvent>(
   channel: string,
   rawMessage: string,
+  parseEvent: StreamEventParser<TEvent>,
   onMessage: (message: PublishedStreamEvent<TEvent>) => void
 ): void {
   let message: PublishedStreamEvent<TEvent>;
   try {
-    message = JSON.parse(rawMessage) as PublishedStreamEvent<TEvent>;
-  } catch {
+    message = readPublishedMessage(rawMessage, parseEvent);
+  } catch (error) {
     // Safe to skip: somebody published text that is not one of our events.
-    logPipelineRuntime('warn', 'events.subscribe.invalid_message', { channel });
+    logPipelineRuntime('warn', 'events.subscribe.invalid_message', {
+      channel,
+      errorMessage: readErrorMessage(error),
+    });
     return;
   }
 

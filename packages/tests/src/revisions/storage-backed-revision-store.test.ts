@@ -554,6 +554,54 @@ describe('StorageBackedRevisionStore loading', () => {
     });
   });
 
+  test('a stored manifest that is not JSON raises RevisionIntegrityError', async () => {
+    const { blobStorage, store } = createStoreWithFakes();
+    const committed = await store.commitRevision(commitInput());
+    blobStorage.objects.set(committed.manifestKey, new TextEncoder().encode('{not json'));
+
+    const attempt = store.loadRevisionManifest({
+      projectId: 'project-1',
+      revisionId: committed.revisionId,
+    });
+
+    await expect(attempt).rejects.toBeInstanceOf(RevisionIntegrityError);
+    await expect(attempt).rejects.toThrow(
+      `Revision ${committed.revisionId} failed its integrity check: the stored manifest is not valid manifest JSON.`
+    );
+  });
+
+  test('a stored manifest with the wrong shape raises RevisionIntegrityError instead of loading', async () => {
+    const { blobStorage, store } = createStoreWithFakes();
+    const committed = await store.commitRevision(commitInput());
+    const wrongShape = {
+      schema: 'unlovable/manifest@1',
+      projectId: 'project-1',
+      revisionId: committed.revisionId,
+      files: [{ path: 'src/App.tsx', sha256: 'not-a-hash', bytes: -1 }],
+    };
+    blobStorage.objects.set(
+      committed.manifestKey,
+      new TextEncoder().encode(JSON.stringify(wrongShape))
+    );
+
+    await expect(
+      store.loadRevisionManifest({ projectId: 'project-1', revisionId: committed.revisionId })
+    ).rejects.toBeInstanceOf(RevisionIntegrityError);
+  });
+
+  test('a stored manifest with an unknown schema version raises RevisionIntegrityError', async () => {
+    const { blobStorage, store } = createStoreWithFakes();
+    const committed = await store.commitRevision(commitInput());
+    blobStorage.objects.set(
+      committed.manifestKey,
+      new TextEncoder().encode(JSON.stringify({ schema: 'unlovable/manifest@2', files: [] }))
+    );
+
+    await expect(
+      store.loadRevisionManifest({ projectId: 'project-1', revisionId: committed.revisionId })
+    ).rejects.toBeInstanceOf(RevisionIntegrityError);
+  });
+
   // TP16 (R10, E9)
   test('TP16 the root revision has no patch and a child revision loads its patch text', async () => {
     const { store } = createStoreWithFakes();

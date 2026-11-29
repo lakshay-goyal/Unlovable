@@ -16,9 +16,23 @@ function isJsonBodyParseError(error: unknown): boolean {
   );
 }
 
+/** express.json() rejects a body over its `limit` with this type. */
+function isBodyTooLargeError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { type?: unknown }).type === 'entity.too.large'
+  );
+}
+
 export const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
   if (isJsonBodyParseError(error)) {
     ResponseWriter.badRequest(response, 'The request body is not valid JSON.');
+    return;
+  }
+
+  if (isBodyTooLargeError(error)) {
+    ResponseWriter.error(response, 413, 'The request body is too large.');
     return;
   }
 

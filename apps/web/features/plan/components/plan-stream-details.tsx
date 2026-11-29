@@ -23,7 +23,6 @@ import type {
   GeneratedPlan,
   GeneratedPlanSection,
   CodeGenerationResponse,
-  PlanStreamEvent,
   PlanResponse,
   PromptPlan,
   QueryMeaning,
@@ -34,6 +33,7 @@ import type {
 import type { StoredStream } from '@repo/types/web/features/plan/components/plan-stream-details';
 
 import { formatPlanDate, getBuildModeLabel, getTechStackLabel } from '../utils/plan-formatters';
+import { parseStoredStream } from '../utils/stored-stream';
 
 import { DesignDocumentView } from './design-document-view';
 
@@ -47,6 +47,7 @@ import {
   StatusPill,
   topbarPillClassName,
 } from '@/shared/components/layout/app-topbar';
+import { parsePlanStreamMessage } from '@/shared/stream/parse-stream-message';
 
 const shimmerLineClassName =
   'animate-shimmer block h-2.5 rounded-full bg-[linear-gradient(90deg,var(--color-cream-deep)_0%,var(--color-paper)_50%,var(--color-cream-deep)_100%)] bg-[length:200%_100%]';
@@ -120,9 +121,7 @@ function logPlanClient(stage: string, fields: Record<string, unknown> = {}) {
 
 function getStoredStream(jobId: string) {
   try {
-    const value = sessionStorage.getItem(`plan-stream:${jobId}`);
-
-    return value ? (JSON.parse(value) as StoredStream) : null;
+    return parseStoredStream(sessionStorage.getItem(`plan-stream:${jobId}`));
   } catch {
     return null;
   }
@@ -356,7 +355,13 @@ export const PlanStreamDetails = ({
     };
 
     socket.onmessage = (message) => {
-      const event = JSON.parse(message.data as string) as PlanStreamEvent;
+      const event = parsePlanStreamMessage(message.data);
+
+      if (!event) {
+        console.warn('[plan-generation] ignored an invalid plan stream message');
+        return;
+      }
+
       logPlanClient('web.stream.event', {
         jobId: event.jobId,
         planId: event.planId,
