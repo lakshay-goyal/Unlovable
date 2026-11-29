@@ -13,6 +13,7 @@ import { logPlanProcess } from '@repo/config/plans';
 import { eventSubscriber } from './event-subscriber';
 import { startPlanMaintenance } from './maintenance/start-maintenance';
 import { startServer } from './server';
+
 import type { RunningMaintenance } from '@repo/types/planOrchestrator/maintenance/start-maintenance';
 
 assertRequiredSecretsArePresent('plan-orchestrator');

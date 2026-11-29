@@ -36,7 +36,7 @@ export async function publishSafely(event: PlanStreamEvent) {
       eventType: event.type,
       error: error instanceof Error ? error.message : 'Unknown Redis error',
     });
-    eventClient.disconnect();
+    await eventClient.disconnect();
     eventClient = createRedisClient();
   }
 }

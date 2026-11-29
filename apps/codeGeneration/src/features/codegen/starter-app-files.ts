@@ -7,9 +7,6 @@
  * `create-job-processor.ts`.
  */
 import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
-import type { GeneratedCodeFile } from '@repo/config/plans';
-
-import type { TechStack } from '@repo/types';
 
 import {
   getStarterFiles,
@@ -17,11 +14,14 @@ import {
   mergePackageJsonDependencies,
   sanitizeGeneratedFilePath,
 } from './starter-files';
-import type { RevisionFile } from '@repo/types/revisions/revision-types';
+
+import type { GeneratedCodeFile } from '@repo/config/plans';
+import type { TechStack } from '@repo/types';
 import type {
   GeneratedFile,
   StarterAppBuildResult,
 } from '@repo/types/codeGeneration/features/codegen/starter-app-files';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 async function readStarterFilesForTechStack(techStack: TechStack): Promise<GeneratedCodeFile[]> {
   const template = getCodegenPreviewTemplate(techStack);

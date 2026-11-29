@@ -8,6 +8,9 @@
  * `getOpenRouterHeaders` is reused by the sandbox repair re-prompt.
  */
 
+import { parseOpenRouterStreamLine } from '../llm/openrouter-chunk-parser';
+
+import { ArtifactMetadataParser } from './artifact-parser';
 import {
   codegenModel,
   codegenTemperature,
@@ -16,12 +19,11 @@ import {
   openRouterSiteUrl,
   openRouterUrl,
 } from './config';
-import { type CodeGenerationWorkerJob } from '@repo/config/plans';
-import { ArtifactMetadataParser } from './artifact-parser';
-import { parseOpenRouterStreamLine } from '../llm/openrouter-chunk-parser';
 import { publishSafely, publishStageLog } from './events';
 import { createMessages } from './prompts';
+
 import type { SandboxPreviewRunner } from './sandbox-preview-runner';
+import type { CodeGenerationWorkerJob } from '@repo/config/plans';
 
 export function getOpenRouterHeaders() {
   const apiKey = readOpenRouterApiKey();
@@ -90,7 +92,7 @@ export async function streamCodeGeneration(
   let rawChunkIndex = 0;
   let hasReceivedFirstChunk = false;
 
-  for await (const chunk of response.body) {
+  for await (const chunk of response.body as ReadableStream<Uint8Array>) {
     sseBuffer += decoder.decode(chunk, { stream: true });
     const lines = sseBuffer.split(/\r?\n/);
     sseBuffer = lines.pop() ?? '';

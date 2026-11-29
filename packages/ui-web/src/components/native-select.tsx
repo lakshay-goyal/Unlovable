@@ -1,6 +1,7 @@
-import { cn } from '@repo/ui-web/lib/utils';
 import { ChevronDownIcon } from 'lucide-react';
 import * as React from 'react';
+
+import { cn } from '@repo/ui-web/lib/utils';
 
 import type { NativeSelectProps } from '@repo/types/ui-web/components/native-select';
 

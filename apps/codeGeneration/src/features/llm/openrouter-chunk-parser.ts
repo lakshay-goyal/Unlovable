@@ -1,9 +1,10 @@
+import { openRouterStreamChunkSchema, type OpenRouterStreamChunk } from '@repo/validation';
+
 import type { LlmFinishReason } from '@repo/types/codeGeneration/features/llm/llm-types';
 import type {
   OpenRouterUsage,
   ParsedOpenRouterLine,
 } from '@repo/types/codeGeneration/features/llm/openrouter-chunk-parser';
-import { openRouterStreamChunkSchema, type OpenRouterStreamChunk } from '@repo/validation';
 
 const DEFAULT_PROVIDER_ERROR_MESSAGE = 'The model provider returned an error.';
 

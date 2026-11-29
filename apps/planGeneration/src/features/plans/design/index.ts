@@ -5,11 +5,12 @@
  * module's public surface.
  */
 import { logPlanProcess, type GeneratedPlan } from '@repo/config/plans';
-import type { PlanMode, QueryMeaning, RetrievedComponent, TechStack } from '@repo/types';
 
 import { streamDesignDocument } from './design-doc';
 import { buildFallbackDesignMarkdown, buildGeneratedPlan } from './plan-builder';
 import { retrieveRankedComponents } from './retrieval';
+
+import type { PlanMode, QueryMeaning, RetrievedComponent, TechStack } from '@repo/types';
 import type { DesignPlanCallbacks } from '@repo/types/planGeneration/features/plans/design/index';
 
 function errorMessage(error: unknown): string {

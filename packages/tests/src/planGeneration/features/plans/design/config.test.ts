@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-
 import {
   DEFAULT_DESIGN_MODEL,
   parseDesignConfig,

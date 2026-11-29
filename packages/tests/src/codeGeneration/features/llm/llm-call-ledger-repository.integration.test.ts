@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
 import { afterAll, describe, expect, test } from 'bun:test';
-import * as schema from '@repo/db/schema';
+import { PostgresLlmCallLedger } from 'codegeneration/src/features/llm/llm-call-ledger-repository.ts';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 
-import { PostgresLlmCallLedger } from 'codegeneration/src/features/llm/llm-call-ledger-repository.ts';
+import * as schema from '@repo/db/schema';
+
 import type { LlmCallLedgerEntry } from '@repo/types/codeGeneration/features/llm/llm-call-ledger-repository';
 
 // Integration test: needs `docker compose up -d postgres` and `db:migrate`. Skips when Postgres is unreachable.
@@ -63,7 +64,7 @@ describe.skipIf(!reachable)('PostgresLlmCallLedger', () => {
 
     await ledger.recordLlmCall(entry);
 
-    const result = await pool.query(
+    const result = await pool.query<Record<string, unknown>>(
       `select id, turn_id, code_generation_id, purpose, model, prompt_version, status, finish_reason,
               input_tokens, output_tokens, cost_usd, latency_ms, time_to_first_token_ms,
               continuation_count, error_message, created_at
@@ -71,7 +72,7 @@ describe.skipIf(!reachable)('PostgresLlmCallLedger', () => {
       [codeGenerationId]
     );
     expect(result.rows).toHaveLength(1);
-    const row = result.rows[0];
+    const row = result.rows[0]!;
     expect(typeof row.id).toBe('string');
     expect(row.created_at).toBeInstanceOf(Date);
     expect(row).toMatchObject({
@@ -114,7 +115,7 @@ describe.skipIf(!reachable)('PostgresLlmCallLedger', () => {
       errorMessage: 'missing_api_key: OPENROUTER_API_KEY is required to call the model.',
     });
 
-    const result = await pool.query(
+    const result = await pool.query<Record<string, unknown>>(
       `select status, input_tokens, cost_usd, error_message from llm_call where code_generation_id = $1`,
       [codeGenerationId]
     );

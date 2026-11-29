@@ -1,7 +1,12 @@
-import { Pressable, TextInput, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
+import { Pressable, TextInput, View } from 'react-native';
+
 import { Text } from '@repo/ui-mobile';
-import type { AuthIconInputProps, AuthSocialButtonsProps } from '@repo/types/mobile/features/auth/components/auth-ui';
+
+import type {
+  AuthIconInputProps,
+  AuthSocialButtonsProps,
+} from '@repo/types/mobile/features/auth/components/auth-ui';
 
 export const authColors = {
   background: '#FFF9F6',

@@ -14,17 +14,19 @@ import {
   STALE_PREVIEW_CREATION_AFTER_MS,
   STALE_TURN_AFTER_MS,
 } from '../config';
+
 import {
   publishLegacyCodegenErrorSafely,
   publishProjectEventSafely,
 } from './codegen-maintenance-events';
-import type { Clock, JobEventStreamWriter } from '@repo/types/pipeline-runtime/job-queue-types';
-import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+
+import type { CodegenReaperPassCounts } from '@repo/types/codegenOrchestrator/maintenance/stale-codegen-reaper';
 import type {
   StaleCodegenRowsRepository,
   StaleTurnRow,
 } from '@repo/types/codegenOrchestrator/maintenance/stale-codegen-rows.repository';
-import type { CodegenReaperPassCounts } from '@repo/types/codegenOrchestrator/maintenance/stale-codegen-reaper';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { Clock, JobEventStreamWriter } from '@repo/types/pipeline-runtime/job-queue-types';
 
 export class StaleCodegenReaper {
   constructor(

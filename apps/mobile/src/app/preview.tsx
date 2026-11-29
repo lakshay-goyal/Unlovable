@@ -1,16 +1,17 @@
-import type { CodeGeneration, CodeGenerationSandboxControl } from '@repo/api-client';
-import { Screen, Text } from '@repo/ui-mobile';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import type { ComponentType } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
+
+import { Screen, Text } from '@repo/ui-mobile';
+
+import type { CodeGeneration, CodeGenerationSandboxControl } from '@repo/api-client';
+import type * as WebViewModule from 'react-native-webview';
 
 import { mobileApiClient } from '@/shared/api/mobile-api';
 import { getParam } from '@/shared/navigation/params';
 import { routes } from '@/shared/navigation/routes';
 import { PreviewHeader } from '@/shared/ui/app-header';
-import type { WebViewHandle } from '@repo/types/mobile/app/preview';
 
 const DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS = 60_000;
 const WebView = loadWebView();
@@ -19,7 +20,8 @@ function loadWebView() {
   try {
     // This guarded require keeps the route loadable until the iOS dev client is rebuilt.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    return require('react-native-webview').WebView as ComponentType<any>;
+    const module = require('react-native-webview') as typeof WebViewModule;
+    return module.WebView;
   } catch {
     return null;
   }
@@ -29,7 +31,7 @@ export default function PreviewScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const codeGenerationId = getParam(params.id);
-  const webViewRef = useRef<WebViewHandle>(null);
+  const webViewRef = useRef<WebViewModule.WebView>(null);
   const [codeGeneration, setCodeGeneration] = useState<CodeGeneration | null>(null);
   const [sandboxControl, setSandboxControl] = useState<CodeGenerationSandboxControl | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);

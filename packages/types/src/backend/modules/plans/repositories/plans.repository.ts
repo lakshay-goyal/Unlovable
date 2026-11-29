@@ -1,6 +1,6 @@
+import type { CreatePlanPayload } from '../../../../index';
 import type { db } from '@repo/db';
 import type { promptPlan } from '@repo/db/schema';
-import type { CreatePlanPayload } from '../../../../index';
 
 export type CreatePlanOptions = {
   planId?: string;

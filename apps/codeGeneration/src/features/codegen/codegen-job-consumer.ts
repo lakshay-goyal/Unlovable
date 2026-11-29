@@ -5,19 +5,22 @@ import {
 } from '@repo/config/constants';
 import { logPlanProcess } from '@repo/config/plans';
 import { RedisStreamJobConsumer, systemClock } from '@repo/pipeline-runtime';
+import { parseCodegenJobPayload } from '@repo/validation';
+
+import { serviceConfiguration } from '../../config/service-config';
+import { workerEventPublisher } from '../events/worker-event-publisher';
+import { routeCodegenJobToProcessor } from '../jobs/codegen-job-router';
+import { turnRepository } from '../turns/turn-repository';
+
+import { buildLegacyErrorEvent, buildTurnFailedEvent } from './create-job-events';
+import { createJobRepository } from './create-job-repository';
+
 import type { CodegenJobPayload } from '@repo/types';
 import type {
   CodegenDeadLetterDependencies,
   CodegenJobConsumerHandle,
 } from '@repo/types/codeGeneration/features/codegen/codegen-job-consumer';
 import type { JobConsumerOptions, JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
-import { parseCodegenJobPayload } from '@repo/validation';
-import { serviceConfiguration } from '../../config/service-config';
-import { workerEventPublisher } from '../events/worker-event-publisher';
-import { routeCodegenJobToProcessor } from '../jobs/codegen-job-router';
-import { turnRepository } from '../turns/turn-repository';
-import { buildLegacyErrorEvent, buildTurnFailedEvent } from './create-job-events';
-import { createJobRepository } from './create-job-repository';
 
 export type { CodegenDeadLetterDependencies } from '@repo/types/codeGeneration/features/codegen/codegen-job-consumer';
 /**

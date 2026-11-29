@@ -1,20 +1,19 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-
-import type { PlanGenerateJobPayload } from '@repo/types';
-
 import { DEAD_LETTERED_PLAN_MESSAGE } from 'plangeneration/src/features/plans/config.ts';
-import { createPlanJobTestHarness } from './__tests__/plan-job-test-fixtures';
 import {
   startPlanJobConsumer,
   stopPlanJobConsumer,
 } from 'plangeneration/src/features/plans/worker/plan-job-consumer.ts';
+
+import { createPlanJobTestHarness } from './__tests__/plan-job-test-fixtures';
+
+import type { PlanGenerateJobPayload } from '@repo/types';
 import type { JobConsumerOptions, JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
 
 // Review 15 F1: the dead-letter callback the consumer is built with must never throw (spec R6),
 // even when loading the production dependencies fails (missing DATABASE_URL, import error).
 
 type CreatePlanJobConsumer = NonNullable<Parameters<typeof startPlanJobConsumer>[0]>;
-type PlanJobConsumer = ReturnType<CreatePlanJobConsumer>;
 
 const deadLetteredEnvelope: JobEnvelope<PlanGenerateJobPayload> = {
   jobId: 'job-1',
@@ -39,7 +38,7 @@ function createCapturingConsumerFactory() {
   const createConsumer: CreatePlanJobConsumer = (options) => {
     built.push(options);
     const consumer = { async start() {}, async stop() {} };
-    return consumer as unknown as PlanJobConsumer;
+    return consumer;
   };
   return { built, createConsumer };
 }

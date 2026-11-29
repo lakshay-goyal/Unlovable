@@ -2,8 +2,9 @@
 import { EventEmitter } from 'node:events';
 
 import { InMemoryJobEventStream } from '../../../../pipeline-runtime/testing';
-import type { Request, Response } from 'express';
+
 import type { PublishedStreamEvent } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { Request, Response } from 'express';
 
 /** The express request the helper sees: only headers and the 'close' event matter. */
 export class FakeSseRequest extends EventEmitter {
@@ -98,7 +99,9 @@ export class FakeSseResponse extends EventEmitter {
 
   /** The parsed `data:` payloads in the order they were written. */
   writtenData(): unknown[] {
-    return [...this.text().matchAll(/^data: (.+)$/gm)].map((match) => JSON.parse(match[1] ?? ''));
+    return [...this.text().matchAll(/^data: (.+)$/gm)].map(
+      (match) => JSON.parse(match[1] ?? '') as unknown
+    );
   }
 
   asExpressResponse(): Response {
@@ -173,10 +176,7 @@ export class ControllableJobEventStream extends InMemoryJobEventStream {
     channel: string;
     onMessage(message: PublishedStreamEvent<TEvent>): void;
   }): Promise<() => Promise<void>> {
-    const handler = input as {
-      channel: string;
-      onMessage(message: PublishedStreamEvent<unknown>): void;
-    };
+    const handler = input;
     this.liveHandlers.push(handler);
     const unsubscribeStored = await super.subscribeToChannel(input);
     return async () => {

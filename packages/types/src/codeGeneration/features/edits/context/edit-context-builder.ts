@@ -1,5 +1,5 @@
-import type { RevisionFile } from '../../../../revisions/revision-types';
 import type { ContextSnippet, EditContextRequest } from './context-source-provider';
+import type { RevisionFile } from '../../../../revisions/revision-types';
 
 export type EditContext = {
   repositoryMapText: string;

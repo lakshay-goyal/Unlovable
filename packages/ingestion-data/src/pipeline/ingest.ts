@@ -1,11 +1,11 @@
 import { chunkDocuments } from '../chunking/sentence-chunker';
 import { embedChunks } from '../embeddings/gemini-embeddings';
 import { loadDataDocuments } from '../loader/markdown-loader';
-
 import { log } from '../util/logger';
 import { storeEmbeddedChunks } from '../vector-store/collections';
-import type { IngestionStats } from '@repo/types/ingestion-data/types';
+
 import type { IngestOptions } from '@repo/types/ingestion-data/pipeline/ingest';
+import type { IngestionStats } from '@repo/types/ingestion-data/types';
 
 /**
  * Run the full pipeline: load markdown → sentence-chunk → embed (Gemini via

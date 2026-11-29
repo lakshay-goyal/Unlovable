@@ -1,8 +1,11 @@
 'use client';
 
-import { cn } from '@repo/ui-web/lib/utils';
 import { ChevronRightIcon, FolderIcon, FolderOpenIcon } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
+
+import { cn } from '@repo/ui-web/lib/utils';
+
+import { FileTypeIcon } from './file-type-icon';
 
 import type {
   ExplorerFile,
@@ -10,9 +13,6 @@ import type {
   FolderExplorerProps,
   TreeItemProps,
 } from '@repo/types/web/features/playground/components/folder-explorer';
-
-import { FileTypeIcon } from './file-type-icon';
-
 import type { ReactNode } from 'react';
 
 const ROOT_ITEM_ID = 'root';
@@ -92,7 +92,6 @@ const TreeItem = ({
           {item.children.map((childId) => (
             <TreeItem
               key={childId}
-              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
               item={items[childId]!}
               items={items}
               level={level + 1}
@@ -165,7 +164,6 @@ export const FolderExplorer = ({ files = [], onFileSelect, selectedFile }: Folde
         {rootChildrenIds.map((childId) => (
           <TreeItem
             key={childId}
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             item={items[childId]!}
             items={items}
             level={0}
@@ -198,7 +196,7 @@ function buildExplorerTree(files: ExplorerFile[]) {
       children: [],
     },
   };
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+
   const rootItem = items[ROOT_ITEM_ID]!;
   const rootChildrenIds = rootItem.children ?? [];
 
@@ -220,14 +218,12 @@ function buildExplorerTree(files: ExplorerFile[]) {
           content: isLast ? file.content : undefined,
         };
       } else if (isLast) {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         const currentItem = items[currentPath]!;
         currentItem.content = file.content;
         currentItem.language = file.language ?? getLanguageFromPath(file.path);
       }
 
       if (parentPath) {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         const parentItem = items[parentPath]!;
         parentItem.children ??= [];
         if (!parentItem.children.includes(currentPath)) {

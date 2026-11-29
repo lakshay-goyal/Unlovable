@@ -11,17 +11,18 @@ import {
   buildRevisionSnapshotKey,
 } from './revision-keys';
 import { buildRevisionManifest, calculateSha256Hex } from './revision-manifest';
+
 import type { RevisionRecord } from './revision-repository';
+import type {
+  PreparedRevision,
+  RevisionSnapshotCodec,
+} from '@repo/types/revisions/revision-commit-parts';
 import type {
   CommitRevisionInput,
   CommittedRevision,
   RevisionFile,
   RevisionManifest,
 } from '@repo/types/revisions/revision-types';
-import type {
-  PreparedRevision,
-  RevisionSnapshotCodec,
-} from '@repo/types/revisions/revision-commit-parts';
 
 export function prepareRevisionForCommit(input: {
   commit: CommitRevisionInput;
@@ -40,7 +41,7 @@ export function prepareRevisionForCommit(input: {
     projectId,
     revisionId,
     files: input.files,
-    getLanguage: input.getLanguage,
+    getLanguage: (path) => input.getLanguage(path),
   });
   const xml = input.snapshotCodec.serialize({
     projectId,

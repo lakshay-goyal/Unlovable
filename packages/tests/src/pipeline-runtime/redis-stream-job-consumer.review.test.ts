@@ -5,13 +5,14 @@
 // of waiting real time. Only `setImmediate` turns are used to let pending promise chains finish.
 import { describe, expect, test } from 'bun:test';
 
-import { FakeRedisCommandClient } from './__tests__/fake-redis-command-client';
-
 import {
   RedisStreamJobConsumer,
   STOP_WAIT_FOR_IN_FLIGHT_JOBS_MS,
 } from '@repo/pipeline-runtime/src/redis-stream-job-consumer.ts';
+
+import { FakeRedisCommandClient } from './__tests__/fake-redis-command-client';
 import { FakeClock } from './testing/fake-clock';
+
 import type { JobEnvelope, RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
 
 const start = new Date('2026-11-28T10:00:00.000Z');

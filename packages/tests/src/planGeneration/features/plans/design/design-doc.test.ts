@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
+
 import type { DesignInput } from '@repo/types/planGeneration/features/plans/design/design-doc';
 
 // `config.ts` reads env at import time and ChatOpenRouter refuses to build without a key, so give

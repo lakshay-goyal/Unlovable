@@ -3,10 +3,9 @@
  * model again) and F3 (focus paths come from the whole error text, not the prompt's tail).
  */
 import { describe, expect, test } from 'bun:test';
-
-import type { ProjectStreamEvent } from '@repo/types';
-
+import { REPAIR_ERROR_TEXT_MAX_CHARACTERS } from 'codegeneration/src/features/edits/edit-prompts.ts';
 import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
+
 import {
   BASE_REVISION_ID,
   PROJECT_ID,
@@ -14,7 +13,8 @@ import {
   buildRepairJobPayload,
   createEditJobTestSetup,
 } from './__test-helpers__/edit-test-setup';
-import { REPAIR_ERROR_TEXT_MAX_CHARACTERS } from 'codegeneration/src/features/edits/edit-prompts.ts';
+
+import type { ProjectStreamEvent } from '@repo/types';
 
 const HERO_PATH = 'src/components/hero.tsx';
 const FOOTER_PATH = 'src/components/footer.tsx';
@@ -70,9 +70,9 @@ describe('repair processor review fixes', () => {
       new LlmCallFailedError('idle_timeout', 'No text for 60 seconds.')
     );
     const traceLine = '    at processTicksAndRejections (node:internal/process/task_queues:95:5)\n';
-    const errorText =
-      `./src/components/footer.tsx:2:10\nType error: Unexpected token.\n` +
-      traceLine.repeat(Math.ceil((REPAIR_ERROR_TEXT_MAX_CHARACTERS + 500) / traceLine.length));
+    const errorText = `./src/components/footer.tsx:2:10\nType error: Unexpected token.\n${traceLine.repeat(
+      Math.ceil((REPAIR_ERROR_TEXT_MAX_CHARACTERS + 500) / traceLine.length)
+    )}`;
     expect(errorText.indexOf(FOOTER_PATH)).toBeLessThan(
       errorText.length - REPAIR_ERROR_TEXT_MAX_CHARACTERS
     );

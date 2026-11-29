@@ -5,15 +5,18 @@
 import { buildPreviewLockKey } from '@repo/config/constants';
 import { logPlanProcess } from '@repo/config/plans';
 import { PermanentJobFailure } from '@repo/pipeline-runtime';
-import type { CodegenJobPayload, PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
+
+import { isPreviewLockContentionMessage } from './preview-errors';
 
 import type {
   PreviewEnsureJobProcessor,
   PreviewProcessorDependencies,
 } from './preview-ensure-job-processor';
-import { isPreviewLockContentionMessage } from './preview-errors';
 import type { PreviewSessionRepository } from './preview-session-repository';
 import type { PreviewStopJobProcessor } from './preview-stop-job-processor';
+import type { CodegenJobPayload, PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
+import type { PreviewJobConsumerHandle } from '@repo/types/codeGeneration/features/preview/preview-job-consumer';
+import type { SandboxGateway } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
 import type {
   Clock,
   JobConsumerOptions,
@@ -21,8 +24,6 @@ import type {
   JobHandlerContext,
   RedisLockProvider,
 } from '@repo/types/pipeline-runtime/job-queue-types';
-import type { SandboxGateway } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
-import type { PreviewJobConsumerHandle } from '@repo/types/codeGeneration/features/preview/preview-job-consumer';
 
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

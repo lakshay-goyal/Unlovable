@@ -1,14 +1,4 @@
-import type { Server } from 'node:http';
-
-import { afterAll, beforeAll, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test';
-import express, { type Request } from 'express';
-
-import { FakeClock, InMemoryJobQueueProducer } from '../../../../pipeline-runtime/testing';
-
-import type { CodegenJobPayload, PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
-
 import { errorHandler, notFoundHandler } from 'backend/src/http/error-handler.ts';
-import { InMemoryProjectTurnsRepository } from '../repositories/__fixtures__/in-memory-project-turns-repository';
 import { projectsRouter } from 'backend/src/modules/projects/routes/projects.routes.ts';
 import {
   ProjectRevertService,
@@ -18,14 +8,22 @@ import {
   ProjectTurnsService,
   projectTurnsService,
 } from 'backend/src/modules/projects/services/project-turns.service.ts';
+import { afterAll, beforeAll, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test';
+import express, { type Request } from 'express';
+
+import { FakeClock, InMemoryJobQueueProducer } from '../../../../pipeline-runtime/testing';
+import { InMemoryProjectTurnsRepository } from '../repositories/__fixtures__/in-memory-project-turns-repository';
+
+import type { CodegenJobPayload, PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
 import type {
   CommittedRevision,
   RevisionFile,
   RevisionStore,
 } from '@repo/types/revisions/revision-types';
+import type { Server } from 'node:http';
 
 // The session seam: a request is signed in as the user named in the x-test-user header.
-mock.module('backend/src/utils/auth-session.ts', () => ({
+await mock.module('backend/src/utils/auth-session.ts', () => ({
   getAuthSession: async (request: Request) => {
     const userId = request.headers['x-test-user'];
     return typeof userId === 'string' ? { user: { id: userId } } : null;
@@ -151,7 +149,7 @@ afterAll(() => {
   mock.restore();
 });
 
-type ResponseBody = { success: boolean; message: string; data?: Record<string, any> };
+type ResponseBody = { success: boolean; message: string; data?: Record<string, unknown> };
 
 async function post(path: string, options: { userId?: string; body?: unknown } = {}) {
   const headers: Record<string, string> = { 'content-type': 'application/json' };

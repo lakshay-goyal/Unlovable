@@ -1,5 +1,3 @@
-import type { BaseLanguageModelInput } from '@langchain/core/language_models/base';
-import type { AIMessageChunk } from '@langchain/core/messages';
 import { IterableReadableStream } from '@langchain/core/utils/stream';
 import { ChatOpenRouter } from '@langchain/openrouter';
 
@@ -11,7 +9,11 @@ import {
   QUERY_MODEL,
   QUERY_MODEL_TIMEOUT_MS,
 } from '../config';
+
 import { assertNormalFinishReason, readFinishReason } from './finish-reason';
+
+import type { BaseLanguageModelInput } from '@langchain/core/language_models/base';
+import type { AIMessageChunk } from '@langchain/core/messages';
 import type { QueryModelCallOptions } from '@repo/types/planGeneration/features/plans/query-intelligence/model';
 
 /** The abort raised by LangChain's `timeout` only says "The operation timed out."; name the cause. */
@@ -118,7 +120,7 @@ export function assertQuerySize(query: string) {
 /** Flatten a LangChain message's content (string or content parts) to plain text. */
 export function getMessageText(message: unknown) {
   if (message && typeof message === 'object' && 'content' in message) {
-    const content = (message as { content: unknown }).content;
+    const content = message.content;
 
     if (typeof content === 'string') {
       return content;

@@ -5,11 +5,13 @@ import {
   type PlanWorkerJob,
 } from '@repo/config/plans';
 import { PermanentJobFailure } from '@repo/pipeline-runtime';
+
+import { recordPlanJobFailure } from './plan-job-failure';
+
 import type {
   PlanJobDependencies,
   PlanJobOutcome,
 } from '@repo/types/planGeneration/features/plans/worker/plan-job-processor';
-import { recordPlanJobFailure } from './plan-job-failure';
 
 export type {
   PlanJobDependencies,

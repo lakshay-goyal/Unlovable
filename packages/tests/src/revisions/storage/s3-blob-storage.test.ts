@@ -1,8 +1,9 @@
-import type { S3Client } from '@aws-sdk/client-s3';
 import { describe, expect, test } from 'bun:test';
 
 import { BlobNotFoundError } from '@repo/revisions/src/storage/blob-storage.ts';
 import { S3BlobStorage } from '@repo/revisions/src/storage/s3-blob-storage.ts';
+
+import type { S3Client } from '@aws-sdk/client-s3';
 
 type SentCommand = { name: string; input: Record<string, unknown> };
 

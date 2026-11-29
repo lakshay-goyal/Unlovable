@@ -875,23 +875,51 @@ unfrozen or the repo check amended. Review: `reviews/01-review.md`.
   Q3–Q5 added to spec · `tsc` for web fails only on the 2 missing modules (plus
   implicit-any that follows from them) · manifest `tests/17-manifest.md`,
   snapshot `tests/17-tests.sha`
-- tdd 16 · 2026-11-28 · 17 TP rows (TP13–TP17 added from edge-case-finder), 13 test files incl. 4 helpers, all red (9 files fail at import: spec 16 modules missing). Guard OK, snapshot `tests/16-tests.sha`, manifest `tests/16-manifest.md`. Open questions Q3–Q5 added to the spec. Next: `/feature-execute 001-architecture-revamp 16`.
-- execute 17 · 2026-11-28 · rows: 14 green, 0 red, 0 disputed, 0 stalled (33 unit tests) · new `utils/project-turn-chat.ts`, `utils/preview-presence.ts`, `hooks/use-project-edit-turns.ts`, `hooks/use-project-preview-presence.ts`, `docs/learn/17-web-edit-and-presence-wiring.md`; `code-playground.tsx` wired with `if (projectId)` branches · guard `frozen` OK · repo-checks OK
+- tdd 16 · 2026-11-28 · 17 TP rows (TP13–TP17 added from edge-case-finder), 13
+  test files incl. 4 helpers, all red (9 files fail at import: spec 16 modules
+  missing). Guard OK, snapshot `tests/16-tests.sha`, manifest
+  `tests/16-manifest.md`. Open questions Q3–Q5 added to the spec. Next:
+  `/feature-execute 001-architecture-revamp 16`.
+- execute 17 · 2026-11-28 · rows: 14 green, 0 red, 0 disputed, 0 stalled (33
+  unit tests) · new `utils/project-turn-chat.ts`, `utils/preview-presence.ts`,
+  `hooks/use-project-edit-turns.ts`, `hooks/use-project-preview-presence.ts`,
+  `docs/learn/17-web-edit-and-presence-wiring.md`; `code-playground.tsx` wired
+  with `if (projectId)` branches · guard `frozen` OK · repo-checks OK
   - `bunx turbo run check-types lint --filter=web` → pass
-  - `bunx turbo run lint --filter='!mobile'` → pass (4/4; Bun services have no lint script, not covered)
-  - `bun run format:check` → fail (`Code style issues found in 45 files`; all pre-existing from spec 00 / feature docs, none in spec 17 files)
+  - `bunx turbo run lint --filter='!mobile'` → pass (4/4; Bun services have no
+    lint script, not covered)
+  - `bun run format:check` → fail (`Code style issues found in 45 files`; all
+    pre-existing from spec 00 / feature docs, none in spec 17 files)
   - `bunx turbo run check-types --filter='!mobile'` → pass (19/19)
   - `bun test` → pass (185 pass, 0 fail)
   - `bunx turbo run build --filter='!mobile'` → pass (6/6)
   - mobile checks → not run (no mobile change)
   - manual browser check → not run (needs wave 1 backend merged)
-- execute 16 · 2026-11-28 · rows: 17 green, 0 red, 0 disputed, 0 stalled (44 tests in 9 files; TP05/TP09 ran against Postgres :5434) · deleted `codegenOrchestrator/src/queue-router.ts`; new `maintenance/*` in both orchestrators; plan `index.ts` split into `config/socket-registry/event-subscriber/server.ts`; `@repo/types` dep added to both; docs `docs/learn/16-orchestrators-reaper-and-drain.md`, CLAUDE.md map, README table · guard `frozen` OK · repo-checks OK
-  - `bunx turbo run lint --filter='!mobile'` → pass (4/4; Bun services have no lint script, orchestrators not covered)
-  - `bun run format:check` → fail (`Code style issues found in 45 files`; all pre-existing incl. `.claude/CLAUDE.md`, which was already unformatted at base; none of spec 16's code files)
+- execute 16 · 2026-11-28 · rows: 17 green, 0 red, 0 disputed, 0 stalled (44
+  tests in 9 files; TP05/TP09 ran against Postgres :5434) · deleted
+  `codegenOrchestrator/src/queue-router.ts`; new `maintenance/*` in both
+  orchestrators; plan `index.ts` split into
+  `config/socket-registry/event-subscriber/server.ts`; `@repo/types` dep added
+  to both; docs `docs/learn/16-orchestrators-reaper-and-drain.md`, CLAUDE.md
+  map, README table · guard `frozen` OK · repo-checks OK
+  - `bunx turbo run lint --filter='!mobile'` → pass (4/4; Bun services have no
+    lint script, orchestrators not covered)
+  - `bun run format:check` → fail (`Code style issues found in 45 files`; all
+    pre-existing incl. `.claude/CLAUDE.md`, which was already unformatted at
+    base; none of spec 16's code files)
   - `bunx turbo run check-types --filter='!mobile'` → pass (19/19)
   - `bun test` → pass (196 pass, 0 fail)
   - `bunx turbo run build --filter='!mobile'` → pass (6/6)
-  - `bunx knip` → report only; flags orchestrator test files as unused (same pre-existing config hint as other workspaces)
+  - `bunx knip` → report only; flags orchestrator test files as unused (same
+    pre-existing config hint as other workspaces)
   - mobile checks → not run (no mobile change)
-  - manual legacy-drain / reaper run → not run (spec 01 Redis writers still placeholders on this base)
-- review 16 · 2026-11-28 · findings 1 blocker / 4 major / 3 minor, all confirmed · fixed: F1 (DATABASE_URL + postgres depends_on in compose and core-init template), F5 (4 new test files), F6, F8, F3 docs part (README/CLAUDE.md reverted) · open: F2 merge gate (01, 06, 11, 13, 15), F3 `@repo/types`+`zod` deps need maintainer, F4 indexes deferred to 99, F7 deferred to 99 · verify: lint pass, format:check fail (45 pre-existing), check-types pass, bun test 209/0, build pass, repo-checks OK, frozen OK · **Ready: no** (3 majors open pending maintainer/merge gate) · `reviews/16-review.md`
+  - manual legacy-drain / reaper run → not run (spec 01 Redis writers still
+    placeholders on this base)
+- review 16 · 2026-11-28 · findings 1 blocker / 4 major / 3 minor, all confirmed
+  · fixed: F1 (DATABASE_URL + postgres depends_on in compose and core-init
+  template), F5 (4 new test files), F6, F8, F3 docs part (README/CLAUDE.md
+  reverted) · open: F2 merge gate (01, 06, 11, 13, 15), F3 `@repo/types`+`zod`
+  deps need maintainer, F4 indexes deferred to 99, F7 deferred to 99 · verify:
+  lint pass, format:check fail (45 pre-existing), check-types pass, bun test
+  209/0, build pass, repo-checks OK, frozen OK · **Ready: no** (3 majors open
+  pending maintainer/merge gate) · `reviews/16-review.md`

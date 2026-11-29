@@ -1,4 +1,12 @@
+import { randomUUID } from 'node:crypto';
+
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
+
 import { project, revision, thread, turn } from '@repo/db/schema';
+import { ActiveTurnAlreadyExistsError } from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
+
+import { InternalServerError } from '../../../errors/api-error';
+
 import type {
   RevisionSummary,
   TurnFailureReason,
@@ -15,10 +23,6 @@ import type {
   ThreadRow,
   TurnRow,
 } from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
-import { ActiveTurnAlreadyExistsError } from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { randomUUID } from 'node:crypto';
-import { InternalServerError } from '../../../errors/api-error';
 
 export { ActiveTurnAlreadyExistsError } from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
 // Built by spec 11 of feature 001-architecture-revamp: the turn and revision rows the

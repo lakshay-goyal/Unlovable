@@ -4,7 +4,6 @@
  * whether dependencies are installed again.
  */
 import { describe, expect, test } from 'bun:test';
-
 import {
   calculatePackageJsonSha256,
   calculatePreviewFileChanges,

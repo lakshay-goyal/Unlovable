@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-
 import { ServerSentEventLineReader } from 'codegeneration/src/features/llm/sse-line-reader.ts';
 
 const textEncoder = new TextEncoder();

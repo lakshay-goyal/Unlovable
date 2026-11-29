@@ -1,10 +1,10 @@
 import { View } from 'react-native';
 
-import type { BrandHeaderProps } from '@repo/types/ui-mobile/components/brand-header';
-
 import { cn } from '../lib/cn';
 
 import { Text } from './text';
+
+import type { BrandHeaderProps } from '@repo/types/ui-mobile/components/brand-header';
 
 export const BrandHeader = ({
   className,

@@ -13,8 +13,8 @@ paths relative to `apps/backend/src/modules/projects/`.
   project answers Thread not found / an explicit thread is used; no thread id
   uses the oldest · green · service module does not exist
 - TP04 · R4 · services/project-turns.service.test.ts::TP04 a second request
-  while a turn is queued answers the in-progress conflict · green · service module
-  does not exist
+  while a turn is queued answers the in-progress conflict · green · service
+  module does not exist
 - TP05 · R5 · services/project-turns.service.test.ts::TP05 a user over quota
   gets the same TooManyRequestsError and no turn is inserted · green · service
   module does not exist
@@ -29,8 +29,8 @@ paths relative to `apps/backend/src/modules/projects/`.
   answers the already-current conflict and inserts no turn · green · revert
   service module missing
 - TP10 · R10, R13 · services/project-revert.service.test.ts::TP10 a revision id
-  from another project answers Revision not found / another user's project · green
-  · revert service module missing
+  from another project answers Revision not found / another user's project ·
+  green · revert service module missing
 - TP11 · R11 · services/project-revert.service.test.ts::TP11 a commit that fails
   with RevisionConflictError marks the turn failed conflict · green · revert
   service module missing
@@ -38,11 +38,11 @@ paths relative to `apps/backend/src/modules/projects/`.
   for another reason marks the turn failed internal_error and rethrows · green ·
   revert service module missing
 - TP13 · R12 · services/project-revert.service.test.ts::TP13 a failing preview
-  queue after the commit still returns the result · green · revert service module
-  missing
-- TP14 · R4, R8 · services/project-revert.service.test.ts::TP14 a revert while
-  an edit turn is queued answers the in-progress conflict · green · revert service
+  queue after the commit still returns the result · green · revert service
   module missing
+- TP14 · R4, R8 · services/project-revert.service.test.ts::TP14 a revert while
+  an edit turn is queued answers the in-progress conflict · green · revert
+  service module missing
 - TP15 · R4, R8, R11, R13 ·
   repositories/project-turns.repository.integration.test.ts::TP15 (3 tests) ·
   green · repository module does not exist
@@ -50,8 +50,8 @@ paths relative to `apps/backend/src/modules/projects/`.
   404 / 202 / 400 (+ services/project-turns.service.test.ts::TP16 ownership) ·
   green · service modules do not exist
 - TP17 · R9, R11 · services/project-revert.service.test.ts::TP17 reverting to a
-  revision whose files equal HEAD answers already-current · green · revert service
-  module missing
+  revision whose files equal HEAD answers already-current · green · revert
+  service module missing
 - TP18 · R11 · services/project-revert.service.test.ts::TP18 a failing file load
   marks the turn failed internal_error · green · revert service module missing
 - TP19 · R6 · services/project-turns.service.test.ts::TP19 when the queue and

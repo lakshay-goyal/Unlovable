@@ -1,7 +1,8 @@
 'use client';
 
-import { Skeleton } from '@repo/ui-web/components/skeleton';
 import { useCallback, useState } from 'react';
+
+import { Skeleton } from '@repo/ui-web/components/skeleton';
 
 export const PreviewFrame = ({ src }: { src: string }) => {
   const [isLoaded, setIsLoaded] = useState(false);

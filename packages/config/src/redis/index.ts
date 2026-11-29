@@ -1,4 +1,5 @@
 import { RedisClient } from 'bun';
+
 import {
   DEFAULT_REDIS_URL,
   REDIS_BLOCKING_POP_GUARD_MS,
@@ -6,6 +7,7 @@ import {
   REDIS_OPERATION_TIMEOUT_MS,
 } from '../constants/index';
 import { logPlanProcess } from '../plans/logger';
+
 import type { RedisValueParser } from '@repo/types/config/redis/index';
 
 /** Sentinel resolved by the client-side guard when a BLPOP overruns its cap. */
@@ -95,6 +97,7 @@ export class RedisJsonClient {
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/require-await -- Preserve the asynchronous interface and reject synchronous implementation failures.
   async disconnect() {
     this.client.close();
     this.subscriber.close();

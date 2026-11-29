@@ -5,10 +5,11 @@
 import { findExactMatch } from './exact-matcher';
 import { findFuzzyMatch } from './fuzzy-matcher';
 import { findWhitespaceTolerantMatch } from './whitespace-tolerant-matcher';
-import type { EditMatchStrategy } from '@repo/types/revisions/revision-types';
+
 import type { SearchReplaceBlock } from '@repo/types/artifact-xml/artifact-xml-types';
-import type { BlockMatch } from '@repo/types/revisions/search-replace/block-match';
+import type { EditMatchStrategy } from '@repo/types/revisions/revision-types';
 import type { PatchEditResult } from '@repo/types/revisions/search-replace/apply-patch-edit-to-file';
+import type { BlockMatch } from '@repo/types/revisions/search-replace/block-match';
 
 const STRATEGY_STRENGTH_ORDER: EditMatchStrategy[] = ['exact', 'whitespace', 'fuzzy'];
 

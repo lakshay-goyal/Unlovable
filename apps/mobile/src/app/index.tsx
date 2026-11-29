@@ -1,7 +1,8 @@
-import { useAuthStatus } from '@repo/state-management';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+
+import { useAuthStatus } from '@repo/state-management';
 
 import { routes } from '@/shared/navigation/routes';
 

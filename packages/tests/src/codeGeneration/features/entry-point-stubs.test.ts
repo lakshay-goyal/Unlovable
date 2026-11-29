@@ -1,14 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-
-import {
-  startPreviewKeepAliveLoop,
-  stopPreviewKeepAliveLoop,
-} from 'codegeneration/src/features/preview-presence/preview-keepalive-loop.ts';
+import { stopCodegenJobConsumer } from 'codegeneration/src/features/codegen/codegen-job-consumer.ts';
 import {
   startPreviewJobConsumer,
   stopPreviewJobConsumer,
 } from 'codegeneration/src/features/preview/preview-job-consumer.ts';
-import { stopCodegenJobConsumer } from 'codegeneration/src/features/codegen/codegen-job-consumer.ts';
+import {
+  startPreviewKeepAliveLoop,
+  stopPreviewKeepAliveLoop,
+} from 'codegeneration/src/features/preview-presence/preview-keepalive-loop.ts';
 
 // Specs 06, 08 and 09 replace these stubs; until then the service must boot without them.
 describe('entry point stubs while only spec 00 is merged', () => {

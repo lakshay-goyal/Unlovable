@@ -28,44 +28,49 @@ files fail to load (missing module/export), so all their rows are red.
   buffered live messages are flushed in stream-id order, then live messages
   stream directly · green · fanout module, streamer factory missing
 - TP08 · R11 · apps/backend/src/shared/sse/resumable-sse-stream.test.ts::TP08 an
-  empty stream sends the legacy events once, without ids · green · fanout module,
-  streamer factory missing
+  empty stream sends the legacy events once, without ids · green · fanout
+  module, streamer factory missing
 - TP09 · R12 · apps/backend/src/shared/sse/resumable-sse-stream.test.ts::TP09 a
-  client that disconnects during catch-up gets no further writes and no error · green · fanout module, streamer factory missing
+  client that disconnects during catch-up gets no further writes and no error ·
+  green · fanout module, streamer factory missing
 - TP10 · R12 · apps/backend/src/shared/sse/resumable-sse-stream.test.ts::TP10
   the helper writes SSE headers, retry first, and a ping comment every 25
   seconds · green · fanout module, streamer factory missing
 - TP11 · R9 · apps/backend/src/shared/sse/resumable-sse-stream.test.ts::TP11 a
-  failing catch-up read writes one stream_error event and ends the response · green · fanout module, streamer factory missing
+  failing catch-up read writes one stream_error event and ends the response ·
+  green · fanout module, streamer factory missing
 - TP12 · R1 ·
   apps/backend/src/modules/projects/services/project-read.service.test.ts::TP12
-  listing returns only the caller's non-archived projects, newest first… · green ·
-  project-read service module missing
+  listing returns only the caller's non-archived projects, newest first… · green
+  · project-read service module missing
 - TP13 · R2 ·
   apps/backend/src/modules/projects/services/project-read.service.test.ts::TP13
-  project detail includes the default thread, head revision and active preview · green · project-read service module missing
+  project detail includes the default thread, head revision and active preview ·
+  green · project-read service module missing
 - TP14 · R3 ·
   apps/backend/src/modules/projects/services/project-read.service.test.ts::TP14
-  another user's, an archived or a missing project answers Project not found · green · project-read service module missing
+  another user's, an archived or a missing project answers Project not found ·
+  green · project-read service module missing
 - TP15 · R4 ·
   apps/backend/src/modules/projects/services/project-read.service.test.ts::TP15
   turns come back oldest first, limited to the newest ones, filtered by thread
   and before · green · project-read service module missing
 - TP16 · R5 ·
   apps/backend/src/modules/projects/services/project-read.service.test.ts::TP16
-  revisions come back newest number first, limited · green · project-read service
-  module missing
+  revisions come back newest number first, limited · green · project-read
+  service module missing
 - TP17 · R6 ·
   apps/backend/src/modules/projects/services/project-read.service.test.ts::TP17
   revision files are loaded from the revision store, sorted by path, with
   injected languages · green · project-read service module missing
 - TP18 · R7 ·
   apps/backend/src/modules/projects/services/project-read.service.test.ts::TP18
-  a child revision returns its stored patch and a root revision returns null · green · project-read service module missing
+  a child revision returns its stored patch and a root revision returns null ·
+  green · project-read service module missing
 - TP19 · R8 ·
   apps/backend/src/modules/projects/services/project-read.service.test.ts::TP19
-  a revision of another project answers Revision not found · green · project-read
-  service module missing
+  a revision of another project answers Revision not found · green ·
+  project-read service module missing
 - TP20 · R1,R4,R5 ·
   apps/backend/src/modules/projects/repositories/project-read.repository.integration.test.ts::TP20
   (4 tests) · green · repository module missing (skips without Postgres once
@@ -75,8 +80,8 @@ files fail to load (missing module/export), so all their rows are red.
   every read route without a session answers 401 (+3) · green · service module,
   controller factory missing
 - TP22 · R10 · apps/backend/src/shared/sse/resumable-sse-stream.test.ts::TP22 a
-  resumed stream never resends the last id the client already has · green · fanout
-  module, streamer factory missing
+  resumed stream never resends the last id the client already has · green ·
+  fanout module, streamer factory missing
 - TP23 · R13 · apps/backend/src/shared/sse/redis-channel-fanout.test.ts::TP23
   removing a listener twice never removes another tab that reused the stream key
   · green · redis-channel-fanout module missing
@@ -99,4 +104,5 @@ files fail to load (missing module/export), so all their rows are red.
 - TP29 · R4 ·
   apps/backend/src/modules/projects/repositories/project-read.repository.integration.test.ts::TP29
   paging with before = the oldest returned createdAt returns every turn exactly
-  once · disputed · repository module missing (skips without Postgres once built)
+  once · disputed · repository module missing (skips without Postgres once
+  built)

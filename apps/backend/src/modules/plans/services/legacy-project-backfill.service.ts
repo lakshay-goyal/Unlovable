@@ -1,18 +1,21 @@
+import { randomUUID } from 'node:crypto';
+
 import { parseBoltArtifactXml } from '@repo/artifact-xml';
 import { logPlanProcess } from '@repo/config/plans';
 import { downloadArtifactXml, isS3ArtifactStorageConfigured } from '@repo/config/storage';
 import { createRevisionStoreFromEnvironment } from '@repo/revisions';
+import { LegacyArtifactUnavailableError } from '@repo/types/backend/modules/plans/services/legacy-project-backfill.service';
+
+import { generationStartRepository } from '../repositories/generation-start.repository';
+
+import type { CodeGenerationDetailRow } from '../repositories/code-generations.repository';
 import type { TechStack } from '@repo/types';
 import type {
   LegacyProjectBackfillDependencies,
   LegacyProjectBackfillServiceContract,
   PlanForBackfill,
 } from '@repo/types/backend/modules/plans/services/legacy-project-backfill.service';
-import { LegacyArtifactUnavailableError } from '@repo/types/backend/modules/plans/services/legacy-project-backfill.service';
 import type { RevisionFile } from '@repo/types/revisions/revision-types';
-import { randomUUID } from 'node:crypto';
-import type { CodeGenerationDetailRow } from '../repositories/code-generations.repository';
-import { generationStartRepository } from '../repositories/generation-start.repository';
 
 export { LegacyArtifactUnavailableError } from '@repo/types/backend/modules/plans/services/legacy-project-backfill.service';
 
@@ -137,7 +140,7 @@ export class LegacyProjectBackfillService implements LegacyProjectBackfillServic
 
     if (record.artifactXml) {
       const xml = record.artifactXml;
-      const files = await this.readFilesOrNothing(record.id, async () => xml);
+      const files = await this.readFilesOrNothing(record.id, () => Promise.resolve(xml));
       if (files.length > 0) return files;
     }
 

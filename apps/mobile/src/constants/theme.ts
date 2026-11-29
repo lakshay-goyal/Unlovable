@@ -1,10 +1,11 @@
+import { Platform } from 'react-native';
+
 import {
   BottomTabInset as ConfigBottomTabInset,
   MAX_CONTENT_WIDTH,
   MobileColors,
   MobileSpacing,
 } from '@repo/config';
-import { Platform } from 'react-native';
 
 /**
  * Below are the colors that are used in the app. The colors are defined in the light and dark mode.

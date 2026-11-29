@@ -1,17 +1,17 @@
 'use client';
 
-import { ScrollArea } from '@repo/ui-web/components/scroll-area';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui-web/components/tabs';
-import { cn } from '@repo/ui-web/lib/utils';
 import { BlocksIcon, CodeIcon, EyeIcon, PaletteIcon } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useEffect, useRef } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-import type { RetrievedComponent } from '@repo/types';
+import { ScrollArea } from '@repo/ui-web/components/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui-web/components/tabs';
+import { cn } from '@repo/ui-web/lib/utils';
 
 import type { OnMount } from '@monaco-editor/react';
+import type { RetrievedComponent } from '@repo/types';
 
 import {
   defineMonacoWarmTheme,

@@ -1,5 +1,5 @@
-import type { db } from '@repo/db';
 import type { CodeGenerationDetailRow } from './code-generations.repository';
+import type { db } from '@repo/db';
 
 export type ProjectHead = {
   id: string;

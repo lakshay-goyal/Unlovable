@@ -6,9 +6,10 @@ import {
 } from '@repo/config';
 import { logPlanProcess } from '@repo/config/plans';
 import { createJobEventStreamWriter } from '@repo/pipeline-runtime';
-import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/types';
 
 import { env } from '../../config/env';
+
+import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/types';
 import type { JobEventStreamWriter } from '@repo/types/pipeline-runtime/job-queue-types';
 
 function errorMessageOf(error: unknown): string {

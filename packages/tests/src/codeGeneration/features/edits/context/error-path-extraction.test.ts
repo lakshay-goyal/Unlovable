@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { extractKnownFilePathsFromErrorText } from 'codegeneration/src/features/edits/context/error-path-extraction.ts';
 
 import { loadBaseAppFiles, readEditFixture } from '../__test-helpers__/edit-test-setup';
-import { extractKnownFilePathsFromErrorText } from 'codegeneration/src/features/edits/context/error-path-extraction.ts';
 
 describe('file paths named in preview error output', () => {
   // TP06 (R14, E14)

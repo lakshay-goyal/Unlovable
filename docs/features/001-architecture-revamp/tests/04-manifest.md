@@ -18,25 +18,26 @@ loader).
   created
 - TP04 · R3 ·
   packages/revisions/src/search-replace/whitespace-tolerant-matcher.test.ts::TP04
-  indentation-drift, tabs-file, two-window ambiguous · green · whitespace matcher
-  module not created
+  indentation-drift, tabs-file, two-window ambiguous · green · whitespace
+  matcher module not created
 - TP05 · R3, R9 ·
   packages/revisions/src/search-replace/whitespace-tolerant-matcher.test.ts::TP05
   trailing-space and CRLF fixtures · green · dispute resolved review 04 F1
   (engine CRLF → exact)
 - TP06 · R4 · packages/revisions/src/search-replace/fuzzy-matcher.test.ts::TP06
-  near-miss typo at 0.9 found, 0.99 not · green · fuzzy-matcher module not created
+  near-miss typo at 0.9 found, 0.99 not · green · fuzzy-matcher module not
+  created
 - TP07 · R4 · packages/revisions/src/search-replace/fuzzy-matcher.test.ts::TP07
-  tie, over-limit file, over-limit search not found · green · fuzzy-matcher module
-  not created
+  tie, over-limit file, over-limit search not found · green · fuzzy-matcher
+  module not created
 - TP08 · R5, R6 ·
   packages/revisions/src/search-replace/apply-patch-edit-to-file.test.ts::TP08
   middle block fails, empty SEARCH, weakest strategy · green · per-file apply
   module not created
 - TP09 · R1, R5 ·
   packages/revisions/src/search-replace/apply-patch-edit-to-file.test.ts::TP09
-  block-order-dependency fixture applies in order · green · per-file apply module
-  not created
+  block-order-dependency fixture applies in order · green · per-file apply
+  module not created
 - TP10 · R7 ·
   packages/revisions/src/search-replace/apply-file-edits.test.ts::TP10
   create/rewrite/delete/patch success and failure reasons · green ·
@@ -50,7 +51,8 @@ loader).
   anchor leaves base content · green · applyFileEditsToFiles stub throws
   NotImplementedYetError
 - TP13 · R10 · packages/revisions/src/unified-diff.test.ts::TP13 three sorted
-  git sections, /dev/null sides · green · diff stub throws NotImplementedYetError
+  git sections, /dev/null sides · green · diff stub throws
+  NotImplementedYetError
 - TP14 · R11 · packages/revisions/src/unified-diff.test.ts::TP14 sections
   round-trip, no trailing newline · green · diff stub throws
   NotImplementedYetError
@@ -79,8 +81,8 @@ loader).
   whitespace double hit is ambiguous · green · per-file apply module not created
 - TP22 · R9 ·
   packages/revisions/src/search-replace/apply-file-edits.test.ts::TP22 CRLF
-  create/rewrite/base/block normalized to LF · green · applyFileEditsToFiles stub
-  throws NotImplementedYetError
+  create/rewrite/base/block normalized to LF · green · applyFileEditsToFiles
+  stub throws NotImplementedYetError
 - TP23 · R4 · packages/revisions/src/search-replace/fuzzy-matcher.test.ts::TP23
   SEARCH longer than file; single window · green · fuzzy-matcher module not
   created
@@ -91,6 +93,6 @@ loader).
   added/removed empty file sections · green · diff stub throws
   NotImplementedYetError
 - F2 · R3 ·
-  packages/revisions/src/search-replace/line-window-blank-lines.test.ts::
-  blank lines copied into SEARCH and REPLACE (2 tests) · green · review 04
-  fixer, red before fix
+  packages/revisions/src/search-replace/line-window-blank-lines.test.ts:: blank
+  lines copied into SEARCH and REPLACE (2 tests) · green · review 04 fixer, red
+  before fix

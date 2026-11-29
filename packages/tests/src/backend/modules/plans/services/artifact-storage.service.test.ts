@@ -1,6 +1,5 @@
-import { describe, expect, test } from 'bun:test';
-
 import { isStoredArtifactReady } from 'backend/src/modules/plans/services/artifact-storage.service.ts';
+import { describe, expect, test } from 'bun:test';
 
 describe('isStoredArtifactReady', () => {
   // TP18 (R15)

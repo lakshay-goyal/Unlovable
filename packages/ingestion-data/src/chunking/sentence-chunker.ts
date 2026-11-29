@@ -4,10 +4,10 @@ import {
   CHUNK_MIN_CHARS,
   CHUNK_OVERLAP_SENTENCES,
 } from '../config/index';
-
 import { deterministicUuid } from '../util/ids';
-import type { DocumentChunk, SourceDocument } from '@repo/types/ingestion-data/types';
+
 import type { RawBlock, RawChunk } from '@repo/types/ingestion-data/chunking/sentence-chunker';
+import type { DocumentChunk, SourceDocument } from '@repo/types/ingestion-data/types';
 
 /**
  * Split markdown into text/code blocks. Fenced code blocks (``` or ~~~) are kept

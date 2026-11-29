@@ -240,35 +240,44 @@ trees and the learning note → pass. Lint does not cover Bun services.
 
 Lead verification (2026-11-28): F1–F5 opened at cited lines and confirmed — F1
 (`core-init.sh.tpl:156` gives only backend a URL; orchestrators none), F2
-(`plans.service.ts` still RPUSHes `PLAN_REQUEST_QUEUE`; `redis-stream-job-queue.ts:26`
-throws), F3 (`workflow.md:152`), F4 (no `status`/`updated_at`-leading index), F5
-(no codegen `server.test.ts`, no `start-maintenance` tests). None dropped.
+(`plans.service.ts` still RPUSHes `PLAN_REQUEST_QUEUE`;
+`redis-stream-job-queue.ts:26` throws), F3 (`workflow.md:152`), F4 (no
+`status`/`updated_at`-leading index), F5 (no codegen `server.test.ts`, no
+`start-maintenance` tests). None dropped.
 
-| Finding | Severity | Status |
-|---|---|---|
-| F1 reapers have no `DATABASE_URL` when deployed | blocker | fixed: `DATABASE_URL` + `depends_on: postgres (service_healthy)` added to both orchestrators in `docker-compose.yml` and `core-init.sh.tpl`. Ownership exception logged in decisions.md. Follow-up for spec 14: make it a required secret |
-| F2 merging alone stops the plan and codegen pipelines | major | open (merge gate): no code fix. Merge only with or after 01, 06, 11, 13, 15. PR stays draft and its body states the gate |
-| F3 edits shared files that wave-1 specs may not touch | major | partly fixed: `README.md` and `.claude/CLAUDE.md` reverted (listed for spec 99). Still open: `@repo/types` and `zod` deps in orchestrator `package.json` files and `bun.lock`. Needs a maintainer decision (spec 00 patch) |
-| F4 reaper updates have no index | major | deferred to spec 99 (schema closed in wave 1). Partial indexes listed in decisions.md |
-| F5 startup wiring untested | major | fixed: `codegenOrchestrator/src/server.test.ts`, `start-maintenance.test.ts` in both orchestrators (optional `scheduler` seam), proven red before green |
-| F6 drain failure log lacks `codeGenerationId` | minor | fixed: `queue` + `codeGenerationId` in `item_failed`. `unreadable` semantics documented. New test `legacy-list-drain.item-failed.test.ts` |
-| F7 stale router docs and skill | minor | deferred to spec 99 |
-| F8 codegen drain does not use zod | minor | fixed: zod `safeParse` (adds the `zod` dep, see F3) |
+| Finding                                               | Severity | Status                                                                                                                                                                                                                                    |
+| ----------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1 reapers have no `DATABASE_URL` when deployed       | blocker  | fixed: `DATABASE_URL` + `depends_on: postgres (service_healthy)` added to both orchestrators in `docker-compose.yml` and `core-init.sh.tpl`. Ownership exception logged in decisions.md. Follow-up for spec 14: make it a required secret |
+| F2 merging alone stops the plan and codegen pipelines | major    | open (merge gate): no code fix. Merge only with or after 01, 06, 11, 13, 15. PR stays draft and its body states the gate                                                                                                                  |
+| F3 edits shared files that wave-1 specs may not touch | major    | partly fixed: `README.md` and `.claude/CLAUDE.md` reverted (listed for spec 99). Still open: `@repo/types` and `zod` deps in orchestrator `package.json` files and `bun.lock`. Needs a maintainer decision (spec 00 patch)                |
+| F4 reaper updates have no index                       | major    | deferred to spec 99 (schema closed in wave 1). Partial indexes listed in decisions.md                                                                                                                                                     |
+| F5 startup wiring untested                            | major    | fixed: `codegenOrchestrator/src/server.test.ts`, `start-maintenance.test.ts` in both orchestrators (optional `scheduler` seam), proven red before green                                                                                   |
+| F6 drain failure log lacks `codeGenerationId`         | minor    | fixed: `queue` + `codeGenerationId` in `item_failed`. `unreadable` semantics documented. New test `legacy-list-drain.item-failed.test.ts`                                                                                                 |
+| F7 stale router docs and skill                        | minor    | deferred to spec 99                                                                                                                                                                                                                       |
+| F8 codegen drain does not use zod                     | minor    | fixed: zod `safeParse` (adds the `zod` dep, see F3)                                                                                                                                                                                       |
 
 Verify (in worktree, after fixes):
-- `bunx turbo run lint --filter='!mobile'` → pass (4/4). Bun services have no lint script, so the orchestrators are not linted.
-- `bun run format:check` → fail: `Code style issues found in 45 files`. All pre-existing at base (none are spec 16 code files; the spec md in the worktree is unchanged from base).
+
+- `bunx turbo run lint --filter='!mobile'` → pass (4/4). Bun services have no
+  lint script, so the orchestrators are not linted.
+- `bun run format:check` → fail: `Code style issues found in 45 files`. All
+  pre-existing at base (none are spec 16 code files; the spec md in the worktree
+  is unchanged from base).
 - `bunx turbo run check-types --filter='!mobile'` → pass (19/19)
-- `bun test` → pass (209 pass, 0 fail). Orchestrators: 57 pass, Postgres integration ran
+- `bun test` → pass (209 pass, 0 fail). Orchestrators: 57 pass, Postgres
+  integration ran
 - `bunx turbo run build --filter='!mobile'` → pass (6/6)
 - `bash .claude/scripts/repo-checks.sh . 347f6ea` → `OK`
 - `guard-paths.sh frozen … tests/16-tests.sha` → `OK`
 - Mobile checks: not run (no mobile change)
 
-Blockers open: 0 · Majors open: 3 (F2 merge gate, F3 dependency question, F4 deferred index)
+Blockers open: 0 · Majors open: 3 (F2 merge gate, F3 dependency question, F4
+deferred index)
 
-**Ready: no.** The code is sound and every check except the pre-existing format debt passes. Before merge:
-(1) maintainer decides the F3 deps (`@repo/types`, `zod`) via a spec 00 patch, or approves the exception in decisions.md;
-(2) the PR merges behind the F2 gate;
-(3) the PR body lists F4 and F7 as spec 99 follow-ups.
-If the maintainer signs off F3 and accepts F2 and F4 as listed in the PR body, it is mergeable per the Definition of done ("or the PR body lists what remains").
+**Ready: no.** The code is sound and every check except the pre-existing format
+debt passes. Before merge: (1) maintainer decides the F3 deps (`@repo/types`,
+`zod`) via a spec 00 patch, or approves the exception in decisions.md; (2) the
+PR merges behind the F2 gate; (3) the PR body lists F4 and F7 as spec 99
+follow-ups. If the maintainer signs off F3 and accepts F2 and F4 as listed in
+the PR body, it is mergeable per the Definition of done ("or the PR body lists
+what remains").

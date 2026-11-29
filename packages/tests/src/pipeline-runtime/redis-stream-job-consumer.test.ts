@@ -1,16 +1,19 @@
-import { afterEach, describe, expect, test } from 'bun:test';
 import { hostname } from 'node:os';
 
-import {
-  FakeRedisCommandClient,
-  waitRealMilliseconds,
-} from './__tests__/fake-redis-command-client';
+import { afterEach, describe, expect, test } from 'bun:test';
+
 import { PermanentJobFailure } from '@repo/pipeline-runtime/src/job-queue-types.ts';
 // The parser helpers do not exist before spec 01 is built. A namespace import keeps the other
 // tests in this file runnable (a named import of a missing export fails the whole file).
 import * as consumerModule from '@repo/pipeline-runtime/src/redis-stream-job-consumer.ts';
 import { RedisStreamJobConsumer } from '@repo/pipeline-runtime/src/redis-stream-job-consumer.ts';
+
+import {
+  FakeRedisCommandClient,
+  waitRealMilliseconds,
+} from './__tests__/fake-redis-command-client';
 import { FakeClock } from './testing/fake-clock';
+
 import type {
   JobConsumerOptions,
   JobEnvelope,
@@ -327,7 +330,9 @@ describe('RedisStreamJobConsumer', () => {
     expect(call.errorMessage).toContain('Sandbox refused the upload.');
     const deadEntries = deadLetterEntries(harness.redis);
     expect(deadEntries).toHaveLength(1);
-    expect(JSON.parse(deadEntries[0]!.fields.envelope!).attempt).toBe(3);
+    expect((JSON.parse(deadEntries[0]!.fields.envelope!) as Record<string, unknown>).attempt).toBe(
+      3
+    );
     expect(deadEntries[0]!.fields.error).toContain('Sandbox refused the upload.');
     expect(typeof deadEntries[0]!.fields.failedAt).toBe('string');
     expect(typeof deadEntries[0]!.fields.sourceEntryId).toBe('string');
@@ -475,7 +480,9 @@ describe('RedisStreamJobConsumer', () => {
     expect(harness.contextsSeen.map((context) => context.jobId)).toEqual(['job-running']);
     const remaining = harness.redis.streamEntries(streamKey);
     expect(remaining).toHaveLength(1);
-    expect(JSON.parse(remaining[0]!.fields.envelope!).jobId).toBe('job-after-stop');
+    expect((JSON.parse(remaining[0]!.fields.envelope!) as Record<string, unknown>).jobId).toBe(
+      'job-after-stop'
+    );
     expect(harness.redis.pendingEntries(streamKey, groupName)).toEqual([]);
   });
 
@@ -616,7 +623,9 @@ describe('RedisStreamJobConsumer', () => {
     await waitUntil(() =>
       harness.redis
         .streamEntries(streamKey)
-        .some((entry) => JSON.parse(entry.fields.envelope!).attempt === 2)
+        .some(
+          (entry) => (JSON.parse(entry.fields.envelope!) as Record<string, unknown>).attempt === 2
+        )
     );
     firstAttemptMayFail.resolve();
     await waitRealMilliseconds(50);

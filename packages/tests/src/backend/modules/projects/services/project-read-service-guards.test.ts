@@ -1,13 +1,13 @@
 // Review 10 F4 and F5: unknown tech stacks are not passed off as valid, and the service alone
 // owns the default list limit.
+import { InternalServerError } from 'backend/src/errors/api-error.ts';
+import { ProjectReadService } from 'backend/src/modules/projects/services/project-read.service.ts';
 import { describe, expect, test } from 'bun:test';
 
 import { InMemoryRevisionStore } from '../../../../revisions/testing';
-
-import { InternalServerError } from 'backend/src/errors/api-error.ts';
 import { InMemoryProjectReadRepository } from '../repositories/__tests__/in-memory-project-read-repository';
+
 import type { TurnRow } from 'backend/src/modules/projects/repositories/project-read.repository.ts';
-import { ProjectReadService } from 'backend/src/modules/projects/services/project-read.service.ts';
 
 const ownerId = 'user-owner';
 const projectId = 'project-1';

@@ -1,8 +1,9 @@
 'use client';
 
-import { cn } from '@repo/ui-web/lib/utils';
 import { Progress as ProgressPrimitive } from 'radix-ui';
 import * as React from 'react';
+
+import { cn } from '@repo/ui-web/lib/utils';
 
 const Progress = ({
   className,

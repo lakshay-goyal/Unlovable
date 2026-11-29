@@ -1,9 +1,9 @@
-import { describe, expect, test } from 'bun:test';
-
 import {
   createReadinessChecker,
   createRedisPing,
 } from 'backend/src/modules/health/services/readiness.service.ts';
+import { describe, expect, test } from 'bun:test';
+
 import type { RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
 
 type LogEntry = { level: string; stage: string; fields?: Record<string, unknown> };

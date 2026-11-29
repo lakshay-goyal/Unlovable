@@ -1,5 +1,5 @@
-import type { ServerWebSocket } from 'bun';
 import type { JsonQueueClient, PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { ServerWebSocket } from 'bun';
 
 export function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));

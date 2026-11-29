@@ -1,12 +1,13 @@
+import { ProjectRevertService } from 'backend/src/modules/projects/services/project-revert.service.ts';
 import { describe, expect, test } from 'bun:test';
 
 import { buildPreviewEnsureJobId } from '@repo/config';
+
 import { FakeClock, InMemoryJobQueueProducer } from '../../../../pipeline-runtime/testing';
 import { InMemoryRevisionStore } from '../../../../revisions/testing';
-import type { PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
-
 import { InMemoryProjectTurnsRepository } from '../repositories/__fixtures__/in-memory-project-turns-repository';
-import { ProjectRevertService } from 'backend/src/modules/projects/services/project-revert.service.ts';
+
+import type { PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
 
 const ownerId = 'user-owner';
 const projectId = 'project-1';

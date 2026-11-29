@@ -10,7 +10,8 @@ every row in it is red for that reason.
   dependencies · green · starter-app-files module not created
 - TP02 · R10 ·
   apps/codeGeneration/src/features/codegen/starter-app-files.test.ts::TP02
-  unsafe generated paths are dropped and reported while safe ones are kept · green · starter-app-files module not created
+  unsafe generated paths are dropped and reported while safe ones are kept ·
+  green · starter-app-files module not created
 - TP03 · R10 ·
   apps/codeGeneration/src/features/codegen/starter-app-files.test.ts::TP03 for
   Next.js a generated shadcn button is replaced by the starter file while
@@ -27,7 +28,8 @@ every row in it is red for that reason.
 - TP06 · R6,R11,R12 ·
   apps/codeGeneration/src/features/codegen/create-job-processor.test.ts::TP06 a
   successful create job completes the turn and the row, stores revision 1 and
-  queues warm then apply preview jobs · green · create-prompts module not created
+  queues warm then apply preview jobs · green · create-prompts module not
+  created
 - TP07 · R6,R8,R12 ·
   apps/codeGeneration/src/features/codegen/create-job-processor.test.ts::TP07
   the happy path publishes claimed, turn_started, one artifact_metadata, ordered
@@ -91,8 +93,8 @@ every row in it is red for that reason.
 - TP21 · R3 ·
   apps/codeGeneration/src/features/codegen/codegen-job-consumer.test.ts::TP21 a
   dead-lettered create job fails its turn and code generation … / a very long
-  error message is cut to 1000 characters · green · buildCodegenJobConsumerOptions
-  export missing
+  error message is cut to 1000 characters · green ·
+  buildCodegenJobConsumerOptions export missing
 - TP22 · R3 ·
   apps/codeGeneration/src/features/codegen/codegen-job-consumer.test.ts::TP22 a
   dead-lettered edit job fails only the turn … / an unreadable dead-letter entry
@@ -121,7 +123,8 @@ every row in it is red for that reason.
 - TP28 · R13,R14 ·
   apps/codeGeneration/src/features/codegen/create-job-processor.test.ts::TP28
   the <reason> model failure maps to <turn reason> (7 tests) / a revision
-  conflict maps to conflict while permanent and unknown errors map to null · green · create-prompts module not created
+  conflict maps to conflict while permanent and unknown errors map to null ·
+  green · create-prompts module not created
 - TP29 · R10 ·
   apps/codeGeneration/src/features/codegen/create-job-processor.test.ts::TP29
   unsafe generated paths are left out of the revision and each one is announced

@@ -4,7 +4,9 @@ Base 347f6ea · files 8 · tier standard
 
 ## Findings
 
-- **F1 · major · tests** — _lead: confirmed (tsc TS2769 reproduced at 270/299/310/375/405/418; helper at service.test.ts:99 has no return type). Frozen test: not for the fixer; route to `/feature-tdd` re-snapshot._
+- **F1 · major · tests** — _lead: confirmed (tsc TS2769 reproduced at
+  270/299/310/375/405/418; helper at service.test.ts:99 has no return type).
+  Frozen test: not for the fixer; route to `/feature-tdd` re-snapshot._
   `apps/backend/src/modules/projects/services/project-preview.service.test.ts:99`
   — intent: `expectedEnsureJob()` builds the job the fake queue should hold, for
   `toEqual` comparisons. · failure: the object literal has no type annotation,
@@ -18,10 +20,13 @@ Base 347f6ea · files 8 · tier standard
   `EnqueueJobInput<PreviewJobPayload>` (already importable from
   `@repo/pipeline-runtime` / `@repo/types`), or write
   `kind: 'preview.ensure' as const`. Then re-snapshot `tests/12-tests.sha` and
-  rerun check-types.
-  → not fixed: frozen test file (`project-preview.service.test.ts`); route to `/feature-tdd` to add the helper return type and re-snapshot `tests/12-tests.sha`.
+  rerun check-types. → not fixed: frozen test file
+  (`project-preview.service.test.ts`); route to `/feature-tdd` to add the helper
+  return type and re-snapshot `tests/12-tests.sha`.
 
-- **F2 · major · blast radius** — _lead: confirmed (spec 10 worktree projects.routes.test.ts:78–85 expects 501 on GET …/preview). Lives in the spec 10 branch, not fixable here; resolve at merge (T99)._
+- **F2 · major · blast radius** — _lead: confirmed (spec 10 worktree
+  projects.routes.test.ts:78–85 expects 501 on GET …/preview). Lives in the spec
+  10 branch, not fixable here; resolve at merge (T99)._
   `../001-architecture-revamp-10/apps/backend/src/modules/projects/routes/projects.routes.test.ts:79`
   — intent: spec 10 moved its TP29 case "a valid project id reaches the stub"
   onto `GET /api/projects/:projectId/preview` and expects a `501` naming spec 12
@@ -33,11 +38,13 @@ Base 347f6ea · files 8 · tier standard
   10/12 merge, point that TP29 case at a route that is still a `501` stub after
   every merged spec. If no stub is left, change the case to "a valid project id
   passes validation" and assert `status !== 400`. Record the change in
-  decisions.md, because the file sits outside both test snapshots.
-  → not fixed: lives in the spec 10 branch (`projects.routes.test.ts` there); resolve during the 10/12 merge (T99).
+  decisions.md, because the file sits outside both test snapshots. → not fixed:
+  lives in the spec 10 branch (`projects.routes.test.ts` there); resolve during
+  the 10/12 merge (T99).
 
-- **F3 · major · spec coverage (docs)** — _lead: confirmed (73 lines; §10 needs 80–200 with six sections). Fixer._ `docs/learn/12-backend-preview-api.md:1`
-  — intent: the learning note that spec 12 § Learning note and coding-style.md §
+- **F3 · major · spec coverage (docs)** — _lead: confirmed (73 lines; §10 needs
+  80–200 with six sections). Fixer._ `docs/learn/12-backend-preview-api.md:1` —
+  intent: the learning note that spec 12 § Learning note and coding-style.md §
   10 require. · failure: the note has 73 lines (the rule asks for 80–200). Four
   of the six required parts are missing: the ASCII flow picture, the files in
   reading order (one line each), a step-by-step walk-through of one request, and
@@ -51,8 +58,11 @@ Base 347f6ea · files 8 · tier standard
   `preview_session`. Add files in reading order (repository → service →
   controller → routes), a walk-through of one heartbeat that resumes a paused
   preview, try-locally commands, and a glossary (heartbeat, idempotent,
-  deduplication window, HEAD, reconcile).
-  → fixed in docs/learn/12-backend-preview-api.md:1 (156 lines; sections: problem, ASCII flow, files in reading order, endpoints, heartbeat walk-through with decision table, try locally, glossary) (test: none, docs only; `bunx prettier --check` pass)
+  deduplication window, HEAD, reconcile). → fixed in
+  docs/learn/12-backend-preview-api.md:1 (156 lines; sections: problem, ASCII
+  flow, files in reading order, endpoints, heartbeat walk-through with decision
+  table, try locally, glossary) (test: none, docs only; `bunx prettier --check`
+  pass)
 
 - **F4 · minor · correctness (clarity)**
   `apps/backend/src/modules/projects/services/project-preview.service.ts:240` —
@@ -66,8 +76,10 @@ Base 347f6ea · files 8 · tier standard
   narrow once and pass a `ProjectWithHead` in. For example, `HeartbeatFollowUp`
   could carry `revisionId: string` when `shouldEnqueueEnsure` is true (a
   discriminated union), so the service calls `enqueueEnsureJobForHead` with no
-  second guard.
-  → not fixed: changing `HeartbeatFollowUp` to a discriminated union changes an exported type whose exact shape the frozen service tests compare with `toEqual`, and dropping the second guard needs a cast; not trivially behaviour-safe, so left as is.
+  second guard. → not fixed: changing `HeartbeatFollowUp` to a discriminated
+  union changes an exported type whose exact shape the frozen service tests
+  compare with `toEqual`, and dropping the second guard needs a cast; not
+  trivially behaviour-safe, so left as is.
 
 - **F5 · minor · tests**
   `apps/backend/src/modules/projects/routes/projects.routes.test.ts:64` —
@@ -77,8 +89,9 @@ Base 347f6ea · files 8 · tier standard
   TDD notes say the same), so this diff did not cause it, but it touches the
   file and leaves it red. · fix: frozen test, so the test author runs
   `bunx prettier --write` on it through `/feature-tdd` and re-snapshots. Expect
-  a trivial merge conflict with spec 11's edit of the same table.
-  → not fixed: frozen test file; the test author runs `bunx prettier --write` through `/feature-tdd` and re-snapshots.
+  a trivial merge conflict with spec 11's edit of the same table. → not fixed:
+  frozen test file; the test author runs `bunx prettier --write` through
+  `/feature-tdd` and re-snapshots.
 
 ## Checked and fine
 
@@ -118,26 +131,36 @@ Base 347f6ea · files 8 · tier standard
 
 ## Result
 
-Review lead, 2026-11-28. Reviewer: 0 blocker, 3 major, 2 minor. Lead checked all three majors at the cited lines and confirmed each one.
+Review lead, 2026-11-28. Reviewer: 0 blocker, 3 major, 2 minor. Lead checked all
+three majors at the cited lines and confirmed each one.
 
-| ID | Severity | Status |
-| -- | -------- | ------ |
-| F1 | major | **open**. The frozen `project-preview.service.test.ts:99` helper widens `kind` to `string`, so tsc reports TS2769 ×6. Fix path: in `/feature-tdd 12`, add the return type `EnqueueJobInput<PreviewJobPayload>` (or use `as const`), then re-snapshot `12-tests.sha`. |
-| F2 | major | **open, merge-time**. The spec 10 branch's TP29 expects 501 on `GET …/preview`. Retarget it when 10 and 12 are merged (T99). Nothing to change in this worktree. |
-| F3 | major | **fixed**. The learning note grew from 73 to 156 lines and now has all six §10 sections. Lead spot-checked its claims against the code (rate-limit key, messages, 60 s dedup, 30 000 ms interval, log stage). |
-| F4 | minor | open. Changing it is not trivially safe: it would alter an exported type that frozen tests check. |
-| F5 | minor | open. Formatting in the frozen `projects.routes.test.ts` was already wrong at base. Fix with `prettier --write` in `/feature-tdd`. |
+| ID  | Severity | Status                                                                                                                                                                                                                                                               |
+| --- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1  | major    | **open**. The frozen `project-preview.service.test.ts:99` helper widens `kind` to `string`, so tsc reports TS2769 ×6. Fix path: in `/feature-tdd 12`, add the return type `EnqueueJobInput<PreviewJobPayload>` (or use `as const`), then re-snapshot `12-tests.sha`. |
+| F2  | major    | **open, merge-time**. The spec 10 branch's TP29 expects 501 on `GET …/preview`. Retarget it when 10 and 12 are merged (T99). Nothing to change in this worktree.                                                                                                     |
+| F3  | major    | **fixed**. The learning note grew from 73 to 156 lines and now has all six §10 sections. Lead spot-checked its claims against the code (rate-limit key, messages, 60 s dedup, 30 000 ms interval, log stage).                                                        |
+| F4  | minor    | open. Changing it is not trivially safe: it would alter an exported type that frozen tests check.                                                                                                                                                                    |
+| F5  | minor    | open. Formatting in the frozen `projects.routes.test.ts` was already wrong at base. Fix with `prettier --write` in `/feature-tdd`.                                                                                                                                   |
 
 Verify (inside worktree, after fix):
 
-- `bunx turbo run lint --filter='!mobile'` → pass. Bun services have no lint script, so lint does not cover them.
-- `bun run format:check` → fail. 46 files warn: frozen test files (`projects.routes.test.ts`, F5) plus files that already warned at base or belong to other specs. No new spec 12 production or doc file warns.
-- `bunx turbo run check-types --filter='!mobile'` → fail. The 6 errors are all TS2769 in `project-preview.service.test.ts` (F1). Production code has none.
-- `bun test` → 192 pass / 1 fail. The failure is `apps/codeGeneration/src/declared-dependencies.test.ts` TP20, which hit its 5 s timeout under load. Rerun alone, it passes 2/2. This diff makes no codeGeneration change.
+- `bunx turbo run lint --filter='!mobile'` → pass. Bun services have no lint
+  script, so lint does not cover them.
+- `bun run format:check` → fail. 46 files warn: frozen test files
+  (`projects.routes.test.ts`, F5) plus files that already warned at base or
+  belong to other specs. No new spec 12 production or doc file warns.
+- `bunx turbo run check-types --filter='!mobile'` → fail. The 6 errors are all
+  TS2769 in `project-preview.service.test.ts` (F1). Production code has none.
+- `bun test` → 192 pass / 1 fail. The failure is
+  `apps/codeGeneration/src/declared-dependencies.test.ts` TP20, which hit its 5
+  s timeout under load. Rerun alone, it passes 2/2. This diff makes no
+  codeGeneration change.
 - `bunx turbo run build --filter='!mobile'` → pass.
 - TP16 Postgres integration → pass (4/4; the reviewer ran it with Postgres up).
 - Repo checks (`repo-checks.sh … 347f6ea`) → OK.
 - Frozen guard (`guard-paths.sh frozen … 12-tests.sha`) → OK.
-- Mobile checks → not run (no mobile change). `bunx knip` → not run (report-only).
+- Mobile checks → not run (no mobile change). `bunx knip` → not run
+  (report-only).
 
-**Ready: no.** Two majors are still open: F1 is in a frozen test and blocks CI, and F2 can only be resolved at merge.
+**Ready: no.** Two majors are still open: F1 is in a frozen test and blocks CI,
+and F2 can only be resolved at merge.

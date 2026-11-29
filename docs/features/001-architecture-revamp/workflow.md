@@ -112,8 +112,8 @@ Coding rules for every task: `coding-style.md`. Every task also writes
 - Wave 0: T00 (alone, merge before anything else)
 - Wave 1: T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T12, T13, T14,
   T15, T16, T17 (all parallel, each in
-  `../Unlovable-worktrees/001-architecture-revamp-NN`, branched from T00's merged
-  commit)
+  `../Unlovable-worktrees/001-architecture-revamp-NN`, branched from T00's
+  merged commit)
 - Wave 2: T99 (after every wave-1 branch is merged)
 
 Merge order inside wave 1 does not matter for compiling: every cross-spec import
@@ -127,32 +127,42 @@ A path belongs to exactly one task. "Owns" means create, edit, or delete.
 Everything not listed is read-only for wave 1. T00 owns every file it touches
 until it merges; after that the table below applies.
 
-| Task | Owns                                                                                                                                                                                                                                                                             |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T01  | `packages/pipeline-runtime/src/redis-command-client.ts`, `redis-stream-job-queue.ts`, `redis-stream-job-consumer.ts`, `job-event-stream.ts`, `redis-lock.ts`, their `*.test.ts`, `packages/pipeline-runtime/src/__test-helpers__/**`, `docs/learn/01-*.md`                                                                            |
-| T02  | `packages/artifact-xml/src/` every file except `index.ts` and `artifact-xml-types.ts`; `packages/artifact-xml/src/__fixtures__/`; `docs/learn/02-*.md`                                                                                                                           |
-| T03  | `packages/revisions/src/storage/**`, `packages/revisions/src/storage-backed-revision-store.ts`, `packages/revisions/src/revision-repository.ts`, `packages/revisions/src/revision-keys.ts`, `packages/revisions/src/revision-manifest.ts`, tests; `docs/learn/03-*.md`           |
-| T04  | `packages/revisions/src/search-replace/**`, `packages/revisions/src/unified-diff.ts`, tests; `docs/learn/04-*.md`                                                                                                                                                                |
-| T05  | `apps/codeGeneration/src/features/llm/` every file except `llm-types.ts`; `docs/learn/05-*.md`                                                                                                                                                                                   |
+| Task | Owns                                                                                                                                                                                                                                                                                                  |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T01  | `packages/pipeline-runtime/src/redis-command-client.ts`, `redis-stream-job-queue.ts`, `redis-stream-job-consumer.ts`, `job-event-stream.ts`, `redis-lock.ts`, their `*.test.ts`, `packages/pipeline-runtime/src/__test-helpers__/**`, `docs/learn/01-*.md`                                            |
+| T02  | `packages/artifact-xml/src/` every file except `index.ts` and `artifact-xml-types.ts`; `packages/artifact-xml/src/__fixtures__/`; `docs/learn/02-*.md`                                                                                                                                                |
+| T03  | `packages/revisions/src/storage/**`, `packages/revisions/src/storage-backed-revision-store.ts`, `packages/revisions/src/revision-repository.ts`, `packages/revisions/src/revision-keys.ts`, `packages/revisions/src/revision-manifest.ts`, tests; `docs/learn/03-*.md`                                |
+| T04  | `packages/revisions/src/search-replace/**`, `packages/revisions/src/unified-diff.ts`, tests; `docs/learn/04-*.md`                                                                                                                                                                                     |
+| T05  | `apps/codeGeneration/src/features/llm/` every file except `llm-types.ts`; `docs/learn/05-*.md`                                                                                                                                                                                                        |
 | T06  | `apps/codeGeneration/src/features/codegen/` new files `codegen-job-consumer.ts`, `create-job-processor.ts`, `create-job-repository.ts`, `create-prompts.ts`, `starter-app-files.ts`, tests, `__fixtures__/` and `__test-helpers__/`; existing `starter-files.ts` (exports kept); `docs/learn/06-*.md` |
-| T07  | `apps/codeGeneration/src/features/edits/**`; `docs/learn/07-*.md`                                                                                                                                                                                                                |
-| T08  | `apps/codeGeneration/src/features/preview/` every file except `sandbox-gateway.ts`; `docs/learn/08-*.md`                                                                                                                                                                         |
-| T09  | `apps/codeGeneration/src/features/preview-presence/**`, `apps/codeGeneration/src/features/codegen/sandbox-control-server.ts`; `docs/learn/09-*.md`                                                                                                                               |
-| T10  | `apps/backend/src/modules/projects/controllers/project-read.controller.ts`, `project-events.controller.ts`, `services/project-read.service.ts`, `repositories/project-read.repository.ts`, `apps/backend/src/shared/sse/**`, tests; `docs/learn/10-*.md`                         |
-| T11  | `apps/backend/src/modules/projects/controllers/project-turns.controller.ts`, `services/project-turns.service.ts`, `services/project-revert.service.ts`, `repositories/project-turns.repository.ts`, tests; `docs/learn/11-*.md`                                                  |
-| T12  | `apps/backend/src/modules/projects/controllers/project-preview.controller.ts`, `services/project-preview.service.ts`, `repositories/project-preview.repository.ts`, tests; `docs/learn/12-*.md`                                                                                  |
-| T13  | `apps/backend/src/modules/plans/**`; `docs/learn/13-*.md`                                                                                                                                                                                                                        |
-| T14  | `packages/config/src/env/required-secrets.ts`, `packages/config/src/plans/stream-token-secrets.ts` (+ its `.test.ts` created by T00), `packages/config/src/constants/auth.ts`, `apps/backend/src/modules/limits/**`, `apps/backend/src/modules/health/**`, tests; `docs/learn/14-*.md`                             |
-| T15  | `apps/planGeneration/src/features/plans/worker/**`, `apps/planGeneration/src/features/plans/config.ts`, `apps/planGeneration/src/features/plans/query-intelligence/model.ts`; `docs/learn/15-*.md`                                                                               |
-| T16  | `apps/planOrchestrator/src/**`, `apps/codegenOrchestrator/src/**`; `docs/learn/16-*.md`                                                                                                                                                                                          |
-| T17  | `apps/web/features/playground/**`; `docs/learn/17-*.md`                                                                                                                                                                                                                          |
+| T07  | `apps/codeGeneration/src/features/edits/**`; `docs/learn/07-*.md`                                                                                                                                                                                                                                     |
+| T08  | `apps/codeGeneration/src/features/preview/` every file except `sandbox-gateway.ts`; `docs/learn/08-*.md`                                                                                                                                                                                              |
+| T09  | `apps/codeGeneration/src/features/preview-presence/**`, `apps/codeGeneration/src/features/codegen/sandbox-control-server.ts`; `docs/learn/09-*.md`                                                                                                                                                    |
+| T10  | `apps/backend/src/modules/projects/controllers/project-read.controller.ts`, `project-events.controller.ts`, `services/project-read.service.ts`, `repositories/project-read.repository.ts`, `apps/backend/src/shared/sse/**`, tests; `docs/learn/10-*.md`                                              |
+| T11  | `apps/backend/src/modules/projects/controllers/project-turns.controller.ts`, `services/project-turns.service.ts`, `services/project-revert.service.ts`, `repositories/project-turns.repository.ts`, tests; `docs/learn/11-*.md`                                                                       |
+| T12  | `apps/backend/src/modules/projects/controllers/project-preview.controller.ts`, `services/project-preview.service.ts`, `repositories/project-preview.repository.ts`, tests; `docs/learn/12-*.md`                                                                                                       |
+| T13  | `apps/backend/src/modules/plans/**`; `docs/learn/13-*.md`                                                                                                                                                                                                                                             |
+| T14  | `packages/config/src/env/required-secrets.ts`, `packages/config/src/plans/stream-token-secrets.ts` (+ its `.test.ts` created by T00), `packages/config/src/constants/auth.ts`, `apps/backend/src/modules/limits/**`, `apps/backend/src/modules/health/**`, tests; `docs/learn/14-*.md`                |
+| T15  | `apps/planGeneration/src/features/plans/worker/**`, `apps/planGeneration/src/features/plans/config.ts`, `apps/planGeneration/src/features/plans/query-intelligence/model.ts`; `docs/learn/15-*.md`                                                                                                    |
+| T16  | `apps/planOrchestrator/src/**`, `apps/codegenOrchestrator/src/**`; `docs/learn/16-*.md`                                                                                                                                                                                                               |
+| T17  | `apps/web/features/playground/**`; `docs/learn/17-*.md`                                                                                                                                                                                                                                               |
 
 Wave-1 rules that keep worktrees independent:
 
-- No wave-1 spec edits any `package.json`, `bun.lock`, `turbo.json`, `.env*.example`, `.claude/**`, `README.md`, drizzle schema or migration file. New tunables are named constants (`SCREAMING_SNAKE_CASE` with units) in an owned file; env variables come only from spec 00.
-- Test-only helpers (fakes for a spec's own repositories, recorded fixtures) live inside the spec's owned folders, e.g. `__test-helpers__/` or `__fixtures__/` next to the code.
-- A function owned by another wave-1 spec is still a stub in your worktree. Take it as an injected dependency (constructor parameter with the real function as the production default) and use a fake in tests. Never write a test that needs another wave-1 spec's real behaviour.
-- If spec 00's contracts are missing something you need, do not edit spec 00's files: record it under the spec's Open questions with a safe default and tell the maintainer, who patches spec 00 before wave 1 starts.
+- No wave-1 spec edits any `package.json`, `bun.lock`, `turbo.json`,
+  `.env*.example`, `.claude/**`, `README.md`, drizzle schema or migration file.
+  New tunables are named constants (`SCREAMING_SNAKE_CASE` with units) in an
+  owned file; env variables come only from spec 00.
+- Test-only helpers (fakes for a spec's own repositories, recorded fixtures)
+  live inside the spec's owned folders, e.g. `__test-helpers__/` or
+  `__fixtures__/` next to the code.
+- A function owned by another wave-1 spec is still a stub in your worktree. Take
+  it as an injected dependency (constructor parameter with the real function as
+  the production default) and use a fake in tests. Never write a test that needs
+  another wave-1 spec's real behaviour.
+- If spec 00's contracts are missing something you need, do not edit spec 00's
+  files: record it under the spec's Open questions with a safe default and tell
+  the maintainer, who patches spec 00 before wave 1 starts.
 
 Legacy files that become dead code in wave 1
 (`apps/codeGeneration/src/features/codegen/{worker,jobs,repository,events,openrouter,artifact-parser,sandbox-preview-runner}.ts`,
@@ -163,12 +173,12 @@ them.
 
 ## Coverage
 
-P1 → T00–T17 · P2 → T06, T08, T12, T13 · P3 → T09, T12, T13, T17 · P4 → T02, T03,
-T04, T07, T11, T17 · P5 → T02, T03, T06, T07, T10, T11, T13 · P6 → T00, T01,
-T03, T05, T06, T08, T09, T10, T11, T12, T13, T14, T15, T16, T99 · P7 → T01, T02,
-T05, T06, T08, T13, T14, T15, T16 · P8 → T00, T05, T07 · P9 → T00, T99 · P10 →
-T00, T99 · P11 → T17 · P12 → T00, T99 · P13 → T00 (coding-style.md and learning
-notes in every task)
+P1 → T00–T17 · P2 → T06, T08, T12, T13 · P3 → T09, T12, T13, T17 · P4 → T02,
+T03, T04, T07, T11, T17 · P5 → T02, T03, T06, T07, T10, T11, T13 · P6 → T00,
+T01, T03, T05, T06, T08, T09, T10, T11, T12, T13, T14, T15, T16, T99 · P7 → T01,
+T02, T05, T06, T08, T13, T14, T15, T16 · P8 → T00, T05, T07 · P9 → T00, T99 ·
+P10 → T00, T99 · P11 → T17 · P12 → T00, T99 · P13 → T00 (coding-style.md and
+learning notes in every task)
 
 ## Build graph
 

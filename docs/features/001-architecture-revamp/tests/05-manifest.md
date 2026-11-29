@@ -24,12 +24,12 @@ bug.
   model-fallback module does not exist
 - TP06 · R1 ·
   apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts::TP06
-  calling without an API key fails… · green · OpenRouterLlmStreamClient export not
-  found
+  calling without an API key fails… · green · OpenRouterLlmStreamClient export
+  not found
 - TP07 · R4,R8,R14 ·
   apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts::TP07
-  a short stop reply… / request body and headers… / max_tokens is sent… · green ·
-  OpenRouterLlmStreamClient export not found
+  a short stop reply… / request body and headers… / max_tokens is sent… · green
+  · OpenRouterLlmStreamClient export not found
 - TP08 · R8 ·
   apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts::TP08
   a stop reply containing only whitespace… · green · OpenRouterLlmStreamClient
@@ -48,7 +48,8 @@ bug.
   OpenRouterLlmStreamClient export not found
 - TP12 · R6 ·
   apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts::TP12
-  a mid-stream error object… · green · OpenRouterLlmStreamClient export not found
+  a mid-stream error object… · green · OpenRouterLlmStreamClient export not
+  found
 - TP13 · R7 ·
   apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts::TP13
   an HTTP 503 fails… · green · OpenRouterLlmStreamClient export not found
@@ -58,8 +59,8 @@ bug.
   export not found
 - TP15 · R9 ·
   apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts::TP15
-  (three tests: no boundary in text, null tag, after max continuations) · green ·
-  OpenRouterLlmStreamClient export not found
+  (three tests: no boundary in text, null tag, after max continuations) · green
+  · OpenRouterLlmStreamClient export not found
 - TP16 · R10 ·
   apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts::TP16
   content_filter… / [DONE] and no finish reason… · green ·
@@ -82,8 +83,8 @@ bug.
   OpenRouterLlmStreamClient export not found
 - TP21 · R12 ·
   apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts::TP21
-  a failed call writes one failed row… · green · OpenRouterLlmStreamClient export
-  not found
+  a failed call writes one failed row… · green · OpenRouterLlmStreamClient
+  export not found
 - TP22 · R13 ·
   apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts::TP22
   ledger throws: result unchanged / original error through · green ·

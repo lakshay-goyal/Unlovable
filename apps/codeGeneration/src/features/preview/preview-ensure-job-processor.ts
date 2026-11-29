@@ -1,6 +1,20 @@
 import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
 import { logPlanProcess } from '@repo/config/plans';
 import { RevisionNotFoundError } from '@repo/revisions';
+
+import { isUnfixableBuildError } from '../codegen/errors';
+import { getSandboxTemplateAlias } from '../codegen/starter-files';
+
+import {
+  PREVIEW_STDERR_TAIL_MAX_CHARACTERS,
+  PREVIEW_UNSUPPORTED_STACK_MESSAGE,
+} from './preview-constants';
+import { PreviewLockLostError } from './preview-errors';
+import { calculatePackageJsonSha256, calculatePreviewFileChanges } from './preview-file-sync';
+import { PreviewJobLock } from './preview-job-lock';
+
+import type { PreviewSessionRecord } from './preview-session-repository';
+import type { ProjectRecord } from '../turns/turn-repository';
 import type {
   CodeGenerationSandboxStatus,
   PreviewEnsureJobPayload,
@@ -15,17 +29,6 @@ import type {
 import type { CodegenPreviewTemplate } from '@repo/types/config/constants/codegen';
 import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
 import type { RevisionFile } from '@repo/types/revisions/revision-types';
-import { isUnfixableBuildError } from '../codegen/errors';
-import { getSandboxTemplateAlias } from '../codegen/starter-files';
-import type { ProjectRecord } from '../turns/turn-repository';
-import {
-  PREVIEW_STDERR_TAIL_MAX_CHARACTERS,
-  PREVIEW_UNSUPPORTED_STACK_MESSAGE,
-} from './preview-constants';
-import { PreviewLockLostError } from './preview-errors';
-import { calculatePackageJsonSha256, calculatePreviewFileChanges } from './preview-file-sync';
-import { PreviewJobLock } from './preview-job-lock';
-import type { PreviewSessionRecord } from './preview-session-repository';
 
 export type { PreviewProcessorDependencies } from '@repo/types/codeGeneration/features/preview/preview-ensure-job-processor';
 /**

@@ -1,8 +1,8 @@
 import { View } from 'react-native';
 
-import type { GlassSurfaceProps } from '@repo/types/ui-mobile/components/glass-surface';
-
 import { cn } from '../lib/cn';
+
+import type { GlassSurfaceProps } from '@repo/types/ui-mobile/components/glass-surface';
 
 export const GlassSurface = ({
   children,

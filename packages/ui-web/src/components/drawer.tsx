@@ -1,8 +1,9 @@
 'use client';
 
-import { cn } from '@repo/ui-web/lib/utils';
 import * as React from 'react';
 import { Drawer as DrawerPrimitive } from 'vaul';
+
+import { cn } from '@repo/ui-web/lib/utils';
 
 const Drawer = ({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) => (
   <DrawerPrimitive.Root data-slot="drawer" {...props} />

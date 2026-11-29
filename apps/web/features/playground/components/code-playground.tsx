@@ -1,20 +1,6 @@
 'use client';
 
 import {
-  getCodeGenerationStatusLabel as getStatusLabel,
-  getSandboxStatusLabel,
-  isSandboxWorking,
-} from '@repo/product-formatters';
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from '@repo/ui-web/components/resizable';
-import { ScrollArea } from '@repo/ui-web/components/scroll-area';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui-web/components/tabs';
-import { Textarea } from '@repo/ui-web/components/textarea';
-import { cn } from '@repo/ui-web/lib/utils';
-import {
   ArrowLeftIcon,
   ArrowUpIcon,
   CheckCircle2Icon,
@@ -35,6 +21,35 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import {
+  getCodeGenerationStatusLabel as getStatusLabel,
+  getSandboxStatusLabel,
+  isSandboxWorking,
+} from '@repo/product-formatters';
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from '@repo/ui-web/components/resizable';
+import { ScrollArea } from '@repo/ui-web/components/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui-web/components/tabs';
+import { Textarea } from '@repo/ui-web/components/textarea';
+import { cn } from '@repo/ui-web/lib/utils';
+
+import { useProjectEditTurns } from '../hooks/use-project-edit-turns';
+import { useProjectPreviewPresence } from '../hooks/use-project-preview-presence';
+import { shouldApplyGenerationXmlFiles, shouldConnectCodegenStream } from '../utils/codegen-stream';
+import { clearComposerIfUnchanged } from '../utils/composer';
+import { previewPatchFromSummary } from '../utils/project-preview-state';
+import { selectPlaygroundBackendMode } from '../utils/project-turn-chat';
+import { splitArtifactXmlIntoReplayChunks } from '../utils/replay-artifact-xml';
+
+import { FileTypeIcon } from './file-type-icon';
+import { FolderExplorer, getLanguageFromPath } from './folder-explorer';
+import { defineMonacoWarmTheme, MONACO_WARM_THEME } from './monaco-warm-theme';
+import { PreviewFrame } from './preview-frame';
+
+import type { OnMount } from '@monaco-editor/react';
 import type {
   CodeGeneration,
   CodeGenerationResponse,
@@ -51,21 +66,6 @@ import type {
 } from '@repo/types/web/features/playground/components/code-playground';
 import type { ProjectPreviewPatch } from '@repo/types/web/features/playground/utils/project-preview-state';
 import type { StatusTone } from '@repo/types/web/shared/components/layout/app-topbar';
-
-import { useProjectEditTurns } from '../hooks/use-project-edit-turns';
-import { useProjectPreviewPresence } from '../hooks/use-project-preview-presence';
-import { shouldApplyGenerationXmlFiles, shouldConnectCodegenStream } from '../utils/codegen-stream';
-import { clearComposerIfUnchanged } from '../utils/composer';
-import { previewPatchFromSummary } from '../utils/project-preview-state';
-import { selectPlaygroundBackendMode } from '../utils/project-turn-chat';
-import { splitArtifactXmlIntoReplayChunks } from '../utils/replay-artifact-xml';
-
-import { FileTypeIcon } from './file-type-icon';
-import { FolderExplorer, getLanguageFromPath } from './folder-explorer';
-import { defineMonacoWarmTheme, MONACO_WARM_THEME } from './monaco-warm-theme';
-import { PreviewFrame } from './preview-frame';
-
-import type { OnMount } from '@monaco-editor/react';
 
 import { getBackendUrl, fetchBackend } from '@/shared/api/backend-api';
 import { ContentLoadError } from '@/shared/components/content-load-error';
@@ -194,7 +194,7 @@ function createDebugEventId(prefix: string) {
 
 function parseAttributes(value: string) {
   const attrs: Record<string, string> = {};
-  // eslint-disable-next-line prefer-named-capture-group
+
   const regex = /([A-Za-z_:][-A-Za-z0-9_:.]*)="([^"]*)"/g;
   let match: RegExpExecArray | null;
 
@@ -227,7 +227,7 @@ function parseLiveBoltXml(xml: string): ParsedXmlState {
   const actions: GeneratedCodeAction[] = [];
   const files = new Map<string, GeneratedCodeFile>();
   const errors: CodegenDebugEvent[] = [];
-  // eslint-disable-next-line prefer-named-capture-group
+
   const actionRegex = /<boltAction\b([^>]*)>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*<\/boltAction>/g;
   let actionIndex = 0;
   let lastCompleteActionEnd = 0;
@@ -259,7 +259,7 @@ function parseLiveBoltXml(xml: string): ParsedXmlState {
     }
 
     const tail = xml.slice(lastCompleteActionEnd);
-    // eslint-disable-next-line prefer-named-capture-group
+
     const activeMatch = /<boltAction\b([^>]*)>\s*<!\[CDATA\[([\s\S]*)$/.exec(tail);
 
     if (activeMatch) {
@@ -506,7 +506,7 @@ export const CodePlayground = ({
         const payload = (await response.json().catch(() => null)) as CodeGenerationResponse | null;
         // Error envelopes omit `data`; the success type marks it required, so the
         // chain trips no-unnecessary-condition despite being needed at runtime.
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
         const hydrated = payload?.data?.codeGeneration ?? null;
 
         if (controller.signal.aborted) {

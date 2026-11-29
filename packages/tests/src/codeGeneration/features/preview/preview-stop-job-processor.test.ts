@@ -3,6 +3,8 @@
  * sandbox, closes its session and tells listeners; failures still free the project lock.
  */
 import { describe, expect, test } from 'bun:test';
+import { PreviewLockBusyError } from 'codegeneration/src/features/preview/preview-errors.ts';
+import { PreviewStopJobProcessor } from 'codegeneration/src/features/preview/preview-stop-job-processor.ts';
 
 import {
   TEST_CONFIGURATION,
@@ -14,8 +16,6 @@ import {
   stopPayload,
   type PreviewTestWorld,
 } from './__fixtures__/preview-test-world';
-import { PreviewLockBusyError } from 'codegeneration/src/features/preview/preview-errors.ts';
-import { PreviewStopJobProcessor } from 'codegeneration/src/features/preview/preview-stop-job-processor.ts';
 
 function runStop(world: PreviewTestWorld) {
   const processor = new PreviewStopJobProcessor(world.dependencies);

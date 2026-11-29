@@ -1,9 +1,10 @@
 import { END, START, StateGraph } from '@langchain/langgraph';
-import type { PlanMode, TechStack } from '@repo/types';
 
 import { buildQueryMeaningFromEnhancedPrompt, streamPlanEnhancedPrompt } from './meaning';
 import { StateAnnotation, type QueryState, type QueryStateUpdate } from './state';
 import { validateQueryNode } from './validation';
+
+import type { PlanMode, TechStack } from '@repo/types';
 
 /** LangGraph node: stream the enhanced prompt then extract meaning metadata. */
 async function extractMeaningNode(state: QueryState): Promise<QueryStateUpdate> {

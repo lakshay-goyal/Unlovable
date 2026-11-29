@@ -1,5 +1,6 @@
-import type { ServiceConfiguration } from '@repo/types/codeGeneration/config/service-config';
 import { readServiceConfiguration } from '@repo/validation/environment/code-generation';
+
+import type { ServiceConfiguration } from '@repo/types/codeGeneration/config/service-config';
 
 export type { ServiceConfiguration } from '@repo/types/codeGeneration/config/service-config';
 export { readServiceConfiguration } from '@repo/validation/environment/code-generation';

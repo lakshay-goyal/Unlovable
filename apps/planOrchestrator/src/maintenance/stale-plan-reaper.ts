@@ -6,11 +6,11 @@
  * so the client stops spinning and shows the error.
  */
 
-import type { PlanStreamEvent } from '@repo/config/plans';
-
 import { PLAN_REAPER_WORKER_ID, STALE_PLAN_AFTER_MS, STALE_PLAN_MESSAGE } from '../config';
-import type { Clock } from '@repo/types/pipeline-runtime/job-queue-types';
+
+import type { PlanStreamEvent } from '@repo/config/plans';
 import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { Clock } from '@repo/types/pipeline-runtime/job-queue-types';
 import type {
   FailedPlanRow,
   StalePlanRowsRepository,

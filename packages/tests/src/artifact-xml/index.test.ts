@@ -1,8 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
-import { NotImplementedYetError } from '@repo/types';
-
 import * as artifactXmlPackage from '@repo/artifact-xml/src/index.ts';
+import { NotImplementedYetError } from '@repo/types';
 
 const EXPORTED_FUNCTION_AND_CLASS_NAMES = [
   'parseBoltArtifactXml',

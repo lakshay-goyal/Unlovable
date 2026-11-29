@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+
 import { DEFAULT_BACKEND_PORT } from '@repo/config';
 
 export function getHostFromExpo() {

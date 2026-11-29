@@ -1,7 +1,8 @@
-import { cn } from '@repo/ui-web/lib/utils';
 import { ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react';
 import { Slot } from 'radix-ui';
 import * as React from 'react';
+
+import { cn } from '@repo/ui-web/lib/utils';
 
 const Breadcrumb = ({ className, ...props }: React.ComponentProps<'nav'>) => (
   <nav aria-label="breadcrumb" data-slot="breadcrumb" className={cn(className)} {...props} />

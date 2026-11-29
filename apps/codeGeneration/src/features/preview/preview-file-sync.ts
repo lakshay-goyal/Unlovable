@@ -7,8 +7,9 @@ import { createHash } from 'node:crypto';
 import { logPlanProcess } from '@repo/config/plans';
 
 import { sanitizeGeneratedFilePath } from '../codegen/starter-files';
-import type { RevisionFile } from '@repo/types/revisions/revision-types';
+
 import type { PreviewFileChanges } from '@repo/types/codeGeneration/features/preview/preview-file-sync';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 /** Sanitised path → content; unsafe paths are dropped and logged. */
 function mapFilesBySafePath(files: RevisionFile[]): Map<string, string> {

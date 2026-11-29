@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 
 import { logPipelineRuntime } from './pipeline-runtime-logger';
 import { createRedisCommandClient } from './redis-command-client';
+
 import type {
   RedisCommandClient,
   RedisLockHandle,

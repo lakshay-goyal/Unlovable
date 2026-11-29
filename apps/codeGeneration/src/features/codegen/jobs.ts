@@ -8,6 +8,9 @@
  * the queue payload.
  */
 
+import { eq } from 'drizzle-orm';
+
+import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
 import {
   logPlanProcess,
   type CodeGenerationRestoreWorkerJob,
@@ -15,11 +18,10 @@ import {
   type CodeGenerationWorkerQueueJob,
   type GeneratedCodeFile,
 } from '@repo/config/plans';
-import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
 import { downloadArtifactXml, isS3ArtifactStorageConfigured } from '@repo/config/storage';
 import { db } from '@repo/db';
 import { codeGeneration, promptPlan } from '@repo/db/schema';
-import { eq } from 'drizzle-orm';
+
 import { parseCompletedActions } from './artifact-parser';
 import { publishSafely, publishStageLog } from './events';
 import { streamCodeGeneration } from './openrouter';

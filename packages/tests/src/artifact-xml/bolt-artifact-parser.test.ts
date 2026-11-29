@@ -1,6 +1,7 @@
-import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+import { describe, expect, test } from 'bun:test';
 
 import { parseBoltArtifactXml } from '@repo/artifact-xml/src/bolt-artifact-parser.ts';
 

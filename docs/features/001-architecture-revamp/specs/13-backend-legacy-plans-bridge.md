@@ -453,12 +453,12 @@ Log stages (ids only): `backend.plan.submit.queued|enqueue_failed`,
     `services/code-generation-read.service.test.ts`,
     `services/artifact-storage.service.test.ts`,
     `services/code-generation-response.service.test.ts`,
-    `repositories/__tests__/in-memory-plans-module-repositories.ts`
-    (plans, code generations, generation start — with the one-active-turn and
-    claim rules), `repositories/generation-start.repository.integration.test.ts`
-    and `repositories/code-generations.repository.integration.test.ts` (skip
-    without Postgres), `routes/plans.routes.test.ts` (401 without session,
-    middleware order).
+    `repositories/__tests__/in-memory-plans-module-repositories.ts` (plans, code
+    generations, generation start — with the one-active-turn and claim rules),
+    `repositories/generation-start.repository.integration.test.ts` and
+    `repositories/code-generations.repository.integration.test.ts` (skip without
+    Postgres), `routes/plans.routes.test.ts` (401 without session, middleware
+    order).
 17. `docs/learn/13-moving-old-endpoints-onto-the-new-model.md` (new).
 
 ## Edge cases
@@ -572,8 +572,8 @@ Log stages (ids only): `backend.plan.submit.queued|enqueue_failed`,
   `apps/backend/src/modules/plans/routes/plans.routes.test.ts`
 - **TP23** (R3, E2) Two first-time approves of the same plan run in parallel
   with no project yet → one project, one code generation succeeds, the other
-  transaction fails with the in-progress conflict (skips without Postgres) →
-  row counts, `ConflictError` ·
+  transaction fails with the in-progress conflict (skips without Postgres) → row
+  counts, `ConflictError` ·
   `apps/backend/src/modules/plans/repositories/generation-start.repository.integration.test.ts`
 - **TP24** (R8, R11) Restoring a row linked to a project that is missing or has
   no head revision answers the unavailable conflict and enqueues nothing →
@@ -632,9 +632,9 @@ Log stages (ids only): `backend.plan.submit.queued|enqueue_failed`,
   revision store and the S3 download both fail and the row has no XML, today's
   hydrate rethrows (500). — default: keep today's behaviour — blocks: nothing.
 - **Q7** (edge-case-finder) `GET /api/plans/:id` and
-  `GET /api/code-generations/:id` answer `200` with `null` for another user's
-  id today, not 404. — default: keep that contract (R18's 404 applies to the
-  events and restore routes); TP22 checks 404 only on those — blocks: nothing.
+  `GET /api/code-generations/:id` answer `200` with `null` for another user's id
+  today, not 404. — default: keep that contract (R18's 404 applies to the events
+  and restore routes); TP22 checks 404 only on those — blocks: nothing.
 - **Q8** (feature-tdd) The Contracts section names each service's methods but
   not its constructor. — default: each service takes one dependencies object
   whose keys are the names in Decisions and Contracts (`planRepository`,

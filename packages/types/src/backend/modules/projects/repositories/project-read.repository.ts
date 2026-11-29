@@ -1,10 +1,10 @@
-import type { db } from '@repo/db';
-import type { turn } from '@repo/db/schema';
 import type {
   PreviewSessionStatus,
   RevisionBuildStatus,
   RevisionSource,
 } from '../../../../projects';
+import type { db } from '@repo/db';
+import type { turn } from '@repo/db/schema';
 
 export type ProjectListRow = {
   id: string;

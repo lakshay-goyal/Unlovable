@@ -1,4 +1,7 @@
 import { logPlanProcess } from '@repo/config/plans';
+
+import { buildRepositoryMapText } from './repo-map';
+
 import type {
   ContextSnippet,
   ContextSourceProvider,
@@ -8,7 +11,6 @@ import type {
   EditContext,
   EditContextBuilderContract,
 } from '@repo/types/codeGeneration/features/edits/context/edit-context-builder';
-import { buildRepositoryMapText } from './repo-map';
 
 /**
  * Runs every context provider for an edit or repair turn and assembles the prompt context: the

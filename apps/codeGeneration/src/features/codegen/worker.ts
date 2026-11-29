@@ -17,6 +17,7 @@ import {
 } from '@repo/config/plans';
 import { redisJsonClient } from '@repo/config/redis';
 import { sleep } from '@repo/pipeline-runtime';
+
 import { redisRetryMs, redisUrl } from './config';
 import { publishSafely } from './events';
 import { isRestoreJob, processJob, processRestoreJob } from './jobs';
@@ -47,7 +48,7 @@ export async function startWorker() {
         retryMs: redisRetryMs,
         error: error instanceof Error ? error.message : 'Unknown Redis error',
       });
-      workerClient.disconnect();
+      await workerClient.disconnect();
       workerClient = redisJsonClient(redisUrl);
       await sleep(redisRetryMs);
       continue;

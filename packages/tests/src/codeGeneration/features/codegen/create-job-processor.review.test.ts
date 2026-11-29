@@ -3,17 +3,17 @@
  * frozen spec 06 test file.
  */
 import { describe, expect, test } from 'bun:test';
-
-import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/types';
-
+import { buildFullAppFilesFromStarterAndGeneratedFiles } from 'codegeneration/src/features/codegen/starter-app-files.ts';
 import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
+
 import {
   buildCreateJobPayload,
   createCreateJobTestSetup,
 } from './__test-helpers__/create-job-test-setup';
 import { readCreateReplyFixture } from './__test-helpers__/fixture-bolt-artifact-parser';
 import { InMemoryCreateJobRepository } from './__test-helpers__/in-memory-create-job-repository';
-import { buildFullAppFilesFromStarterAndGeneratedFiles } from 'codegeneration/src/features/codegen/starter-app-files.ts';
+
+import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/types';
 import type { LlmStreamClient } from '@repo/types/codeGeneration/features/llm/llm-types';
 
 /** Row repository whose next completed/failed write throws once, like a Postgres blip. */

@@ -22,6 +22,7 @@ import {
   readCdataContentUntilClosingTag,
   readXmlAttributes,
 } from './xml-scanner';
+
 import type {
   FileEdit,
   ParsedEditsResponse,

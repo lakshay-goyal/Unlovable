@@ -1,9 +1,10 @@
 'use client';
 
-import { toggleVariants } from '@repo/ui-web/components/toggle';
-import { cn } from '@repo/ui-web/lib/utils';
 import { ToggleGroup as ToggleGroupPrimitive } from 'radix-ui';
 import * as React from 'react';
+
+import { toggleVariants } from '@repo/ui-web/components/toggle';
+import { cn } from '@repo/ui-web/lib/utils';
 
 import type { VariantProps } from 'class-variance-authority';
 

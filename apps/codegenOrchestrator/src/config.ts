@@ -12,8 +12,8 @@ import {
   PREVIEW_JOBS_STREAM,
   buildDeadLetterStreamKey,
 } from '@repo/config/constants';
-
 import { redisJsonClient } from '@repo/config/redis';
+
 import { parseCodegenOrchestratorConfig } from './environment';
 
 const orchestratorConfig = parseCodegenOrchestratorConfig(process.env);

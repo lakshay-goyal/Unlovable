@@ -1,41 +1,37 @@
-# Dependencies
-node_modules/
-/node_modules
-
-# Build outputs
-dist/
-/dist
-build/
-/build
-out/
-/out
-.turbo/
-/.turbo
-.next/
-/.next
-.expo/
-/.expo
-.expo-shared/
-
-# Database & caches
+# Dependencies and generated artifacts (all workspaces)
+**/node_modules/
+**/dist/
+**/build/
+**/out/
+**/coverage/
+**/.turbo/
+**/.next/
+**/.expo/
+**/.expo-shared/
+**/web-build/
+**/.cache/
+**/.vercel/
+**/.terraform/
+**/ios/
+**/android/
+**/board/
+**/drizzle/meta/
+**/*.tsbuildinfo
+**/next-env.d.ts
+**/expo-env.d.ts
+.claude/worktrees/
+.data/
+.git/
 *.rdb
-dump.rdb
+*.log
+*.tgz
 .eslintcache
 
-# Locks & Environments
-bun.lock
-bun.lockb
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
-.env
-.env.*
-
-# Git
-.git/
-
-# Next.js generated
-next-env.d.ts
-
-# Mobile app (Expo) — excluded from CI; ships via EAS, not this pipeline
-apps/mobile/
+# Package-manager files and local environment values
+**/bun.lock
+**/bun.lockb
+**/package-lock.json
+**/yarn.lock
+**/pnpm-lock.yaml
+**/.env
+**/.env.*

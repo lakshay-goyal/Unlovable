@@ -1,3 +1,5 @@
+import type { CreateJobRepository } from './create-job-repository';
+import type { BuildFullAppFiles } from './starter-app-files';
 import type {
   IncrementalBoltParserHandlers,
   ParsedBoltArtifact,
@@ -11,8 +13,6 @@ import type { RevisionStore } from '../../../revisions/revision-types';
 import type { ServiceConfiguration } from '../../config/service-config';
 import type { LlmStreamClient } from '../llm/llm-types';
 import type { TurnRepository } from '../turns/turn-repository';
-import type { CreateJobRepository } from './create-job-repository';
-import type { BuildFullAppFiles } from './starter-app-files';
 
 export type TurnFailure = { reason: TurnFailureReason; message: string };
 

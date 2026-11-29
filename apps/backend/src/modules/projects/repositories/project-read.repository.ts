@@ -1,4 +1,7 @@
+import { and, asc, desc, eq, inArray, isNull, lt, type SQL } from 'drizzle-orm';
+
 import { previewSession, project, revision, thread, turn } from '@repo/db/schema';
+
 import type { PreviewSessionStatus } from '@repo/types';
 import type {
   Database,
@@ -8,7 +11,6 @@ import type {
   RevisionRow,
   TurnRow,
 } from '@repo/types/backend/modules/projects/repositories/project-read.repository';
-import { and, asc, desc, eq, inArray, isNull, lt, type SQL } from 'drizzle-orm';
 
 export type {
   ProjectReadRepository,

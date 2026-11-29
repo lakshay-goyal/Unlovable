@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 
+import {
+  createPlanStreamState,
+  isTerminalPlanStatus,
+  planStreamReducer,
+} from '@repo/state-management/src/plan-stream/plan-stream-reducer.ts';
+
 import type {
   GeneratedPlan,
   GeneratedPlanSection,
@@ -9,12 +15,6 @@ import type {
   QueryValidationResult,
 } from '@repo/types';
 import type { PlanStreamState } from '@repo/types/state-management/plan-stream/plan-stream-reducer';
-
-import {
-  createPlanStreamState,
-  isTerminalPlanStatus,
-  planStreamReducer,
-} from '@repo/state-management/src/plan-stream/plan-stream-reducer.ts';
 
 const base = { jobId: 'job-1', planId: 'plan-1', createdAt: '2026-11-29T10:00:00.000Z' };
 const workerId = 'worker-1';
@@ -28,7 +28,7 @@ const validation: QueryValidationResult = {
   reason: 'clear request',
   normalizedQuery: 'todo app',
   rejectedCategories: [],
-} as QueryValidationResult;
+};
 
 const meaning: QueryMeaning = {
   intent: 'build',
@@ -56,7 +56,7 @@ const savedPlan: PromptPlan = {
   mode: 'plan',
   status: 'queued',
   createdAt: base.createdAt,
-} as PromptPlan;
+};
 
 function play(
   events: PlanStreamEvent[],

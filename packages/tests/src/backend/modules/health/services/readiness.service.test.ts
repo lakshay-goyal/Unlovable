@@ -1,9 +1,8 @@
-import { describe, expect, test } from 'bun:test';
-
 import {
   createReadinessChecker,
   READINESS_CHECK_TIMEOUT_MS,
 } from 'backend/src/modules/health/services/readiness.service.ts';
+import { describe, expect, test } from 'bun:test';
 
 const healthy = async (): Promise<void> => undefined;
 

@@ -30,9 +30,12 @@ Fixtures: `packages/artifact-xml/src/__fixtures__/` (12 files).
 - TP11 · R8 · packages/artifact-xml/src/incremental-bolt-parser.test.ts::TP11 (2
   tests) · green · stub throws NotImplementedYetError
 - TP12 · R9 · packages/artifact-xml/src/bolt-xml-serializer.test.ts::TP12 (2
-  tests) + xml-scanner.test.ts::TP12 · green · stub throws; scanner module missing
-- TP13 · R10 · packages/artifact-xml/src/snapshot-xml.test.ts::TP13 (3 tests) · green · xml-scanner module and snapshot exports missing
-- TP14 · R11 · packages/artifact-xml/src/snapshot-xml.test.ts::TP14 (4 tests) · green · SnapshotXmlFormatError export missing
+  tests) + xml-scanner.test.ts::TP12 · green · stub throws; scanner module
+  missing
+- TP13 · R10 · packages/artifact-xml/src/snapshot-xml.test.ts::TP13 (3 tests) ·
+  green · xml-scanner module and snapshot exports missing
+- TP14 · R11 · packages/artifact-xml/src/snapshot-xml.test.ts::TP14 (4 tests) ·
+  green · SnapshotXmlFormatError export missing
 - TP15 · R12 · packages/artifact-xml/src/edits-xml-parser.test.ts::TP15 (4
   tests) · green · stub throws NotImplementedYetError
 - TP16 · R12 · packages/artifact-xml/src/edits-xml-parser.test.ts::TP16 a reply
@@ -55,7 +58,8 @@ Fixtures: `packages/artifact-xml/src/__fixtures__/` (12 files).
 - TP23 · R4, R8 ·
   packages/artifact-xml/src/incremental-bolt-parser.test.ts::TP23 a path written
   twice is announced twice… · green · stub throws NotImplementedYetError
-- TP24 · R10 · packages/artifact-xml/src/snapshot-xml.test.ts::TP24 (2 tests) · green · xml-scanner module and snapshot exports missing
+- TP24 · R10 · packages/artifact-xml/src/snapshot-xml.test.ts::TP24 (2 tests) ·
+  green · xml-scanner module and snapshot exports missing
 - TP25 · R7 · packages/artifact-xml/src/bolt-artifact-parser.test.ts::TP25 a >
   inside a quoted attribute value… · green · stub throws NotImplementedYetError
 - TP26 · R6 · packages/artifact-xml/src/bolt-artifact-parser.test.ts::TP26 (2
@@ -65,5 +69,5 @@ Already green by design: the 9 `TP20 <name> is exported as a function or class`
 cases (the spec 00 stubs already export every name); see decisions.md. Run:
 `bun test packages/artifact-xml` → 76 tests, 67 fail, 9 pass.
 
-Execute (2026-11-28): all 26 rows green. `bun test packages/artifact-xml` →
-99 pass, 0 fail.
+Execute (2026-11-28): all 26 rows green. `bun test packages/artifact-xml` → 99
+pass, 0 fail.

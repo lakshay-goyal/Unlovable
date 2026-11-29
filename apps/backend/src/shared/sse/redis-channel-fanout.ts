@@ -1,5 +1,8 @@
 import { logPlanProcess } from '@repo/config/plans';
 import { createJobEventStreamReader } from '@repo/pipeline-runtime';
+
+import { env } from '../../config/env';
+
 import type {
   ChannelEntry,
   ChannelMessageListener,
@@ -11,7 +14,6 @@ import type {
   PublishedStreamEvent,
   StreamEventParser,
 } from '@repo/types/pipeline-runtime/job-queue-types';
-import { env } from '../../config/env';
 
 function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

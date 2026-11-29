@@ -1,10 +1,10 @@
+import type { PreviewSessionRepository } from './preview-session-repository';
 import type { CodeGenerationSandboxStatus, CodeGenerationStreamEvent } from '@repo/types';
 import type {
   LegacyCodegenPreviewMirrorContract,
   LegacyRow,
 } from '@repo/types/codeGeneration/features/preview/legacy-codegen-preview-mirror';
 import type { Clock } from '@repo/types/pipeline-runtime/job-queue-types';
-import type { PreviewSessionRepository } from './preview-session-repository';
 
 /**
  * Mirrors preview progress onto the project's legacy `code_generation` row and its legacy

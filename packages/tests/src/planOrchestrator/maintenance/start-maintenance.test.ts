@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import type { PlanStreamEvent } from '@repo/config/plans';
-
-import { FakeClock, InMemoryJobQueueProducer } from '../../pipeline-runtime/testing';
-
 import {
   PLAN_REAPER_INTERVAL_MS,
   WATCHED_DEAD_LETTER_STREAMS,
 } from 'plan-orchestrator/src/config.ts';
+import { startPlanMaintenance } from 'plan-orchestrator/src/maintenance/start-maintenance.ts';
+
+import { FakeClock, InMemoryJobQueueProducer } from '../../pipeline-runtime/testing';
+
 import { FakeLegacyListReader } from './__test-helpers__/fake-legacy-list-reader';
 import { InMemoryStalePlanRowsRepository } from './__test-helpers__/in-memory-stale-plan-rows.repository';
 
-import { startPlanMaintenance } from 'plan-orchestrator/src/maintenance/start-maintenance.ts';
+import type { PlanStreamEvent } from '@repo/config/plans';
 import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 import type { RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
 import type { LegacyListReader } from '@repo/types/planOrchestrator/maintenance/legacy-list-drain';

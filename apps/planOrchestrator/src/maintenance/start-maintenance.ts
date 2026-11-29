@@ -15,7 +15,6 @@ import {
 import { logPlanProcess, type PlanStreamEvent } from '@repo/config/plans';
 import { redisJsonClient } from '@repo/config/redis';
 import { RedisStreamJobQueue, createRedisCommandClient, systemClock } from '@repo/pipeline-runtime';
-import type { PlanGenerateJobPayload } from '@repo/types';
 
 import {
   DEAD_LETTER_MONITOR_INTERVAL_MS,
@@ -23,11 +22,14 @@ import {
   WATCHED_DEAD_LETTER_STREAMS,
   redisUrl,
 } from '../config';
+
 import { DeadLetterMonitor } from './dead-letter-monitor';
 import { drainLegacyPlanLists } from './legacy-list-drain';
 import { runEvery } from './run-every';
 import { StalePlanReaper } from './stale-plan-reaper';
 import { PostgresStalePlanRowsRepository } from './stale-plan-rows.repository';
+
+import type { PlanGenerateJobPayload } from '@repo/types';
 import type {
   PlanMaintenanceDependencies,
   RunningMaintenance,

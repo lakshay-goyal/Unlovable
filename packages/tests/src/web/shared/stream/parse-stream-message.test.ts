@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-
-import type { CodeGenerationStreamEvent, PlanStreamEvent, ProjectStreamEvent } from '@repo/types';
-
 import {
   parseCodeGenerationStreamMessage,
   parsePlanStreamMessage,
   parseProjectStreamMessage,
 } from 'web/shared/stream/parse-stream-message.ts';
+
+import type { CodeGenerationStreamEvent, PlanStreamEvent, ProjectStreamEvent } from '@repo/types';
 
 const CREATED_AT = '2026-11-29T10:00:00.000Z';
 

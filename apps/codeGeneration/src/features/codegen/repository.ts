@@ -7,12 +7,8 @@
  * logic. `markCompleted` also offloads the XML artifact to S3 when configured.
  */
 
-import {
-  type CodeGenerationSandboxStatus,
-  type CodeGenerationWorkerJob,
-  type GeneratedCodeAction,
-  type GeneratedCodeFile,
-} from '@repo/config/plans';
+import { eq } from 'drizzle-orm';
+
 import {
   buildArtifactS3Key,
   isS3ArtifactStorageConfigured,
@@ -20,8 +16,15 @@ import {
 } from '@repo/config/storage';
 import { db } from '@repo/db';
 import { codeGeneration } from '@repo/db/schema';
-import { eq } from 'drizzle-orm';
+
 import { publishStageLog } from './events';
+
+import type {
+  CodeGenerationSandboxStatus,
+  CodeGenerationWorkerJob,
+  GeneratedCodeAction,
+  GeneratedCodeFile,
+} from '@repo/config/plans';
 
 export async function markRunning(job: CodeGenerationWorkerJob) {
   await db

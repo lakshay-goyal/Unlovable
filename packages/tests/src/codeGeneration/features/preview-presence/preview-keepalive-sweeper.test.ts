@@ -1,20 +1,20 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  PRESENCE_PAUSED_MESSAGE,
+  PRESENCE_STOPPED_MESSAGE,
+} from 'codegeneration/src/features/preview-presence/presence-constants.ts';
+import { PreviewKeepAliveSweeper } from 'codegeneration/src/features/preview-presence/preview-keepalive-sweeper.ts';
 
 import { FakeClock } from '../../../pipeline-runtime/testing';
-import type { ProjectStreamEvent } from '@repo/types';
-
 import { InMemorySandboxGateway } from '../../testing/in-memory-sandbox-gateway';
+
 import {
   buildStoredSession,
   InMemoryPresenceSessionRepository,
   type StoredPresenceSession,
 } from './__fixtures__/in-memory-presence-session-repository';
 
-import {
-  PRESENCE_PAUSED_MESSAGE,
-  PRESENCE_STOPPED_MESSAGE,
-} from 'codegeneration/src/features/preview-presence/presence-constants.ts';
-import { PreviewKeepAliveSweeper } from 'codegeneration/src/features/preview-presence/preview-keepalive-sweeper.ts';
+import type { ProjectStreamEvent } from '@repo/types';
 import type { PresenceSessionRepository } from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
 
 const SECOND = 1_000;

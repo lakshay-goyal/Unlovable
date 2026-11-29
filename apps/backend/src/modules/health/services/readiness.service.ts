@@ -1,15 +1,17 @@
-import { logPlanProcess } from '@repo/config/plans';
-import { createRedisCommandClient } from '@repo/pipeline-runtime';
 import { sql } from 'drizzle-orm';
 
+import { logPlanProcess } from '@repo/config/plans';
+import { createRedisCommandClient } from '@repo/pipeline-runtime';
+
 import { env } from '../../../config/env';
-import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
-import type { RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
+
 import type {
   DependencyCheck,
   DependencyHealth,
   ReadinessReport,
 } from '@repo/types/backend/modules/health/services/readiness.service';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
 
 export const READINESS_CHECK_TIMEOUT_MS = 2_000;
 

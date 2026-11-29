@@ -1,7 +1,9 @@
-import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+
+import { describe, expect, test } from 'bun:test';
 import ts from 'typescript';
+
 import { repositoryRoot } from '../support/paths';
 
 const ignoredDirectories = new Set([

@@ -1,10 +1,13 @@
+import { and, eq } from 'drizzle-orm';
+
 import { project } from '@repo/db/schema';
+
+import { NotFoundError } from '../../errors/api-error';
+
 import type {
   Database,
   ProjectRecord,
 } from '@repo/types/backend/shared/projects/project-ownership.repository';
-import { and, eq } from 'drizzle-orm';
-import { NotFoundError } from '../../errors/api-error';
 
 export type { ProjectRecord } from '@repo/types/backend/shared/projects/project-ownership.repository';
 

@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
-import { FakeRedisCommandClient } from './__tests__/fake-redis-command-client';
 import { RedisCommandLockProvider } from '@repo/pipeline-runtime/src/redis-lock.ts';
+
+import { FakeRedisCommandClient } from './__tests__/fake-redis-command-client';
 import { FakeClock } from './testing/fake-clock';
 
 const lockKey = 'lock:preview:project-1';

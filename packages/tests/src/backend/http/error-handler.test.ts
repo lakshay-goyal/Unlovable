@@ -1,8 +1,3 @@
-import type { Server } from 'node:http';
-
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import express from 'express';
-
 import {
   NotFoundError,
   NotImplementedError,
@@ -10,6 +5,10 @@ import {
   ValidationError,
 } from 'backend/src/errors/api-error.ts';
 import { errorHandler, notFoundHandler } from 'backend/src/http/error-handler.ts';
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import express from 'express';
+
+import type { Server } from 'node:http';
 
 let server: Server;
 let baseUrl = '';

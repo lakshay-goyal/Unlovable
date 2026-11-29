@@ -8,10 +8,8 @@ import {
   buildPreviewEnsureJobId,
 } from '@repo/config/constants';
 import { logPlanProcess } from '@repo/config/plans';
-
 import { EmptyRevisionError, RevisionConflictError } from '@repo/revisions';
 
-import type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
 import {
   EDITS_CHANGED_NOTHING_MESSAGE,
   EditApplyFailedError,
@@ -22,11 +20,13 @@ import {
   nowAsText,
   publishTurnEvent,
 } from './edit-turn-shared-steps';
+
+import type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
 import type { ParsedEditsResponse } from '@repo/types/artifact-xml/artifact-xml-types';
-import type { CommittedRevision } from '@repo/types/revisions/revision-types';
 import type { EditApplyPipelineResult } from '@repo/types/codeGeneration/features/edits/edit-apply-pipeline';
-import type { EditTurnDescription } from '@repo/types/codeGeneration/features/edits/edit-turn-shared-steps';
 import type { FinishEditTurnInput } from '@repo/types/codeGeneration/features/edits/edit-turn-commit-steps';
+import type { EditTurnDescription } from '@repo/types/codeGeneration/features/edits/edit-turn-shared-steps';
+import type { CommittedRevision } from '@repo/types/revisions/revision-types';
 
 /** Parses the reply; parser problems become `stage_log` warnings; no edit at all fails the turn (R8). */
 async function parseReplyOrFail(

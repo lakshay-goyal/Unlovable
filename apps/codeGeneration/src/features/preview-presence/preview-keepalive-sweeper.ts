@@ -1,4 +1,12 @@
 import { logPlanProcess } from '@repo/config/plans';
+
+import { decideKeepAliveActionForSession } from './keepalive-decision';
+import {
+  PRESENCE_PAUSED_MESSAGE,
+  PRESENCE_STOPPED_MESSAGE,
+  PRESENCE_SWEEP_BATCH_SIZE,
+} from './presence-constants';
+
 import type { PresenceSessionRow } from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
 import type {
   KeepAliveSweepResult,
@@ -6,12 +14,6 @@ import type {
   PreviewKeepAliveSweeperDependencies,
   StopReason,
 } from '@repo/types/codeGeneration/features/preview-presence/preview-keepalive-sweeper';
-import { decideKeepAliveActionForSession } from './keepalive-decision';
-import {
-  PRESENCE_PAUSED_MESSAGE,
-  PRESENCE_STOPPED_MESSAGE,
-  PRESENCE_SWEEP_BATCH_SIZE,
-} from './presence-constants';
 
 /**
  * One keep-alive sweep over every preview session that has a sandbox (spec 09).

@@ -1,13 +1,14 @@
-import { describe, expect, test } from 'bun:test';
-import { FakeClock } from '../../../../pipeline-runtime/testing';
-import type { Request, Response } from 'express';
-
-import { FixedWindowRateLimiter } from 'backend/src/modules/limits/services/fixed-window-rate-limiter.service.ts';
 import {
   createRateLimitMiddlewareFactory,
   createSessionUserIdReader,
   SESSION_LOOKUP_TIMEOUT_MS,
 } from 'backend/src/modules/limits/middleware/rate-limit.middleware.ts';
+import { FixedWindowRateLimiter } from 'backend/src/modules/limits/services/fixed-window-rate-limiter.service.ts';
+import { describe, expect, test } from 'bun:test';
+
+import { FakeClock } from '../../../../pipeline-runtime/testing';
+
+import type { Request, Response } from 'express';
 
 type LogEntry = { level: string; stage: string; fields?: Record<string, unknown> };
 

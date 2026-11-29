@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { LEGACY_SANDBOX_HEARTBEAT_TIMEOUT_MS } from 'codegeneration/src/features/preview-presence/presence-constants.ts';
+import { SandboxNotFoundError } from 'e2b';
 
 import {
   buildPreviewEnsureJobId,
@@ -10,9 +12,6 @@ import {
 } from '@repo/config/plans';
 
 import { FakeClock, InMemoryJobQueueProducer } from '../../../pipeline-runtime/testing';
-import type { CodeGenerationStreamEvent, PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
-import { SandboxNotFoundError } from 'e2b';
-
 import { InMemorySandboxGateway } from '../../testing/in-memory-sandbox-gateway';
 import {
   buildStoredCodeGeneration,
@@ -20,14 +19,15 @@ import {
   InMemoryPresenceSessionRepository,
   type StoredCodeGeneration,
 } from '../preview-presence/__fixtures__/in-memory-presence-session-repository';
-import { LEGACY_SANDBOX_HEARTBEAT_TIMEOUT_MS } from 'codegeneration/src/features/preview-presence/presence-constants.ts';
-import type { SandboxControlDependencies } from 'codegeneration/src/features/codegen/sandbox-control-server.ts';
+
+import type { CodeGenerationStreamEvent, PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
+import type { LegacySandboxClient } from '@repo/types/codeGeneration/features/codegen/sandbox-control-server';
 import type {
   EnqueueJobInput,
   EnqueueJobResult,
   JobQueueProducer,
 } from '@repo/types/pipeline-runtime/job-queue-types';
-import type { LegacySandboxClient } from '@repo/types/codeGeneration/features/codegen/sandbox-control-server';
+import type { SandboxControlDependencies } from 'codegeneration/src/features/codegen/sandbox-control-server.ts';
 
 // The production module wires @repo/db at import time; a placeholder URL lets it load.
 // No query is ever sent: every dependency below is an in-memory fake.

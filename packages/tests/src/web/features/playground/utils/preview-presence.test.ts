@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-
-import type { PreviewHeartbeatResponseData } from '@repo/types';
-
 import {
   decideWhetherToSendHeartbeat,
   DEFAULT_PREVIEW_HEARTBEAT_INTERVAL_MS,
   readNextHeartbeatDelay,
 } from 'web/features/playground/utils/preview-presence.ts';
+
+import type { PreviewHeartbeatResponseData } from '@repo/types';
 
 const NOW_MS = 1_800_000_000_000;
 

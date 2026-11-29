@@ -1,4 +1,11 @@
+import { randomUUID } from 'node:crypto';
+
+import { and, desc, eq, inArray } from 'drizzle-orm';
+
 import { project, turn } from '@repo/db/schema';
+
+import { AUTOMATIC_REPAIR_USER_MESSAGE } from './repair-turn-message';
+
 import type { TurnFailureReason } from '@repo/types';
 import type {
   Database,
@@ -7,9 +14,6 @@ import type {
   TurnRepository,
   TurnStartResult,
 } from '@repo/types/codeGeneration/features/turns/turn-repository';
-import { and, desc, eq, inArray } from 'drizzle-orm';
-import { randomUUID } from 'node:crypto';
-import { AUTOMATIC_REPAIR_USER_MESSAGE } from './repair-turn-message';
 
 export type {
   ProjectRecord,

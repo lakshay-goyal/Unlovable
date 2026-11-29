@@ -1,18 +1,21 @@
 import { getLanguageFromFilePath, serializeFilesAsBoltArtifactXml } from '@repo/artifact-xml';
 import { logPlanProcess } from '@repo/config/plans';
 import { createRevisionStoreFromEnvironment } from '@repo/revisions';
-import type {
-  CodeGenerationReadDependencies,
-  CodeGenerationReadServiceContract,
-} from '@repo/types/backend/modules/plans/services/code-generation-read.service';
+
 import {
   codeGenerationsRepository,
   type CodeGenerationDetailRow,
 } from '../repositories/code-generations.repository';
 import { generationStartRepository } from '../repositories/generation-start.repository';
 import { planRepository } from '../repositories/plans.repository';
+
 import { hydrateCodeGenerationArtifact } from './artifact-storage.service';
 import { codeGenerationResponseService } from './code-generation-response.service';
+
+import type {
+  CodeGenerationReadDependencies,
+  CodeGenerationReadServiceContract,
+} from '@repo/types/backend/modules/plans/services/code-generation-read.service';
 
 function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

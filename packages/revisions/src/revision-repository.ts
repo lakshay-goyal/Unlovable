@@ -1,4 +1,9 @@
+import { and, eq, sql } from 'drizzle-orm';
+
 import { project, revision } from '@repo/db/schema';
+
+import { RevisionConflictError } from './revision-types';
+
 import type {
   Database,
   InsertRevisionResult,
@@ -6,8 +11,6 @@ import type {
   RevisionRecord,
   RevisionRepository,
 } from '@repo/types/revisions/revision-repository';
-import { and, eq, sql } from 'drizzle-orm';
-import { RevisionConflictError } from './revision-types';
 
 export type {
   InsertRevisionResult,

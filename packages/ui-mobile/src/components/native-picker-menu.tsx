@@ -1,11 +1,11 @@
 import { Host, Picker } from '@expo/ui';
 import { StyleSheet, View } from 'react-native';
 
-import type { NativePickerMenuProps } from '@repo/types/ui-mobile/components/native-picker-menu';
-
 import { cn } from '../lib/cn';
 
 import { Text } from './text';
+
+import type { NativePickerMenuProps } from '@repo/types/ui-mobile/components/native-picker-menu';
 
 export const NativePickerMenu = <TValue extends string>({
   className,

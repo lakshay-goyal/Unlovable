@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-
 import { parsePlanOrchestratorConfig } from 'plan-orchestrator/src/environment.ts';
 
 function errorMessageOf(run: () => unknown): string {

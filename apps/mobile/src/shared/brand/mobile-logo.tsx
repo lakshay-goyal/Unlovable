@@ -6,7 +6,7 @@ export function MobileLogo({ size = 28 }: { size?: number }) {
     <View style={[styles.container, { height: size, width: size }]}>
       <Image
         contentFit="contain"
-        source={require('@/assets/images/unlovable-mark.png')}
+        source={require('@/assets/images/unlovable-mark.png') as number}
         style={styles.image}
       />
     </View>

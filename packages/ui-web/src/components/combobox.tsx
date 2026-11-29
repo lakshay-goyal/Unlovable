@@ -1,6 +1,9 @@
 'use client';
 
 import { Combobox as ComboboxPrimitive } from '@base-ui/react';
+import { ChevronDownIcon, XIcon, CheckIcon } from 'lucide-react';
+import * as React from 'react';
+
 import { Button } from '@repo/ui-web/components/button';
 import {
   InputGroup,
@@ -9,8 +12,6 @@ import {
   InputGroupInput,
 } from '@repo/ui-web/components/input-group';
 import { cn } from '@repo/ui-web/lib/utils';
-import { ChevronDownIcon, XIcon, CheckIcon } from 'lucide-react';
-import * as React from 'react';
 
 const Combobox = ComboboxPrimitive.Root;
 

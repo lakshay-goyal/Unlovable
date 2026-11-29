@@ -10,11 +10,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, test } from 'bun:test';
+import { DevServerController } from 'codegeneration/src/features/preview/dev-server-controller.ts';
 
 import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/config/codegen-templates';
 
 import { InMemorySandboxGateway } from '../../testing/in-memory-sandbox-gateway';
-import { DevServerController } from 'codegeneration/src/features/preview/dev-server-controller.ts';
+
 import type { SandboxCommandResult } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
 
 const viteTemplate = CODEGEN_PREVIEW_TEMPLATES.reactjs;

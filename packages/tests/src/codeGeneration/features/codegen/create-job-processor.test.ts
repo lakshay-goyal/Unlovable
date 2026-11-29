@@ -1,4 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { mapCreateJobErrorToTurnFailure } from 'codegeneration/src/features/codegen/create-job-processor.ts';
+import {
+  buildCreateGenerationMessages,
+  selectComponentLibraryForPrompt,
+} from 'codegeneration/src/features/codegen/create-prompts.ts';
+import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
 
 import {
   PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
@@ -6,9 +12,7 @@ import {
 } from '@repo/config/constants';
 import { PermanentJobFailure } from '@repo/pipeline-runtime';
 import { RevisionConflictError, RevisionNotFoundError } from '@repo/revisions';
-import type { CodeGenerationStreamEvent, ProjectStreamEvent, TurnFailureReason } from '@repo/types';
 
-import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
 import {
   TEST_CODEGEN_MODEL,
   TEST_FALLBACK_MODEL,
@@ -19,11 +23,8 @@ import {
   createCreateJobTestSetup,
 } from './__test-helpers__/create-job-test-setup';
 import { readCreateReplyFixture } from './__test-helpers__/fixture-bolt-artifact-parser';
-import { mapCreateJobErrorToTurnFailure } from 'codegeneration/src/features/codegen/create-job-processor.ts';
-import {
-  buildCreateGenerationMessages,
-  selectComponentLibraryForPrompt,
-} from 'codegeneration/src/features/codegen/create-prompts.ts';
+
+import type { CodeGenerationStreamEvent, ProjectStreamEvent, TurnFailureReason } from '@repo/types';
 import type {
   LlmChatRequest,
   LlmChatResult,

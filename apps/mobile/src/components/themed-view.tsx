@@ -1,6 +1,8 @@
-import { useTheme } from '@/hooks/use-theme';
-import type { ThemedViewProps } from '@repo/types/mobile/components/themed-view';
 import { View } from 'react-native';
+
+import type { ThemedViewProps } from '@repo/types/mobile/components/themed-view';
+
+import { useTheme } from '@/hooks/use-theme';
 
 export type { ThemedViewProps } from '@repo/types/mobile/components/themed-view';
 

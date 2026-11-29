@@ -14,9 +14,9 @@ const { QUERY_MODEL_TIMEOUT_MS } = await import('plangeneration/src/features/pla
 type LocalServer = ReturnType<typeof Bun.serve>;
 const openServers: LocalServer[] = [];
 
-afterEach(() => {
+afterEach(async () => {
   for (const server of openServers.splice(0)) {
-    server.stop(true);
+    await server.stop(true);
   }
 });
 
@@ -203,7 +203,9 @@ describe('ChatOpenRouterWithDefaultTimeout streaming', () => {
     const consumeStream = async () => {
       const stream = await model.stream('Build a todo app');
       for await (const chunk of stream) {
-        receivedText.push(String(chunk.content));
+        receivedText.push(
+          typeof chunk.content === 'string' ? chunk.content : JSON.stringify(chunk.content)
+        );
       }
     };
 
@@ -252,7 +254,9 @@ describe('ChatOpenRouterWithDefaultTimeout finish reasons', () => {
 
     const stream = await model.stream('Build a todo app');
     for await (const chunk of stream) {
-      receivedText.push(String(chunk.content));
+      receivedText.push(
+        typeof chunk.content === 'string' ? chunk.content : JSON.stringify(chunk.content)
+      );
     }
 
     expect(receivedText.join('')).toBe('Build a todo app');
@@ -265,7 +269,9 @@ describe('ChatOpenRouterWithDefaultTimeout finish reasons', () => {
     const consumeStream = async () => {
       const stream = await model.stream('Build a todo app');
       for await (const chunk of stream) {
-        receivedText.push(String(chunk.content));
+        receivedText.push(
+          typeof chunk.content === 'string' ? chunk.content : JSON.stringify(chunk.content)
+        );
       }
     };
 

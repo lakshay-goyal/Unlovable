@@ -1,14 +1,16 @@
 import { buildCodegenEventStreamKey, CODEGEN_EVENTS_CHANNEL } from '@repo/config';
-import type { CodeGenerationStreamEvent } from '@repo/types';
-import type { CodegenEventsSseDependencies } from '@repo/types/backend/modules/plans/services/codegen-events-sse.service';
 import { parseCodeGenerationStreamEvent } from '@repo/validation';
-import type { Request, Response } from 'express';
+
 import { NotFoundError } from '../../../errors/api-error';
 import { streamResumableEventsToResponse } from '../../../shared/sse/resumable-sse-stream';
 import {
   codeGenerationsRepository,
   type CodeGenerationDetailRow,
 } from '../repositories/code-generations.repository';
+
+import type { CodeGenerationStreamEvent } from '@repo/types';
+import type { CodegenEventsSseDependencies } from '@repo/types/backend/modules/plans/services/codegen-events-sse.service';
+import type { Request, Response } from 'express';
 
 /** A Redis stream entry id such as 1764324000000-3. */
 const STREAM_ENTRY_ID_PATTERN = /^\d+-\d+$/;

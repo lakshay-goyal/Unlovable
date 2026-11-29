@@ -1,3 +1,4 @@
+import type { PlanJobRepository } from './plan-job-repository';
 import type {
   GeneratedPlan,
   PlanMode,
@@ -8,7 +9,6 @@ import type {
 } from '../../../../index';
 import type { Clock } from '../../../../pipeline-runtime/job-queue-types';
 import type { DesignPlanCallbacks } from '../design/index';
-import type { PlanJobRepository } from './plan-job-repository';
 
 export type PlanJobOutcome = 'completed' | 'completed_invalid_query' | 'failed' | 'replay_skipped';
 export type PlanStageFunctions = {
@@ -33,7 +33,7 @@ export type PlanStageFunctions = {
 };
 export type PlanJobDependencies = {
   repository: PlanJobRepository;
-  publishEvent(event: PlanStreamEvent): Promise<void>;
+  publishEvent(this: void, event: PlanStreamEvent): Promise<void>;
   stages: PlanStageFunctions;
   clock: Clock;
 };

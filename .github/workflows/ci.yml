@@ -27,16 +27,14 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # The Expo mobile app ships via EAS, never through this pipeline, so it
-      # is excluded from every CI task (see --filter and .prettierignore).
       - name: Lint
-        run: bunx turbo run lint --filter='!mobile'
+        run: bun run lint
 
       - name: Prettier check
         run: bun run format:check
 
       - name: Type check
-        run: bunx turbo run check-types --filter='!mobile'
+        run: bun run check-types
 
   build:
     name: Build

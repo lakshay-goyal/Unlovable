@@ -18,8 +18,8 @@ export function WebBadge() {
       <Image
         source={
           scheme === 'dark'
-            ? require('@/assets/images/expo-badge-white.png')
-            : require('@/assets/images/expo-badge.png')
+            ? (require('@/assets/images/expo-badge-white.png') as number)
+            : (require('@/assets/images/expo-badge.png') as number)
         }
         style={styles.badgeImage}
       />

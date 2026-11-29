@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
+import { ConflictError } from 'backend/src/errors/api-error.ts';
+import { PostgresGenerationStartRepository } from 'backend/src/modules/plans/repositories/generation-start.repository.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import * as schema from '@repo/db/schema';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 
-import { ConflictError } from 'backend/src/errors/api-error.ts';
-import { PostgresGenerationStartRepository } from 'backend/src/modules/plans/repositories/generation-start.repository.ts';
+import * as schema from '@repo/db/schema';
 
 // Integration test: needs `docker compose up -d postgres` and `db:migrate`. Skips when Postgres is unreachable.
 const databaseUrl =
@@ -30,7 +30,7 @@ const reachable = await postgresIsReachable();
 describe.skipIf(!reachable)('PostgresGenerationStartRepository', () => {
   const pool = new pg.Pool({ connectionString: databaseUrl });
   const database = drizzle(pool, { schema });
-  const repository = new PostgresGenerationStartRepository(database as never);
+  const repository = new PostgresGenerationStartRepository(database);
   const userId = randomUUID();
 
   async function insertPlan(): Promise<string> {

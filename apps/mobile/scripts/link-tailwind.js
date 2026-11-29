@@ -21,9 +21,7 @@ if (!fs.existsSync(tailwindV3) || !fs.existsSync(nativewindDir)) {
   process.exit(0);
 }
 
-const version = JSON.parse(
-  fs.readFileSync(path.join(tailwindV3, 'package.json'), 'utf8')
-).version;
+const version = JSON.parse(fs.readFileSync(path.join(tailwindV3, 'package.json'), 'utf8')).version;
 
 if (!version.startsWith('3.')) {
   console.error(`link-tailwind: expected Tailwind v3 in apps/mobile, found v${version}`);

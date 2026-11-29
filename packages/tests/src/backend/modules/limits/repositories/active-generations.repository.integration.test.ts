@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
+import { PostgresActiveGenerationsRepository } from 'backend/src/modules/limits/repositories/active-generations.repository.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import * as schema from '@repo/db/schema';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 
-import { PostgresActiveGenerationsRepository } from 'backend/src/modules/limits/repositories/active-generations.repository.ts';
+import * as schema from '@repo/db/schema';
 
 // Integration test: needs `docker compose up -d postgres` and `db:migrate`. Skips when Postgres is unreachable.
 const databaseUrl =

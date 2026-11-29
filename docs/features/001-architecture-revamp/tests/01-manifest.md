@@ -9,7 +9,8 @@ Redis), 14 spec-00 tests pass.
   building a client does not connect, and closing an unused client does not
   throw · green
 - TP01 · R1 · packages/pipeline-runtime/src/redis-command-client.test.ts::TP01 a
-  command is forwarded to Redis and its reply returned · green (real Redis via scratch copy; skips in-tree, see decisions execute 01)
+  command is forwarded to Redis and its reply returned · green (real Redis via
+  scratch copy; skips in-tree, see decisions execute 01)
 - TP02 · R2 · packages/pipeline-runtime/src/redis-stream-job-queue.test.ts::TP02
   (2 tests) · green
 - TP03 · R2, R3 ·
@@ -61,14 +62,16 @@ Redis), 14 spec-00 tests pass.
   tests) · green
 - TP20 · R16 ·
   packages/pipeline-runtime/src/redis-streams.integration.test.ts::TP20 a live
-  subscriber … · green (real Redis via scratch copy; skips in-tree, see decisions execute 01)
+  subscriber … · green (real Redis via scratch copy; skips in-tree, see
+  decisions execute 01)
 - TP21 · R17 · packages/pipeline-runtime/src/redis-lock.test.ts::TP21 (3 tests)
   · green
 - TP22 · R18 · packages/pipeline-runtime/src/redis-lock.test.ts::TP22 (2 tests)
   · green
 - TP23 · R2, R6, R8, R13, R15 ·
   packages/pipeline-runtime/src/redis-streams.integration.test.ts::TP23 a job
-  that fails once … · green (real Redis via scratch copy; skips in-tree, see decisions execute 01)
+  that fails once … · green (real Redis via scratch copy; skips in-tree, see
+  decisions execute 01)
 - TP24 · R6, R11 ·
   packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts::TP24 a
   successful job is not retried when its acknowledgement fails once · green
@@ -83,17 +86,19 @@ Redis), 14 spec-00 tests pass.
   tests) · green
 - TP28 · R11 ·
   packages/pipeline-runtime/src/redis-streams.integration.test.ts::TP28 an entry
-  left pending … reclaimed on real Redis · green (real Redis via scratch copy; skips in-tree, see decisions execute 01)
+  left pending … reclaimed on real Redis · green (real Redis via scratch copy;
+  skips in-tree, see decisions execute 01)
 - TP29 · R10 ·
   packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts::TP29 a retry
   ten minutes away … · green
 - TP30 · R16 ·
   packages/pipeline-runtime/src/redis-streams.integration.test.ts::TP30 a
-  listener that throws … · green (real Redis via scratch copy; skips in-tree, see decisions execute 01)
+  listener that throws … · green (real Redis via scratch copy; skips in-tree,
+  see decisions execute 01)
 
 Execute (2026-11-28): 54 pass, 5 skip, 0 fail in
 `bun test packages/pipeline-runtime` (6 consecutive runs). The 5 in-tree skips
 are the real-Redis tests: `__tests__/redis-availability.ts` sends `PING` on a
 client with `enableOfflineQueue: false` before connecting, so it always reports
-Redis unreachable. A scratch copy with a fixed helper passed TP01 (real),
-TP20, TP23, TP28, TP30 against a throwaway `redis:7-alpine` on :6390.
+Redis unreachable. A scratch copy with a fixed helper passed TP01 (real), TP20,
+TP23, TP28, TP30 against a throwaway `redis:7-alpine` on :6390.

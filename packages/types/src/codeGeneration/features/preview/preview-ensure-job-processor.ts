@@ -1,3 +1,12 @@
+import type {
+  DevServerControllerContract as DevServerController,
+  PublishPreviewStageLog,
+} from './dev-server-controller';
+import type { RepeatingTimer } from './job-keepalive-ticker';
+import type { LegacyCodegenPreviewMirrorContract as LegacyCodegenPreviewMirror } from './legacy-codegen-preview-mirror';
+import type { PreviewJobLockContract as PreviewJobLock } from './preview-job-lock';
+import type { PreviewSessionRecord, PreviewSessionRepository } from './preview-session-repository';
+import type { SandboxGateway } from './sandbox-gateway';
 import type { CodegenPreviewTemplate } from '../../../config/constants/codegen';
 import type {
   CodegenJobPayload,
@@ -13,15 +22,6 @@ import type {
 import type { RevisionStore } from '../../../revisions/revision-types';
 import type { ServiceConfiguration } from '../../config/service-config';
 import type { ProjectRecord, TurnRepository } from '../turns/turn-repository';
-import type {
-  DevServerControllerContract as DevServerController,
-  PublishPreviewStageLog,
-} from './dev-server-controller';
-import type { RepeatingTimer } from './job-keepalive-ticker';
-import type { LegacyCodegenPreviewMirrorContract as LegacyCodegenPreviewMirror } from './legacy-codegen-preview-mirror';
-import type { PreviewJobLockContract as PreviewJobLock } from './preview-job-lock';
-import type { PreviewSessionRecord, PreviewSessionRepository } from './preview-session-repository';
-import type { SandboxGateway } from './sandbox-gateway';
 
 export type PreviewProcessorDependencies = {
   sessionRepository: PreviewSessionRepository;

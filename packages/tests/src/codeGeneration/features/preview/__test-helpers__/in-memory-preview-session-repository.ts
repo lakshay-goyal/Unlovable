@@ -5,13 +5,13 @@
  */
 import { randomUUID } from 'node:crypto';
 
-import type { CodeGenerationSandboxStatus } from '@repo/types';
-
 import {
   ACTIVE_PREVIEW_SESSION_STATUSES,
   type PreviewSessionRecord,
   type PreviewSessionRepository,
 } from 'codegeneration/src/features/preview/preview-session-repository.ts';
+
+import type { CodeGenerationSandboxStatus } from '@repo/types';
 
 function isActive(session: PreviewSessionRecord): boolean {
   return (ACTIVE_PREVIEW_SESSION_STATUSES as readonly string[]).includes(session.status);

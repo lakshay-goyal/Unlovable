@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { createRedisCommandClient } from '@repo/pipeline-runtime/src/redis-command-client.ts';
+
 import { isRedisReachable, testRedisUrl } from './__tests__/redis-availability';
 
 // Bun's built-in `RedisClient` cannot be replaced from a test (`mock.module('bun')` does not

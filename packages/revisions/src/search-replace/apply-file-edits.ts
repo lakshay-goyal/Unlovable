@@ -5,6 +5,7 @@
 
 import { applyPatchEditToFileContent } from './apply-patch-edit-to-file';
 import { normalizeEditFilePath } from './edit-file-paths';
+
 import type { FileEdit } from '@repo/types/artifact-xml/artifact-xml-types';
 import type {
   ApplyFileEditsResult,

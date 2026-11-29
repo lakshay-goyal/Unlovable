@@ -1,8 +1,9 @@
 'use client';
 
-import { cn } from '@repo/ui-web/lib/utils';
 import * as React from 'react';
 import * as RechartsPrimitive from 'recharts';
+
+import { cn } from '@repo/ui-web/lib/utils';
 
 import type {
   ChartConfig,
@@ -10,7 +11,6 @@ import type {
   ChartTheme,
   TooltipNameType,
 } from '@repo/types/ui-web/components/chart';
-
 import type { TooltipValueType } from 'recharts';
 
 export type { ChartConfig } from '@repo/types/ui-web/components/chart';
@@ -81,7 +81,6 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
 
   return (
     <style
-      // eslint-disable-next-line react/no-danger
       dangerouslySetInnerHTML={{
         __html: Object.entries(THEMES)
           .map(
@@ -177,8 +176,15 @@ const ChartTooltipContent = ({
           .map((item, index) => {
             const key = String(nameKey ?? item.name ?? item.dataKey ?? 'value');
             const itemConfig = getPayloadConfigFromPayload(config, item, key);
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-            const fillColor = item.payload?.fill as string | undefined;
+
+            const rawPayload: unknown = item.payload;
+            const fillColor =
+              typeof rawPayload === 'object' &&
+              rawPayload !== null &&
+              'fill' in rawPayload &&
+              typeof rawPayload.fill === 'string'
+                ? rawPayload.fill
+                : undefined;
             const indicatorColor = color ?? fillColor ?? item.color;
 
             return (
@@ -190,8 +196,7 @@ const ChartTooltipContent = ({
                 )}
               >
                 {formatter !== undefined && item.value !== undefined && item.name !== undefined ? (
-                  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-                  formatter(item.value, item.name, item, index, item.payload)
+                  formatter(item.value, item.name, item, index, payload)
                 ) : (
                   <>
                     {itemConfig?.icon !== undefined ? (
@@ -318,15 +323,13 @@ function getPayloadConfigFromPayload(config: ChartConfig, payload: unknown, key:
   let configLabelKey: string = key;
 
   if (key in payload && typeof payload[key as keyof typeof payload] === 'string') {
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
-    configLabelKey = payload[key as keyof typeof payload] as unknown as string;
+    configLabelKey = payload[key as keyof typeof payload];
   } else if (
     payloadPayload !== undefined &&
     key in payloadPayload &&
     typeof payloadPayload[key as keyof typeof payloadPayload] === 'string'
   ) {
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
-    configLabelKey = payloadPayload[key as keyof typeof payloadPayload] as unknown as string;
+    configLabelKey = payloadPayload[key as keyof typeof payloadPayload];
   }
 
   return configLabelKey in config ? config[configLabelKey] : config[key];

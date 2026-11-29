@@ -1,6 +1,8 @@
-import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+
+import { describe, expect, test } from 'bun:test';
+
 import { workspaceDirectory } from '../support/paths';
 
 // TP20 (R16): wave-1 specs must never touch package.json or bun.lock.

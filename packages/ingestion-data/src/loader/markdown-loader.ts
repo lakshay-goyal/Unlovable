@@ -2,8 +2,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import { basename, extname, join, relative, sep } from 'node:path';
 
 import { DATA_DIR } from '../config/index';
-
 import { log } from '../util/logger';
+
 import type { SourceDocument } from '@repo/types/ingestion-data/types';
 
 /** Recursively collect every `.md` file path under `dir`. */

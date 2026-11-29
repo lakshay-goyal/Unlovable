@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { runPlanJob } from 'plangeneration/src/features/plans/worker/plan-job-processor.ts';
 
 import { createInvalidQueryPlan } from '@repo/config/plans';
 import { PermanentJobFailure } from '@repo/pipeline-runtime';
@@ -13,7 +14,6 @@ import {
   QUERY_MEANING,
   VALID_QUERY_VALIDATION,
 } from './__tests__/plan-job-test-fixtures';
-import { runPlanJob } from 'plangeneration/src/features/plans/worker/plan-job-processor.ts';
 
 describe('runPlanJob', () => {
   // TP03 (R2)
@@ -243,6 +243,7 @@ describe('runPlanJob', () => {
     const harness = createPlanJobTestHarness(
       makeSucceedingStages({
         buildDesignPlan: async () => {
+          // eslint-disable-next-line @typescript-eslint/only-throw-error -- Exercise the non-Error failure fallback.
           throw 'boom';
         },
       })

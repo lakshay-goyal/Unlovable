@@ -11,16 +11,19 @@
  * (`starter-app-files.ts`, spec 06), so the stored revision is the full app the sandbox runs.
  */
 
-import { type GeneratedCodeFile } from '@repo/config/plans';
-import { getCodegenPreviewTemplateAlias } from '@repo/config/codegen-templates';
-import { e2bNextTemplate, e2bViteTemplate } from './config';
-import { packageJsonDependenciesSchema } from '@repo/validation';
-import { Sandbox } from 'e2b';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { getCodegenPreviewTemplateAlias } from '@repo/config/codegen-templates';
+import { packageJsonDependenciesSchema } from '@repo/validation';
+
 import { getLanguageFromPath } from './artifact-parser';
+import { e2bNextTemplate, e2bViteTemplate } from './config';
+
+import type { GeneratedCodeFile } from '@repo/config/plans';
 import type { CodegenPreviewTemplate } from '@repo/types/config/constants/codegen';
+import type { Sandbox } from 'e2b';
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const starterRootCandidates = [

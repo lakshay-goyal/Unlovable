@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-
 import { parseCodegenOrchestratorConfig } from 'codegen-orchestrator/src/environment.ts';
 
 function errorMessageOf(run: () => unknown): string {

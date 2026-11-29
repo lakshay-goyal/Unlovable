@@ -1,11 +1,7 @@
-import { createCodeGenerationStreamToken, logPlanProcess } from '@repo/config/plans';
-import type { GeneratedPlan, PlanMode, QueryMeaning, TechStack } from '@repo/types';
-import type {
-  GenerationStartDependencies,
-  GenerationStartResult,
-  PlanForGeneration,
-} from '@repo/types/backend/modules/plans/services/generation-start.service';
 import { randomUUID } from 'node:crypto';
+
+import { createCodeGenerationStreamToken, logPlanProcess } from '@repo/config/plans';
+
 import { BadRequestError, NotFoundError, ServiceUnavailableError } from '../../../errors/api-error';
 import { backendEventPublisher } from '../../../shared/events/backend-event-publisher';
 import { codegenJobQueue } from '../../../shared/queues/backend-job-queues';
@@ -16,9 +12,17 @@ import {
 } from '../repositories/code-generations.repository';
 import { generationStartRepository } from '../repositories/generation-start.repository';
 import { planRepository, type PlanRow } from '../repositories/plans.repository';
-import type { CreatePlanInput } from '../validators/plans.schema';
+
 import { codeGenerationResponseService } from './code-generation-response.service';
 import { planStreamUrlService } from './stream-url.service';
+
+import type { CreatePlanInput } from '../validators/plans.schema';
+import type { GeneratedPlan, PlanMode, QueryMeaning, TechStack } from '@repo/types';
+import type {
+  GenerationStartDependencies,
+  GenerationStartResult,
+  PlanForGeneration,
+} from '@repo/types/backend/modules/plans/services/generation-start.service';
 
 /** Statuses that mean the plan already has a generation worth returning instead of a new one. */
 const EXISTING_GENERATION_STATUSES = ['queued', 'assigned', 'running', 'completed'];

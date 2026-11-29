@@ -1,11 +1,11 @@
 import { TextInput, View } from 'react-native';
 
-import type { FormInputProps } from '@repo/types/ui-mobile/components/form-input';
-
 import { cn } from '../lib/cn';
 import { mobileTheme } from '../theme';
 
 import { Text } from './text';
+
+import type { FormInputProps } from '@repo/types/ui-mobile/components/form-input';
 
 export const FormInput = ({ className, error, label, style, ...props }: FormInputProps) => (
   <View className="gap-2">
