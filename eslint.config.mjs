@@ -1,6 +1,6 @@
-import { config } from './packages/eslint-config/base.js';
-import { nextRules } from './packages/eslint-config/next.js';
-import { reactRules } from './packages/eslint-config/react-internal.js';
+import { config } from '@repo/eslint-config/base';
+import { nextRules } from '@repo/eslint-config/next-js';
+import { reactRules } from '@repo/eslint-config/react-internal';
 
 export default [
   ...config,

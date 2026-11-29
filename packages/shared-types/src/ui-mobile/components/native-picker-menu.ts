@@ -1,6 +1,6 @@
 import type { ViewProps } from 'react-native';
 
-export interface NativePickerOption<TValue extends string> {
+interface NativePickerOption<TValue extends string> {
   label: string;
   value: TValue;
 }

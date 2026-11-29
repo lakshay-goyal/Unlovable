@@ -1,14 +1,14 @@
 # Authentication
 
-`@repo/auth` — Better Auth server configuration and browser, Next.js, and Expo
-session clients.
+`@repo/auth` — Better Auth server configuration and browser and Expo session
+clients.
 
 ## Where to start
 
-| Path          | Responsibility                                               |
-| ------------- | ------------------------------------------------------------ |
-| `src/server/` | Authentication server configuration and Next.js integration. |
-| `src/client/` | Browser and Expo session clients.                            |
+| Path          | Responsibility                       |
+| ------------- | ------------------------------------ |
+| `src/server/` | Authentication server configuration. |
+| `src/client/` | Browser and Expo session clients.    |
 
 Use the [project naming guide](../../docs/naming-conventions.md) when adding
 folders, files, functions, or classes.
@@ -20,7 +20,6 @@ Shared Better Auth package for the monorepo.
 ## Exports
 
 - `@repo/auth/server` - Better Auth server instance and server helpers.
-- `@repo/auth/next` - Next.js route handlers for `/api/auth/[...all]`.
 - `@repo/auth/client` - React/web auth client.
 - `@repo/auth/expo` - Expo auth client factory.
 

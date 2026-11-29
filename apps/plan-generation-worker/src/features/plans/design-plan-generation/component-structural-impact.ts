@@ -7,7 +7,7 @@
  */
 
 /** Weight applied to component types not present in {@link IMPACT_WEIGHTS}. */
-export const DEFAULT_IMPACT_WEIGHT = 1;
+const DEFAULT_IMPACT_WEIGHT = 1;
 
 /** Keyed by {@link normalizeComponentType} output (lowercased, alphanumerics). */
 const IMPACT_WEIGHTS: Record<string, number> = {

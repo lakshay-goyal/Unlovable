@@ -8,20 +8,6 @@ import type {
   AuthSocialButtonsProps,
 } from '@repo/shared-types/mobile/features/auth/components/auth-ui';
 
-export const authColors = {
-  background: '#FFF9F6',
-  primary: '#FF5C1A',
-  primaryDark: '#E64205',
-  text: '#15130F',
-  textMuted: '#6B625C',
-  textSubtle: '#8A7C73',
-  border: '#EAD7CA',
-  card: '#FFFFFF',
-  inputBg: '#F5F0EC',
-  peach: '#FFF0E8',
-  peachSection: '#FFF5EF',
-} as const;
-
 export function AuthDecorBackground() {
   return (
     <>
@@ -85,16 +71,6 @@ export function AuthSocialButtons({ disabled, onPress, pendingProvider }: AuthSo
         </Text>
       </Pressable>
     </View>
-  );
-}
-
-export function AuthLegalFooter() {
-  return (
-    <Text className="text-center text-[13px] leading-5 text-[#8A7C73]">
-      By continuing, you agree to our{' '}
-      <Text className="text-[13px] font-semibold text-[#FF5C1A]">Terms of Service</Text> and{' '}
-      <Text className="text-[13px] font-semibold text-[#FF5C1A]">Privacy Policy</Text>.
-    </Text>
   );
 }
 

@@ -1,4 +1,4 @@
-export type AuthUser = {
+type AuthUser = {
   id: string;
   name: string;
   email: string;
@@ -6,7 +6,7 @@ export type AuthUser = {
   image?: string | null;
 };
 
-export type AuthSession = {
+type AuthSession = {
   id: string;
   userId: string;
   token: string;
@@ -20,7 +20,7 @@ export type AuthSessionData = {
 
 export type AuthStatus = 'pending' | 'authenticated' | 'unauthenticated';
 
-export type AuthSnapshot = {
+type AuthSnapshot = {
   data: AuthSessionData;
   isPending: boolean;
   errorMessage?: string | null;

@@ -1,11 +1,6 @@
 import { buildModeLabels, techStackLabels } from '@repo/service-integrations';
 
-import type {
-  BuildMode,
-  CodeGenerationSandboxStatus,
-  PlanMode,
-  TechStack,
-} from '@repo/shared-types';
+import type { BuildMode, CodeGenerationSandboxStatus, TechStack } from '@repo/shared-types';
 import type { CodegenFileProgress } from '@repo/shared-types/generation-display-formatters/index';
 
 /** Formats a saved plan timestamp using the caller’s locale and both date and time. */
@@ -24,25 +19,6 @@ export function getTechStackLabel(value: string) {
 /** Returns the client-facing plan/build mode name, preserving unknown values. */
 export function getBuildModeLabel(value: string) {
   return value in buildModeLabels ? buildModeLabels[value as BuildMode] : value;
-}
-
-/** Describes plan progress in a sentence fragment for the primary progress display. */
-export function getPlanStatusLabel(status?: string | null) {
-  switch (status) {
-    case 'queued':
-      return 'Plan queued';
-    case 'assigned':
-    case 'running':
-      return 'Planning';
-    case 'completed':
-      return 'Plan ready';
-    case 'failed':
-      return 'Plan failed';
-    case undefined:
-    case null:
-    default:
-      return 'Preparing';
-  }
 }
 
 /** Formats a compact plan status for badges and history rows. */
@@ -144,20 +120,6 @@ export function isSandboxPreparingPreview(status?: CodeGenerationSandboxStatus |
   );
 }
 
-/** Checks whether a string is a supported plan/build mode. */
-export function isPlanMode(value: string): value is PlanMode {
-  return value === 'plan' || value === 'build';
-}
-
-/** Turns dot-separated backend stage names into readable progress headings. */
-export function formatPipelineStageTitle(stage: string) {
-  return stage
-    .split('.')
-    .filter(Boolean)
-    .map((part) => part.slice(0, 1).toUpperCase() + part.slice(1))
-    .join(' ');
-}
-
 function parseBoltActionAttributes(value: string) {
   const attrs: Record<string, string> = {};
 
@@ -209,24 +171,4 @@ export function parseGeneratedFileProgressFromXml(xml: string): CodegenFileProgr
   }
 
   return { completedFilePaths, activeFilePath };
-}
-
-/** Produces a short client-facing description from a backend stage and its log level. */
-export function describeGenerationPipelineStage(
-  stage: string,
-  level: 'debug' | 'info' | 'warn' | 'error'
-) {
-  if (level === 'error') {
-    return 'The backend reported a build-stage error.';
-  }
-
-  if (stage.includes('sandbox')) {
-    return 'Preparing the generated app preview environment.';
-  }
-
-  if (stage.includes('xml') || stage.includes('artifact')) {
-    return 'Processing generated project output without showing source code.';
-  }
-
-  return 'Advancing the backend execution pipeline.';
 }

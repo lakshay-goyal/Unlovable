@@ -7,13 +7,7 @@ import { ActiveTurnAlreadyExistsError } from '@repo/shared-types/backend/modules
 
 import { InternalServerError } from '../../../errors/api-error';
 
-import type {
-  RevisionSummary,
-  TurnFailureReason,
-  TurnKind,
-  TurnStatus,
-  TurnSummary,
-} from '@repo/shared-types';
+import type { TurnFailureReason, TurnKind, TurnStatus, TurnSummary } from '@repo/shared-types';
 import type {
   Database,
   InsertTurnInput,
@@ -247,22 +241,6 @@ export function mapTurnRowToSummary(row: TurnRow): TurnSummary {
     createdAt: row.createdAt.toISOString(),
     startedAt: row.startedAt?.toISOString() ?? null,
     completedAt: row.completedAt?.toISOString() ?? null,
-  };
-}
-
-export function mapRevisionRowToSummary(row: RevisionInProjectRow): RevisionSummary {
-  return {
-    id: row.id,
-    projectId: row.projectId,
-    number: row.number,
-    parentRevisionId: row.parentRevisionId,
-    turnId: row.turnId,
-    source: row.source,
-    fileCount: row.fileCount,
-    bytes: row.bytes,
-    sha256: row.sha256,
-    buildStatus: row.buildStatus,
-    createdAt: row.createdAt.toISOString(),
   };
 }
 

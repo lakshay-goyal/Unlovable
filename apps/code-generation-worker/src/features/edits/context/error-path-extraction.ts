@@ -2,7 +2,7 @@
  * Pulls the project file paths out of preview error output (Next.js / Vite), so a repair turn can
  * show those files first. Used by the repair processor (spec 07, R14).
  */
-export const ERROR_FILE_PATH_PATTERN =
+const ERROR_FILE_PATH_PATTERN =
   /(?:\/home\/user\/app\/|\.\/)?((?:[\w@.-]+\/)*[\w@.-]+\.(?:tsx|ts|jsx|js|mjs|cjs|css|json))(?::\d+(?::\d+)?|\(\d+,\d+\))?/g;
 
 function normaliseErrorPath(rawPath: string, appDirectory: string | null): string {

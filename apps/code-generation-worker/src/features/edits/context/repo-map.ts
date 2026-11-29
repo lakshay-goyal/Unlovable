@@ -5,7 +5,7 @@
 
 import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
 
-export const EXPORTED_NAME_PATTERN =
+const EXPORTED_NAME_PATTERN =
   /export\s+(?:default\s+)?(?:async\s+)?(?:function|const|let|class|type|interface|enum)\s+(\w+)/g;
 
 function findExportedNames(content: string): string[] {

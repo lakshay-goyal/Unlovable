@@ -35,7 +35,7 @@ export type EditApplyPipelineDependencies = {
   temperature?: number;
 };
 
-export type EditPipelineStageLog = { stage: string; level: 'info' | 'warn'; message: string };
+type EditPipelineStageLog = { stage: string; level: 'info' | 'warn'; message: string };
 
 export type ApplyEditsWithFallbacksInput = {
   baseFiles: RevisionFile[];

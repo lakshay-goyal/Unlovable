@@ -1,6 +1,6 @@
 import type { TechStack } from '../../index';
 
-export type CodegenPreviewTemplateKind = 'vite' | 'next';
+type CodegenPreviewTemplateKind = 'vite' | 'next';
 
 export type CodegenPreviewTemplate = {
   kind: CodegenPreviewTemplateKind;

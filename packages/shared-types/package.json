@@ -16,7 +16,15 @@
   "devDependencies": {
     "@repo/typescript-config": "*",
     "typescript": "5.9.2",
-    "@repo/eslint-config": "workspace:*"
+    "@repo/eslint-config": "workspace:*",
+    "@better-auth/expo": "1.6.12",
+    "@langchain/openrouter": "0.3.0",
+    "@types/express": "^5.0.6",
+    "@types/react": "~19.2.2",
+    "expo-router": "~56.2.9",
+    "expo-symbols": "~56.0.6",
+    "lucide-react": "^1.17.0",
+    "react-native": "0.85.3"
   },
   "dependencies": {
     "@repo/database": "*",

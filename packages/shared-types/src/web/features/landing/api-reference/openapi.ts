@@ -17,7 +17,7 @@ export interface OpenApiSchema {
   $ref?: string;
 }
 
-export interface OpenApiParameter {
+interface OpenApiParameter {
   name: string;
   in: 'path' | 'query' | 'header' | 'cookie';
   required?: boolean;
@@ -25,7 +25,7 @@ export interface OpenApiParameter {
   schema: OpenApiSchema;
 }
 
-export interface OpenApiResponse {
+interface OpenApiResponse {
   description: string;
   content?: Record<string, { schema: OpenApiSchema }>;
 }
@@ -44,7 +44,7 @@ export interface OpenApiOperation {
   security?: ReadonlyArray<Record<string, readonly string[]>>;
 }
 
-export interface OpenApiPathItem {
+interface OpenApiPathItem {
   servers?: ReadonlyArray<{ url: string; description?: string }>;
   get?: OpenApiOperation;
   post?: OpenApiOperation;

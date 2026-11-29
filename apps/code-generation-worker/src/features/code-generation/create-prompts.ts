@@ -20,11 +20,11 @@ export const CREATE_PROMPT_VERSION = 'create@2';
 /** When a reply is cut off, the LLM client keeps text up to the last closed action and continues. */
 export const CREATE_CONTINUATION_BOUNDARY_TAG = '</boltAction>';
 
-export const BASE_CREATE_SYSTEM_PROMPT =
+const BASE_CREATE_SYSTEM_PROMPT =
   'You are a code generation service for a frontend playground. Return only one XML document in the Bolt format. Use <boltArtifact id="..." title="..."> with multiple <boltAction> children. Each action content must be wrapped in <![CDATA[...]]>. Supported actions are type="chatbot-header", type="shell", type="file" with filePath, and type="chatbot-footer". You must include at least one type="file" action with a valid filePath, and for complete projects include package/config/source files. The starter shape depends on the selected stack: React/Vite starts from a clean starter with no shadcn/ui preinstalled, while Next.js starts from a starter that already includes shadcn/ui files. Only use UI files that exist in the selected starter. Strictly use Tailwind CSS utility classes for layout, spacing, typography, colors, responsive behavior, states, and animations instead of vanilla CSS rules. Do not include markdown fences or prose outside XML. ' +
   "If a file's content contains the text ]]> write it as ]]]]><![CDATA[> so the CDATA section does not end early.";
 
-export const REACT_CREATE_SYSTEM_PROMPT = `${BASE_CREATE_SYSTEM_PROMPT}
+const REACT_CREATE_SYSTEM_PROMPT = `${BASE_CREATE_SYSTEM_PROMPT}
 
 React-specific rules:
 - Generate a React/Vite frontend application only.
@@ -38,7 +38,7 @@ React-specific rules:
 - If you generate a Vite config, include server.allowedHosts with ".e2b.app" and keep the dev server on host "0.0.0.0" and port 3000.
 - Keep generated code runnable in a Vite React preview.`;
 
-export const NEXT_CREATE_SYSTEM_PROMPT = `${BASE_CREATE_SYSTEM_PROMPT}
+const NEXT_CREATE_SYSTEM_PROMPT = `${BASE_CREATE_SYSTEM_PROMPT}
 
 Next.js-specific rules:
 - Generate a Next.js application.

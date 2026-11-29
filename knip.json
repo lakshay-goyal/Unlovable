@@ -1,1 +1,21 @@
-{}
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["sandbox-templates/build.{dev,prod,one}.ts"],
+      "project": ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}", "!sandbox-templates/starters/**"]
+    },
+    "apps/*": {},
+    "apps/mobile": {
+      "metro": false,
+      "entry": ["metro.config.js", "babel.config.js"]
+    },
+    "packages/*": {
+      "includeEntryExports": true
+    },
+    "packages/typescript-config": {
+      "includeEntryExports": true,
+      "ignoreUnresolved": ["next"]
+    }
+  }
+}

@@ -14,13 +14,8 @@ import type {
 } from '@repo/shared-types/code-generation-worker/features/edits/context/context-source-provider';
 import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
 
-export const MAXIMUM_SINGLE_EDITABLE_FILE_CHARACTERS = 40_000;
-export const FILES_NEVER_SHOWN_IN_FULL = [
-  'bun.lock',
-  'package-lock.json',
-  'yarn.lock',
-  'pnpm-lock.yaml',
-];
+const MAXIMUM_SINGLE_EDITABLE_FILE_CHARACTERS = 40_000;
+const FILES_NEVER_SHOWN_IN_FULL = ['bun.lock', 'package-lock.json', 'yarn.lock', 'pnpm-lock.yaml'];
 const REPOSITORY_FILES_SOURCE_NAME = 'repository-files';
 
 function isFileAllowedInFull(file: RevisionFile): boolean {

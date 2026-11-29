@@ -1,12 +1,12 @@
 /** True when each type is assignable to the other. */
-export type MutuallyAssignable<TLeft, TRight> = [TLeft] extends [TRight]
+type MutuallyAssignable<TLeft, TRight> = [TLeft] extends [TRight]
   ? [TRight] extends [TLeft]
     ? true
     : false
   : false;
 
 /** The keys of the variant of a `type`-tagged union whose `type` is `TType`. */
-export type VariantKeys<TUnion, TType> = keyof Extract<TUnion, { type: TType }>;
+type VariantKeys<TUnion, TType> = keyof Extract<TUnion, { type: TType }>;
 
 /**
  * True when a schema's inferred union and the hand-written TS union describe the same events:

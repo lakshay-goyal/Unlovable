@@ -1,7 +1,4 @@
-import type { SymbolView } from 'expo-symbols';
-import type { ComponentProps } from 'react';
-
-export type StageState = 'running' | 'done' | 'error';
+type StageState = 'running' | 'done' | 'error';
 
 export type StageCard = {
   id: string;
@@ -14,5 +11,3 @@ export type StageCard = {
     web: string;
   };
 };
-
-export type SymbolName = ComponentProps<typeof SymbolView>['name'];

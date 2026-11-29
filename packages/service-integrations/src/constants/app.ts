@@ -4,10 +4,10 @@
 import type { TechStack, PlanMode } from '@repo/shared-types';
 
 // Tech stacks
-export const techStacks = ['nextjs', 'reactjs', 'react-native'] as const;
+const techStacks = ['nextjs', 'reactjs', 'react-native'] as const;
 
 // Build modes
-export const buildModes = ['plan', 'build'] as const;
+const buildModes = ['plan', 'build'] as const;
 
 // Tech stack labels for display
 export const techStackLabels = {
@@ -29,7 +29,7 @@ export const defaultPromptDraft = {
   mode: 'plan' as PlanMode,
 };
 
-export const defaultLandingDraft = {
+const defaultLandingDraft = {
   prompt: '',
   techStack: 'reactjs' as TechStack,
   mode: 'plan' as PlanMode,
@@ -39,11 +39,11 @@ export const defaultLandingDraft = {
 export const landingDraftStorageKey = 'unlovable:landing-draft';
 
 // Validation helpers
-export function isTechStack(value: unknown): value is TechStack {
+function isTechStack(value: unknown): value is TechStack {
   return typeof value === 'string' && techStacks.includes(value as TechStack);
 }
 
-export function isBuildMode(value: unknown): value is PlanMode {
+function isBuildMode(value: unknown): value is PlanMode {
   return typeof value === 'string' && buildModes.includes(value as PlanMode);
 }
 

@@ -26,9 +26,9 @@ import type {
 } from '@repo/shared-types/durable-job-runtime/job-queue-types';
 
 /** Every event stream entry has exactly one field, holding the event as JSON. */
-export const EVENT_FIELD_NAME = 'event';
+const EVENT_FIELD_NAME = 'event';
 /** Older events are trimmed once a stream holds about this many. */
-export const EVENT_STREAM_MAX_LENGTH = 5_000;
+const EVENT_STREAM_MAX_LENGTH = 5_000;
 
 export function createJobEventStreamWriter(
   redisUrl: string,

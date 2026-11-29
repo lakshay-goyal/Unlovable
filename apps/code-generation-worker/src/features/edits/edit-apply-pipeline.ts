@@ -32,7 +32,7 @@ import type {
 
 export const MAXIMUM_FILES_WITH_FALLBACK_CALLS = 5;
 /** Used when the caller passes no temperature: a fallback is a copy-exactly task. */
-export const DEFAULT_FALLBACK_CALL_TEMPERATURE = 0;
+const DEFAULT_FALLBACK_CALL_TEMPERATURE = 0;
 
 const REASONS_NEEDING_MODEL_FALLBACK = new Set(['search_not_found', 'search_ambiguous']);
 

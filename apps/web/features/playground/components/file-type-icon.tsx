@@ -15,7 +15,7 @@ import type { FileTone } from '@repo/shared-types/web/features/playground/compon
 const neutralTone: FileTone = { icon: FileIcon, text: 'text-ink-faint', tile: 'bg-cream-deep' };
 
 /** Picks an accent color + icon for a file based on its extension. */
-export function getFileTone(filePath?: string | null): FileTone {
+function getFileTone(filePath?: string | null): FileTone {
   const name = filePath?.split('/').pop()?.toLowerCase() ?? '';
   const ext = name.includes('.') ? (name.split('.').pop() ?? '') : '';
 

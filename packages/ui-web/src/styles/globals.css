@@ -3,7 +3,6 @@
 @import 'shadcn/tailwind.css';
 
 @source '../components';
-@source '../hooks';
 
 @custom-variant dark (&:is(.dark *));
 

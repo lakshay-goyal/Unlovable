@@ -8,8 +8,6 @@ import type {
 } from '@repo/shared-types/backend/middleware/validation.middleware';
 import type { NextFunction, Request, Response } from 'express';
 
-export type { ValidatedRequest } from '@repo/shared-types/backend/middleware/validation.middleware';
-
 const formatPath = (issue: ValidationIssue): string => {
   const field = issue.path
     .filter((segment) => typeof segment === 'string' || typeof segment === 'number')

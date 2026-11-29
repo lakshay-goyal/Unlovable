@@ -9,17 +9,17 @@ import { findRelativeImportsInFile } from './import-graph';
 import type { ScoredFile } from '@repo/shared-types/code-generation-worker/features/edits/context/relevance-scoring';
 import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
 
-export const MINIMUM_MESSAGE_WORD_LENGTH = 3;
-export const MINIMUM_BASENAME_MENTION_LENGTH = 4;
-export const PATH_MENTION_SCORE = 50;
-export const SHARED_WORD_SCORE = 5;
+const MINIMUM_MESSAGE_WORD_LENGTH = 3;
+const MINIMUM_BASENAME_MENTION_LENGTH = 4;
+const PATH_MENTION_SCORE = 50;
+const SHARED_WORD_SCORE = 5;
 export const SHARED_WORD_SCORE_CAP = 40;
 export const ENTRY_FILE_SCORE = 10;
 export const IMPORT_NEIGHBOUR_SCORE = 15;
 export const FOCUS_PATH_SCORE = 100;
-export const TOP_FILES_FOR_NEIGHBOUR_BONUS = 3;
+const TOP_FILES_FOR_NEIGHBOUR_BONUS = 3;
 export const ENTRY_FILE_PATHS = ['app/page.tsx', 'app/layout.tsx', 'src/App.tsx', 'src/main.tsx'];
-export const COMMON_ENGLISH_STOPWORDS: ReadonlySet<string> = new Set([
+const COMMON_ENGLISH_STOPWORDS: ReadonlySet<string> = new Set([
   'the',
   'and',
   'for',

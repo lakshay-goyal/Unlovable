@@ -48,11 +48,11 @@ import type { TurnRecord } from 'code-generation-worker/src/features/turns/turn-
 export const TEST_EDIT_MODEL = 'test/edit-model';
 export const TEST_FALLBACK_MODEL = 'test/fallback-model';
 export const TEST_TEMPERATURE = 0.2;
-export const TEST_JOB_ID = 'job-edit-1';
+const TEST_JOB_ID = 'job-edit-1';
 export const PROJECT_ID = 'project-1';
 export const THREAD_ID = 'thread-1';
 export const USER_ID = 'user-1';
-export const CREATE_TURN_ID = 'turn-create-1';
+const CREATE_TURN_ID = 'turn-create-1';
 export const EDIT_TURN_ID = 'turn-edit-1';
 export const REPAIR_TURN_ID = 'turn-repair-1';
 export const BASE_REVISION_ID = 'rev_1';
@@ -67,7 +67,7 @@ export function loadBaseAppFiles(): RevisionFile[] {
 }
 
 /** Preview queue whose enqueue can be made to throw (Redis down). */
-export class ControllablePreviewJobQueue extends InMemoryJobQueueProducer<PreviewJobPayload> {
+class ControllablePreviewJobQueue extends InMemoryJobQueueProducer<PreviewJobPayload> {
   private shouldFail = false;
 
   failEveryEnqueue(): void {
@@ -81,7 +81,7 @@ export class ControllablePreviewJobQueue extends InMemoryJobQueueProducer<Previe
   }
 }
 
-export function buildEditJobPayload(
+function buildEditJobPayload(
   overrides: Partial<CodegenEditJobPayload> = {}
 ): CodegenEditJobPayload {
   return {
@@ -150,7 +150,7 @@ export function buildTurnRecord(input: {
   };
 }
 
-export function buildJobHandlerContext(): JobHandlerContext {
+function buildJobHandlerContext(): JobHandlerContext {
   return {
     jobId: TEST_JOB_ID,
     workerName: 'codegen-test-worker-1',
@@ -161,8 +161,6 @@ export function buildJobHandlerContext(): JobHandlerContext {
 
 const CREATE_TURN_CREATED_AT = new Date('2026-11-28T09:00:00.000Z');
 const CURRENT_TURN_CREATED_AT = new Date('2026-11-28T10:00:00.000Z');
-
-export type EditJobTestSetup = Awaited<ReturnType<typeof createEditJobTestSetup>>;
 
 /**
  * Seeds project-1 with base revision rev_1 (the Vite fixture app, committed by a completed create

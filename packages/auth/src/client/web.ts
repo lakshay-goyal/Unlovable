@@ -15,5 +15,3 @@ const baseURL = getBaseURL();
 export const authClient = createAuthClient({
   ...(baseURL ? { baseURL } : {}),
 });
-
-export const { signIn, signUp, signOut, useSession } = authClient;

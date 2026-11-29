@@ -7,11 +7,7 @@ import { Text } from './text';
 
 import type { ButtonProps } from '@repo/shared-types/ui-mobile/components/button';
 
-export type {
-  ButtonProps,
-  ButtonSize,
-  ButtonVariant,
-} from '@repo/shared-types/ui-mobile/components/button';
+export type { ButtonProps } from '@repo/shared-types/ui-mobile/components/button';
 
 export const Button = ({
   children,
