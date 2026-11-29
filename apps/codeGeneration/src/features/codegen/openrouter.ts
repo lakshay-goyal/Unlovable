@@ -8,15 +8,23 @@
  * `getOpenRouterHeaders` is reused by the sandbox repair re-prompt.
  */
 
-import { defaultCodegenModel, openRouterUrl } from './config';
+import {
+  codegenModel,
+  codegenTemperature,
+  readOpenRouterApiKey,
+  openRouterSiteName,
+  openRouterSiteUrl,
+  openRouterUrl,
+} from './config';
 import { type CodeGenerationWorkerJob } from '@repo/config/plans';
 import { ArtifactMetadataParser } from './artifact-parser';
+import { parseOpenRouterStreamLine } from '../llm/openrouter-chunk-parser';
 import { publishSafely, publishStageLog } from './events';
 import { createMessages } from './prompts';
 import type { SandboxPreviewRunner } from './sandbox-preview-runner';
 
 export function getOpenRouterHeaders() {
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  const apiKey = readOpenRouterApiKey();
 
   if (!apiKey) {
     throw new Error('OPENROUTER_API_KEY is required for code generation.');
@@ -25,8 +33,8 @@ export function getOpenRouterHeaders() {
   return {
     Authorization: `Bearer ${apiKey}`,
     'Content-Type': 'application/json',
-    'HTTP-Referer': process.env.OPENROUTER_SITE_URL ?? 'https://unlovable.local',
-    'X-Title': process.env.OPENROUTER_SITE_NAME ?? 'Unlovable',
+    'HTTP-Referer': openRouterSiteUrl,
+    'X-Title': openRouterSiteName,
   };
 }
 
@@ -38,16 +46,16 @@ export async function streamCodeGeneration(
     stage: 'openrouter.request.start',
     message: 'Sending approved plan to OpenRouter.',
     metadata: {
-      model: process.env.OPENROUTER_CODEGEN_MODEL ?? defaultCodegenModel,
+      model: codegenModel,
     },
   });
   const response = await fetch(openRouterUrl, {
     method: 'POST',
     headers: getOpenRouterHeaders(),
     body: JSON.stringify({
-      model: process.env.OPENROUTER_CODEGEN_MODEL ?? defaultCodegenModel,
+      model: codegenModel,
       messages: createMessages(job),
-      temperature: Number(process.env.OPENROUTER_CODEGEN_TEMPERATURE ?? 0.2),
+      temperature: codegenTemperature,
       stream: true,
       // The default codegen model (moonshotai/kimi-k2.5) is a reasoning model.
       // With reasoning on it streams a long `delta.reasoning` phase while
@@ -88,22 +96,27 @@ export async function streamCodeGeneration(
     sseBuffer = lines.pop() ?? '';
 
     for (const line of lines) {
-      const trimmed = line.trim();
+      const parsed = parseOpenRouterStreamLine(line);
 
-      if (!trimmed.startsWith('data:')) {
+      if (parsed.kind === 'ignore' || parsed.kind === 'done') {
         continue;
       }
 
-      const data = trimmed.slice(5).trim();
-
-      if (!data || data === '[DONE]') {
+      if (parsed.kind === 'malformed') {
+        await publishStageLog(job, {
+          stage: 'openrouter.stream.malformed_chunk',
+          level: 'warn',
+          message: 'Skipped a malformed OpenRouter stream chunk.',
+          metadata: { chunkIndex: rawChunkIndex },
+        });
         continue;
       }
 
-      const parsed = JSON.parse(data) as {
-        choices?: Array<{ delta?: { content?: string } }>;
-      };
-      const delta = parsed.choices?.[0]?.delta?.content ?? '';
+      if (parsed.kind === 'provider_error') {
+        throw new Error(`OpenRouter code generation stream error: ${parsed.message}`);
+      }
+
+      const delta = parsed.textDelta;
 
       if (!delta) {
         continue;

@@ -46,7 +46,10 @@ function buildLegacyFailureHarness() {
     legacySandboxClient: new UnavailableLegacySandboxClient(),
     previewJobQueue: new InMemoryJobQueueProducer<PreviewJobPayload>(),
     verifyControlToken: (token, expected) =>
-      verifyCodeGenerationSandboxControlToken(token, expected, { secret: TEST_TOKEN_SECRET }),
+      verifyCodeGenerationSandboxControlToken(token, expected, {
+        secret: TEST_TOKEN_SECRET,
+        now: clock.now(),
+      }),
     publishProjectEventSafely: async () => {},
     publishLegacyCodegenEventSafely: async () => {},
     clock,
@@ -55,7 +58,7 @@ function buildLegacyFailureHarness() {
   };
 
   const row = buildStoredCodeGeneration({
-    id: 'cg-legacy',
+    id: '00000000-0000-4000-8000-0000000000aa',
     projectId: null,
     sandboxId: 'legacy-sandbox',
     sandboxStatus: 'ready',
@@ -89,7 +92,7 @@ describe('sandbox control server — legacy rows when E2B fails', () => {
     );
 
     await expect(outcome).rejects.toThrow(E2B_FAILURE_MESSAGE);
-    const stored = harness.repository.codeGenerationById('cg-legacy')!;
+    const stored = harness.repository.codeGenerationById('00000000-0000-4000-8000-0000000000aa')!;
     expect(stored.sandboxStatus).toBe('failed');
     expect(stored.sandboxErrorMessage).toBe(E2B_FAILURE_MESSAGE);
   });
@@ -100,7 +103,7 @@ describe('sandbox control server — legacy rows when E2B fails', () => {
     const outcome = handleSandboxStopRequest(harness.controlRequest('stop'), harness.dependencies);
 
     await expect(outcome).rejects.toThrow(E2B_FAILURE_MESSAGE);
-    const stored = harness.repository.codeGenerationById('cg-legacy')!;
+    const stored = harness.repository.codeGenerationById('00000000-0000-4000-8000-0000000000aa')!;
     expect(stored.sandboxStatus).toBe('failed');
     expect(stored.sandboxErrorMessage).toBe(E2B_FAILURE_MESSAGE);
   });

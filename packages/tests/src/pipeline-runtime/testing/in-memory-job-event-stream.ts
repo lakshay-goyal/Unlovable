@@ -3,6 +3,7 @@ import type {
   JobEventStreamWriter,
   PublishedStreamEvent,
   StoredStreamEvent,
+  StreamEventParser,
 } from '@repo/types/pipeline-runtime/job-queue-types';
 
 type Subscriber = { channel: string; onMessage(message: PublishedStreamEvent<unknown>): void };
@@ -57,26 +58,59 @@ export class InMemoryJobEventStream implements JobEventStreamWriter, JobEventStr
     this.expiredStreams.set(input.streamKey, input.afterSeconds);
   }
 
+  /** Like the real reader: an event that `parseEvent` rejects is skipped, never thrown. */
   async readEventsAfter<TEvent>(input: {
     streamKey: string;
     afterStreamId: string;
     maxCount: number;
+    parseEvent?: StreamEventParser<TEvent>;
   }): Promise<StoredStreamEvent<TEvent>[]> {
     const after = streamIdNumber(input.afterStreamId);
-    return this.eventsForStream<TEvent>(input.streamKey)
-      .filter((entry) => streamIdNumber(entry.streamId) > after)
-      .slice(0, input.maxCount);
+    const page: StoredStreamEvent<TEvent>[] = [];
+    for (const entry of this.eventsForStream<unknown>(input.streamKey)) {
+      if (page.length >= input.maxCount) break;
+      if (streamIdNumber(entry.streamId) <= after) continue;
+      const event = parseOrNull(input.parseEvent, entry.event);
+      if (event !== null) page.push({ streamId: entry.streamId, event: event.value });
+    }
+    return page;
   }
 
+  /** Like the real reader: a message that `parseEvent` rejects is skipped, never delivered. */
   async subscribeToChannel<TEvent>(input: {
     channel: string;
+    parseEvent?: StreamEventParser<TEvent>;
     onMessage(message: PublishedStreamEvent<TEvent>): void;
   }): Promise<() => Promise<void>> {
-    const subscriber = input as Subscriber;
+    const subscriber: Subscriber = {
+      channel: input.channel,
+      onMessage: (message) => {
+        const event = parseOrNull(input.parseEvent, message);
+        if (event === null) return;
+        input.onMessage({
+          ...event.value,
+          streamId: message.streamId,
+          streamKey: message.streamKey,
+        });
+      },
+    };
     this.subscribers.push(subscriber);
     return async () => {
       const index = this.subscribers.indexOf(subscriber);
       if (index >= 0) this.subscribers.splice(index, 1);
     };
+  }
+}
+
+/** `{ value }` when there is no parser or it accepts `raw`; null when it throws. */
+function parseOrNull<TEvent>(
+  parseEvent: StreamEventParser<TEvent> | undefined,
+  raw: unknown
+): { value: TEvent } | null {
+  if (!parseEvent) return { value: raw as TEvent };
+  try {
+    return { value: parseEvent(raw) };
+  } catch {
+    return null;
   }
 }

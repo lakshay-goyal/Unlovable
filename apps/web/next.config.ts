@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
     '@repo/product-formatters',
     '@repo/state-management',
     '@repo/ui-web',
+    '@repo/validation',
   ],
   typescript: {
     ignoreBuildErrors: true,

@@ -13,6 +13,8 @@
 
 import { type GeneratedCodeFile } from '@repo/config/plans';
 import { getCodegenPreviewTemplateAlias } from '@repo/config/codegen-templates';
+import { e2bNextTemplate, e2bViteTemplate } from './config';
+import { packageJsonDependenciesSchema } from '@repo/validation';
 import { Sandbox } from 'e2b';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -43,8 +45,7 @@ export function getSandboxPreviewUrl(sandbox: Sandbox, port: number) {
 }
 
 export function getSandboxTemplateAlias(template: CodegenPreviewTemplate) {
-  const envOverride =
-    template.kind === 'vite' ? process.env.E2B_VITE_TEMPLATE : process.env.E2B_NEXT_TEMPLATE;
+  const envOverride = template.kind === 'vite' ? e2bViteTemplate : e2bNextTemplate;
 
   return envOverride ?? getCodegenPreviewTemplateAlias(template);
 }
@@ -154,14 +155,9 @@ export function mergePackageJsonDependencies(
   starterPackage: GeneratedCodeFile
 ) {
   try {
-    const generated = JSON.parse(generatedPackage.content) as {
-      dependencies?: Record<string, string>;
-      devDependencies?: Record<string, string>;
-    };
-    const starter = JSON.parse(starterPackage.content) as {
-      dependencies?: Record<string, string>;
-      devDependencies?: Record<string, string>;
-    };
+    // An invalid shape throws here and keeps the generated file untouched below.
+    const generated = packageJsonDependenciesSchema.parse(JSON.parse(generatedPackage.content));
+    const starter = packageJsonDependenciesSchema.parse(JSON.parse(starterPackage.content));
 
     return {
       ...generatedPackage,

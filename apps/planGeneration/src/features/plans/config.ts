@@ -1,33 +1,77 @@
 /**
  * Centralized environment-derived configuration for the plan generation service.
  * Keeping every `process.env` read here makes the runtime contract explicit and
- * avoids scattering magic numbers/strings across modules.
+ * avoids scattering magic numbers/strings across modules. Every value is
+ * zod-validated at import, so a bad value fails at boot naming the variable.
  */
 
+import { z } from 'zod';
+
+/** Default OpenRouter model used for query validation and meaning extraction. */
+export const DEFAULT_QUERY_MODEL = 'google/gemini-2.5-flash-lite';
+
+/** Blank values count as unset, so a copied-but-empty `.env` line uses the default. */
+function blankAsUnset(value: unknown): unknown {
+  return typeof value === 'string' && value.trim() === '' ? undefined : value;
+}
+
+function positiveInteger(defaultValue: number) {
+  return z.preprocess(blankAsUnset, z.coerce.number().int().min(1).default(defaultValue));
+}
+
+function textWithDefault(defaultValue: string) {
+  return z.preprocess(blankAsUnset, z.string().default(defaultValue));
+}
+
+function urlWithDefault(defaultValue: string) {
+  return z.preprocess(blankAsUnset, z.string().url().default(defaultValue));
+}
+
+const planEnvironmentSchema = z.object({
+  REDIS_URL: urlWithDefault('redis://localhost:6379'),
+  REDIS_RETRY_MS: positiveInteger(2_000),
+  OPENROUTER_QUERY_MODEL: textWithDefault(DEFAULT_QUERY_MODEL),
+  PLAN_QUERY_MAX_CHARACTERS: positiveInteger(2_000),
+  OPENROUTER_SITE_NAME: textWithDefault('Unlovable'),
+  OPENROUTER_SITE_URL: urlWithDefault('https://unlovable.local'),
+  OPENROUTER_API_KEY: z.preprocess(blankAsUnset, z.string().optional()),
+});
+
+/** Reads and validates the plan service environment; throws naming every invalid variable. */
+export function parsePlanConfig(environment: Record<string, string | undefined>) {
+  const result = planEnvironmentSchema.safeParse(environment);
+  if (!result.success) {
+    const problems = result.error.issues
+      .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+      .join('; ');
+    throw new Error(`Invalid planGeneration configuration. ${problems}`);
+  }
+  return result.data;
+}
+
+const planConfig = parsePlanConfig(process.env);
+
 /** Redis connection string shared by the worker queue and event publisher. */
-export const REDIS_URL = process.env.REDIS_URL ?? 'redis://localhost:6379';
+export const REDIS_URL = planConfig.REDIS_URL;
 
 /**
  * Backoff before reconnecting after a Redis failure, in milliseconds. Kept per spec 15 Changes 1
  * ("keep existing ones") and because `.env.PlanGeneration.example` still documents it; T99 removes both.
  */
-export const REDIS_RETRY_MS = Number(process.env.REDIS_RETRY_MS ?? 2_000);
-
-/** Default OpenRouter model used for query validation and meaning extraction. */
-export const DEFAULT_QUERY_MODEL = 'google/gemini-2.5-flash-lite';
+export const REDIS_RETRY_MS = planConfig.REDIS_RETRY_MS;
 
 /** OpenRouter model override, falling back to {@link DEFAULT_QUERY_MODEL}. */
-export const QUERY_MODEL = process.env.OPENROUTER_QUERY_MODEL ?? DEFAULT_QUERY_MODEL;
+export const QUERY_MODEL = planConfig.OPENROUTER_QUERY_MODEL;
 
 /** Hard cap on prompt length accepted for query validation. */
-export const MAX_QUERY_CHARACTERS = Number(process.env.PLAN_QUERY_MAX_CHARACTERS ?? 2_000);
+export const MAX_QUERY_CHARACTERS = planConfig.PLAN_QUERY_MAX_CHARACTERS;
 
 /** OpenRouter attribution metadata. */
-export const OPENROUTER_SITE_NAME = process.env.OPENROUTER_SITE_NAME ?? 'Unlovable';
-export const OPENROUTER_SITE_URL = process.env.OPENROUTER_SITE_URL ?? 'https://unlovable.local';
+export const OPENROUTER_SITE_NAME = planConfig.OPENROUTER_SITE_NAME;
+export const OPENROUTER_SITE_URL = planConfig.OPENROUTER_SITE_URL;
 
 /** API key for OpenRouter. Required at request time, not at import time. */
-export const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
+export const OPENROUTER_API_KEY = planConfig.OPENROUTER_API_KEY;
 
 /** User-facing message returned when a query cannot be turned into a plan. */
 export const INVALID_QUERY_MESSAGE =

@@ -1,4 +1,5 @@
 import { buildProjectEventStreamKey, PROJECT_EVENTS_CHANNEL } from '@repo/config';
+import { parseProjectStreamEvent } from '@repo/validation';
 import type { Request, RequestHandler } from 'express';
 import type { z } from 'zod';
 
@@ -6,10 +7,14 @@ import { streamResumableEventsToResponse } from '../../../shared/sse/resumable-s
 import { isValidStreamId } from '../../../shared/sse/stream-id-comparison';
 import { requireSessionUserId } from '../../../utils/require-session-user';
 import { projectReadService } from '../services/project-read.service';
-import type { ProjectEventsQuerySchema } from '../validators/projects.schema';
+import type {
+  ProjectEventsQuerySchema,
+  ProjectIdParamsSchema,
+} from '../validators/projects.schema';
 import type { ProjectEventsControllerDependencies } from '@repo/types/backend/modules/projects/controllers/project-events.controller';
 
 type ProjectEventsQuery = z.infer<typeof ProjectEventsQuerySchema>;
+type ProjectIdParams = z.infer<typeof ProjectIdParamsSchema>;
 
 /** The Last-Event-ID header when it is a stream id, else ?lastEventId=, else null (replay all). */
 function readLastEventId(request: Request): string | null {
@@ -34,7 +39,7 @@ export function createProjectEventsController(
 
   return async (request, response) => {
     const userId = await readUserId(request);
-    const projectId = String(request.params.projectId);
+    const { projectId } = request.params as ProjectIdParams;
     await requireOwnedProject({ userId, projectId });
 
     await streamEvents({
@@ -44,6 +49,7 @@ export function createProjectEventsController(
       pubSubChannel: PROJECT_EVENTS_CHANNEL,
       lastEventId: readLastEventId(request),
       eventsToSendWhenStreamIsEmpty: [],
+      parseEvent: parseProjectStreamEvent,
       logContext: { projectId, userId },
     });
   };

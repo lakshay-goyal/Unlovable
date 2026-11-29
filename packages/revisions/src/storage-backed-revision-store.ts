@@ -18,7 +18,7 @@ import {
 } from './revision-commit-parts';
 import { normalizeAndValidateRevisionFiles } from './revision-file-paths';
 import { buildTurnTranscriptKey } from './revision-keys';
-import { calculateSha256Hex } from './revision-manifest';
+import { calculateSha256Hex, revisionManifestSchema } from './revision-manifest';
 import {
   PostgresRevisionRepository,
   type RevisionRecord,
@@ -69,6 +69,8 @@ const PATCH_CONTENT_TYPE = 'text/x-diff; charset=utf-8';
 const TRANSCRIPT_CONTENT_TYPE = 'application/xml; charset=utf-8';
 
 const textDecoder = new TextDecoder();
+const SNAPSHOT_MISMATCH_DETAIL = 'the stored snapshot does not match its checksum';
+const MANIFEST_CORRUPT_DETAIL = 'the stored manifest is not valid manifest JSON';
 
 export class StorageBackedRevisionStore implements RevisionStore {
   private readonly blobStorage: BlobStorage;
@@ -294,7 +296,17 @@ export class StorageBackedRevisionStore implements RevisionStore {
 
   private async readManifest(record: RevisionRecord): Promise<RevisionManifest> {
     const bytes = await this.blobStorage.getObject(record.manifestKey);
-    return JSON.parse(textDecoder.decode(bytes)) as RevisionManifest;
+    let raw: unknown;
+    try {
+      raw = JSON.parse(textDecoder.decode(bytes));
+    } catch (error) {
+      throw this.integrityFailure(record, error, MANIFEST_CORRUPT_DETAIL);
+    }
+    const parsed = revisionManifestSchema.safeParse(raw);
+    if (!parsed.success) {
+      throw this.integrityFailure(record, parsed.error, MANIFEST_CORRUPT_DETAIL);
+    }
+    return parsed.data;
   }
 
   /**
@@ -322,13 +334,17 @@ export class StorageBackedRevisionStore implements RevisionStore {
     return xml;
   }
 
-  private integrityFailure(record: RevisionRecord, cause?: unknown): RevisionIntegrityError {
+  private integrityFailure(
+    record: RevisionRecord,
+    cause?: unknown,
+    detail: string = SNAPSHOT_MISMATCH_DETAIL
+  ): RevisionIntegrityError {
     logPlanProcess('error', 'revisions.load.integrity_failed', {
       projectId: record.projectId,
       revisionId: record.id,
     });
     const error = new RevisionIntegrityError(
-      `Revision ${record.id} failed its integrity check: the stored snapshot does not match its checksum.`
+      `Revision ${record.id} failed its integrity check: ${detail}.`
     );
     // RevisionIntegrityError (spec 00) takes only a message, so the cause is set after construction.
     if (cause !== undefined) error.cause = cause;

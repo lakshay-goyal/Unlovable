@@ -5,6 +5,7 @@ import { env } from '../../config/env';
 import type {
   JobEventStreamReader,
   PublishedStreamEvent,
+  StreamEventParser,
 } from '@repo/types/pipeline-runtime/job-queue-types';
 import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 import type {
@@ -34,6 +35,8 @@ export class RedisChannelFanout {
   async addListener(input: {
     channel: string;
     streamKey: string;
+    /** Validates each live message; the channel's first listener's parser is the one used. */
+    parseEvent: StreamEventParser<{ type: string }>;
     listener: ChannelMessageListener;
   }): Promise<() => void> {
     const entry = this.getOrCreateChannelEntry(input.channel);
@@ -45,7 +48,7 @@ export class RedisChannelFanout {
 
     try {
       // Step 1: the first listener of a channel opens the one shared subscription.
-      entry.subscribed ??= this.subscribeToChannel(input.channel, entry);
+      entry.subscribed ??= this.subscribeToChannel(input.channel, input.parseEvent, entry);
       await entry.subscribed;
     } catch (error) {
       removeListener();
@@ -66,10 +69,16 @@ export class RedisChannelFanout {
     return created;
   }
 
-  private subscribeToChannel(channel: string, entry: ChannelEntry): Promise<unknown> {
+  private subscribeToChannel(
+    channel: string,
+    parseEvent: StreamEventParser<{ type: string }>,
+    entry: ChannelEntry
+  ): Promise<unknown> {
     return this.reader
       .subscribeToChannel<{ type: string }>({
         channel,
+        // The reader logs and skips a message that fails this parser.
+        parseEvent,
         onMessage: (message) => this.deliverMessage(channel, entry, message),
       })
       .catch((error: unknown) => {

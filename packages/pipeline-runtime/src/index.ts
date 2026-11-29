@@ -93,8 +93,14 @@ export class EventSubscriber<TEvent extends { type: string }> {
       channel: string;
       redisRetryMs: number;
       createClient: () => JsonQueueClient;
+      /** Validates each message (e.g. `parsePlanStreamEvent`); throws when it is malformed. */
+      parseEvent: (raw: unknown) => TEvent;
       onEvent: (event: TEvent) => void;
       log: PipelineLogger;
+      /** Logged (warn) when a message fails `parseEvent`; defaults to `events.subscriber.invalid_event`. */
+      invalidEventStage?: string;
+      /** Logged (error) when `onEvent` throws; defaults to `events.subscriber.listener_failed`. */
+      listenerFailedStage?: string;
       subscribeStartStage?: string;
       subscribeSuccessStage?: string;
       subscribeFailedStage: string;
@@ -112,8 +118,8 @@ export class EventSubscriber<TEvent extends { type: string }> {
           });
         }
 
-        await this.eventClient.subscribeJson<TEvent>(this.options.channel, (event) => {
-          this.options.onEvent(event);
+        await this.eventClient.subscribeJson<unknown>(this.options.channel, (raw) => {
+          this.deliver(raw);
         });
 
         if (this.options.subscribeSuccessStage) {
@@ -134,6 +140,49 @@ export class EventSubscriber<TEvent extends { type: string }> {
       }
     }
   }
+
+  /** A malformed message or a throwing listener is logged and skipped, never thrown. */
+  private deliver(raw: unknown) {
+    let event: TEvent;
+    try {
+      event = this.options.parseEvent(raw);
+    } catch (error) {
+      this.options.log(
+        'warn',
+        this.options.invalidEventStage ?? 'events.subscriber.invalid_event',
+        {
+          channel: this.options.channel,
+          eventType: readEventType(raw),
+          error: errorMessageOf(error),
+        }
+      );
+      return;
+    }
+
+    try {
+      this.options.onEvent(event);
+    } catch (error) {
+      this.options.log(
+        'error',
+        this.options.listenerFailedStage ?? 'events.subscriber.listener_failed',
+        {
+          channel: this.options.channel,
+          eventType: event.type,
+          error: errorMessageOf(error),
+        }
+      );
+    }
+  }
+}
+
+function errorMessageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** The `type` of a message for a log line, or null when it has none. */
+function readEventType(raw: unknown): string | null {
+  if (typeof raw !== 'object' || raw === null || !('type' in raw)) return null;
+  return typeof raw.type === 'string' ? raw.type : null;
 }
 
 export * from './job-queue-types';

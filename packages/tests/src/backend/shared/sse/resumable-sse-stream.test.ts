@@ -28,6 +28,21 @@ function event(step: number): TestEvent {
   return { type: 'turn_progress', step };
 }
 
+/** Accepts `{ type: string, step: number }`; throws like a zod event parser otherwise. */
+function parseTestEvent(raw: unknown): TestEvent {
+  if (
+    typeof raw === 'object' &&
+    raw !== null &&
+    'type' in raw &&
+    typeof raw.type === 'string' &&
+    'step' in raw &&
+    typeof raw.step === 'number'
+  ) {
+    return { type: raw.type, step: raw.step };
+  }
+  throw new Error('not a test event');
+}
+
 /** Everything one SSE test needs: a stream, the streamer under test, a fake request/response. */
 function createHarness(
   options: {
@@ -60,6 +75,7 @@ function createHarness(
       pubSubChannel: channel,
       lastEventId: options.lastEventId ?? null,
       eventsToSendWhenStreamIsEmpty: options.eventsToSendWhenStreamIsEmpty ?? [],
+      parseEvent: parseTestEvent,
       logContext: { projectId: 'p-1', userId: 'user-1' },
     });
   }
@@ -80,6 +96,22 @@ async function startAndWaitForLive(harness: ReturnType<typeof createHarness>): P
 }
 
 describe('resumable SSE stream', () => {
+  test('a stored or live event that fails the parser is skipped and later events still arrive', async () => {
+    const harness = createHarness();
+    const malformed = { type: 'turn_progress', step: 'not-a-number' };
+    await storeEvents(harness.stream, [1]);
+    await harness.stream.appendEvent({ streamKey, pubSubChannel: channel, event: malformed });
+    await storeEvents(harness.stream, [3]);
+
+    await startAndWaitForLive(harness);
+    await harness.stream.appendEvent({ streamKey, pubSubChannel: channel, event: malformed });
+    await storeEvents(harness.stream, [5]);
+    await waitUntil(() => harness.response.writtenIds().length === 3);
+
+    expect(harness.response.writtenIds()).toEqual(['1-0', '3-0', '5-0']);
+    expect(harness.response.text()).not.toContain('not-a-number');
+  });
+
   test('constants match the wire contract', () => {
     expect(SSE_PING_INTERVAL_MS).toBe(25_000);
     expect(SSE_CATCH_UP_PAGE_SIZE).toBe(500);

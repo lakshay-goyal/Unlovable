@@ -4,6 +4,8 @@
 // nested arrays, so one parser accepts both shapes. Used by the job consumer (re-exported from
 // `redis-stream-job-consumer.ts` for its tests) and by the event stream reader. Built by spec 01.
 
+import { parseJobEnvelope } from '@repo/validation';
+
 import { JOB_ENVELOPE_FIELD_NAME } from './redis-stream-job-queue';
 import type { JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
 import type { RawStreamEntry } from '@repo/types/pipeline-runtime/redis-stream-entry-parsers';
@@ -48,21 +50,8 @@ export function readEnvelopeFromStreamEntry(entry: RawStreamEntry): JobEnvelope<
   } catch {
     return null;
   }
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
-
-  const candidate = parsed as Record<string, unknown>;
-  if (!hasEnvelopeFields(candidate)) return null;
-  return candidate as JobEnvelope<unknown>;
-}
-
-function hasEnvelopeFields(candidate: Record<string, unknown>): boolean {
-  const hasJobId = typeof candidate.jobId === 'string' && candidate.jobId.length > 0;
-  const hasAttempt = Number.isInteger(candidate.attempt) && Number(candidate.attempt) > 0;
-  const hasTimes =
-    typeof candidate.enqueuedAt === 'string' && typeof candidate.availableAt === 'string';
-  const hasTraceId = typeof candidate.traceId === 'string';
-  const hasPayload = candidate.payload !== undefined;
-  return hasJobId && hasAttempt && hasTimes && hasTraceId && hasPayload;
+  // zod checks jobId, attempt, times, traceId and payload (see `jobEnvelopeSchema`).
+  return parseJobEnvelope(parsed);
 }
 
 /** `[[entryId, [name, value, …]], …]` → entries. Entries without fields (deleted) are skipped. */

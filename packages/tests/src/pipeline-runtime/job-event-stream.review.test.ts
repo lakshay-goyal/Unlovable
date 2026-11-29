@@ -11,7 +11,25 @@ import { FakeClock } from './testing/fake-clock';
 import type { RedisSubscriberClient } from '@repo/types/pipeline-runtime/job-event-stream';
 
 const channel = 'codegen:events';
-type SampleEvent = { type: string; jobId: string };
+type SampleEvent = { type: string; jobId: string; message?: string };
+
+/** Accepts `{ type, jobId, message? }`; throws like a zod event parser otherwise. */
+function parseSampleEvent(raw: unknown): SampleEvent {
+  if (
+    typeof raw === 'object' &&
+    raw !== null &&
+    'type' in raw &&
+    typeof raw.type === 'string' &&
+    'jobId' in raw &&
+    typeof raw.jobId === 'string'
+  ) {
+    const message = 'message' in raw && typeof raw.message === 'string' ? raw.message : undefined;
+    return message === undefined
+      ? { type: raw.type, jobId: raw.jobId }
+      : { type: raw.type, jobId: raw.jobId, message };
+  }
+  throw new Error('not a sample event');
+}
 
 class FakeSubscriberClient implements RedisSubscriberClient {
   onconnect: (() => void) | null = null;
@@ -88,6 +106,7 @@ describe('subscribeToChannel (review 01)', () => {
     const received: string[] = [];
     await buildReader(subscriber).subscribeToChannel<SampleEvent>({
       channel,
+      parseEvent: parseSampleEvent,
       onMessage: (message) => received.push(message.streamId),
     });
 
@@ -106,7 +125,11 @@ describe('subscribeToChannel (review 01)', () => {
     subscriber.failNextSubscribe = new Error('Connection timeout reached after 2000ms');
 
     await expect(
-      buildReader(subscriber).subscribeToChannel<SampleEvent>({ channel, onMessage: () => {} })
+      buildReader(subscriber).subscribeToChannel<SampleEvent>({
+        channel,
+        parseEvent: parseSampleEvent,
+        onMessage: () => {},
+      })
     ).rejects.toThrow('Connection timeout reached after 2000ms');
     expect(subscriber.isClosed).toBe(true);
   });
@@ -116,11 +139,50 @@ describe('subscribeToChannel (review 01)', () => {
     const subscriber = new FakeSubscriberClient();
     const stopListening = await buildReader(subscriber).subscribeToChannel<SampleEvent>({
       channel,
+      parseEvent: parseSampleEvent,
       onMessage: () => {},
     });
     subscriber.failNextUnsubscribe = new Error('Connection closed');
 
     await expect(stopListening()).rejects.toThrow('Connection closed');
     expect(subscriber.isClosed).toBe(true);
+  });
+
+  test('a live message that is not JSON, lacks its stream id, or has the wrong shape is skipped', async () => {
+    const subscriber = new FakeSubscriberClient();
+    const received: string[] = [];
+    await buildReader(subscriber).subscribeToChannel<SampleEvent>({
+      channel,
+      parseEvent: parseSampleEvent,
+      onMessage: (message) => received.push(`${message.jobId}@${message.streamId}`),
+    });
+
+    subscriber.publish(channel, 'not json');
+    subscriber.publish(channel, JSON.stringify({ type: 'codegen.progress', jobId: 'job-1' }));
+    subscriber.publish(
+      channel,
+      JSON.stringify({ type: 'codegen.progress', jobId: 7, streamId: '1-0', streamKey: 's' })
+    );
+    subscriber.publish(channel, liveMessage('2-0'));
+
+    expect(received).toEqual(['job-1@2-0']);
+  });
+
+  test('a listener that throws does not stop the next message', async () => {
+    const subscriber = new FakeSubscriberClient();
+    const received: string[] = [];
+    await buildReader(subscriber).subscribeToChannel<SampleEvent>({
+      channel,
+      parseEvent: parseSampleEvent,
+      onMessage: (message) => {
+        if (message.streamId === '1-0') throw new Error('listener exploded');
+        received.push(message.streamId);
+      },
+    });
+
+    subscriber.publish(channel, liveMessage('1-0'));
+    subscriber.publish(channel, liveMessage('2-0'));
+
+    expect(received).toEqual(['2-0']);
   });
 });

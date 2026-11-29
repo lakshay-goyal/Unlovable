@@ -12,6 +12,24 @@ const pubSubChannel = 'codegen:events';
 
 type SampleEvent = { type: string; jobId: string; message?: string };
 
+/** Accepts `{ type, jobId, message? }`; throws like a zod event parser otherwise. */
+function parseSampleEvent(raw: unknown): SampleEvent {
+  if (
+    typeof raw === 'object' &&
+    raw !== null &&
+    'type' in raw &&
+    typeof raw.type === 'string' &&
+    'jobId' in raw &&
+    typeof raw.jobId === 'string'
+  ) {
+    const message = 'message' in raw && typeof raw.message === 'string' ? raw.message : undefined;
+    return message === undefined
+      ? { type: raw.type, jobId: raw.jobId }
+      : { type: raw.type, jobId: raw.jobId, message };
+  }
+  throw new Error('not a sample event');
+}
+
 function buildEventStream() {
   const redis = new FakeRedisCommandClient(new FakeClock(new Date('2026-11-28T10:00:00.000Z')));
   const writer = createJobEventStreamWriter('redis://unused-in-unit-tests', () =>
@@ -71,6 +89,7 @@ describe('job event stream', () => {
       streamKey,
       afterStreamId: '0-0',
       maxCount: 10,
+      parseEvent: parseSampleEvent,
     });
     expect(replayed).toEqual([{ streamId, event }]);
   });
@@ -115,16 +134,19 @@ describe('job event stream', () => {
       streamKey,
       afterStreamId: '0-0',
       maxCount: 100,
+      parseEvent: parseSampleEvent,
     });
     const afterSecond = await reader.readEventsAfter<SampleEvent>({
       streamKey,
       afterStreamId: ids[1]!,
       maxCount: 100,
+      parseEvent: parseSampleEvent,
     });
     const afterNewest = await reader.readEventsAfter<SampleEvent>({
       streamKey,
       afterStreamId: ids[3]!,
       maxCount: 100,
+      parseEvent: parseSampleEvent,
     });
 
     expect(all.map((stored) => stored.streamId)).toEqual(ids);
@@ -147,6 +169,7 @@ describe('job event stream', () => {
       streamKey,
       afterStreamId: '0-0',
       maxCount: 2,
+      parseEvent: parseSampleEvent,
     });
 
     expect(page.map((stored) => stored.streamId)).toEqual(ids.slice(0, 2));
@@ -163,8 +186,34 @@ describe('job event stream', () => {
       streamKey,
       afterStreamId: '0-0',
       maxCount: 10,
+      parseEvent: parseSampleEvent,
     });
 
     expect(events.map((stored) => stored.streamId)).toEqual([firstId!, lastId!]);
+  });
+
+  test('an event whose JSON is valid but whose shape the parser rejects is skipped', async () => {
+    const { redis, writer, reader } = buildEventStream();
+    const [firstId] = await appendSampleEvents(writer, 1);
+    await redis.send('XADD', [
+      streamKey,
+      'MAXLEN',
+      '~',
+      '5000',
+      '*',
+      'event',
+      JSON.stringify({ type: 'codegen.progress', jobId: 42 }),
+    ]);
+    const [lastId] = await appendSampleEvents(writer, 1);
+
+    const events = await reader.readEventsAfter<SampleEvent>({
+      streamKey,
+      afterStreamId: '0-0',
+      maxCount: 10,
+      parseEvent: parseSampleEvent,
+    });
+
+    expect(events.map((stored) => stored.streamId)).toEqual([firstId!, lastId!]);
+    expect(events.every((stored) => typeof stored.event.jobId === 'string')).toBe(true);
   });
 });

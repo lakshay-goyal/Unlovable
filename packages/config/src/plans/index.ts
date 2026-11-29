@@ -48,6 +48,11 @@ import {
 } from '../constants/index';
 
 import { getCodegenStreamTokenSecret, getPlanStreamTokenSecret } from './stream-token-secrets';
+import {
+  codeGenerationSandboxControlTokenPayloadSchema,
+  codeGenerationStreamTokenPayloadSchema,
+  planStreamTokenPayloadSchema,
+} from './stream-token-payloads';
 
 export { getCodegenStreamTokenSecret, getPlanStreamTokenSecret } from './stream-token-secrets';
 
@@ -129,11 +134,17 @@ export function verifyPlanStreamToken(
   }
 
   try {
-    const payload = JSON.parse(base64UrlDecode(encodedPayload)) as
-      | PlanStreamTokenPayload
-      | undefined;
+    const parsed = planStreamTokenPayloadSchema.safeParse(
+      JSON.parse(base64UrlDecode(encodedPayload))
+    );
 
-    if (!payload || payload.jobId !== expected.jobId) {
+    if (!parsed.success) {
+      return null;
+    }
+
+    const payload = parsed.data;
+
+    if (payload.jobId !== expected.jobId) {
       return null;
     }
 
@@ -206,11 +217,17 @@ export function verifyCodeGenerationStreamToken(
   }
 
   try {
-    const payload = JSON.parse(base64UrlDecode(encodedPayload)) as
-      | CodeGenerationStreamTokenPayload
-      | undefined;
+    const parsed = codeGenerationStreamTokenPayloadSchema.safeParse(
+      JSON.parse(base64UrlDecode(encodedPayload))
+    );
 
-    if (!payload || payload.jobId !== expected.jobId) {
+    if (!parsed.success) {
+      return null;
+    }
+
+    const payload = parsed.data;
+
+    if (payload.jobId !== expected.jobId) {
       return null;
     }
 
@@ -286,11 +303,17 @@ export function verifyCodeGenerationSandboxControlToken(
   }
 
   try {
-    const payload = JSON.parse(base64UrlDecode(encodedPayload)) as
-      | CodeGenerationSandboxControlTokenPayload
-      | undefined;
+    const parsed = codeGenerationSandboxControlTokenPayloadSchema.safeParse(
+      JSON.parse(base64UrlDecode(encodedPayload))
+    );
 
-    if (!payload || payload.codeGenerationId !== expected.codeGenerationId) {
+    if (!parsed.success) {
+      return null;
+    }
+
+    const payload = parsed.data;
+
+    if (payload.codeGenerationId !== expected.codeGenerationId) {
       return null;
     }
 

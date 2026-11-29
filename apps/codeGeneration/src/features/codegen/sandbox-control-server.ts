@@ -17,6 +17,7 @@ import {
 } from '@repo/config/constants';
 import { logPlanProcess, verifyCodeGenerationSandboxControlToken } from '@repo/config/plans';
 import { RedisStreamJobQueue, systemClock } from '@repo/pipeline-runtime';
+import { sandboxControlBodySchema, sandboxControlRequestSchema } from '@repo/validation';
 import type { CodeGenerationStreamEvent, PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
 import { Sandbox, SandboxNotFoundError } from 'e2b';
 
@@ -85,6 +86,19 @@ function jsonResponse(
   });
 }
 
+/** Reads a JSON body's credential fields; an empty or non-JSON body contributes nothing. */
+async function readSandboxControlBody(request: Request) {
+  const text = await request.text().catch(() => '');
+  if (!text) return {};
+  try {
+    const parsed = sandboxControlBodySchema.safeParse(JSON.parse(text));
+    return parsed.success ? parsed.data : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Gathers credentials from the Bearer header, the query string, then a JSON body. */
 async function readSandboxControlRequest(request: Request) {
   const url = new URL(request.url);
   const authHeader = request.headers.get('authorization');
@@ -92,26 +106,9 @@ async function readSandboxControlRequest(request: Request) {
   let codeGenerationId = url.searchParams.get('codeGenerationId') ?? '';
 
   if (!token || !codeGenerationId) {
-    const body = await request.text().catch(() => '');
-
-    if (body) {
-      try {
-        const parsed = JSON.parse(body) as {
-          token?: unknown;
-          codeGenerationId?: unknown;
-        };
-        if (!token && typeof parsed.token === 'string') {
-          token = parsed.token;
-        }
-        if (!codeGenerationId && typeof parsed.codeGenerationId === 'string') {
-          codeGenerationId = parsed.codeGenerationId;
-        }
-      } catch {
-        if (!token) {
-          token = body.trim();
-        }
-      }
-    }
+    const body = await readSandboxControlBody(request);
+    token ||= body.token ?? '';
+    codeGenerationId ||= body.codeGenerationId ?? '';
   }
 
   return { token, codeGenerationId };
@@ -122,9 +119,9 @@ async function verifyControlledCodeGeneration(
   request: Request,
   dependencies: SandboxControlDependencies
 ): Promise<VerifiedControlRequest> {
-  const { token, codeGenerationId } = await readSandboxControlRequest(request);
+  const rawCredentials = await readSandboxControlRequest(request);
 
-  if (!token || !codeGenerationId) {
+  if (!rawCredentials.token || !rawCredentials.codeGenerationId) {
     return {
       error: jsonResponse(request, dependencies, 400, {
         success: false,
@@ -132,6 +129,19 @@ async function verifyControlledCodeGeneration(
       }),
     };
   }
+
+  const credentials = sandboxControlRequestSchema.safeParse(rawCredentials);
+
+  if (!credentials.success) {
+    return {
+      error: jsonResponse(request, dependencies, 400, {
+        success: false,
+        message: 'Code generation ID must be a UUID.',
+      }),
+    };
+  }
+
+  const { token, codeGenerationId } = credentials.data;
 
   const payload = dependencies.verifyControlToken(token, { codeGenerationId });
 

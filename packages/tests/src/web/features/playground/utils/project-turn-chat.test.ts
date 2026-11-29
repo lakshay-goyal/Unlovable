@@ -200,6 +200,13 @@ describe('parseProjectStreamEventData', () => {
 
     expect(parseProjectStreamEventData(JSON.stringify(event))).toEqual(event);
   });
+
+  test('a typed event that breaks the project event contract is ignored as null', () => {
+    const missingTurn = { ...turnCompletedEvent('Done.'), turnId: undefined };
+
+    expect(parseProjectStreamEventData(JSON.stringify(missingTurn))).toBeNull();
+    expect(parseProjectStreamEventData(JSON.stringify({ type: 'surprise' }))).toBeNull();
+  });
 });
 
 describe('edge cases found before implementation', () => {

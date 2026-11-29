@@ -15,10 +15,11 @@ import {
   type GeneratedCodeFile,
 } from '@repo/config/plans';
 import { Sandbox } from 'e2b';
+import { openRouterCompletionResponseSchema } from '@repo/validation';
 import {
   buildRepairErrorChars,
   buildRepairFilesChars,
-  defaultCodegenModel,
+  codegenModel,
   openRouterUrl,
   sandboxBuildRepairAttempts,
   sandboxBuildTimeoutMs,
@@ -547,7 +548,7 @@ export class SandboxPreviewRunner {
         method: 'POST',
         headers: getOpenRouterHeaders(),
         body: JSON.stringify({
-          model: process.env.OPENROUTER_CODEGEN_MODEL ?? defaultCodegenModel,
+          model: codegenModel,
           messages: [
             {
               role: 'system',
@@ -580,10 +581,16 @@ export class SandboxPreviewRunner {
         return false;
       }
 
-      const data = (await response.json()) as {
-        choices?: { message?: { content?: string } }[];
-      };
-      xml = data.choices?.[0]?.message?.content ?? '';
+      const data = openRouterCompletionResponseSchema.safeParse(await response.json());
+      if (!data.success) {
+        await publishStageLog(this.job, {
+          stage: 'preview.repair.failed',
+          level: 'warn',
+          message: 'Repair response did not match the OpenRouter completion shape.',
+        });
+        return false;
+      }
+      xml = data.data.choices?.[0]?.message?.content ?? '';
     } catch (error) {
       await publishStageLog(this.job, {
         stage: 'preview.repair.failed',
