@@ -1,9 +1,0 @@
-229c723ad71dc95cdbfb9cd08abcee718354031a  apps/backend/src/modules/projects/controllers/project-events.controller.test.ts
-45ab935e5f91dbe140bc55a6e6750b1a30d2d979  apps/backend/src/modules/projects/controllers/project-read.controller.test.ts
-e6daacd7d8a42bd744da2fd5ec114ea43c6c1315  apps/backend/src/modules/projects/repositories/__tests__/in-memory-project-read-repository.ts
-18e8f8416abd9dd1ec4bf5491daa293a8d46d1fd  apps/backend/src/modules/projects/repositories/project-read.repository.integration.test.ts
-9694fc6e457b0134637fc6f0ff681d9482a2f8fc  apps/backend/src/modules/projects/services/project-read.service.test.ts
-38762b9997e4055c72bf5ce0c4a9b3bbe4a85591  apps/backend/src/shared/sse/__tests__/fake-sse-response.ts
-da296475c7ae6a027ef54465157c63d149e6f4f6  apps/backend/src/shared/sse/redis-channel-fanout.test.ts
-345051a52c9166921c4d5218782bb66c8ee422f0  apps/backend/src/shared/sse/resumable-sse-stream.test.ts
-b7b7bfbb87a157f78119d558596b5cca27345d68  apps/backend/src/shared/sse/stream-id-comparison.test.ts

@@ -1,4 +1,0 @@
-0ce923210746644e3d8c1d390952b424865a551f  apps/backend/src/modules/projects/controllers/project-preview.controller.test.ts
-04c81cf911f6585c9de31f6f3b366206a3db3e54  apps/backend/src/modules/projects/repositories/project-preview.repository.integration.test.ts
-d0fe25a6de22908495d5d71070ccf22bc2b7d1c9  apps/backend/src/modules/projects/routes/projects.routes.test.ts
-824c134f98c11d59978abbbc855552f138521ffa  apps/backend/src/modules/projects/services/project-preview.service.test.ts
