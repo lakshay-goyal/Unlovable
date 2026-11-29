@@ -6,10 +6,10 @@
  */
 
 import { stopAllLoops } from '@repo/durable-job-runtime';
-import { assertRequiredSecretsArePresent } from '@repo/service-integrations/env';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
+import { assertRequiredSecretsArePresent } from '@repo/utils/env/required-secrets';
 
-import { serviceConfiguration } from './config/service-config';
 import {
   startCodegenJobConsumer,
   stopCodegenJobConsumer,

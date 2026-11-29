@@ -5,14 +5,17 @@ import {
   CODEGEN_SANDBOX_CONTROL_TOKEN_TTL_MS,
   CODEGEN_STREAM_TOKEN_TTL_MS,
   PLAN_STREAM_TOKEN_TTL_MS,
-} from '../constants/index';
+} from '@repo/utils/constants';
+import {
+  getCodegenStreamTokenSecret,
+  getPlanStreamTokenSecret,
+} from '@repo/utils/env/stream-token-secrets';
 
 import {
   codeGenerationSandboxControlTokenPayloadSchema,
   codeGenerationStreamTokenPayloadSchema,
   planStreamTokenPayloadSchema,
 } from './stream-token-payloads';
-import { getCodegenStreamTokenSecret, getPlanStreamTokenSecret } from './stream-token-secrets';
 
 import type {
   CodeGenerationSandboxControlTokenPayload,

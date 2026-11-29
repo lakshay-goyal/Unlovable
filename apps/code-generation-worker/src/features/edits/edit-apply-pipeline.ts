@@ -1,4 +1,9 @@
 import {
+  MAXIMUM_FILES_WITH_FALLBACK_CALLS,
+  DEFAULT_FALLBACK_CALL_TEMPERATURE,
+} from '@repo/utils/constants/code-generation-worker';
+
+import {
   FILE_REWRITE_PROMPT_VERSION,
   SELF_CORRECT_PROMPT_VERSION,
   buildFileRewriteUserMessage,
@@ -30,9 +35,8 @@ import type {
  * (spec 07, R9/R10). Used by the edit and repair processors; it never commits anything itself.
  */
 
-export const MAXIMUM_FILES_WITH_FALLBACK_CALLS = 5;
+export { MAXIMUM_FILES_WITH_FALLBACK_CALLS } from '@repo/utils/constants/code-generation-worker';
 /** Used when the caller passes no temperature: a fallback is a copy-exactly task. */
-const DEFAULT_FALLBACK_CALL_TEMPERATURE = 0;
 
 const REASONS_NEEDING_MODEL_FALLBACK = new Set(['search_not_found', 'search_ambiguous']);
 

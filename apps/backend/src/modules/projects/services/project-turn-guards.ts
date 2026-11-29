@@ -9,8 +9,7 @@ import type {
 } from '@repo/shared-types/backend/modules/projects/repositories/project-turns.repository';
 import type { ProjectWithHead } from '@repo/shared-types/backend/modules/projects/services/project-turn-guards';
 
-export const ACTIVE_TURN_CONFLICT_MESSAGE =
-  'The project already has a change in progress. Wait for it to finish.';
+export { ACTIVE_TURN_CONFLICT_MESSAGE } from '@repo/utils/constants/backend';
 
 /** Only the owner sees the project; archived, missing and foreign projects look the same (404). */
 export async function requireOwnedProjectForTurns(

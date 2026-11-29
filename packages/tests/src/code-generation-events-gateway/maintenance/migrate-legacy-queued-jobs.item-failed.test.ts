@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { drainLegacyCodegenLists } from 'code-generation-events-gateway/src/maintenance/migrate-legacy-queued-jobs.ts';
 
-import { CODEGEN_REQUEST_QUEUE, CODEGEN_WORKER_QUEUE } from '@repo/service-integrations/constants';
+import { CODEGEN_REQUEST_QUEUE, CODEGEN_WORKER_QUEUE } from '@repo/utils/constants';
 
 import { InMemoryJobEventStream } from '../../durable-job-runtime/testing';
 

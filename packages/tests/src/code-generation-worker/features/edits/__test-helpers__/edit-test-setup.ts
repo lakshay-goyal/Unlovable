@@ -15,7 +15,7 @@ import {
 import { RepairTurnJobProcessor } from 'code-generation-worker/src/features/edits/repair-job-processor.ts';
 import { createWorkerEventPublisher } from 'code-generation-worker/src/features/events/worker-event-publisher.ts';
 
-import { buildProjectEventStreamKey } from '@repo/service-integrations/constants';
+import { buildProjectEventStreamKey } from '@repo/utils/constants';
 
 import {
   FakeClock,

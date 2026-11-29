@@ -20,7 +20,8 @@
     "@repo/shared-types": "*",
     "@repo/validation-schemas": "*",
     "drizzle-orm": "^0.45.2",
-    "e2b": "^2.28.0"
+    "e2b": "^2.28.0",
+    "@repo/utils": "*"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",

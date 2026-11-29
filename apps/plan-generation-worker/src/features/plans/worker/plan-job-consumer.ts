@@ -1,13 +1,5 @@
 import { RedisStreamJobConsumer } from '@repo/durable-job-runtime';
-import {
-  JOB_DEFAULT_MAX_ATTEMPTS,
-  JOB_RETRY_DELAYS_MS,
-  PLAN_JOBS_STREAM,
-  PLAN_WORKERS_GROUP,
-} from '@repo/service-integrations';
 import { logGenerationPipelineEvent, type PlanWorkerJob } from '@repo/service-integrations/plans';
-import { parsePlanJobPayload } from '@repo/validation-schemas';
-
 import {
   DEAD_LETTERED_PLAN_MESSAGE,
   PLAN_JOB_BLOCK_TIMEOUT_MS,
@@ -15,7 +7,14 @@ import {
   PLAN_JOB_RECLAIM_IDLE_MS,
   PLAN_WORKER_CONCURRENCY,
   REDIS_URL,
-} from '../plan-generation-config';
+} from '@repo/utils/config/plan-generation';
+import {
+  JOB_DEFAULT_MAX_ATTEMPTS,
+  JOB_RETRY_DELAYS_MS,
+  PLAN_JOBS_STREAM,
+  PLAN_WORKERS_GROUP,
+} from '@repo/utils/constants';
+import { parsePlanJobPayload } from '@repo/validation-schemas';
 
 import {
   loadProductionPlanJobDependencies,

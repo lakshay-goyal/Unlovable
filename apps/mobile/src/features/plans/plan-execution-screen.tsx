@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { createPlanStreamState, planStreamReducer } from '@repo/client-state';
 import { isGenerationInProgress, isGenerationFinished } from '@repo/generation-display-formatters';
 import { Button, Screen, Text } from '@repo/ui-mobile';
+import { MOBILE_GENERATION_POLL_INTERVAL_MS as POLL_INTERVAL_MS } from '@repo/utils/constants/mobile';
 
 import type { PlanStreamEvent } from '@repo/backend-api-client';
 
@@ -20,8 +21,6 @@ import {
 import { parsePlanStreamMessage } from '@/shared/stream/parse-stream-message';
 import { AppHeader } from '@/shared/ui/app-header';
 import { PlanStreamEditor } from '@/shared/ui/plan-stream-editor';
-
-const POLL_INTERVAL_MS = 2_500;
 
 export default function ExecutionScreen() {
   const router = useRouter();

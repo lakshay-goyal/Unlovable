@@ -1,7 +1,8 @@
 import cors from 'cors';
 import express from 'express';
 
-import { env } from './config/env';
+import { env } from '@repo/utils/config/backend';
+
 import { errorHandler, notFoundHandler } from './http/error-handler';
 import { JSON_BODY_LIMIT } from './http/request-limits';
 import { authRouter } from './modules/auth/routes/auth.routes';

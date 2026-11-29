@@ -10,7 +10,7 @@ const packageJsonPath = path.join(workspaceDirectory('packages/project-revisions
 
 const expectedDependencies: Record<string, string> = {
   '@repo/generated-artifact-xml': '*',
-  '@repo/service-integrations': '*',
+  '@repo/utils': '*',
   '@repo/database': '*',
   '@repo/shared-types': '*',
   '@aws-sdk/client-s3': '^3.1065.0',
@@ -37,7 +37,7 @@ describe('revisions package dependencies', () => {
   test('TP19 every declared dependency resolves from the revisions package', async () => {
     for (const specifier of [
       '@repo/generated-artifact-xml',
-      '@repo/service-integrations/constants',
+      '@repo/utils/constants',
       '@repo/database/schema',
       '@repo/shared-types',
       '@aws-sdk/client-s3',

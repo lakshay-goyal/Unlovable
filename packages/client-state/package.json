@@ -14,9 +14,9 @@
     "lint:fix": "eslint . --fix --max-warnings 0"
   },
   "dependencies": {
-    "@repo/service-integrations": "*",
     "@repo/shared-types": "*",
-    "zustand": "^5.0.9"
+    "zustand": "^5.0.9",
+    "@repo/utils": "*"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",

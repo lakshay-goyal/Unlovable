@@ -4,7 +4,7 @@ import {
   createPromptDraftStorage,
   usePromptDraftStore,
 } from '@repo/client-state/src/prompt-draft-store.ts';
-import { defaultPromptDraft, landingDraftStorageKey } from '@repo/service-integrations';
+import { defaultPromptDraft, landingDraftStorageKey } from '@repo/utils/constants';
 
 import type { DraftStorageBackend } from '@repo/shared-types/client-state/prompt-draft-store';
 

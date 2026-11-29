@@ -4,13 +4,13 @@
  */
 import { describe, expect, test } from 'bun:test';
 import { DevServerController } from 'code-generation-worker/src/features/preview/dev-server-controller.ts';
+
+import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/utils/constants/codegen';
 import {
   PREVIEW_DEV_SERVER_KILL_COMMAND,
   PREVIEW_STDERR_STAGE_LOG_LIMIT,
   PREVIEW_STDERR_TAIL_MAX_CHARACTERS,
-} from 'code-generation-worker/src/features/preview/preview-constants.ts';
-
-import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/service-integrations/codegen-templates';
+} from '@repo/utils/constants/preview';
 
 import { RecordingSandboxGateway } from './__fixtures__/recording-sandbox-gateway';
 

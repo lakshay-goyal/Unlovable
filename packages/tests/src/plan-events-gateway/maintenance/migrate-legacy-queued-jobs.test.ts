@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { drainLegacyPlanLists } from 'plan-events-gateway/src/maintenance/migrate-legacy-queued-jobs.ts';
 
-import { PLAN_REQUEST_QUEUE, PLAN_WORKER_QUEUE } from '@repo/service-integrations/constants';
+import { PLAN_REQUEST_QUEUE, PLAN_WORKER_QUEUE } from '@repo/utils/constants';
 
 import { InMemoryJobQueueProducer } from '../../durable-job-runtime/testing';
 

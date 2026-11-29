@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: repoRoot,
   transpilePackages: [
     '@repo/auth',
-    '@repo/service-integrations',
+    '@repo/utils/constants',
     '@repo/shared-types',
     '@repo/generation-display-formatters',
     '@repo/client-state',

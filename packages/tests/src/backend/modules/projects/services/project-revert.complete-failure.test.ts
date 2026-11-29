@@ -1,7 +1,7 @@
 import { ProjectRevertService } from 'backend/src/modules/projects/services/project-revert.service.ts';
 import { describe, expect, test } from 'bun:test';
 
-import { buildPreviewEnsureJobId } from '@repo/service-integrations';
+import { buildPreviewEnsureJobId } from '@repo/utils/constants';
 
 import { FakeClock, InMemoryJobQueueProducer } from '../../../../durable-job-runtime/testing';
 import { InMemoryRevisionStore } from '../../../../project-revisions/testing';

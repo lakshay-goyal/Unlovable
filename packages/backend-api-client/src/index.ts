@@ -1,5 +1,7 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
 
+import { resolveBackendApiBaseUrl } from '@repo/utils/env/public-client';
+
 import type {
   ApiResponse,
   CreateTurnRequestBody,
@@ -51,13 +53,12 @@ export type {
   TurnsListResponseData,
 } from '@repo/shared-types';
 
-function resolveBackendApiBaseUrl() {
-  return (
-    process.env.NEXT_PUBLIC_AUTH_URL ??
-    process.env.NEXT_PUBLIC_BETTER_AUTH_URL ??
-    process.env.EXPO_PUBLIC_AUTH_URL ??
-    'http://localhost:3002'
-  );
+function readBackendApiBaseUrl() {
+  return resolveBackendApiBaseUrl({
+    NEXT_PUBLIC_AUTH_URL: process.env.NEXT_PUBLIC_AUTH_URL,
+    NEXT_PUBLIC_BETTER_AUTH_URL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL,
+    EXPO_PUBLIC_AUTH_URL: process.env.EXPO_PUBLIC_AUTH_URL,
+  });
 }
 
 function buildProjectApiPath(projectId: string): string {
@@ -79,7 +80,7 @@ export class BackendApiClient {
   constructor(options: BackendApiClientOptions = {}) {
     this.getAuthCookie = options.getAuthCookie;
     this.client = axios.create({
-      baseURL: options.baseURL ?? resolveBackendApiBaseUrl(),
+      baseURL: options.baseURL ?? readBackendApiBaseUrl(),
       withCredentials: true,
     });
   }

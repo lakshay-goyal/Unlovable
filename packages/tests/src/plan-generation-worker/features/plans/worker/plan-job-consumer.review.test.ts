@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { DEAD_LETTERED_PLAN_MESSAGE } from 'plan-generation-worker/src/features/plans/plan-generation-config.ts';
 import {
   startPlanJobConsumer,
   stopPlanJobConsumer,
 } from 'plan-generation-worker/src/features/plans/worker/plan-job-consumer.ts';
+
+import { DEAD_LETTERED_PLAN_MESSAGE } from '@repo/utils/config/plan-generation';
 
 import { createPlanJobTestHarness } from './__tests__/plan-job-test-fixtures';
 

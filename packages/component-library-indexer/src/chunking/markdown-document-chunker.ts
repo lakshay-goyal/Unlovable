@@ -3,7 +3,8 @@ import {
   CHUNK_MAX_CHARS,
   CHUNK_MIN_CHARS,
   CHUNK_OVERLAP_SENTENCES,
-} from '../config/component-indexing-config';
+} from '@repo/utils/config/component-indexing';
+
 import { createDeterministicChunkId } from '../identifiers/document-chunk-identifiers';
 
 import type {

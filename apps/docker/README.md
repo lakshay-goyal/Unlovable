@@ -26,12 +26,12 @@ Docker workflow (`MOBILE_START_BACKEND=0`,
 `EXPO_PUBLIC_AUTH_URL=http://localhost:3002`), then run it locally with:
 
 ```bash
-cp apps/mobile/.env.example apps/mobile/.env
+cp packages/utils/src/env/examples/.env.MobileApp.example apps/mobile/.env
 bun run dev:mobile
 ```
 
-See `apps/docker/env/.env.Mobile.example` for a Docker-side reference copy of
-the same values.
+See `packages/utils/src/env/examples/.env.Mobile.example` for a Docker-side
+reference copy of the same values.
 
 ## Services Overview
 
@@ -59,11 +59,10 @@ the same values.
 Each service has its own environment file in `apps/docker/env/`:
 
 ```bash
-# Navigate to the env directory
-cd apps/docker/env
-
-# Create env files from templates
-for file in *.example; do cp "$file" "${file%.example}"; done
+# From the repository root, create env files from the shared templates
+for service in Backend Web PlanOrchestrator PlanGeneration CodegenOrchestrator CodeGeneration; do
+  cp "packages/utils/src/env/examples/.env.${service}.example" "apps/docker/env/.env.${service}"
+done
 
 # Edit each .env.* file with your actual credentials
 # DO NOT commit the .env.* files - they contain secrets!

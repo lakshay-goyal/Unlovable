@@ -9,6 +9,7 @@ import remarkGfm from 'remark-gfm';
 import { ScrollArea } from '@repo/ui-web/components/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui-web/components/tabs';
 import { cn } from '@repo/ui-web/lib/utils';
+import { PLAN_PRIORITY_ACCENTS as PRIORITY_ACCENTS } from '@repo/utils/constants/web';
 
 import type { OnMount } from '@monaco-editor/react';
 import type { RetrievedComponent } from '@repo/shared-types';
@@ -28,15 +29,6 @@ const shimmerLineClassName =
 
 const segmentTriggerClassName =
   'text-ink-soft hover:text-ink h-full rounded-full px-3 text-[13px] data-[state=active]:bg-paper data-[state=active]:text-ink data-[state=active]:shadow-soft focus-visible:shadow-glow focus-visible:ring-0';
-
-const PRIORITY_ACCENTS = [
-  'bg-coral-soft text-coral-deep',
-  'bg-sky-soft text-sky-deep',
-  'bg-sun-soft text-ink',
-  'bg-sage-soft text-sage-deep',
-  'bg-lilac-soft text-lilac-deep',
-  'bg-blush-soft text-coral-deep',
-];
 
 /** Element renderers so the markdown preview is styled without a prose plugin. */
 const markdownComponents: Components = {

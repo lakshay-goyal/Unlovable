@@ -1,7 +1,8 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, extname, join, relative, sep } from 'node:path';
 
-import { DATA_DIR } from '../config/component-indexing-config';
+import { DATA_DIR } from '@repo/utils/config/component-indexing';
+
 import { log } from '../logging/component-indexing-logger';
 
 import type { SourceDocument } from '@repo/shared-types/component-library-indexer/component-library-document-types';

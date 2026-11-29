@@ -1,4 +1,4 @@
-import { buildModeLabels, techStackLabels } from '@repo/service-integrations';
+import { buildModeLabels, techStackLabels } from '@repo/utils/constants';
 
 import type { BuildMode, CodeGenerationSandboxStatus, TechStack } from '@repo/shared-types';
 import type { CodegenFileProgress } from '@repo/shared-types/generation-display-formatters/index';

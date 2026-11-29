@@ -22,5 +22,5 @@
     "typescript": "5.9.2",
     "@repo/eslint-config": "workspace:*"
   },
-  "description": "Zod schemas and parsers for HTTP inputs, environment settings, jobs, events, tokens, and external model responses."
+  "description": "Zod schemas and parsers for HTTP inputs, jobs, events, tokens, and external model responses."
 }

@@ -1,10 +1,13 @@
+import { randomUUID } from 'node:crypto';
+
+import { JOB_STREAM_MAXIMUM_LENGTH } from '@repo/utils/constants/durable-job-runtime';
+
 // The producer side of a durable job queue: adds jobs to a Redis Stream.
 //
 // Backend routes and orchestrators call `enqueueJob`; a `RedisStreamJobConsumer` in a worker
 // reads the jobs back. A short-lived "dedupe" key makes sure the same job id is only added once
 // within a time window, so a client that retries its request does not start the job twice.
 // Built by spec 01.
-import { randomUUID } from 'node:crypto';
 
 import { systemClock } from './job-queue-types';
 import { logPipelineRuntime, readErrorMessage } from './pipeline-runtime-logger';
@@ -21,7 +24,7 @@ import type {
 import type { RedisStreamJobQueueOptions } from '@repo/shared-types/durable-job-runtime/redis-stream-job-queue';
 
 /** Safety cap on the job stream. Finished jobs are deleted, so it normally stays tiny. */
-export const JOB_STREAM_MAXIMUM_LENGTH = 100_000;
+export { JOB_STREAM_MAXIMUM_LENGTH } from '@repo/utils/constants/durable-job-runtime';
 /** Every stream entry has exactly one field, holding the job envelope as JSON. */
 export const JOB_ENVELOPE_FIELD_NAME = 'envelope';
 

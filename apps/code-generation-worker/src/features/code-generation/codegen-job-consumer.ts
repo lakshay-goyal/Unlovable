@@ -1,13 +1,14 @@
 import { RedisStreamJobConsumer, systemClock } from '@repo/durable-job-runtime';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
 import {
   CODEGEN_JOBS_STREAM,
   CODEGEN_WORKERS_GROUP,
   JOB_RETRY_DELAYS_MS,
-} from '@repo/service-integrations/constants';
-import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+} from '@repo/utils/constants';
+import { DEAD_LETTER_MESSAGE_MAX_CHARACTERS } from '@repo/utils/constants/code-generation-worker';
 import { parseCodegenJobPayload } from '@repo/validation-schemas';
 
-import { serviceConfiguration } from '../../config/service-config';
 import { workerEventPublisher } from '../events/worker-event-publisher';
 import { routeCodegenJobToProcessor } from '../jobs/codegen-job-router';
 import { turnRepository } from '../turns/turn-repository';
@@ -35,8 +36,6 @@ export type { CodegenDeadLetterDependencies } from '@repo/shared-types/code-gene
  * then fails its turn so the user sees an error instead of a spinner forever.
  * Called by `src/index.ts` when the replica runs the `codegen` role.
  */
-
-const DEAD_LETTER_MESSAGE_MAX_CHARACTERS = 1_000;
 
 let activeCodegenJobConsumer: CodegenJobConsumerHandle | null = null;
 

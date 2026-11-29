@@ -1,5 +1,7 @@
+import { readWebPublicConfiguration } from '@repo/utils/env/web-public';
+
 export function getAuthCallbackURL(path = '/'): string {
-  const webURL = process.env.NEXT_PUBLIC_WEB_URL ?? 'http://localhost:3001';
+  const webURL = readWebPublicConfiguration().webUrl;
 
   return new URL(path, webURL).toString();
 }

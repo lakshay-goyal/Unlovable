@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { serviceConfiguration } from 'code-generation-worker/src/config/service-config.ts';
 import {
   buildCodegenJobConsumerOptions,
   markDeadLetteredCodegenJobAsFailed,
@@ -9,14 +8,15 @@ import {
 import { createWorkerEventPublisher } from 'code-generation-worker/src/features/events/worker-event-publisher.ts';
 import { routeCodegenJobToProcessor } from 'code-generation-worker/src/features/jobs/codegen-job-router.ts';
 
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
 import {
   CODEGEN_JOBS_STREAM,
   CODEGEN_WORKERS_GROUP,
   JOB_RETRY_DELAYS_MS,
   buildCodegenEventStreamKey,
   buildProjectEventStreamKey,
-} from '@repo/service-integrations/constants';
-import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+} from '@repo/utils/constants';
 import { parseCodegenJobPayload } from '@repo/validation-schemas';
 
 import { FakeClock, InMemoryJobEventStream } from '../../../durable-job-runtime/testing';

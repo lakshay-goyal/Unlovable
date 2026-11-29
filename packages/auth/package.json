@@ -15,11 +15,11 @@
   },
   "dependencies": {
     "@better-auth/expo": "1.6.12",
-    "@repo/service-integrations": "*",
     "@repo/database": "*",
     "@repo/shared-types": "*",
     "bcryptjs": "^3.0.3",
-    "better-auth": "1.6.12"
+    "better-auth": "1.6.12",
+    "@repo/utils": "*"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",

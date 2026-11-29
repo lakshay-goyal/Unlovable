@@ -1,60 +1,18 @@
 const { spawn } = require('node:child_process');
-const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+
+const {
+  readDevelopmentConfiguration,
+  createLocalServiceEnvironment,
+} = require('@repo/utils/config/development');
+const { readEnvFile } = require('@repo/utils/env/load-files');
 
 const repoRoot = path.resolve(__dirname, '..');
 const { loadMobileEnv } = require(path.join(repoRoot, 'apps/mobile/scripts/load-env'));
 const mobileEnv = loadMobileEnv(path.join(repoRoot, 'apps/mobile'));
-const backendPort =
-  process.env.PORT ??
-  process.env.EXPO_PUBLIC_BACKEND_PORT ??
-  mobileEnv.EXPO_PUBLIC_BACKEND_PORT ??
-  '3002';
+const { backendPort } = readDevelopmentConfiguration(process.env, mobileEnv);
 const childProcesses = new Set();
-
-function readRootEnv() {
-  const envPath = path.join(repoRoot, '.env');
-
-  if (!fs.existsSync(envPath)) {
-    return {};
-  }
-
-  return Object.fromEntries(
-    fs
-      .readFileSync(envPath, 'utf8')
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line && !line.startsWith('#'))
-      .map((line) => {
-        const index = line.indexOf('=');
-
-        if (index === -1) {
-          return undefined;
-        }
-
-        const key = line.slice(0, index).trim();
-        const value = line
-          .slice(index + 1)
-          .trim()
-          .replace(/^(['"])(.*)\1$/, '$2');
-
-        return [key, value];
-      })
-      .filter(Boolean)
-  );
-}
-
-function mergeList(...values) {
-  return [
-    ...new Set(
-      values
-        .flatMap((value) => (value ? value.split(',') : []))
-        .map((value) => value.trim())
-        .filter(Boolean)
-    ),
-  ].join(',');
-}
 
 function getLanHost() {
   const interfaces = os.networkInterfaces();
@@ -161,51 +119,10 @@ process.once('SIGINT', () => shutdown('SIGINT', 130));
 process.once('SIGTERM', () => shutdown('SIGTERM', 143));
 
 async function main() {
-  const rootEnv = readRootEnv();
+  const rootEnv = readEnvFile(path.join(repoRoot, '.env'));
   const ngrokURL = await getNgrokURL();
   const lanHost = getLanHost();
-  const authScheme =
-    process.env.EXPO_PUBLIC_AUTH_SCHEME ??
-    rootEnv.EXPO_PUBLIC_AUTH_SCHEME ??
-    rootEnv.EXPO_AUTH_SCHEME ??
-    'unlovable';
-  const env = {
-    ...rootEnv,
-    ...process.env,
-    BETTER_AUTH_URL: ngrokURL,
-    BETTER_AUTH_JWT_ISSUER: ngrokURL,
-    EXPO_PUBLIC_AUTH_URL: ngrokURL,
-    NEXT_PUBLIC_AUTH_URL: ngrokURL,
-    NEXT_PUBLIC_BETTER_AUTH_URL: ngrokURL,
-    PLAN_ORCHESTRATOR_WS_URL:
-      process.env.PLAN_ORCHESTRATOR_WS_URL ??
-      rootEnv.PLAN_ORCHESTRATOR_WS_URL ??
-      `ws://${lanHost}:3003`,
-    CODEGEN_ORCHESTRATOR_WS_URL:
-      process.env.CODEGEN_ORCHESTRATOR_WS_URL ??
-      rootEnv.CODEGEN_ORCHESTRATOR_WS_URL ??
-      `ws://${lanHost}:3004`,
-    CODEGENERATION_CONTROL_URL:
-      process.env.CODEGENERATION_CONTROL_URL ??
-      rootEnv.CODEGENERATION_CONTROL_URL ??
-      `http://${lanHost}:3005`,
-    BETTER_AUTH_TRUSTED_ORIGINS: mergeList(
-      rootEnv.BETTER_AUTH_TRUSTED_ORIGINS,
-      process.env.BETTER_AUTH_TRUSTED_ORIGINS,
-      ngrokURL,
-      rootEnv.NEXT_PUBLIC_WEB_URL,
-      process.env.NEXT_PUBLIC_WEB_URL,
-      `${authScheme}://`
-    ),
-    BACKEND_ALLOWED_ORIGINS: mergeList(
-      rootEnv.BACKEND_ALLOWED_ORIGINS,
-      process.env.BACKEND_ALLOWED_ORIGINS,
-      rootEnv.NEXT_PUBLIC_WEB_URL,
-      process.env.NEXT_PUBLIC_WEB_URL,
-      'http://localhost:3001',
-      'http://127.0.0.1:3001'
-    ),
-  };
+  const env = createLocalServiceEnvironment(rootEnv, process.env, lanHost, ngrokURL);
 
   spawnChild('backend', 'bun', ['--hot', 'src/index.ts'], {
     cwd: path.join(repoRoot, 'apps/backend'),

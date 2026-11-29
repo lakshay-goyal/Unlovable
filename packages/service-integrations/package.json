@@ -1,23 +1,19 @@
 {
   "name": "@repo/service-integrations",
   "version": "0.0.0",
-  "module": "./index.ts",
   "type": "module",
   "private": true,
   "exports": {
-    ".": "./index.ts",
-    "./constants": "./src/constants/index.ts",
-    "./codegen-templates": "./src/codegen/templates.ts",
     "./plans": "./src/plans/index.ts",
     "./redis": "./src/redis/index.ts",
     "./storage": "./src/storage/s3-artifact-storage.ts",
-    "./env": "./src/env/required-secrets.ts",
     "./src/*": "./src/*"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1065.0",
     "@repo/shared-types": "*",
-    "@repo/validation-schemas": "*"
+    "@repo/validation-schemas": "*",
+    "@repo/utils": "*"
   },
   "scripts": {
     "check-types": "tsc --noEmit",
@@ -33,5 +29,5 @@
   "peerDependencies": {
     "typescript": "^5"
   },
-  "description": "Shared service constants, Redis JSON access, stream-token signing, generation logging, and S3 artifact access."
+  "description": "Redis JSON access, stream-token signing, generation logging, and S3 artifact access."
 }

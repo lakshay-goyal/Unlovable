@@ -1,15 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { LEGACY_SANDBOX_HEARTBEAT_TIMEOUT_MS } from 'code-generation-worker/src/features/preview-presence/presence-constants.ts';
 import { SandboxNotFoundError } from 'e2b';
 
-import {
-  buildPreviewEnsureJobId,
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-} from '@repo/service-integrations/constants';
 import {
   createCodeGenerationSandboxControlToken,
   verifyCodeGenerationSandboxControlToken,
 } from '@repo/service-integrations/plans';
+import { buildPreviewEnsureJobId, PREVIEW_ENSURE_DEDUPLICATE_SECONDS } from '@repo/utils/constants';
+import { LEGACY_SANDBOX_HEARTBEAT_TIMEOUT_MS } from '@repo/utils/constants/presence';
 
 import { FakeClock, InMemoryJobQueueProducer } from '../../../durable-job-runtime/testing';
 import { InMemorySandboxGateway } from '../../testing/in-memory-sandbox-gateway';

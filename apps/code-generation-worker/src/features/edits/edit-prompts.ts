@@ -1,3 +1,8 @@
+import {
+  REPAIR_ERROR_TEXT_MAX_CHARACTERS,
+  HISTORY_MESSAGE_MAX_CHARACTERS,
+} from '@repo/utils/constants/code-generation-worker';
+
 /**
  * Every prompt the edit and repair workers send to the model (spec 07). Stable content comes first
  * (system prompt, repository map, files) and the variable request last, so provider prompt caching
@@ -13,8 +18,8 @@ export const REPAIR_PROMPT_VERSION = 'repair@1';
 export const SELF_CORRECT_PROMPT_VERSION = 'edit-self-correct@1';
 export const FILE_REWRITE_PROMPT_VERSION = 'edit-file-rewrite@1';
 export const EDIT_CONTINUATION_BOUNDARY_TAG = '</edit>';
-export const REPAIR_ERROR_TEXT_MAX_CHARACTERS = 6_000;
-const HISTORY_MESSAGE_MAX_CHARACTERS = 300;
+export { REPAIR_ERROR_TEXT_MAX_CHARACTERS } from '@repo/utils/constants/code-generation-worker';
+
 const NO_EARLIER_CHANGES_TEXT = 'No earlier changes.';
 const UNKNOWN_CAUSING_CHANGE_TEXT = 'Unknown.';
 

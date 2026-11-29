@@ -1,6 +1,1 @@
-export type ThemeColor =
-  | 'text'
-  | 'background'
-  | 'backgroundElement'
-  | 'backgroundSelected'
-  | 'textSecondary';
+export type * from '@repo/utils/constants/types/theme';

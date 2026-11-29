@@ -1,11 +1,11 @@
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
-
-import { decideKeepAliveActionForSession } from './keepalive-decision';
 import {
   PRESENCE_PAUSED_MESSAGE,
   PRESENCE_STOPPED_MESSAGE,
   PRESENCE_SWEEP_BATCH_SIZE,
-} from './presence-constants';
+} from '@repo/utils/constants/presence';
+
+import { decideKeepAliveActionForSession } from './keepalive-decision';
 
 import type { PresenceSessionRow } from '@repo/shared-types/code-generation-worker/features/preview-presence/presence-session-repository';
 import type {

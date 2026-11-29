@@ -69,10 +69,14 @@ describe('workspace package boundaries', () => {
     expect(misplaced).toEqual([]);
   });
 
-  test('Zod runtime imports belong to @repo/validation-schemas or its tests', () => {
+  test('Zod runtime imports belong to validation schemas, utils env, or tests', () => {
     const misplaced: string[] = [];
     for (const file of files) {
-      if (file.startsWith('packages/validation-schemas/') || file.startsWith('packages/tests/'))
+      if (
+        file.startsWith('packages/validation-schemas/') ||
+        file.startsWith('packages/utils/src/env/') ||
+        file.startsWith('packages/tests/')
+      )
         continue;
       const text = readFileSync(path.join(repositoryRoot, file), 'utf8');
       if (!/\bfrom\s*['"]zod(?:\/|['"])/.test(text)) continue;
@@ -86,12 +90,13 @@ describe('workspace package boundaries', () => {
     expect(misplaced).toEqual([]);
   });
 
-  test('shared types and validation never import app implementations', () => {
+  test('shared types, validation, and utils never import app implementations', () => {
     const misplaced: string[] = [];
     for (const file of files) {
       if (
         !file.startsWith('packages/shared-types/') &&
-        !file.startsWith('packages/validation-schemas/')
+        !file.startsWith('packages/validation-schemas/') &&
+        !file.startsWith('packages/utils/')
       )
         continue;
       const source = parse(file);

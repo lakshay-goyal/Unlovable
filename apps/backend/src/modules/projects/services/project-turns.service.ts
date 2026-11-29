@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 
 import { systemClock } from '@repo/durable-job-runtime';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { QUEUE_UNAVAILABLE_TURN_MESSAGE } from '@repo/utils/constants/backend';
 
 import { ConflictError, NotFoundError, ServiceUnavailableError } from '../../../errors/api-error';
 import { backendEventPublisher } from '../../../shared/events/backend-event-publisher';
@@ -30,8 +31,6 @@ import type {
   CreateEditTurnInput,
   ProjectTurnsServiceDependencies,
 } from '@repo/shared-types/backend/modules/projects/services/project-turns.service';
-
-const QUEUE_UNAVAILABLE_TURN_MESSAGE = 'Code generation queue is unavailable.';
 
 function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

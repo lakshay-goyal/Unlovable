@@ -1,0 +1,29 @@
+{
+  "name": "@repo/utils",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Central environment contracts, service configuration and client-safe constants.",
+  "exports": {
+    ".": "./src/constants/index.ts",
+    "./constants": "./src/constants/index.ts",
+    "./*": "./src/*.ts",
+    "./env/load-files": "./src/env/load-files.cjs",
+    "./config/development": "./src/config/development.cjs",
+    "./constants/network.cjs": "./src/constants/network.cjs"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix --max-warnings 0"
+  },
+  "dependencies": {
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "*",
+    "@repo/eslint-config": "workspace:*",
+    "@types/node": "^22.15.30",
+    "typescript": "5.9.2"
+  }
+}

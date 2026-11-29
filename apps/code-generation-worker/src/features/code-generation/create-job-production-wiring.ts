@@ -11,12 +11,9 @@ import {
   serializeTurnTranscriptXml,
 } from '@repo/generated-artifact-xml';
 import { createRevisionStoreFromEnvironment } from '@repo/project-revisions';
-import {
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-  PREVIEW_JOBS_STREAM,
-} from '@repo/service-integrations/constants';
+import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
+import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, PREVIEW_JOBS_STREAM } from '@repo/utils/constants';
 
-import { serviceConfiguration } from '../../config/service-config';
 import { workerEventPublisher } from '../events/worker-event-publisher';
 import { createOpenRouterLlmStreamClient } from '../llm/openrouter-llm-stream-client';
 import { turnRepository } from '../turns/turn-repository';

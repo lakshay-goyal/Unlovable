@@ -1,2 +1,2 @@
 // Re-export from config package for centralized constant management
-export { mobileTheme } from '@repo/service-integrations';
+export { mobileTheme } from '@repo/utils/constants';

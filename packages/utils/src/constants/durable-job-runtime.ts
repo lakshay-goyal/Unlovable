@@ -1,0 +1,12 @@
+export const JOB_STREAM_MAXIMUM_LENGTH = 100_000;
+export const ACKNOWLEDGE_TRIES = 2;
+export const MAXIMUM_RETRY_WAIT_MS = 60_000;
+export const STOP_WAIT_FOR_IN_FLIGHT_JOBS_MS = 30_000;
+export const MINIMUM_RECLAIM_INTERVAL_MS = 5_000;
+export const RECLAIM_BATCH_SIZE = 10;
+export const STOP_POLL_INTERVAL_MS = 250;
+export const READ_FAILURE_PAUSE_MS = 1_000;
+export const INVALID_ENVELOPE_MESSAGE = 'The stream entry does not contain a valid job envelope.';
+export const CRASHED_WORKER_MESSAGE = 'The worker processing this job stopped before finishing it.';
+export { EVENT_STREAM_MAX_LENGTH } from '@repo/utils/constants/queues';
+export const REDIS_COMMAND_CONNECTION_TIMEOUT_MS = 2_000;

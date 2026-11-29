@@ -1,19 +1,8 @@
-function getBackendBaseURL(): string {
-  if (typeof window === 'undefined') {
-    return (
-      process.env.BACKEND_INTERNAL_URL ??
-      process.env.AUTH_URL ??
-      process.env.NEXT_PUBLIC_AUTH_URL ??
-      process.env.NEXT_PUBLIC_BETTER_AUTH_URL ??
-      'http://localhost:3002'
-    );
-  }
+import { resolvePublicBackendUrl } from '@repo/utils/env/web-public';
+import { resolveWebServerBackendUrl } from '@repo/utils/env/web-server';
 
-  return (
-    process.env.NEXT_PUBLIC_AUTH_URL ??
-    process.env.NEXT_PUBLIC_BETTER_AUTH_URL ??
-    'http://localhost:3002'
-  );
+function getBackendBaseURL(): string {
+  return typeof window === 'undefined' ? resolveWebServerBackendUrl() : resolvePublicBackendUrl();
 }
 
 export function getBackendUrl(path: string): string {

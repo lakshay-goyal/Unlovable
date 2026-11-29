@@ -1,13 +1,15 @@
+import { createTwoFilesPatch, FILE_HEADERS_ONLY } from 'diff';
+
+import { DIFF_CONTEXT_LINES } from '@repo/utils/constants/project-revisions';
+
 // Builds the stored form of a change: a `git diff`-style unified patch between
 // two file sets, plus the sorted list of changed paths (spec 04 R10, R11).
 // Each changed file gets one section: a `diff --git` line, then the
 // `--- a/…` / `+++ b/…` headers and hunks from the `diff` package.
 // `/dev/null` stands for the missing side of an added or removed file.
-import { createTwoFilesPatch, FILE_HEADERS_ONLY } from 'diff';
 
 import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
 
-const DIFF_CONTEXT_LINES = 3;
 const MISSING_FILE_NAME = '/dev/null';
 
 function indexContentByPath(files: RevisionFile[]): Map<string, string> {

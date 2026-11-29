@@ -1,6 +1,5 @@
+import { INVALID_QUERY_MESSAGE } from '@repo/utils/config/plan-generation';
 import { validationSchema, type RawValidation } from '@repo/validation-schemas';
-
-import { INVALID_QUERY_MESSAGE } from '../plan-generation-config';
 
 import {
   assertOpenRouterConfigured,

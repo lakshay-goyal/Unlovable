@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { parseBackendEnv } from 'backend/src/config/env.ts';
 import { describe, expect, test } from 'bun:test';
+
+import { parseBackendEnv } from '@repo/utils/config/backend';
 
 import { repositoryRoot, workspaceDirectory } from '../../support/paths';
 
@@ -23,7 +24,7 @@ function loadEnvironmentModule(overrides: Record<string, string>) {
     cmd: [
       process.execPath,
       '-e',
-      `const { env } = await import('./src/config/env.ts'); console.log(JSON.stringify({
+      `const { env } = await import('@repo/utils/config/backend'); console.log(JSON.stringify({
         previewHeartbeatIntervalMs: env.previewHeartbeatIntervalMs,
         previewPresenceWindowMs: env.previewPresenceWindowMs,
         maxActiveGenerationsPerUser: env.maxActiveGenerationsPerUser,
@@ -84,7 +85,7 @@ describe('backend environment', () => {
 
   test('TP35 every new variable is listed in .env.Backend.example and turbo.json', () => {
     const exampleFile = readFileSync(
-      path.join(repositoryRoot, 'apps/docker/env/.env.Backend.example'),
+      path.join(repositoryRoot, 'packages/utils/src/env/examples/.env.Backend.example'),
       'utf8'
     );
     const turbo = JSON.parse(readFileSync(path.join(repositoryRoot, 'turbo.json'), 'utf8')) as {

@@ -1,14 +1,20 @@
 import { RevisionNotFoundError } from '@repo/project-revisions';
-import { getCodegenPreviewTemplate } from '@repo/service-integrations/codegen-templates';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import {
+  STALE_SESSION_MESSAGE,
+  NO_RESPONSE_MESSAGE,
+  UP_WITH_ERRORS_MESSAGE,
+  SESSION_ERROR_MAX_CHARACTERS,
+} from '@repo/utils/constants/code-generation-worker';
+import { getCodegenPreviewTemplate } from '@repo/utils/constants/codegen';
+import {
+  PREVIEW_STDERR_TAIL_MAX_CHARACTERS,
+  PREVIEW_UNSUPPORTED_STACK_MESSAGE,
+} from '@repo/utils/constants/preview';
 
 import { isUnfixableBuildError } from '../code-generation/errors';
 import { getSandboxTemplateAlias } from '../code-generation/starter-files';
 
-import {
-  PREVIEW_STDERR_TAIL_MAX_CHARACTERS,
-  PREVIEW_UNSUPPORTED_STACK_MESSAGE,
-} from './preview-constants';
 import { PreviewLockLostError } from './preview-errors';
 import { calculatePackageJsonSha256, calculatePreviewFileChanges } from './preview-file-sync';
 import { PreviewJobLock } from './preview-job-lock';
@@ -37,12 +43,6 @@ export type { PreviewProcessorDependencies } from '@repo/shared-types/code-gener
  * changed files, installs only when package.json changed, restarts the dev server only when
  * needed, probes it, and reports the result (starting a repair turn when the preview is broken).
  */
-
-const STALE_SESSION_MESSAGE = 'The previous preview attempt did not finish.';
-const NO_RESPONSE_MESSAGE = 'The preview server did not respond.';
-const UP_WITH_ERRORS_MESSAGE =
-  'Preview started with runtime errors; open it to see the in-app error overlay.';
-const SESSION_ERROR_MAX_CHARACTERS = 2_000;
 
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

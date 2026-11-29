@@ -1,4 +1,4 @@
-import { buildProjectEventStreamKey, PROJECT_EVENTS_CHANNEL } from '@repo/service-integrations';
+import { buildProjectEventStreamKey, PROJECT_EVENTS_CHANNEL } from '@repo/utils/constants';
 import { parseProjectStreamEvent } from '@repo/validation-schemas';
 
 import { streamResumableEventsToResponse } from '../../../shared/sse/resumable-sse-stream';

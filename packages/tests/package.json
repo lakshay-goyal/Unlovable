@@ -24,7 +24,8 @@
     "code-generation-worker": "*",
     "plan-events-gateway": "*",
     "plan-generation-worker": "*",
-    "web": "*"
+    "web": "*",
+    "@repo/utils": "*"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",

@@ -1,12 +1,13 @@
 import {
-  getComponentStructuralImpactWeight,
-  normalizeComponentType,
-} from './component-structural-impact';
-import {
   ANCHOR_RELATIVE_FLOOR,
   COMPONENT_EXCERPT_CHARS,
   MAX_PLAN_COMPONENTS,
-} from './design-generation-config';
+} from '@repo/utils/config/plan-design';
+
+import {
+  getComponentStructuralImpactWeight,
+  normalizeComponentType,
+} from './component-structural-impact';
 
 import type { RetrievedComponent } from '@repo/shared-types';
 import type { RankingCandidate } from '@repo/shared-types/plan-generation-worker/features/plans/design-plan-generation/component-relevance-ranking';

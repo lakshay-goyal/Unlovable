@@ -23,6 +23,7 @@ import {
   type TechStack,
 } from '@repo/client-state';
 import { NativePickerMenu, PromptComposer, Screen, SegmentedControl, Text } from '@repo/ui-mobile';
+import { MOBILE_HOME_SUGGESTIONS as SUGGESTIONS } from '@repo/utils/constants/mobile';
 
 import type { PromptPlan } from '@repo/backend-api-client';
 import type { SidebarTab, SymbolName } from '@repo/shared-types/mobile/app/home';
@@ -43,25 +44,6 @@ const modeOptions = Object.entries(buildModeLabels).map(([value, label]) => ({
   label,
   value: value as BuildMode,
 }));
-
-const SUGGESTIONS = [
-  {
-    label: 'Build a TODO website.',
-    icon: { ios: 'flame.fill', android: 'local_fire_department', web: 'local_fire_department' },
-  },
-  {
-    label: 'Build an E-commerce website.',
-    icon: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' },
-  },
-  {
-    label: 'Build a SaaS landing page website.',
-    icon: { ios: 'globe', android: 'language', web: 'language' },
-  },
-  {
-    label: 'Build a Task management website.',
-    icon: { ios: 'checklist', android: 'checklist', web: 'checklist' },
-  },
-] as const;
 
 const sidebarTabs = [
   { label: 'Profile', value: 'profile' },

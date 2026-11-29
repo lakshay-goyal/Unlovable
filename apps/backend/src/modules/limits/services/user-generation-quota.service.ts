@@ -1,13 +1,12 @@
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { env } from '@repo/utils/config/backend';
+import { QUOTA_RETRY_AFTER_SECONDS } from '@repo/utils/constants/backend';
 
-import { env } from '../../../config/env';
 import { ServiceUnavailableError, TooManyRequestsError } from '../../../errors/api-error';
 import { PostgresActiveGenerationsRepository } from '../repositories/active-generations.repository';
 
 import type { ActiveGenerationsRepository } from '@repo/shared-types/backend/modules/limits/repositories/active-generations.repository';
 import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
-
-const QUOTA_RETRY_AFTER_SECONDS = 30;
 
 export function createUserGenerationQuotaChecker(dependencies: {
   activeGenerationsRepository: ActiveGenerationsRepository;
