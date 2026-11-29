@@ -4,59 +4,60 @@ Base 347f6ea · files 21 (5 modified, 16 untracked) · tier deep
 
 Checks run in the worktree:
 
-- `bun test apps/codeGeneration/src/features/llm`: pass (53 tests, 0 failures;
-  the ledger integration test skips when Postgres is down)
-- `bun test apps/codeGeneration/src/config`: pass (8 tests)
-- `bunx turbo run check-types --filter=codegeneration`: pass
+- `bun test apps/code-generation-worker/src/features/llm`: pass (53 tests, 0
+  failures; the ledger integration test skips when Postgres is down)
+- `bun test apps/code-generation-worker/src/config`: pass (8 tests)
+- `bunx turbo run check-types --filter=code-generation-worker`: pass
 - `bash .claude/scripts/repo-checks.sh <wt> 347f6ea`: `OK`
 - Frozen test snapshot `05-tests.sha` (16 files): all hashes match, so no test,
   fixture or helper was edited after the TDD stage.
 - Not run: the full CI chain (lint, format:check, build) and the Postgres-backed
   TP25 run. Bun services have no lint script, so lint does not cover
-  `apps/codeGeneration`.
+  `apps/code-generation-worker`.
 
 ## Findings
 
 - **F1 · major · errors · confirmed** (lead verified: ledger awaited at
   `:544`/`:598` after `clearTimer` at `:102`; `PostgresLlmCallLedger` has no
   bound)
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.ts:544`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.ts:544`
   (also `:584`, `:598`, and the timer cleared at `:102`;
   `llm-call-ledger-repository.ts:38`) — intent: R13 says a ledger problem must
   never change the call's outcome, and the worker rule says every outside call
   has a timeout. · failure: the ledger insert is awaited before the result is
   returned or the error is re-thrown. It runs after the total timer has been
-  cleared, and nothing else limits how long it can take. `@repo/db` builds its
-  `pg.Pool` without `connectionTimeoutMillis` (`packages/db/src/client.ts`), and
-  the default of 0 means no timeout. Suppose the Postgres host stops answering
-  without refusing connections, for example a network partition or a paused
-  container. A create call that streamed a complete reply then stays in
-  `recordSucceededCall` until the OS gives up on the TCP connect, which takes
-  minutes. Caller lock or lease timers can run out during that wait, and the
-  finished reply never reaches the caller. Only an `ECONNREFUSED` error fails
-  fast, and that is the only case TP22 tests. · fix: limit the ledger write. One
-  way is a `Promise.race` against a `timerScheduler` timer, using a new
-  `LLM_LEDGER_TIMEOUT_MS` value in `service-config.ts` (2000 ms is a reasonable
-  default). On timeout, log `codegen.llm.ledger.insert_failed` with
-  `error: 'timeout'`. Add a test with a ledger whose promise never settles: once
-  the manual timer fires, the call must still return its result. → fixed in
-  apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.ts:637 (race
-  at :637, timer cleared :646, wiring :720; config
-  apps/codeGeneration/src/config/service-config.ts:88) (test:
-  apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.review-05.test.ts::a
+  cleared, and nothing else limits how long it can take. `@repo/database` builds
+  its `pg.Pool` without `connectionTimeoutMillis`
+  (`packages/database/src/client.ts`), and the default of 0 means no timeout.
+  Suppose the Postgres host stops answering without refusing connections, for
+  example a network partition or a paused container. A create call that streamed
+  a complete reply then stays in `recordSucceededCall` until the OS gives up on
+  the TCP connect, which takes minutes. Caller lock or lease timers can run out
+  during that wait, and the finished reply never reaches the caller. Only an
+  `ECONNREFUSED` error fails fast, and that is the only case TP22 tests. · fix:
+  limit the ledger write. One way is a `Promise.race` against a `timerScheduler`
+  timer, using a new `LLM_LEDGER_TIMEOUT_MS` value in `service-config.ts` (2000
+  ms is a reasonable default). On timeout, log
+  `codegen.llm.ledger.insert_failed` with `error: 'timeout'`. Add a test with a
+  ledger whose promise never settles: once the manual timer fires, the call must
+  still return its result. → fixed in
+  apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.ts:637
+  (race at :637, timer cleared :646, wiring :720; config
+  apps/code-generation-worker/src/config/service-config.ts:88) (test:
+  apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.review-05.test.ts::a
   ledger insert that never settles does not hold back a successful result; also
   ::…the original failure, ::a fast ledger insert leaves no ledger timer behind
   and logs no failure;
-  apps/codeGeneration/src/config/service-config.llm-client.test.ts::a zero or
-  non-numeric ledger timeout is rejected naming the variable)
+  apps/code-generation-worker/src/config/service-config.llm-client.test.ts::a
+  zero or non-numeric ledger timeout is rejected naming the variable)
 
 - **F2 · major · tests · confirmed** (lead verified: no test names
   `OPENROUTER_SITE_*`; list at `service-config.test.ts:10-37` lacks both).
   Fixer: prefer a new test file over editing frozen `service-config.test.ts`
-  `apps/codeGeneration/src/config/service-config.ts:79-80`, `:136-137` — intent:
-  adding `OPENROUTER_SITE_URL` and `OPENROUTER_SITE_NAME` to the config is new
-  behaviour (decisions.md § Spec 05 records this gap and asks the review to
-  close it). The Definition of done requires a test that fails without the
+  `apps/code-generation-worker/src/config/service-config.ts:79-80`, `:136-137` —
+  intent: adding `OPENROUTER_SITE_URL` and `OPENROUTER_SITE_NAME` to the config
+  is new behaviour (decisions.md § Spec 05 records this gap and asks the review
+  to close it). The Definition of done requires a test that fails without the
   change. · failure: no test checks the defaults (`https://unlovable.local`,
   `Unlovable`), that a blank value falls back to the default, or that
   `createOpenRouterLlmStreamClient` (`openrouter-llm-stream-client.ts:656-657`)
@@ -69,16 +70,17 @@ Checks run in the worktree:
   case and an override, and add both names to `configurationVariableNames`. This
   changes a frozen test file outside spec 05's snapshot, so record it in
   decisions.md, or add a new test file beside the existing one. → fixed in
-  apps/codeGeneration/src/config/service-config.llm-client.test.ts:27 (new file;
-  frozen service-config.test.ts untouched) (test:
-  apps/codeGeneration/src/config/service-config.llm-client.test.ts::an empty
-  environment gives the attribution and ledger-timeout defaults, ::blank values
-  fall back to the defaults, ::overrides are kept as given, each in its own
-  field, ::every LLM client variable is listed in .env.CodeGeneration.example
-  and turbo.json). Red shown by mutating defaults/turbo/env entries.
+  apps/code-generation-worker/src/config/service-config.llm-client.test.ts:27
+  (new file; frozen service-config.test.ts untouched) (test:
+  apps/code-generation-worker/src/config/service-config.llm-client.test.ts::an
+  empty environment gives the attribution and ledger-timeout defaults, ::blank
+  values fall back to the defaults, ::overrides are kept as given, each in its
+  own field, ::every LLM client variable is listed in
+  .env.CodeGeneration.example and turbo.json). Red shown by mutating
+  defaults/turbo/env entries.
 
 - **F3 · minor · correctness**
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.ts:460`,
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.ts:460`,
   `:257` — intent: the spec algorithm says to throw
   ``provider_error `The model stopped with finish reason "<raw>".` `` for any
   finish reason other than stop, length or content_filter, so the provider's own
@@ -91,9 +93,9 @@ Checks run in the worktree:
   lost, which makes a misconfigured model hard to diagnose. · fix: also store
   the raw finish-reason string in `streamState`/`StreamOutcome`, use it in the
   message, and keep the mapped value for the control flow. → fixed in
-  apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.ts:267 (raw
-  stored :481) (test:
-  apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.review-05.test.ts::finish_reason
+  apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.ts:267
+  (raw stored :481) (test:
+  apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.review-05.test.ts::finish_reason
   "tool_calls" is named in the error and the ledger row)
 
 - **F4 · minor · blast radius** `apps/web/next-env.d.ts:3` — intent: this is a
@@ -106,7 +108,7 @@ Checks run in the worktree:
   status) (test: none, generated file)
 
 - **F5 · minor · tests**
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts:576`,
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts:576`,
   `:589` — intent: the test rules say to assert what a caller can observe and
   never to assert that a fake was called. · failure: both TP22 tests check
   `failingLedger.insertAttempts` toBe(1), which counts calls on a fake rather
@@ -139,8 +141,8 @@ Checks run in the worktree:
   `lastFinishReason`. Usage sums handle null correctly.
 - Layers: the worker feature layout matches the spec (config → client → parser
   and reader → repository). Env values are read only in `service-config.ts`
-  (zod) and are not inlined. `logPlanProcess` is reused. The lazy `@repo/db`
-  import is recorded in decisions.md.
+  (zod) and are not inlined. `logGenerationPipelineEvent` is reused. The lazy
+  `@repo/database` import is recorded in decisions.md.
 - Errors and validation: every failure the client throws is an
   `LlmCallFailedError` with a readable sentence. Network errors and errors while
   reading the body go through `convertAbortOrNetworkErrorIntoLlmFailure`. The
@@ -150,8 +152,8 @@ Checks run in the worktree:
   and is never logged. Log fields contain only purpose, model, ids, counts and
   reasons, as TP24 checks. This change adds no entry points.
 - Data: no migration. The insert matches the `llm_call` columns from spec 00
-  (`packages/db/src/schema/projects.ts:202`) and is written once per call, with
-  no queries in loops.
+  (`packages/database/src/schema/projects.ts:202`) and is written once per call,
+  with no queries in loops.
 - Blast radius: the spec 00 stub export `createOpenRouterLlmStreamClient` keeps
   its signature and has no callers outside `features/llm`. `LlmStreamClient` and
   `llm-types.ts` are unchanged. The `turbo.json` globalEnv and
@@ -173,7 +175,7 @@ finish reason, config/env/turbo wiring — sound.
 Verify (inside worktree, after fixes):
 
 - `bunx turbo run lint --filter='!mobile'` → pass (Bun services have no lint
-  script; `apps/codeGeneration` not covered)
+  script; `apps/code-generation-worker` not covered)
 - `bun run format:check` → fail (45 files, all pre-existing from base / frozen
   tests; every spec-05 changed or new file passes `prettier --check`)
 - `bunx turbo run check-types --filter='!mobile'` → pass
@@ -181,7 +183,7 @@ Verify (inside worktree, after fixes):
   `migrations.integration.test.ts` TP05/TP38 timing out at 5 s against local
   Postgres and flaky `declared-dependencies` timeouts — no `packages/` file
   changed by spec 05; same pre-existing issue logged under specs 00/07).
-  `bun test apps/codeGeneration` → pass (103 tests)
+  `bun test apps/code-generation-worker` → pass (103 tests)
 - `bunx turbo run build --filter='!mobile'` → pass
 - `repo-checks.sh <wt> 347f6ea` → OK
 - `guard-paths.sh frozen <wt> tests/05-tests.sha` → OK

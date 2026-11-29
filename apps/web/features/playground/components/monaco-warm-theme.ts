@@ -1,4 +1,4 @@
-import type { MonacoThemeApi } from '@repo/types/web/features/playground/components/monaco-warm-theme';
+import type { MonacoThemeApi } from '@repo/shared-types/web/features/playground/components/monaco-warm-theme';
 
 export const MONACO_WARM_THEME = 'unlovable-warm';
 

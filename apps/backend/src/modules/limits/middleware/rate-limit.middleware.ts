@@ -1,5 +1,5 @@
-import { logPlanProcess } from '@repo/config/plans';
-import { systemClock } from '@repo/pipeline-runtime';
+import { systemClock } from '@repo/durable-job-runtime';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 
 import { env } from '../../../config/env';
 import { TooManyRequestsError } from '../../../errors/api-error';
@@ -11,8 +11,8 @@ import {
 import type {
   GetAuthSession,
   RateLimitRuleName,
-} from '@repo/types/backend/modules/limits/middleware/rate-limit.middleware';
-import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+} from '@repo/shared-types/backend/modules/limits/middleware/rate-limit.middleware';
+import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
 import type { Request, RequestHandler } from 'express';
 
 // A slow session lookup must not hold the request; past this the request is counted by IP.
@@ -38,7 +38,7 @@ export function createSessionUserIdReader(
 ): (request: Request) => Promise<string | null> {
   const getAuthSession = dependencies.getAuthSession ?? getProductionAuthSession;
   const timeoutMs = dependencies.timeoutMs ?? SESSION_LOOKUP_TIMEOUT_MS;
-  const log = dependencies.log ?? logPlanProcess;
+  const log = dependencies.log ?? logGenerationPipelineEvent;
 
   async function readSessionUserIdOrNull(request: Request): Promise<string | null> {
     try {
@@ -78,7 +78,7 @@ export function createRateLimitMiddlewareFactory(dependencies: {
       userId = await dependencies.readSessionUserId(request);
     } catch (error) {
       // A broken session lookup counts the request by IP instead (E13).
-      logPlanProcess('warn', 'backend.ratelimit.session_lookup_failed', {
+      logGenerationPipelineEvent('warn', 'backend.ratelimit.session_lookup_failed', {
         error: error instanceof Error ? error.message : String(error),
       });
       userId = null;
@@ -96,7 +96,7 @@ export function createRateLimitMiddlewareFactory(dependencies: {
       decision = await dependencies.rateLimiter.checkRequest({ ruleName, subject });
     } catch (error) {
       // Never block traffic because the limiter itself broke.
-      logPlanProcess('warn', 'backend.ratelimit.middleware_failed', {
+      logGenerationPipelineEvent('warn', 'backend.ratelimit.middleware_failed', {
         ruleName,
         error: error instanceof Error ? error.message : String(error),
       });
@@ -122,7 +122,7 @@ export const rateLimitRequests = createRateLimitMiddlewareFactory({
   rateLimiter: new FixedWindowRateLimiter({
     incrementWindowCounter: createRedisIncrementWindowCounter(env.redisUrl),
     clock: systemClock,
-    log: logPlanProcess,
+    log: logGenerationPipelineEvent,
   }),
   readSessionUserId: createSessionUserIdReader(),
 });

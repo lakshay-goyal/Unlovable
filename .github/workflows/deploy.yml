@@ -25,15 +25,15 @@ jobs:
       matrix:
         include:
           - service: backend
-            dockerfile: apps/docker/Backend.Dockerfile
+            dockerfile: apps/docker/backend-api.Dockerfile
           - service: plan-orchestrator
-            dockerfile: apps/docker/PlanOrchestrator.Dockerfile
+            dockerfile: apps/docker/plan-events-gateway.Dockerfile
           - service: codegen-orchestrator
-            dockerfile: apps/docker/CodegenOrchestrator.Dockerfile
+            dockerfile: apps/docker/code-generation-events-gateway.Dockerfile
           - service: plan-generation
-            dockerfile: apps/docker/PlanGeneration.Dockerfile
+            dockerfile: apps/docker/plan-generation-worker.Dockerfile
           - service: codegeneration
-            dockerfile: apps/docker/CodeGeneration.Dockerfile
+            dockerfile: apps/docker/code-generation-worker.Dockerfile
     steps:
       - uses: actions/checkout@v4
 
@@ -72,12 +72,12 @@ jobs:
         env:
           IMAGE: ${{ steps.ecr.outputs.registry }}/unlovable/web
         run: |
-          docker build -f apps/docker/Web.Dockerfile --target production \
+          docker build -f apps/docker/web-application.Dockerfile --target production \
             --build-arg NEXT_PUBLIC_WEB_URL="${{ vars.WEB_URL }}" \
             --build-arg NEXT_PUBLIC_AUTH_URL="${{ vars.API_URL }}" \
             --build-arg NEXT_PUBLIC_BETTER_AUTH_URL="${{ vars.API_URL }}" \
             -t web-base .
-          docker build -f apps/docker/WebLambda.Dockerfile \
+          docker build -f apps/docker/web-lambda-adapter.Dockerfile \
             --build-arg BASE_IMAGE=web-base \
             -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
           docker push --all-tags "$IMAGE"

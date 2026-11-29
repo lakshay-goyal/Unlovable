@@ -18,49 +18,53 @@ Coding rules for every task: `coding-style.md`. Every task also writes
   stubs, in-memory fakes, env config, route registration, package skeletons, new
   dependencies; proven by schema/contract tests and a green full verify with
   unchanged behaviour.
-- **T01 Durable job queues and event streams** — app: packages/pipeline-runtime
-  · P: P6,P7 · tier: deep · depends: T00 · spec:
+- **T01 Durable job queues and event streams** — app:
+  packages/durable-job-runtime · P: P6,P7 · tier: deep · depends: T00 · spec:
   specs/01-durable-queues-and-event-streams.md Redis Streams consumer groups
   with retry, backoff, dead-letter, reclaim and lease extension; resumable event
   streams; Redis lock; proven by tests against a fake command client and an
   optional real-Redis integration test.
-- **T02 Shared artifact XML package** — app: packages/artifact-xml · P: P4,P5,P7
-  · tier: standard · depends: T00 · spec: specs/02-artifact-xml-package.md Safe
-  Bolt parser (CDATA, dedupe, truncation), incremental parser, snapshot@2 and
-  turn XML serializers, edits XML parser; proven by fixture tests.
-- **T03 Revision storage and commit** — app: packages/revisions · P: P4,P5,P6 ·
-  tier: deep · depends: T00 · spec: specs/03-revision-storage-and-commit.md S3
-  and local-disk blob storage, write-once revision layout, gzip + sha256 +
-  manifest, idempotent commit transaction that moves HEAD; proven by tests with
-  in-memory blob storage and a fake repository.
-- **T04 SEARCH/REPLACE edit engine and unified diff** — app: packages/revisions
-  · P: P4 · tier: standard · depends: T00 · spec:
+- **T02 Shared artifact XML package** — app: packages/generated-artifact-xml ·
+  P: P4,P5,P7 · tier: standard · depends: T00 · spec:
+  specs/02-artifact-xml-package.md Safe Bolt parser (CDATA, dedupe, truncation),
+  incremental parser, snapshot@2 and turn XML serializers, edits XML parser;
+  proven by fixture tests.
+- **T03 Revision storage and commit** — app: packages/project-revisions · P:
+  P4,P5,P6 · tier: deep · depends: T00 · spec:
+  specs/03-revision-storage-and-commit.md S3 and local-disk blob storage,
+  write-once revision layout, gzip + sha256 + manifest, idempotent commit
+  transaction that moves HEAD; proven by tests with in-memory blob storage and a
+  fake repository.
+- **T04 SEARCH/REPLACE edit engine and unified diff** — app:
+  packages/project-revisions · P: P4 · tier: standard · depends: T00 · spec:
   specs/04-search-replace-edit-engine.md Exact → whitespace → fuzzy matching,
   per-file atomic apply, canonical unified diff; proven by table tests and
   round-trip property tests.
-- **T05 Reliable LLM stream client** — app: apps/codeGeneration · P: P6,P7,P8 ·
-  tier: deep · depends: T00 · spec: specs/05-reliable-llm-stream-client.md
-  OpenRouter streaming with idle/total timeouts, finish_reason handling,
-  continuation, fallback model, safe parsing, `llm_call` ledger; proven by tests
-  with a fake fetch.
-- **T06 Create-generation worker on durable queue** — app: apps/codeGeneration ·
-  P: P2,P5,P6,P7 · tier: deep · depends: T00 · spec:
-  specs/06-codegen-create-worker.md Codegen consumer loop, create processor that
-  commits revision 1 (full app) instead of writing XML to Postgres, warm + apply
-  preview jobs, conditional writes; proven by processor tests with fakes.
-- **T07 Edit and repair worker** — app: apps/codeGeneration · P: P4,P5,P8 ·
-  tier: deep · depends: T00 · spec: specs/07-codegen-edit-and-repair-worker.md
-  Context builder with `ContextSourceProvider` seam, SEARCH/REPLACE prompt,
-  apply pipeline with self-correct and single-file rewrite fallback, repair
-  turns from preview errors; proven by processor tests with recorded LLM
-  fixtures.
-- **T08 Preview manager worker** — app: apps/codeGeneration · P: P2,P6,P7 ·
-  tier: deep · depends: T00 · spec: specs/08-preview-manager-worker.md E2B
-  gateway, `preview.ensure` (lock → connect/resume/create, kill old, one per
-  project), apply changed files, install-on-hash-change, probe, repair trigger,
-  legacy event mirror; proven by tests with the in-memory sandbox gateway.
+- **T05 Reliable LLM stream client** — app: apps/code-generation-worker · P:
+  P6,P7,P8 · tier: deep · depends: T00 · spec:
+  specs/05-reliable-llm-stream-client.md OpenRouter streaming with idle/total
+  timeouts, finish_reason handling, continuation, fallback model, safe parsing,
+  `llm_call` ledger; proven by tests with a fake fetch.
+- **T06 Create-generation worker on durable queue** — app:
+  apps/code-generation-worker · P: P2,P5,P6,P7 · tier: deep · depends: T00 ·
+  spec: specs/06-codegen-create-worker.md Codegen consumer loop, create
+  processor that commits revision 1 (full app) instead of writing XML to
+  Postgres, warm + apply preview jobs, conditional writes; proven by processor
+  tests with fakes.
+- **T07 Edit and repair worker** — app: apps/code-generation-worker · P:
+  P4,P5,P8 · tier: deep · depends: T00 · spec:
+  specs/07-codegen-edit-and-repair-worker.md Context builder with
+  `ContextSourceProvider` seam, SEARCH/REPLACE prompt, apply pipeline with
+  self-correct and single-file rewrite fallback, repair turns from preview
+  errors; proven by processor tests with recorded LLM fixtures.
+- **T08 Preview manager worker** — app: apps/code-generation-worker · P:
+  P2,P6,P7 · tier: deep · depends: T00 · spec:
+  specs/08-preview-manager-worker.md E2B gateway, `preview.ensure` (lock →
+  connect/resume/create, kill old, one per project), apply changed files,
+  install-on-hash-change, probe, repair trigger, legacy event mirror; proven by
+  tests with the in-memory sandbox gateway.
 - **T09 Preview presence, keep-alive and idle sweeper** — app:
-  apps/codeGeneration · P: P3,P6 · tier: deep · depends: T00 · spec:
+  apps/code-generation-worker · P: P3,P6 · tier: deep · depends: T00 · spec:
   specs/09-preview-presence-keepalive.md Keep-alive loop that extends sandboxes
   only while users are present, pause/kill sweeper, control server rewritten to
   the session model; proven by loop tests with a fake clock.
@@ -83,20 +87,20 @@ Coding rules for every task: `coding-style.md`. Every task also writes
   restore becomes idempotent ensure, codegen SSE becomes resumable, history
   query selects explicit columns, code view built from HEAD, lazy backfill of
   old generations, controller split; proven by service tests.
-- **T14 Security, limits and readiness** — app: packages/config + apps/backend ·
-  P: P6,P7 · tier: deep · depends: T00 · spec:
+- **T14 Security, limits and readiness** — app: packages/service-integrations +
+  apps/backend · P: P6,P7 · tier: deep · depends: T00 · spec:
   specs/14-security-limits-readiness.md Fail-fast secrets in production, Redis
   rate limits, per-user active-generation quota, readiness probe; proven by unit
   tests.
-- **T15 Plan worker reliability** — app: apps/planGeneration · P: P6,P7 · tier:
-  standard · depends: T00 · spec: specs/15-plan-worker-reliability.md Durable
-  consumer, conditional status writes, LLM timeouts, graceful shutdown; proven
-  by processor/repository tests with fakes.
-- **T16 Orchestrators as maintenance services** — app: apps/planOrchestrator +
-  apps/codegenOrchestrator · P: P6,P7 · tier: standard · depends: T00 · spec:
-  specs/16-orchestrators-maintenance.md Remove job routing, add stale-job
-  reaper, dead-letter monitor, legacy list drain; WebSocket fan-out unchanged;
-  proven by reaper tests with a fake clock.
+- **T15 Plan worker reliability** — app: apps/plan-generation-worker · P: P6,P7
+  · tier: standard · depends: T00 · spec: specs/15-plan-worker-reliability.md
+  Durable consumer, conditional status writes, LLM timeouts, graceful shutdown;
+  proven by processor/repository tests with fakes.
+- **T16 Orchestrators as maintenance services** — app:
+  apps/plan-events-gateway + apps/code-generation-events-gateway · P: P6,P7 ·
+  tier: standard · depends: T00 · spec: specs/16-orchestrators-maintenance.md
+  Remove job routing, add stale-job reaper, dead-letter monitor, legacy list
+  drain; WebSocket fan-out unchanged; proven by reaper tests with a fake clock.
 - **T17 Web wiring for edits and presence (optional)** — app: apps/web · P:
   P3,P4,P11 · tier: light · depends: T00 · spec:
   specs/17-web-edit-and-presence-wiring.md Composer calls `POST /turns`, project
@@ -127,25 +131,25 @@ A path belongs to exactly one task. "Owns" means create, edit, or delete.
 Everything not listed is read-only for wave 1. T00 owns every file it touches
 until it merges; after that the table below applies.
 
-| Task | Owns                                                                                                                                                                                                                                                                                                  |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T01  | `packages/pipeline-runtime/src/redis-command-client.ts`, `redis-stream-job-queue.ts`, `redis-stream-job-consumer.ts`, `job-event-stream.ts`, `redis-lock.ts`, their `*.test.ts`, `packages/pipeline-runtime/src/__test-helpers__/**`, `docs/learn/01-*.md`                                            |
-| T02  | `packages/artifact-xml/src/` every file except `index.ts` and `artifact-xml-types.ts`; `packages/artifact-xml/src/__fixtures__/`; `docs/learn/02-*.md`                                                                                                                                                |
-| T03  | `packages/revisions/src/storage/**`, `packages/revisions/src/storage-backed-revision-store.ts`, `packages/revisions/src/revision-repository.ts`, `packages/revisions/src/revision-keys.ts`, `packages/revisions/src/revision-manifest.ts`, tests; `docs/learn/03-*.md`                                |
-| T04  | `packages/revisions/src/search-replace/**`, `packages/revisions/src/unified-diff.ts`, tests; `docs/learn/04-*.md`                                                                                                                                                                                     |
-| T05  | `apps/codeGeneration/src/features/llm/` every file except `llm-types.ts`; `docs/learn/05-*.md`                                                                                                                                                                                                        |
-| T06  | `apps/codeGeneration/src/features/codegen/` new files `codegen-job-consumer.ts`, `create-job-processor.ts`, `create-job-repository.ts`, `create-prompts.ts`, `starter-app-files.ts`, tests, `__fixtures__/` and `__test-helpers__/`; existing `starter-files.ts` (exports kept); `docs/learn/06-*.md` |
-| T07  | `apps/codeGeneration/src/features/edits/**`; `docs/learn/07-*.md`                                                                                                                                                                                                                                     |
-| T08  | `apps/codeGeneration/src/features/preview/` every file except `sandbox-gateway.ts`; `docs/learn/08-*.md`                                                                                                                                                                                              |
-| T09  | `apps/codeGeneration/src/features/preview-presence/**`, `apps/codeGeneration/src/features/codegen/sandbox-control-server.ts`; `docs/learn/09-*.md`                                                                                                                                                    |
-| T10  | `apps/backend/src/modules/projects/controllers/project-read.controller.ts`, `project-events.controller.ts`, `services/project-read.service.ts`, `repositories/project-read.repository.ts`, `apps/backend/src/shared/sse/**`, tests; `docs/learn/10-*.md`                                              |
-| T11  | `apps/backend/src/modules/projects/controllers/project-turns.controller.ts`, `services/project-turns.service.ts`, `services/project-revert.service.ts`, `repositories/project-turns.repository.ts`, tests; `docs/learn/11-*.md`                                                                       |
-| T12  | `apps/backend/src/modules/projects/controllers/project-preview.controller.ts`, `services/project-preview.service.ts`, `repositories/project-preview.repository.ts`, tests; `docs/learn/12-*.md`                                                                                                       |
-| T13  | `apps/backend/src/modules/plans/**`; `docs/learn/13-*.md`                                                                                                                                                                                                                                             |
-| T14  | `packages/config/src/env/required-secrets.ts`, `packages/config/src/plans/stream-token-secrets.ts` (+ its `.test.ts` created by T00), `packages/config/src/constants/auth.ts`, `apps/backend/src/modules/limits/**`, `apps/backend/src/modules/health/**`, tests; `docs/learn/14-*.md`                |
-| T15  | `apps/planGeneration/src/features/plans/worker/**`, `apps/planGeneration/src/features/plans/config.ts`, `apps/planGeneration/src/features/plans/query-intelligence/model.ts`; `docs/learn/15-*.md`                                                                                                    |
-| T16  | `apps/planOrchestrator/src/**`, `apps/codegenOrchestrator/src/**`; `docs/learn/16-*.md`                                                                                                                                                                                                               |
-| T17  | `apps/web/features/playground/**`; `docs/learn/17-*.md`                                                                                                                                                                                                                                               |
+| Task | Owns                                                                                                                                                                                                                                                                                                                             |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T01  | `packages/durable-job-runtime/src/redis-command-client.ts`, `redis-stream-job-queue.ts`, `redis-stream-job-consumer.ts`, `job-event-stream.ts`, `redis-lock.ts`, their `*.test.ts`, `packages/durable-job-runtime/src/__test-helpers__/**`, `docs/learn/01-*.md`                                                                 |
+| T02  | `packages/generated-artifact-xml/src/` every file except `index.ts` and `artifact-xml-types.ts`; `packages/generated-artifact-xml/src/__fixtures__/`; `docs/learn/02-*.md`                                                                                                                                                       |
+| T03  | `packages/project-revisions/src/storage/**`, `packages/project-revisions/src/storage-backed-revision-store.ts`, `packages/project-revisions/src/revision-repository.ts`, `packages/project-revisions/src/revision-keys.ts`, `packages/project-revisions/src/revision-manifest.ts`, tests; `docs/learn/03-*.md`                   |
+| T04  | `packages/project-revisions/src/search-replace/**`, `packages/project-revisions/src/unified-diff.ts`, tests; `docs/learn/04-*.md`                                                                                                                                                                                                |
+| T05  | `apps/code-generation-worker/src/features/llm/` every file except `llm-types.ts`; `docs/learn/05-*.md`                                                                                                                                                                                                                           |
+| T06  | `apps/code-generation-worker/src/features/code-generation/` new files `codegen-job-consumer.ts`, `create-job-processor.ts`, `create-job-repository.ts`, `create-prompts.ts`, `starter-app-files.ts`, tests, `__fixtures__/` and `__test-helpers__/`; existing `starter-files.ts` (exports kept); `docs/learn/06-*.md`            |
+| T07  | `apps/code-generation-worker/src/features/edits/**`; `docs/learn/07-*.md`                                                                                                                                                                                                                                                        |
+| T08  | `apps/code-generation-worker/src/features/preview/` every file except `sandbox-gateway.ts`; `docs/learn/08-*.md`                                                                                                                                                                                                                 |
+| T09  | `apps/code-generation-worker/src/features/preview-presence/**`, `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.ts`; `docs/learn/09-*.md`                                                                                                                                                       |
+| T10  | `apps/backend/src/modules/projects/controllers/project-read.controller.ts`, `project-events.controller.ts`, `services/project-read.service.ts`, `repositories/project-read.repository.ts`, `apps/backend/src/shared/sse/**`, tests; `docs/learn/10-*.md`                                                                         |
+| T11  | `apps/backend/src/modules/projects/controllers/project-turns.controller.ts`, `services/project-turns.service.ts`, `services/project-revert.service.ts`, `repositories/project-turns.repository.ts`, tests; `docs/learn/11-*.md`                                                                                                  |
+| T12  | `apps/backend/src/modules/projects/controllers/project-preview.controller.ts`, `services/project-preview.service.ts`, `repositories/project-preview.repository.ts`, tests; `docs/learn/12-*.md`                                                                                                                                  |
+| T13  | `apps/backend/src/modules/plans/**`; `docs/learn/13-*.md`                                                                                                                                                                                                                                                                        |
+| T14  | `packages/service-integrations/src/env/required-secrets.ts`, `packages/service-integrations/src/plans/stream-token-secrets.ts` (+ its `.test.ts` created by T00), `packages/service-integrations/src/constants/auth.ts`, `apps/backend/src/modules/limits/**`, `apps/backend/src/modules/health/**`, tests; `docs/learn/14-*.md` |
+| T15  | `apps/plan-generation-worker/src/features/plans/worker/**`, `apps/plan-generation-worker/src/features/plans/plan-generation-config.ts`, `apps/plan-generation-worker/src/features/plans/prompt-analysis/openrouter-prompt-analysis-model.ts`; `docs/learn/15-*.md`                                                               |
+| T16  | `apps/plan-events-gateway/src/**`, `apps/code-generation-events-gateway/src/**`; `docs/learn/16-*.md`                                                                                                                                                                                                                            |
+| T17  | `apps/web/features/playground/**`; `docs/learn/17-*.md`                                                                                                                                                                                                                                                                          |
 
 Wave-1 rules that keep worktrees independent:
 
@@ -165,11 +169,11 @@ Wave-1 rules that keep worktrees independent:
   the maintainer, who patches spec 00 before wave 1 starts.
 
 Legacy files that become dead code in wave 1
-(`apps/codeGeneration/src/features/codegen/{worker,jobs,repository,events,openrouter,artifact-parser,sandbox-preview-runner}.ts`,
-`QueueRouter` in `packages/pipeline-runtime/src/index.ts`,
-`packages/config/src/storage/s3-artifact-storage.ts`) are **not** deleted in
-wave 1 — another wave-1 worktree may still compile against them. T99 deletes
-them.
+(`apps/code-generation-worker/src/features/code-generation/{worker,jobs,repository,events,openrouter,artifact-parser,sandbox-preview-runner}.ts`,
+`QueueRouter` in `packages/durable-job-runtime/src/index.ts`,
+`packages/service-integrations/src/storage/s3-artifact-storage.ts`) are **not**
+deleted in wave 1 — another wave-1 worktree may still compile against them. T99
+deletes them.
 
 ## Coverage
 

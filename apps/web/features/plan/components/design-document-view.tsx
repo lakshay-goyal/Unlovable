@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui-web/component
 import { cn } from '@repo/ui-web/lib/utils';
 
 import type { OnMount } from '@monaco-editor/react';
-import type { RetrievedComponent } from '@repo/types';
+import type { RetrievedComponent } from '@repo/shared-types';
 
 import {
   defineMonacoWarmTheme,

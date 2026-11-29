@@ -1,19 +1,19 @@
 import { and, eq } from 'drizzle-orm';
 
-import { project } from '@repo/db/schema';
+import { project } from '@repo/database/schema';
 
 import { NotFoundError } from '../../errors/api-error';
 
 import type {
   Database,
   ProjectRecord,
-} from '@repo/types/backend/shared/projects/project-ownership.repository';
+} from '@repo/shared-types/backend/shared/projects/project-ownership.repository';
 
-export type { ProjectRecord } from '@repo/types/backend/shared/projects/project-ownership.repository';
+export type { ProjectRecord } from '@repo/shared-types/backend/shared/projects/project-ownership.repository';
 
 /** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
 async function defaultDatabase(): Promise<Database> {
-  return (await import('@repo/db')).db;
+  return (await import('@repo/database')).db;
 }
 
 /** The project when it belongs to the user, otherwise null (missing and foreign look the same). */

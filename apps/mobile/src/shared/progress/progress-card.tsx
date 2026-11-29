@@ -7,7 +7,7 @@ import type {
   StageCard,
   StageState,
   SymbolName,
-} from '@repo/types/mobile/shared/progress/progress-card';
+} from '@repo/shared-types/mobile/shared/progress/progress-card';
 
 export function ProgressCard({ card }: { card: StageCard }) {
   const tint = card.state === 'done' ? '#168a4a' : card.state === 'error' ? '#c62828' : '#ff4b0a';

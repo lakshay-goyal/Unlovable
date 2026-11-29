@@ -7,7 +7,10 @@ export default [
   reactRules,
   {
     ...nextRules,
-    files: ['apps/web/**/*.{js,jsx,ts,tsx}', 'unlovable/starters/next/**/*.{js,jsx,ts,tsx}'],
-    settings: { next: { rootDir: ['apps/web/', 'unlovable/starters/next/'] } },
+    files: [
+      'apps/web/**/*.{js,jsx,ts,tsx}',
+      'sandbox-templates/starters/next/**/*.{js,jsx,ts,tsx}',
+    ],
+    settings: { next: { rootDir: ['apps/web/', 'sandbox-templates/starters/next/'] } },
   },
 ];

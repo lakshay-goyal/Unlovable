@@ -6,7 +6,7 @@ import type { Server } from 'node:http';
 
 // Seams named by spec 13: the spec-14 rate limiter and the session reader.
 // The recording limiter lets every request through unless its rule is blocked, then answers 429.
-// @repo/db only needs a URL at import; no request below reaches the database (every one stops at 401, 429 or 400).
+// @repo/database only needs a URL at import; no request below reaches the database (every one stops at 401, 429 or 400).
 process.env.DATABASE_URL ??= 'postgresql://unused:unused@127.0.0.1:1/unused';
 const blockedRules = new Set<string>();
 // Bun module mocks are process-wide: keep the real exports so other test files importing this module still see them.

@@ -1,13 +1,13 @@
 // Built by spec 11 of feature 001-architecture-revamp: guards shared by the edit and revert flows.
-import { isTechStack } from '@repo/types';
+import { isTechStack } from '@repo/shared-types';
 
 import { ConflictError, InternalServerError, NotFoundError } from '../../../errors/api-error';
 
 import type {
   ProjectForTurnRow,
   ProjectTurnsRepository,
-} from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
-import type { ProjectWithHead } from '@repo/types/backend/modules/projects/services/project-turn-guards';
+} from '@repo/shared-types/backend/modules/projects/repositories/project-turns.repository';
+import type { ProjectWithHead } from '@repo/shared-types/backend/modules/projects/services/project-turn-guards';
 
 export const ACTIVE_TURN_CONFLICT_MESSAGE =
   'The project already has a change in progress. Wait for it to finish.';

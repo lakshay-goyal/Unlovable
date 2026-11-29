@@ -10,20 +10,20 @@
     "lint:fix": "eslint . --fix --max-warnings 0"
   },
   "dependencies": {
-    "@repo/api-client": "*",
-    "@repo/artifact-xml": "*",
-    "@repo/config": "*",
-    "@repo/db": "*",
-    "@repo/pipeline-runtime": "*",
-    "@repo/revisions": "*",
-    "@repo/state-management": "*",
-    "@repo/types": "*",
-    "@repo/validation": "*",
+    "@repo/backend-api-client": "*",
+    "@repo/generated-artifact-xml": "*",
+    "@repo/service-integrations": "*",
+    "@repo/database": "*",
+    "@repo/durable-job-runtime": "*",
+    "@repo/project-revisions": "*",
+    "@repo/client-state": "*",
+    "@repo/shared-types": "*",
+    "@repo/validation-schemas": "*",
     "backend": "*",
-    "codegen-orchestrator": "*",
-    "codegeneration": "*",
-    "plan-orchestrator": "*",
-    "plangeneration": "*",
+    "code-generation-events-gateway": "*",
+    "code-generation-worker": "*",
+    "plan-events-gateway": "*",
+    "plan-generation-worker": "*",
     "web": "*"
   },
   "devDependencies": {
@@ -32,5 +32,6 @@
     "typescript": "5.9.2",
     "zod": "4.4.3",
     "@repo/eslint-config": "workspace:*"
-  }
+  },
+  "description": "Central unit, integration, regression, property, and review tests with fixtures and in-memory collaborators."
 }

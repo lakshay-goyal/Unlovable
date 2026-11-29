@@ -1,4 +1,4 @@
-import type { StoredStream } from '@repo/types/web/features/plan/components/plan-stream-details';
+import type { StoredStream } from '@repo/shared-types/web/features/plan/components/plan-stream-details';
 
 import { parseStoredStream } from '@/features/plan/utils/stored-stream';
 

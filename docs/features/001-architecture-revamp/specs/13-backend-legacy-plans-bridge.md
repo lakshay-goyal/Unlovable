@@ -11,7 +11,7 @@ today, and they carry most of the gaps found in the architecture review:
 - Jobs are pushed onto Redis lists and popped with BLPOP, so a crash or a failed
   orchestrator hand-off loses them
   (`apps/backend/src/modules/plans/services/plans.service.ts:162-233`,
-  `packages/pipeline-runtime/src/index.ts:215-254`) (P6).
+  `packages/durable-job-runtime/src/index.ts:215-254`) (P6).
 - Approving a plan (`plans.controller.ts:364-490`) and build mode (`:93-190`)
   create a `code_generation` row with no project, so there is nothing to edit
   later and no history (P5).
@@ -375,7 +375,7 @@ Log stages (ids only): `backend.plan.submit.queued|enqueue_failed`,
    `ServiceUnavailableError('Plan queue is unavailable. Start Redis and try again.')`,
    publish the `queued` plan event with an injected `publishPlanEvent`
    (production:
-   `redisJsonClient(env.redisUrl).publishJson(PLAN_EVENTS_CHANNEL, event)`
+   `createRedisJsonClient(env.redisUrl).publishJson(PLAN_EVENTS_CHANNEL, event)`
    wrapped in try/catch + log), return `{ plan, jobId, planId, stream }`.
 8. `apps/backend/src/modules/plans/services/generation-start.service.ts` (new) —
    R3–R7. Shared private method
@@ -610,9 +610,9 @@ Log stages (ids only): `backend.plan.submit.queued|enqueue_failed`,
 ## Open questions
 
 - **Q1** Spec 00 does not add `projectId` to `PlanCodeGenerationSummary`
-  (`packages/types/src/index.ts:404-409`), so the plans list cannot link to the
-  project yet. — default: leave the list unchanged; the project id is available
-  from `GET /api/code-generations/:id` — blocks: nothing.
+  (`packages/shared-types/src/index.ts:404-409`), so the plans list cannot link
+  to the project yet. — default: leave the list unchanged; the project id is
+  available from `GET /api/code-generations/:id` — blocks: nothing.
 - **Q2** Should `GET /api/code-generations/:id` also trigger the lazy backfill
   for old rows? — default: no, only restore does (keeps GET read-only) — blocks:
   nothing.

@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 import { cn } from '@repo/ui-web/lib/utils';
 
-import type { StatusTone } from '@repo/types/web/shared/components/layout/app-topbar';
+import type { StatusTone } from '@repo/shared-types/web/shared/components/layout/app-topbar';
 import type { ReactNode } from 'react';
 
 const toneClassNames: Record<StatusTone, { pill: string; dot: string }> = {

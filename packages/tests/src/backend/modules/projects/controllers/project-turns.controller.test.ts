@@ -11,15 +11,15 @@ import {
 import { afterAll, beforeAll, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test';
 import express, { type Request } from 'express';
 
-import { FakeClock, InMemoryJobQueueProducer } from '../../../../pipeline-runtime/testing';
+import { FakeClock, InMemoryJobQueueProducer } from '../../../../durable-job-runtime/testing';
 import { InMemoryProjectTurnsRepository } from '../repositories/__fixtures__/in-memory-project-turns-repository';
 
-import type { CodegenJobPayload, PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
+import type { CodegenJobPayload, PreviewJobPayload, ProjectStreamEvent } from '@repo/shared-types';
 import type {
   CommittedRevision,
   RevisionFile,
   RevisionStore,
-} from '@repo/types/revisions/revision-types';
+} from '@repo/shared-types/project-revisions/revision-types';
 import type { Server } from 'node:http';
 
 // The session seam: a request is signed in as the user named in the x-test-user header.

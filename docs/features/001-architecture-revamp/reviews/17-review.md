@@ -92,7 +92,7 @@ Base 347f6ea · files 8 (2 modified, 6 untracked) · tier light
   the manifest. Nothing out of scope was built. The R4/R5 gaps are F1–F3.
 - Layers: hooks only do wiring, and decisions sit in pure `utils/`. Backend
   calls go through `fetchBackend` / `getBackendUrl`, and types come from
-  `@repo/types`.
+  `@repo/shared-types`.
 - Errors and validation: the SSE JSON is parsed in a guarded
   `parseProjectStreamEventData`. Failed turn creation, failed revision fetches
   and failed heartbeats are caught and shown or logged, never thrown.

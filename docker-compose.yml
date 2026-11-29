@@ -93,7 +93,7 @@ services:
   backend:
     build:
       context: .
-      dockerfile: apps/docker/Backend.Dockerfile
+      dockerfile: apps/docker/backend-api.Dockerfile
       target: development # Change to 'production' for production builds
     container_name: unlovable-backend
     restart: unless-stopped
@@ -117,7 +117,7 @@ services:
       - .:/app
       - /app/node_modules
       - /app/apps/backend/node_modules
-      - /app/packages/db/node_modules
+      - /app/packages/database/node_modules
     depends_on:
       postgres:
         condition: service_healthy
@@ -138,7 +138,7 @@ services:
   plan-orchestrator:
     build:
       context: .
-      dockerfile: apps/docker/PlanOrchestrator.Dockerfile
+      dockerfile: apps/docker/plan-events-gateway.Dockerfile
       target: development
     container_name: unlovable-plan-orchestrator
     restart: unless-stopped
@@ -155,7 +155,7 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
-      - /app/apps/planOrchestrator/node_modules
+      - /app/apps/plan-events-gateway/node_modules
     depends_on:
       postgres:
         condition: service_healthy
@@ -178,7 +178,7 @@ services:
   plan-generation:
     build:
       context: .
-      dockerfile: apps/docker/PlanGeneration.Dockerfile
+      dockerfile: apps/docker/plan-generation-worker.Dockerfile
       target: development
     container_name: unlovable-plan-generation
     restart: unless-stopped
@@ -191,7 +191,7 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
-      - /app/apps/planGeneration/node_modules
+      - /app/apps/plan-generation-worker/node_modules
     depends_on:
       postgres:
         condition: service_healthy
@@ -210,7 +210,7 @@ services:
   codegen-orchestrator:
     build:
       context: .
-      dockerfile: apps/docker/CodegenOrchestrator.Dockerfile
+      dockerfile: apps/docker/code-generation-events-gateway.Dockerfile
       target: development
     container_name: unlovable-codegen-orchestrator
     restart: unless-stopped
@@ -227,7 +227,7 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
-      - /app/apps/codegenOrchestrator/node_modules
+      - /app/apps/code-generation-events-gateway/node_modules
     depends_on:
       postgres:
         condition: service_healthy
@@ -250,7 +250,7 @@ services:
   codegeneration:
     build:
       context: .
-      dockerfile: apps/docker/CodeGeneration.Dockerfile
+      dockerfile: apps/docker/code-generation-worker.Dockerfile
       target: development
     container_name: unlovable-codegeneration
     restart: unless-stopped
@@ -269,7 +269,7 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
-      - /app/apps/codeGeneration/node_modules
+      - /app/apps/code-generation-worker/node_modules
     depends_on:
       postgres:
         condition: service_healthy
@@ -286,7 +286,7 @@ services:
   web:
     build:
       context: .
-      dockerfile: apps/docker/Web.Dockerfile
+      dockerfile: apps/docker/web-application.Dockerfile
       target: development
     container_name: unlovable-web
     restart: unless-stopped

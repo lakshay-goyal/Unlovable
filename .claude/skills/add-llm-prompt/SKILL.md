@@ -33,9 +33,9 @@ without calling the model.**
    a success), parse with `parseJsonObject` + the schema, and on parse failure
    retry at most once with the validation error appended, then fail the job with
    a typed reason.
-5. **Log cost signals** with `logPlanProcess`: model, prompt version,
-   input/output tokens when returned, latency, outcome. Never log the full user
-   prompt or secrets.
+5. **Log cost signals** with `logGenerationPipelineEvent`: model, prompt
+   version, input/output tokens when returned, latency, outcome. Never log the
+   full user prompt or secrets.
 6. **Test** with `bun test` and a fake model: a golden fixture in
    `packages/tests/src/<worker>/…/__fixtures__/<stage>.<case>.json` (recorded
    model output → expected parsed result), a truncated-output case, a

@@ -1,0 +1,24 @@
+{
+  "name": "@repo/generation-display-formatters",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix --max-warnings 0"
+  },
+  "dependencies": {
+    "@repo/service-integrations": "*",
+    "@repo/shared-types": "*"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "*",
+    "typescript": "5.9.2",
+    "@repo/eslint-config": "workspace:*"
+  },
+  "description": "Shared client presentation helpers for plan, generation, sandbox, and streamed file-progress states."
+}

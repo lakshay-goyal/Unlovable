@@ -11,13 +11,13 @@ import { createResumableSseStreamer } from 'backend/src/shared/sse/resumable-sse
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import express, { type Request, Router } from 'express';
 
-import { PROJECT_EVENTS_CHANNEL, buildProjectEventStreamKey } from '@repo/config';
+import { PROJECT_EVENTS_CHANNEL, buildProjectEventStreamKey } from '@repo/service-integrations';
 
-import { InMemoryJobEventStream } from '../../../../pipeline-runtime/testing';
+import { InMemoryJobEventStream } from '../../../../durable-job-runtime/testing';
 import { ManualIntervalTimers } from '../../../shared/sse/__tests__/fake-sse-response';
 
-import type { ProjectStreamEvent } from '@repo/types';
-import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { ProjectStreamEvent } from '@repo/shared-types';
+import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
 import type { Server } from 'node:http';
 
 const ownerId = 'user-owner';

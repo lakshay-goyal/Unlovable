@@ -7,22 +7,22 @@ Depends: T00
 
 The model's Bolt XML is parsed with one regex,
 `/<boltAction\b([^>]*)>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*<\/boltAction>/g`
-(`apps/codeGeneration/src/features/codegen/artifact-parser.ts:63`). Any file
-that contains `]]>` — `matrix[a[i]]>0`, nested generics next to an index,
-minified code — ends the CDATA early and the file is cut. Unknown action types
-silently become `shell` (`artifact-parser.ts:47-58`), duplicate `filePath`s are
-kept as two files (`:80-88`), and a stream cut off mid-file just drops that file
-with no signal. During streaming the whole growing document is re-parsed every 2
-s (`sandbox-preview-runner.ts:241-259`), which is O(n²). The web app has its own
-copy of the parser
+(`apps/code-generation-worker/src/features/code-generation/artifact-parser.ts:63`).
+Any file that contains `]]>` — `matrix[a[i]]>0`, nested generics next to an
+index, minified code — ends the CDATA early and the file is cut. Unknown action
+types silently become `shell` (`artifact-parser.ts:47-58`), duplicate
+`filePath`s are kept as two files (`:80-88`), and a stream cut off mid-file just
+drops that file with no signal. During streaming the whole growing document is
+re-parsed every 2 s (`sandbox-preview-runner.ts:241-259`), which is O(n²). The
+web app has its own copy of the parser
 (`apps/web/features/playground/utils/replay-artifact-xml.ts`). There is no
 format for revision snapshots, no parser for the SEARCH/REPLACE edit format of
 `docs/architecture-revamp.html` § Diff-based updates, and no turn transcript
 format.
 
-When this task is done, `@repo/artifact-xml` implements every function spec 00 §
-F declared: a scanner-based Bolt parser that survives `]]>` in code, an
-incremental parser that scans each character once, a CDATA escaper, a Bolt
+When this task is done, `@repo/generated-artifact-xml` implements every function
+spec 00 § F declared: a scanner-based Bolt parser that survives `]]>` in code,
+an incremental parser that scans each character once, a CDATA escaper, a Bolt
 serializer, the `unlovable/snapshot@2` serializer and strict parser, an edits
 parser, a turn transcript serializer and a file-language helper — all pure
 functions with fixture tests.
@@ -187,8 +187,8 @@ Edits reply the model is asked for (spec 07 writes the prompt):
 
 ## Changes
 
-1. `packages/artifact-xml/src/xml-scanner.ts` (new) — the shared scanning
-   helpers above. `readCdataContentUntilClosingTag` algorithm:
+1. `packages/generated-artifact-xml/src/xml-scanner.ts` (new) — the shared
+   scanning helpers above. `readCdataContentUntilClosingTag` algorithm:
    1. Skip whitespace from `startIndex`. If the text there is not `<![CDATA[`,
       read plain text up to `</closingTagName>` (missing → `not_closed_yet`) and
       return it decoded with `decodeXmlEntities`.
@@ -203,17 +203,17 @@ Edits reply the model is asked for (spec 07 writes the prompt):
         become it (stream not finished) → `not_closed_yet`;
       - anything else → the `]]>` is part of the code: keep `]]>` in the content
         and continue searching after it.
-2. `packages/artifact-xml/src/cdata.ts` — replace the stub:
+2. `packages/generated-artifact-xml/src/cdata.ts` — replace the stub:
    `escapeTextForCdata(text) = text.replaceAll(']]>', ']]]]><![CDATA[>')`.
-3. `packages/artifact-xml/src/file-language.ts` — replace the stub with the map
-   in R16 (plain object literal, lowercase extension lookup), modelled on
-   `artifact-parser.ts:8-24`.
-4. `packages/artifact-xml/src/incremental-bolt-parser.ts` — replace the stub
-   with `IncrementalBoltArtifactParser`. State: `bufferedText`, `scanPosition`,
-   `hasPublishedMetadata`, `filesByPath: Map`, `fileOrder: string[]`,
-   `shellCommands`, `ignoredActionTypes`, `sawArtifactEnd`, `openFilePath`.
-   `pushChunk(text)`: append, then `await scanAsFarAsPossible()`.
-   `scanAsFarAsPossible`:
+3. `packages/generated-artifact-xml/src/file-language.ts` — replace the stub
+   with the map in R16 (plain object literal, lowercase extension lookup),
+   modelled on `artifact-parser.ts:8-24`.
+4. `packages/generated-artifact-xml/src/incremental-bolt-parser.ts` — replace
+   the stub with `IncrementalBoltArtifactParser`. State: `bufferedText`,
+   `scanPosition`, `hasPublishedMetadata`, `filesByPath: Map`,
+   `fileOrder: string[]`, `shellCommands`, `ignoredActionTypes`,
+   `sawArtifactEnd`, `openFilePath`. `pushChunk(text)`: append, then
+   `await scanAsFarAsPossible()`. `scanAsFarAsPossible`:
    1. If metadata not published: find `<boltArtifact` and its `>` from
       `scanPosition`; when found read attributes, call `onArtifactMetadata`
       once, move `scanPosition` past `>`.
@@ -236,18 +236,19 @@ Edits reply the model is asked for (spec 07 writes the prompt):
       `incompleteFilePath = openFilePath` (only when the action never closed).
       Helpers: `normalizeGeneratedFilePath(path)`,
       `normalizeGeneratedFileContent(content)`.
-5. `packages/artifact-xml/src/bolt-artifact-parser.ts` — replace the stub:
-   `parseBoltArtifactXml(xml)` creates the incremental parser with no handlers,
-   pushes the whole text, returns `finish()`. Because `pushChunk` is async,
-   provide a synchronous internal `scanAsFarAsPossibleWithoutHandlers` path used
-   when no handlers are given, so `parseBoltArtifactXml` stays synchronous (both
-   paths call the same per-action function — no duplicated parsing).
-6. `packages/artifact-xml/src/bolt-xml-serializer.ts` — replace the stub:
-   `<boltArtifact id="…" title="…">` then one
+5. `packages/generated-artifact-xml/src/bolt-artifact-parser.ts` — replace the
+   stub: `parseBoltArtifactXml(xml)` creates the incremental parser with no
+   handlers, pushes the whole text, returns `finish()`. Because `pushChunk` is
+   async, provide a synchronous internal `scanAsFarAsPossibleWithoutHandlers`
+   path used when no handlers are given, so `parseBoltArtifactXml` stays
+   synchronous (both paths call the same per-action function — no duplicated
+   parsing).
+6. `packages/generated-artifact-xml/src/bolt-xml-serializer.ts` — replace the
+   stub: `<boltArtifact id="…" title="…">` then one
    `<boltAction type="file" filePath="…"><![CDATA[…]]></boltAction>` per file
    (attributes through `escapeXmlAttributeValue`, contents through
    `escapeTextForCdata`), then `</boltArtifact>`; newline between elements.
-7. `packages/artifact-xml/src/snapshot-xml.ts` — replace the stubs.
+7. `packages/generated-artifact-xml/src/snapshot-xml.ts` — replace the stubs.
    `serializeRevisionSnapshotXml(input)`: sort files by path, write the document
    in Contracts with `lang = getLanguageFromFilePath(path)` and
    `bytes = Buffer.byteLength(content, 'utf8')`.
@@ -257,7 +258,7 @@ Edits reply the model is asked for (spec 07 writes the prompt):
    `readCdataContentUntilClosingTag(… 'file')` (`not_closed_yet` → error); Step
    5 compare count; errors are `SnapshotXmlFormatError` with messages like
    `'The snapshot says it has 23 files but contains 22.'`.
-8. `packages/artifact-xml/src/edits-xml-parser.ts` — replace the stub.
+8. `packages/generated-artifact-xml/src/edits-xml-parser.ts` — replace the stub.
    `parseEditsXml(xml)`:
    1. Normalize `\r\n` to `\n`. Find `<edits`; missing → return
       `{ baseRevisionId: null, summary: null, edits: [], isComplete: false, problems: ['The reply did not contain an <edits> element.'] }`.
@@ -279,14 +280,14 @@ Edits reply the model is asked for (spec 07 writes the prompt):
       `'A SEARCH/REPLACE block for <path> is not closed.'`. Any problem → the
       whole edit is skipped.
    6. `isComplete` = `</edits>` seen.
-9. `packages/artifact-xml/src/turn-transcript-xml.ts` — replace the stub with
-   the turn document in Contracts.
-10. `packages/artifact-xml/src/index.test.ts` — the spec 00 assertion that
-    `parseBoltArtifactXml` throws `NotImplementedYetError` no longer holds;
+9. `packages/generated-artifact-xml/src/turn-transcript-xml.ts` — replace the
+   stub with the turn document in Contracts.
+10. `packages/generated-artifact-xml/src/index.test.ts` — the spec 00 assertion
+    that `parseBoltArtifactXml` throws `NotImplementedYetError` no longer holds;
     replace the file's contents with a test that every export listed in spec 00
     § F is a function or class.
-11. `packages/artifact-xml/src/__fixtures__/` (new) — recorded-style model
-    outputs, each a `.xml` file: `bolt-clean.xml`,
+11. `packages/generated-artifact-xml/src/__fixtures__/` (new) — recorded-style
+    model outputs, each a `.xml` file: `bolt-clean.xml`,
     `bolt-unescaped-cdata-end.xml` (contains `const isAbove = matrix[a[i]]>0;`
     and `type Grid = Array<Array<number>>;`), `bolt-escaped-split-cdata.xml`,
     `bolt-truncated-mid-file.xml`, `bolt-duplicate-paths.xml`,
@@ -298,7 +299,7 @@ Edits reply the model is asked for (spec 07 writes the prompt):
     `incremental-bolt-parser.test.ts`, `bolt-xml-serializer.test.ts`,
     `snapshot-xml.test.ts`, `edits-xml-parser.test.ts`,
     `turn-transcript-xml.test.ts`, `file-language.test.ts` — all in
-    `packages/artifact-xml/src/`.
+    `packages/generated-artifact-xml/src/`.
 13. `docs/learn/02-artifact-xml-package.md` (new) — learning note.
 
 ## Edge cases
@@ -331,89 +332,93 @@ snapshot → edits → transcript.
 
 - **TP01** (R1, R2, E1, E2) The CDATA reader keeps an unescaped `]]>` that is
   followed by code and joins an escaped split section → content strings ·
-  `packages/artifact-xml/src/xml-scanner.test.ts`
+  `packages/generated-artifact-xml/src/xml-scanner.test.ts`
 - **TP02** (R1, R8, E7) The CDATA reader answers "not closed yet" when the text
   stops right after `]]` or in the middle of `</boltAction` → status ·
-  `packages/artifact-xml/src/xml-scanner.test.ts`
+  `packages/generated-artifact-xml/src/xml-scanner.test.ts`
 - **TP03** (R16) Known extensions map to their languages and unknown ones to
   plaintext → table of results ·
-  `packages/artifact-xml/src/file-language.test.ts`
+  `packages/generated-artifact-xml/src/file-language.test.ts`
 - **TP04** (R9) Escaping replaces every `]]>` → exact string ·
-  `packages/artifact-xml/src/bolt-xml-serializer.test.ts`
+  `packages/generated-artifact-xml/src/bolt-xml-serializer.test.ts`
 - **TP05** (R1, E1) The fixture with `matrix[a[i]]>0` and nested generics parses
   into complete files with those lines intact → file contents ·
-  `packages/artifact-xml/src/bolt-artifact-parser.test.ts`
+  `packages/generated-artifact-xml/src/bolt-artifact-parser.test.ts`
 - **TP06** (R3, E3) Shell actions become shell commands and unknown types are
   listed as ignored → arrays ·
-  `packages/artifact-xml/src/bolt-artifact-parser.test.ts`
+  `packages/generated-artifact-xml/src/bolt-artifact-parser.test.ts`
 - **TP07** (R4, R5, E4, E8) Duplicate and `./`-prefixed paths collapse to one
   file with the last content, contents normalized → files ·
-  `packages/artifact-xml/src/bolt-artifact-parser.test.ts`
+  `packages/generated-artifact-xml/src/bolt-artifact-parser.test.ts`
 - **TP08** (R6, E5) The truncated fixture returns the finished files, omits the
   cut file and names it → `isComplete` false, `incompleteFilePath` ·
-  `packages/artifact-xml/src/bolt-artifact-parser.test.ts`
+  `packages/generated-artifact-xml/src/bolt-artifact-parser.test.ts`
 - **TP09** (R7, E6) Artifact id and entity-encoded title are read even with
   prose before the XML, and a complete document is marked complete → metadata,
-  `isComplete` true · `packages/artifact-xml/src/bolt-artifact-parser.test.ts`
+  `isComplete` true ·
+  `packages/generated-artifact-xml/src/bolt-artifact-parser.test.ts`
 - **TP10** (R8, E7) Every Bolt fixture pushed in random chunk sizes (seeded
   generator written in the test) gives the same result as one-shot parsing →
-  deep equal · `packages/artifact-xml/src/incremental-bolt-parser.test.ts`
+  deep equal ·
+  `packages/generated-artifact-xml/src/incremental-bolt-parser.test.ts`
 - **TP11** (R8) Metadata is announced once and each closed file once, in order,
   while chunks arrive → handler call log ·
-  `packages/artifact-xml/src/incremental-bolt-parser.test.ts`
+  `packages/generated-artifact-xml/src/incremental-bolt-parser.test.ts`
 - **TP12** (R9) Files containing `]]>`, quotes and ampersands in paths survive a
   serialize → parse round trip → same files ·
-  `packages/artifact-xml/src/bolt-xml-serializer.test.ts`
+  `packages/generated-artifact-xml/src/bolt-xml-serializer.test.ts`
 - **TP13** (R10) A snapshot with unsorted files, unicode and `]]>` content
   round-trips and is written sorted with correct byte counts → parsed result and
-  attribute values · `packages/artifact-xml/src/snapshot-xml.test.ts`
+  attribute values · `packages/generated-artifact-xml/src/snapshot-xml.test.ts`
 - **TP14** (R11, E9) Wrong schema, missing project, unclosed file and count
   mismatch each throw `SnapshotXmlFormatError` with a clear message → error
-  messages · `packages/artifact-xml/src/snapshot-xml.test.ts`
+  messages · `packages/generated-artifact-xml/src/snapshot-xml.test.ts`
 - **TP15** (R12, E10) The clean and indented edit fixtures parse into patch,
   create, rewrite and delete edits with exact SEARCH/REPLACE text, base and
-  summary → edits · `packages/artifact-xml/src/edits-xml-parser.test.ts`
+  summary → edits ·
+  `packages/generated-artifact-xml/src/edits-xml-parser.test.ts`
 - **TP16** (R12) A reply wrapped in a markdown fence with prose before it parses
   the same as the clean one → edits equal ·
-  `packages/artifact-xml/src/edits-xml-parser.test.ts`
+  `packages/generated-artifact-xml/src/edits-xml-parser.test.ts`
 - **TP17** (R13, E11) The malformed fixture skips only the broken edits and
   lists one problem each → edits and problems ·
-  `packages/artifact-xml/src/edits-xml-parser.test.ts`
+  `packages/generated-artifact-xml/src/edits-xml-parser.test.ts`
 - **TP18** (R14, E12) The truncated edits fixture returns the finished edits,
   marks incomplete and names the cut edit → result ·
-  `packages/artifact-xml/src/edits-xml-parser.test.ts`
+  `packages/generated-artifact-xml/src/edits-xml-parser.test.ts`
 - **TP19** (R15, E13) A transcript with `]]>` in the user message and model
   output can be read back by the scanner → user text and output text ·
-  `packages/artifact-xml/src/turn-transcript-xml.test.ts`
+  `packages/generated-artifact-xml/src/turn-transcript-xml.test.ts`
 - **TP20** (R9) Every function and class listed in spec 00 § F is exported from
   the package entry → `typeof` checks ·
-  `packages/artifact-xml/src/index.test.ts`
+  `packages/generated-artifact-xml/src/index.test.ts`
 - **TP21** (R12) A self-closing `<edit … op="delete"/>` followed by a create
   edit gives both edits and no problems → edits ·
-  `packages/artifact-xml/src/edits-xml-parser.test.ts`
+  `packages/generated-artifact-xml/src/edits-xml-parser.test.ts`
 - **TP22** (R3, R5) A self-closing `<boltAction … filePath="a.ts"/>` does not
   take the next action's content; the next file still parses → files ·
-  `packages/artifact-xml/src/bolt-artifact-parser.test.ts`
+  `packages/generated-artifact-xml/src/bolt-artifact-parser.test.ts`
 - **TP23** (R4, R8) A path written twice (`./src/App.tsx`, then `src/App.tsx`)
   is announced twice with the normalized path, and `finish()` keeps only the
   last at its position → handler log and files ·
-  `packages/artifact-xml/src/incremental-bolt-parser.test.ts`
+  `packages/generated-artifact-xml/src/incremental-bolt-parser.test.ts`
 - **TP24** (R10) A snapshot with a null parent, no files, or content without a
   trailing newline round-trips byte for byte (no R5 normalization) → parsed
-  result · `packages/artifact-xml/src/snapshot-xml.test.ts`
+  result · `packages/generated-artifact-xml/src/snapshot-xml.test.ts`
 - **TP25** (R7) A `>` inside a quoted attribute value (`title="React > 18"`) is
   part of the value → title and files ·
-  `packages/artifact-xml/src/bolt-artifact-parser.test.ts`
+  `packages/generated-artifact-xml/src/bolt-artifact-parser.test.ts`
 - **TP26** (R6) A stream cut inside an opening tag or inside a shell action
   keeps the finished files, drops the cut action and is not complete → result ·
-  `packages/artifact-xml/src/bolt-artifact-parser.test.ts`
+  `packages/generated-artifact-xml/src/bolt-artifact-parser.test.ts`
 
 ## Out of scope
 
 - Switching the web replay parser to this package (frontend) — later, after
   spec 99.
-- Deleting `apps/codeGeneration/src/features/codegen/artifact-parser.ts` —
-  spec 99.
+- Deleting
+  `apps/code-generation-worker/src/features/code-generation/artifact-parser.ts`
+  — spec 99.
 - Gzip, sha256 and storage of snapshots — spec 03.
 - Writing the edit prompt — spec 07.
 
@@ -462,8 +467,8 @@ snapshot → edits → transcript.
 ## Verification
 
 ```
-bun test packages/artifact-xml
-bunx turbo run check-types --filter=@repo/artifact-xml
+bun test packages/generated-artifact-xml
+bunx turbo run check-types --filter=@repo/generated-artifact-xml
 bunx turbo run lint --filter='!mobile' && bun run format:check && bunx turbo run check-types --filter='!mobile' && bun test && bunx turbo run build --filter='!mobile'
 bash .claude/scripts/repo-checks.sh .claude/worktrees/001-architecture-revamp-02 <base-sha>
 ```

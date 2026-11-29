@@ -116,9 +116,9 @@ export const config = tseslint.config(
     basePath: repoRoot,
     files: [
       '**/*.config.{ts,mts,cts}',
-      '**/unlovable/*.ts',
-      '**/unlovable/starters/**/*.{ts,tsx}',
-      '**/packages/ingestion-data/scripts/*.ts',
+      '**/sandbox-templates/*.ts',
+      '**/sandbox-templates/starters/**/*.{ts,tsx}',
+      '**/packages/component-library-indexer/scripts/*.ts',
     ],
     extends: [tseslint.configs.disableTypeChecked],
   },

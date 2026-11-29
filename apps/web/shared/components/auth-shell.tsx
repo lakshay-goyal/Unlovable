@@ -2,7 +2,7 @@ import { ArrowLeftIcon, FlameIcon, SparklesIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import type { AuthShellProps } from '@repo/types/web/shared/components/auth-shell';
+import type { AuthShellProps } from '@repo/shared-types/web/shared/components/auth-shell';
 
 export const AuthShell = ({
   sceneSrc,

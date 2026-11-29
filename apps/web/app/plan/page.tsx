@@ -1,6 +1,6 @@
 import { headers } from 'next/headers';
 
-import type { PlanPageProps } from '@repo/types/web/app/plan/page';
+import type { PlanPageProps } from '@repo/shared-types/web/app/plan/page';
 
 import { PlanStreamDetails } from '@/features/plan/components/plan-stream-details';
 import { fetchPlanByPath } from '@/features/plan/utils/fetch-plan';

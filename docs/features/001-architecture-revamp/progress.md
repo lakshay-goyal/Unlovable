@@ -192,10 +192,10 @@ blob error), Q4 (`..` substring vs segment). Guard OK; snapshot
 ## 2026-11-28 · tdd 02
 
 Rows 26 (TP01–TP26; TP21–TP26 added from the edge-case finder), red 26.
-`bun test packages/artifact-xml`: 76 tests, 67 fail, 9 pass (TP20 `typeof`
-guards, green by design — decisions.md). Guard `tests` OK; 21 test files
-snapshotted to `tests/02-tests.sha`. Open questions added to spec 02: Q3–Q11.
-Manifest: `tests/02-manifest.md`. Next:
+`bun test packages/generated-artifact-xml`: 76 tests, 67 fail, 9 pass (TP20
+`typeof` guards, green by design — decisions.md). Guard `tests` OK; 21 test
+files snapshotted to `tests/02-tests.sha`. Open questions added to spec 02:
+Q3–Q11. Manifest: `tests/02-manifest.md`. Next:
 `/feature-execute 001-architecture-revamp 02`.
 
 ## 2026-11-28 · tdd 06
@@ -264,9 +264,9 @@ Worktree 08 created (base `feat/001-architecture-revamp-00` @ 347f6ea). The
 edge-case-finder returned 8 cases that trace to R-ids, added as TP32–TP40, plus
 3 that trace to none, opened as Q3–Q5; Q6 records the in-memory repository
 shape. 9 test files plus 2 `__fixtures__` helpers.
-`bun test apps/codeGeneration/src/features/preview`: 9 files, all red on missing
-modules or exports (36 existing codeGeneration tests still pass). Test code
-type-checks against the contracts. TP31 has not been run against Postgres
+`bun test apps/code-generation-worker/src/features/preview`: 9 files, all red on
+missing modules or exports (36 existing codeGeneration tests still pass). Test
+code type-checks against the contracts. TP31 has not been run against Postgres
 (Docker down). Guard `tests` OK; snapshot `tests/08-tests.sha` (11 files).
 Manifest `tests/08-manifest.md`. Next:
 `/feature-execute 001-architecture-revamp 08`.
@@ -297,7 +297,7 @@ OK.
 Verify (worktree 04):
 
 - `bunx turbo run lint --filter='!mobile'` → pass (Bun packages have no lint
-  script; `@repo/revisions` not linted)
+  script; `@repo/project-revisions` not linted)
 - `bun run format:check` → fail (45 files, all pre-existing from base 347f6ea or
   `.claude/`; none from spec 04 — first: `.claude/agents/code-reviewer.md`)
 - `bunx turbo run check-types --filter='!mobile'` → pass
@@ -393,7 +393,7 @@ Next: `/feature-review 001-architecture-revamp 10`.
 ## 2026-11-28 · execute 07
 
 Worktree `001-architecture-revamp-07`. New in
-`apps/codeGeneration/src/features/edits/`:
+`apps/code-generation-worker/src/features/edits/`:
 `context/{context-source-provider,relevance-scoring,import-graph,repo-map,error-path-extraction,repository-files-context-provider,edit-context-builder}.ts`,
 `edit-prompts.ts`, `edit-apply-pipeline.ts`, `edit-turn-shared-steps.ts`,
 `edit-turn-commit-steps.ts`, `edit-turn-dependencies.ts`; replaced stubs in
@@ -452,7 +452,7 @@ Next: `/feature-review 001-architecture-revamp 11`.
 Worktree `001-architecture-revamp-15`. New: `worker/plan-job-repository.ts`,
 `plan-job-processor.ts`, `plan-job-failure.ts`, `plan-job-dependencies.ts`,
 `docs/learn/15-plan-worker-on-a-durable-queue.md`; replaced stub
-`plan-job-consumer.ts`; `ChatOpenRouterWithDefaultTimeout` in
+`plan-job-consumer.ts`; `OpenRouterChatModelWithRequestTimeout` in
 `query-intelligence/model.ts`; constants in `config.ts`; deleted `runtime.ts`,
 `processor.ts`, `repository.ts`; `worker/index.ts` has no side effect. Rows: 17
 green, 0 red, 0 disputed, 0 stalled (TP11/TP15 run on throwaway DB
@@ -484,16 +484,16 @@ middleware (see decisions.md).
 Verify (in worktree 14):
 
 - `bunx turbo run lint --filter='!mobile'` → pass (Bun services and
-  `packages/config` have no lint script; not covered)
+  `packages/service-integrations` have no lint script; not covered)
 - `bun run format:check` → fail (`[warn] .claude/agents/code-reviewer.md`; 46
   files, none changed by spec 14; every changed file passes `prettier --check`)
 - `bunx turbo run check-types --filter='!mobile'` → pass (19/19)
 - `bun test` → fail
   (`codeGeneration dependencies > TP20 … timed out after 5000ms`; 7 fails, all
   in files spec 14 does not touch: codeGeneration and revisions
-  declared-dependency timeouts, `packages/db` migration integration tests timing
-  out with Docker down. projects router TP30 failed on the first run and passes
-  after the session-lookup cap)
+  declared-dependency timeouts, `packages/database` migration integration tests
+  timing out with Docker down. projects router TP30 failed on the first run and
+  passes after the session-lookup cap)
 - `bunx turbo run build --filter='!mobile'` → pass (6/6)
 - Docker integration (`docker compose up -d postgres redis`) → not run (Docker
   daemon down)
@@ -504,7 +504,7 @@ Next: `/feature-review 001-architecture-revamp 14`.
 ## 2026-11-28 · execute 08
 
 Worktree `001-architecture-revamp-08`. New in
-`apps/codeGeneration/src/features/preview/`: `preview-constants.ts`,
+`apps/code-generation-worker/src/features/preview/`: `preview-constants.ts`,
 `preview-errors.ts`, `preview-file-sync.ts`, `job-keepalive-ticker.ts`,
 `dev-server-controller.ts`, `preview-session-repository.ts`,
 `__test-helpers__/in-memory-preview-session-repository.ts`,
@@ -553,7 +553,7 @@ Verify (in worktree 13):
   file passes prettier)
 - `bunx turbo run check-types --filter='!mobile'` → pass
 - `bun test` → fail (198 pass, 5 fail: TP10 dispute + 4 pre-existing 5 s
-  timeouts in `packages/db/src/migrations.integration.test.ts` and
+  timeouts in `packages/database/src/migrations.integration.test.ts` and
   codeGeneration `declared-dependencies` TP20, which also fail standalone in
   untouched paths)
 - `bunx turbo run build --filter='!mobile'` → pass (6/6)
@@ -577,7 +577,7 @@ OK. Repo checks: OK.
 Verify full (inside worktree):
 
 - `bunx turbo run lint --filter='!mobile'` → pass (Bun services have no lint
-  script; `apps/codeGeneration` not covered)
+  script; `apps/code-generation-worker` not covered)
 - `bun run format:check` → fail (45 files, all pre-existing from base or frozen
   tests; none from spec 05 — first: `.claude/agents/code-reviewer.md`)
 - `bunx turbo run check-types --filter='!mobile'` → pass
@@ -592,19 +592,19 @@ Next: `/feature-review 001-architecture-revamp 05`.
 
 ## 2026-11-28 · execute 02
 
-Rows: 26 green, 0 red, 0 disputed, 0 stalled (`bun test packages/artifact-xml` →
-99 pass, 0 fail). Frozen guard `OK`. Repo checks `OK`. Learning note
-`docs/learn/02-artifact-xml-package.md` written. Decisions: `decisions.md` §
-Spec 02 · Execute.
+Rows: 26 green, 0 red, 0 disputed, 0 stalled
+(`bun test packages/generated-artifact-xml` → 99 pass, 0 fail). Frozen guard
+`OK`. Repo checks `OK`. Learning note `docs/learn/02-artifact-xml-package.md`
+written. Decisions: `decisions.md` § Spec 02 · Execute.
 
 Verify (in `../Unlovable-worktrees/001-architecture-revamp-02`):
 
-- `bunx turbo run check-types --filter=@repo/artifact-xml` → pass
+- `bunx turbo run check-types --filter=@repo/generated-artifact-xml` → pass
 - `bunx turbo run lint --filter='!mobile'` → pass (artifact-xml has no lint
   script, so lint does not cover it)
 - `bun run format:check` → fail (`Code style issues found in 45 files`; all are
-  base-commit files from spec 00/specs docs, none in `packages/artifact-xml` or
-  `docs/learn`)
+  base-commit files from spec 00/specs docs, none in
+  `packages/generated-artifact-xml` or `docs/learn`)
 - `bunx turbo run check-types --filter='!mobile'` → pass
 - `bun test` (root) → fail: hung at 100% CPU after `entry-point-stubs.test.ts`,
   killed after ~10 min; first error
@@ -632,8 +632,9 @@ replaced), `starter-files.ts` header note,
 - `bunx turbo run lint --filter='!mobile'` → pass (Bun services have no lint
   script; codeGeneration not covered)
 - `bun run format:check` → fail (45 files, all pre-existing at base or frozen
-  test files, e.g. `apps/codeGeneration/src/config/service-config.test.ts`; no
-  spec 06 production or doc file flagged)
+  test files, e.g.
+  `apps/code-generation-worker/src/config/service-config.test.ts`; no spec 06
+  production or doc file flagged)
 - `bunx turbo run check-types --filter='!mobile'` → pass
 - `bun test` → pass (198 pass, 0 fail, 0 skip). Two earlier runs under load
   average 50–64 hung after `entry-point-stubs.test.ts` and timed out
@@ -650,13 +651,13 @@ Next: `/feature-review 001-architecture-revamp 06`.
 Rows: 25 green, 0 red, 0 disputed, 0 stalled, 2 skipped (TP06 needs
 `RUN_S3_INTEGRATION_TESTS=1` + bucket; TP18 skips while spec 02's snapshot codec
 is a stub). TP17 (3 tests) green against Postgres.
-`bun test packages/revisions`: 63 pass, 2 skip, 0 fail. Guard `frozen` OK;
-`repo-checks.sh` OK. Learning note
+`bun test packages/project-revisions`: 63 pass, 2 skip, 0 fail. Guard `frozen`
+OK; `repo-checks.sh` OK. Learning note
 `docs/learn/03-revision-storage-and-commit.md`.
 
 Verify (worktree 03):
 
-- `bunx turbo run check-types --filter=@repo/revisions` → pass
+- `bunx turbo run check-types --filter=@repo/project-revisions` → pass
 - `bunx turbo run lint --filter='!mobile'` → pass (revisions and Bun services
   have no lint script, so not covered)
 - `bun run format:check` → fail (46 files; failing before spec 03 or frozen
@@ -665,8 +666,8 @@ Verify (worktree 03):
 - `bunx turbo run check-types --filter='!mobile'` → pass
 - `bun test` → fail (exit 143; first error
   `codeGeneration dependencies > TP20 … timed out after 5000ms`, also fails at
-  base 347f6ea; `packages/db` migrations integration tests time out at 5 s; no
-  `packages/revisions` failure)
+  base 347f6ea; `packages/database` migrations integration tests time out at 5
+  s; no `packages/project-revisions` failure)
 - `bunx turbo run build --filter='!mobile'` → pass
 - mobile checks → not run (no mobile change)
 
@@ -677,7 +678,7 @@ Next: `/feature-review 001-architecture-revamp 03`.
 Rows: 30 green, 0 red, 0 disputed, 0 stalled (TP01 real half, TP20, TP23, TP28,
 TP30 green on real Redis through a scratch copy only; in-tree they skip because
 the frozen availability helper is broken — decisions § execute 01).
-`bun test packages/pipeline-runtime`: 54 pass, 5 skip, 0 fail ×6 runs. Guard
+`bun test packages/durable-job-runtime`: 54 pass, 5 skip, 0 fail ×6 runs. Guard
 `frozen` OK. Learning note `docs/learn/01-durable-queues-and-event-streams.md`.
 
 Verify (worktree 01):
@@ -753,8 +754,8 @@ Review `reviews/03-review.md`. Blocker F1 (same-turn race returned conflict
 instead of the winner's revision), majors F2 (storage outage reported as
 integrity error) and F3 (TP11 fake vacuous) confirmed and fixed with 11 new
 tests; F4, F5 minors fixed; F6, F7 minors open (F7 needs a tests-rule decision).
-Guard frozen OK, repo-checks OK, `bun test packages/revisions` 74 pass / 2 skip,
-check-types pass, lint pass (no lint script for revisions), build pass;
+Guard frozen OK, repo-checks OK, `bun test packages/project-revisions` 74 pass /
+2 skip, check-types pass, lint pass (no lint script for revisions), build pass;
 format:check and root `bun test` fail as at base (codeGeneration TP20 timeout).
 Ready: yes.
 
@@ -899,9 +900,9 @@ unfrozen or the repo check amended. Review: `reviews/01-review.md`.
   tests in 9 files; TP05/TP09 ran against Postgres :5434) · deleted
   `codegenOrchestrator/src/queue-router.ts`; new `maintenance/*` in both
   orchestrators; plan `index.ts` split into
-  `config/socket-registry/event-subscriber/server.ts`; `@repo/types` dep added
-  to both; docs `docs/learn/16-orchestrators-reaper-and-drain.md`, CLAUDE.md
-  map, README table · guard `frozen` OK · repo-checks OK
+  `config/socket-registry/event-subscriber/server.ts`; `@repo/shared-types` dep
+  added to both; docs `docs/learn/16-orchestrators-reaper-and-drain.md`,
+  CLAUDE.md map, README table · guard `frozen` OK · repo-checks OK
   - `bunx turbo run lint --filter='!mobile'` → pass (4/4; Bun services have no
     lint script, orchestrators not covered)
   - `bun run format:check` → fail (`Code style issues found in 45 files`; all
@@ -918,8 +919,9 @@ unfrozen or the repo check amended. Review: `reviews/01-review.md`.
 - review 16 · 2026-11-28 · findings 1 blocker / 4 major / 3 minor, all confirmed
   · fixed: F1 (DATABASE_URL + postgres depends_on in compose and core-init
   template), F5 (4 new test files), F6, F8, F3 docs part (README/CLAUDE.md
-  reverted) · open: F2 merge gate (01, 06, 11, 13, 15), F3 `@repo/types`+`zod`
-  deps need maintainer, F4 indexes deferred to 99, F7 deferred to 99 · verify:
-  lint pass, format:check fail (45 pre-existing), check-types pass, bun test
-  209/0, build pass, repo-checks OK, frozen OK · **Ready: no** (3 majors open
-  pending maintainer/merge gate) · `reviews/16-review.md`
+  reverted) · open: F2 merge gate (01, 06, 11, 13, 15), F3
+  `@repo/shared-types`+`zod` deps need maintainer, F4 indexes deferred to 99, F7
+  deferred to 99 · verify: lint pass, format:check fail (45 pre-existing),
+  check-types pass, bun test 209/0, build pass, repo-checks OK, frozen OK ·
+  **Ready: no** (3 majors open pending maintainer/merge gate) ·
+  `reviews/16-review.md`

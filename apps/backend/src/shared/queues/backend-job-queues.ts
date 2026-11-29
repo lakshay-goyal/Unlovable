@@ -1,16 +1,20 @@
+import { RedisStreamJobQueue } from '@repo/durable-job-runtime';
 import {
   CODEGEN_JOBS_STREAM,
   JOB_DEDUPLICATE_SECONDS,
   PLAN_JOBS_STREAM,
   PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
   PREVIEW_JOBS_STREAM,
-} from '@repo/config';
-import { RedisStreamJobQueue } from '@repo/pipeline-runtime';
+} from '@repo/service-integrations';
 
 import { env } from '../../config/env';
 
-import type { CodegenJobPayload, PlanGenerateJobPayload, PreviewJobPayload } from '@repo/types';
-import type { JobQueueProducer } from '@repo/types/pipeline-runtime/job-queue-types';
+import type {
+  CodegenJobPayload,
+  PlanGenerateJobPayload,
+  PreviewJobPayload,
+} from '@repo/shared-types';
+import type { JobQueueProducer } from '@repo/shared-types/durable-job-runtime/job-queue-types';
 
 export const planJobQueue: JobQueueProducer<PlanGenerateJobPayload> = new RedisStreamJobQueue({
   redisUrl: env.redisUrl,

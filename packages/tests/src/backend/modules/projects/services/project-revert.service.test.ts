@@ -2,19 +2,22 @@ import { ConflictError, NotFoundError } from 'backend/src/errors/api-error.ts';
 import { ProjectRevertService } from 'backend/src/modules/projects/services/project-revert.service.ts';
 import { describe, expect, test } from 'bun:test';
 
-import { buildPreviewEnsureJobId, PREVIEW_ENSURE_DEDUPLICATE_SECONDS } from '@repo/config';
-import { RevisionConflictError, RevisionIntegrityError } from '@repo/revisions';
+import { RevisionConflictError, RevisionIntegrityError } from '@repo/project-revisions';
+import {
+  buildPreviewEnsureJobId,
+  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
+} from '@repo/service-integrations';
 
-import { FakeClock, InMemoryJobQueueProducer } from '../../../../pipeline-runtime/testing';
-import { InMemoryRevisionStore } from '../../../../revisions/testing';
+import { FakeClock, InMemoryJobQueueProducer } from '../../../../durable-job-runtime/testing';
+import { InMemoryRevisionStore } from '../../../../project-revisions/testing';
 import { InMemoryProjectTurnsRepository } from '../repositories/__fixtures__/in-memory-project-turns-repository';
 
-import type { PreviewJobPayload, ProjectStreamEvent } from '@repo/types';
+import type { PreviewJobPayload, ProjectStreamEvent } from '@repo/shared-types';
 import type {
   EnqueueJobInput,
   JobQueueProducer,
-} from '@repo/types/pipeline-runtime/job-queue-types';
-import type { RevisionFile } from '@repo/types/revisions/revision-types';
+} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
 
 const ownerId = 'user-owner';
 const projectId = 'project-1';

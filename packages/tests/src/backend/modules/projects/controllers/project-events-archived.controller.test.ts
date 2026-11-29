@@ -14,9 +14,9 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import express, { type Request, Router } from 'express';
 import pg from 'pg';
 
-import * as schema from '@repo/db/schema';
+import * as schema from '@repo/database/schema';
 
-import { InMemoryRevisionStore } from '../../../../revisions/testing';
+import { InMemoryRevisionStore } from '../../../../project-revisions/testing';
 import { InMemoryProjectReadRepository } from '../repositories/__tests__/in-memory-project-read-repository';
 
 import type { Server } from 'node:http';
@@ -88,7 +88,7 @@ describe.skipIf(!reachable)('project events controller with its default owner ch
 
   beforeAll(async () => {
     // The default owner check loads the shared client lazily; point it at the test database.
-    await mock.module('@repo/db', () => ({ ...schema, db: database, pool }));
+    await mock.module('@repo/database', () => ({ ...schema, db: database, pool }));
     const { createProjectEventsController } =
       await import('backend/src/modules/projects/controllers/project-events.controller.ts');
 

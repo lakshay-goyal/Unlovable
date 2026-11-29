@@ -35,7 +35,7 @@ check "no-any"              "$TS" '(:[[:space:]]*any([^A-Za-z_]|$)|as any([^A-Za
 check "no-ts-ignore"        "$TS" '@ts-(ignore|nocheck)'
 check "no-eslint-disable"   "$TS" 'eslint-disable'
 check "no-focused-skipped"  "$TESTS" '[.](only|skip)[(]'
-check "env-via-config"      "$TS" 'process[.]env[.]' "^packages/config/|config[.]ts$|/config/env[.]ts$|$TESTS|^scripts/|^unlovable/|drizzle[.]config[.]ts$" 'NEXT_PUBLIC_|EXPO_PUBLIC_'
+check "env-via-config"      "$TS" 'process[.]env[.]' "^packages/service-integrations/|config[.]ts$|/config/env[.]ts$|$TESTS|^scripts/|^unlovable/|drizzle[.]config[.]ts$" 'NEXT_PUBLIC_|EXPO_PUBLIC_'
 check "queue-names-in-config" '^apps/.*[.]ts$' "['\"](plans|codegen):[a-z]+['\"]" "$TESTS"
 check "no-raw-error-in-backend" '^apps/backend/src/modules/.*[.]ts$' 'throw new Error[(]' "$TESTS"
 check "no-direct-fetch-in-components" '^apps/(web/(app|features)|mobile/src/(app|features))/.*[.]tsx$' '(axios[.]|[^A-Za-z]fetch[(])' "$TESTS"

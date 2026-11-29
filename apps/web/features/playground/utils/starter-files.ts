@@ -1,9 +1,9 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { GeneratedCodeFile } from '@repo/types';
+import type { GeneratedCodeFile } from '@repo/shared-types';
 
-const STARTERS_ROOT = path.resolve(process.cwd(), '../../unlovable/starters');
+const STARTERS_ROOT = path.resolve(process.cwd(), '../../sandbox-templates/starters');
 const SKIPPED_DIRECTORIES = new Set(['.git', '.next', 'dist', 'node_modules', 'out']);
 const BINARY_EXTENSIONS = new Set(['.avif', '.gif', '.ico', '.jpeg', '.jpg', '.png', '.webp']);
 

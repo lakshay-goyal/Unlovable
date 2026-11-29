@@ -9,10 +9,10 @@ people (or agents) can build different parts at the same time.
 The revamp is cut into about eighteen specs that run in parallel, each in its
 own git worktree. Most of them need the same shared files: the database schema,
 the shared types, the queue names, the backend server, `package.json` and
-`bun.lock`. If two worktrees edit `packages/db/src/schema/auth.ts` at the same
-time, merging them is painful. The migration history was also broken: drizzle
-snapshots stopped at `0003`, so the next `db:generate` would have tried to
-create `code_generation` again.
+`bun.lock`. If two worktrees edit `packages/database/src/schema/auth.ts` at the
+same time, merging them is painful. The migration history was also broken:
+drizzle snapshots stopped at `0003`, so the next `db:generate` would have tried
+to create `code_generation` again.
 
 The fix is **contract-first**. One spec (this one) writes every shared shape
 once. Later specs only fill in function bodies.
@@ -37,18 +37,24 @@ once. Later specs only fill in function bodies.
 
 ## 3. Files in reading order
 
-1. `packages/db/src/schema/projects.ts` — the six tables above.
-2. `packages/types/src/projects.ts` — DTOs, job payloads, project stream events.
-3. `packages/types/src/not-implemented-yet-error.ts` — the error stubs throw.
-4. `packages/config/src/constants/queues.ts` — stream, group and key names.
-5. `packages/config/src/plans/job-schemas.ts` — zod checks for job payloads.
-6. `packages/pipeline-runtime/src/job-queue-types.ts` — queue, consumer, event
-   stream and lock interfaces.
-7. `packages/pipeline-runtime/src/testing/` — in-memory fakes of those.
-8. `packages/artifact-xml`, `packages/revisions` — new packages, mostly stubs.
-9. `apps/codeGeneration/src/config/service-config.ts` — validated settings.
-10. `apps/codeGeneration/src/features/jobs/codegen-job-router.ts` — picks the
-    processor for each job kind.
+1. `packages/database/src/schema/projects.ts` — the six tables above.
+2. `packages/shared-types/src/projects.ts` — DTOs, job payloads, project stream
+   events.
+3. `packages/shared-types/src/not-implemented-yet-error.ts` — the error stubs
+   throw.
+4. `packages/service-integrations/src/constants/queues.ts` — stream, group and
+   key names.
+5. `packages/service-integrations/src/plans/job-schemas.ts` — zod checks for job
+   payloads.
+6. `packages/durable-job-runtime/src/job-queue-types.ts` — queue, consumer,
+   event stream and lock interfaces.
+7. `packages/durable-job-runtime/src/testing/` — in-memory fakes of those.
+8. `packages/generated-artifact-xml`, `packages/project-revisions` — new
+   packages, mostly stubs.
+9. `apps/code-generation-worker/src/config/service-config.ts` — validated
+   settings.
+10. `apps/code-generation-worker/src/features/jobs/codegen-job-router.ts` —
+    picks the processor for each job kind.
 11. `apps/backend/src/modules/projects/routes/projects.routes.ts` — every new
     route, each answering `501` until its spec lands.
 
@@ -75,7 +81,7 @@ E2B, OpenRouter). Tests use fakes instead of real services:
 
 ## 5. Walk-through: what happens to a codegen job today
 
-1. `apps/codeGeneration/src/index.ts` calls
+1. `apps/code-generation-worker/src/index.ts` calls
    `assertRequiredSecretsArePresent('codegeneration')` (a no-op until spec 14).
 2. It reads `CODEGENERATION_ROLES` (default `codegen,preview,presence`).
 3. `startCodegenJobConsumer()` is still a stub: it starts the old BLPOP worker,
@@ -95,10 +101,10 @@ that is missing, that is a change to spec 00's contracts, not a quiet edit.
 
 ```sh
 bun install
-bun test packages/types packages/config packages/pipeline-runtime \
-  packages/artifact-xml packages/revisions apps/codeGeneration apps/backend
+bun test packages/shared-types packages/service-integrations packages/durable-job-runtime \
+  packages/generated-artifact-xml packages/project-revisions apps/code-generation-worker apps/backend
 docker compose up -d postgres redis
-bun run --cwd packages/db db:migrate
+bun run --cwd packages/database db:migrate
 bun run dev:local   # approve a plan: the preview loads as before
 ```
 

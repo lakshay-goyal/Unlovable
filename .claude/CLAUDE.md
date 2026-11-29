@@ -10,14 +10,14 @@ write, amend the rule in the same PR.
 
 - `apps/backend` (:3002) — Express API, Better Auth, Postgres via drizzle,
   pushes jobs to Redis lists, streams codegen events over SSE.
-- `apps/planOrchestrator` (:3003) — routes `plans:requests` → `plans:workers`,
-  WebSocket `/ws/plans` (HMAC stream token).
-- `apps/planGeneration` — worker: BLPOP `plans:workers` → LangGraph validate →
-  meaning → Qdrant retrieval + ranking → design.md; OpenRouter LLMs; publishes
-  `plans:events`.
-- `apps/codegenOrchestrator` (:3004) — routes `codegen:requests` →
+- `apps/plan-events-gateway` (:3003) — routes `plans:requests` →
+  `plans:workers`, WebSocket `/ws/plans` (HMAC stream token).
+- `apps/plan-generation-worker` — worker: BLPOP `plans:workers` → LangGraph
+  validate → meaning → Qdrant retrieval + ranking → design.md; OpenRouter LLMs;
+  publishes `plans:events`.
+- `apps/code-generation-events-gateway` (:3004) — routes `codegen:requests` →
   `codegen:workers`, WebSocket `/ws/codegen`.
-- `apps/codeGeneration` (:3005) — worker: BLPOP
+- `apps/code-generation-worker` (:3005) — worker: BLPOP
   `codegen:restore`/`codegen:workers` → OpenRouter stream → Bolt XML parse → S3
   → E2B preview; sandbox control server. Roles (`CODEGENERATION_ROLES`): codegen
   consumer, Preview Manager (`features/preview`), presence keep-alive
@@ -25,24 +25,26 @@ write, amend the rule in the same PR.
 - `apps/web` (Next 16, :3001) · `apps/mobile` (Expo SDK 56; read
   `apps/mobile/AGENTS.md`).
 - `unlovable/` — E2B template builder (`template.ts`, `starters/{vite,next}`).
-- Packages: `config` (constants, queue names `src/constants/queues.ts`,
-  job/event types `src/plans`, Redis client, S3, websocket), `pipeline-runtime`
-  (`RedisStreamJobQueue`/`RedisStreamJobConsumer`, job event streams, locks,
-  `EventSubscriber`, `SocketRegistry`), `db` (drizzle; projects domain in
-  `schema/projects.ts`), `auth`, `types` (every type/interface:
-  `src/<workspace>/<same path as the source file>.ts`, imported as
-  `@repo/types/<workspace>/<path>`), `validation` (shared zod schemas: job
-  payload parsers, LLM output, external responses), `tests` (every test, fixture
-  and fake: `src/<workspace>/<same path as the source>`), `artifact-xml`
-  (Bolt/snapshot/edits XML), `revisions` (`RevisionStore`, search/replace edit
-  engine), `api-client`, `state-management` (zustand), `product-formatters`,
-  `ui-web`, `ui-mobile`, `ingestion-data` (Qdrant ingest).
-- Plan path: client → backend `POST` plan → `promptPlan` row + RPUSH
-  `plans:requests` → planOrchestrator → planGeneration → `plans:events` →
-  orchestrator socket → client. Codegen follows the same shape on `codegen:*`.
-  Feature 001 moves jobs to Redis Streams `stream:jobs:{plan,codegen,preview}`
-  (groups `*-workers`, dead letters `…:dead`) and project events to
-  `stream:events:project:{id}` + channel `project:events`; names in `queues.ts`.
+- Shared workspace responsibilities and current names are listed in `README.md`
+  and each workspace README. Follow `docs/naming-conventions.md` for folder,
+  file, function, class, and documentation conventions.
+- Main packages: `service-integrations` (shared constants, Redis JSON access,
+  generation tokens/logging, S3), `durable-job-runtime` (Redis Streams queues,
+  leases, retries, locks, event history and delivery), `database` (Drizzle and
+  migrations), `auth` (Better Auth), `shared-types` (contracts and errors),
+  `validation-schemas` (Zod boundary schemas), `project-revisions` (revision
+  storage and search/replace edits), `generated-artifact-xml` (Bolt, snapshot,
+  and edit XML), `backend-api-client`, `client-state`,
+  `generation-display-formatters`, `ui-web`, `ui-mobile`, and
+  `component-library-indexer` (markdown-to-Qdrant indexing).
+- Shared types and tests mirror their owning workspace and source path under
+  `packages/shared-types/src/<workspace>/` and
+  `packages/tests/src/<workspace>/`.
+- Job path: client → backend → Redis durable job stream → plan/code generation
+  worker. Event path: worker → Redis history/pub-sub → event gateway → client.
+  Gateways also run stale-job recovery and legacy queue migration.
+- Docker service names and environment variable names retain their deployment
+  spellings. See `docs/naming-conventions.md` for the compatibility contract.
 
 ## Layers
 
@@ -74,47 +76,50 @@ them; LLM output is parsed with a zod schema.
   `/add-api-endpoint`.
 - Service: `modules/plans/services/stream-url.service.ts` (small),
   `code-generation-events.service.ts`.
-- DB table + query: `packages/db/src/schema/auth.ts` (`promptPlan`,
+- DB table + query: `packages/database/src/schema/auth.ts` (`promptPlan`,
   `codeGeneration`); queries in
-  `apps/planGeneration/src/features/plans/worker/repository.ts`. Skill:
+  `apps/plan-generation-worker/src/features/plans/worker/repository.ts`. Skill:
   `/add-db-table`.
 - Pipeline stage / queue worker: durable consumer
-  `apps/codeGeneration/src/features/codegen/codegen-job-consumer.ts` +
+  `apps/code-generation-worker/src/features/code-generation/codegen-job-consumer.ts` +
   `features/jobs/codegen-job-router.ts`; producer `RedisStreamJobQueue` in
   `apps/backend/src/shared/queues/backend-job-queues.ts`;
-  `apps/planGeneration/src/features/plans/worker/{plan-job-consumer,plan-job-processor}.ts`,
-  LangGraph `query-intelligence/graph.ts`. Skill: `/add-pipeline-stage`.
+  `apps/plan-generation-worker/src/features/plans/worker/{plan-job-consumer,plan-job-processor}.ts`,
+  LangGraph `prompt-analysis/plan-prompt-analysis-graph.ts`. Skill:
+  `/add-pipeline-stage`.
 - LLM prompt:
-  `apps/planGeneration/src/features/plans/query-intelligence/validation.ts`,
-  `apps/codeGeneration/src/features/codegen/prompts.ts`. Skill:
+  `apps/plan-generation-worker/src/features/plans/prompt-analysis/plan-prompt-validation.ts`,
+  `apps/code-generation-worker/src/features/code-generation/prompts.ts`. Skill:
   `/add-llm-prompt`.
 - Web page: `apps/web/app/plan/page.tsx` → `features/plan/utils/fetch-plan.ts` +
   `features/plan/components/*`. Skill: `/add-web-page`.
 - Mobile screen: `apps/mobile/src/app/plan.tsx`; large screens
   `src/features/*/…-screen.tsx` re-exported by `app/execution.tsx`. Skill:
   `/add-mobile-screen`.
-- Revision store: `packages/revisions` (`RevisionStore`, fake in
+- Revision store: `packages/project-revisions` (`RevisionStore`, fake in
   `packages/tests/src/revisions/testing`).
-- Shared type: `packages/types/src/index.ts` (+ `projects.ts`), re-exported by
-  `packages/api-client/src/index.ts`; job/event types in
-  `packages/config/src/plans/index.ts`. A type used by one file goes to
-  `packages/types/src/<workspace>/<path of that file>.ts` and is imported with
-  `import type`. Only a type built from a runtime value (`typeof x`, a class, a
-  zod schema, a drizzle table) stays beside that value.
+- Shared type: `packages/shared-types/src/index.ts` (+ `projects.ts`),
+  re-exported by `packages/backend-api-client/src/index.ts`; job/event types in
+  `packages/service-integrations/src/plans/index.ts`. A type used by one file
+  goes to `packages/shared-types/src/<workspace>/<path of that file>.ts` and is
+  imported with `import type`. Only a type built from a runtime value
+  (`typeof x`, a class, a zod schema, a drizzle table) stays beside that value.
 
 ## Shared code to reuse
 
 `ApiError` subclasses, `ResponseWriter`, `asyncHandler`, `validateRequest`,
-`RedisJsonClient` (`@repo/config/redis`), queue/channel constants,
-`logPlanProcess(level, 'dot.stage.name', fields)`, stream-token helpers
-(`@repo/config/plans`), S3 artifact storage (`@repo/config/storage`),
-`EventSubscriber`/`SocketRegistry`,
+`RedisJsonClient` (`@repo/service-integrations/redis`), queue/channel constants,
+`logGenerationPipelineEvent(level, 'dot.stage.name', fields)`, stream-token
+helpers (`@repo/service-integrations/plans`), S3 artifact storage
+(`@repo/service-integrations/storage`),
+`RedisJsonEventSubscriber`/`JobEventWebSocketRegistry`,
 `RedisStreamJobQueue`/`RedisStreamJobConsumer`/`JobEventStreamWriter`/`RedisLockProvider`
-(`@repo/pipeline-runtime`), job payload parsers (`@repo/validation`),
-`RevisionStore` (`@repo/revisions`), fakes under
-`packages/tests/src/{pipeline-runtime,revisions,codeGeneration}/testing`,
-`parseJsonObject` (`query-intelligence/model.ts`), `@repo/product-formatters`,
-`@repo/ui-web`, `@repo/ui-mobile`, `@repo/state-management`.
+(`@repo/durable-job-runtime`), job payload parsers (`@repo/validation-schemas`),
+`RevisionStore` (`@repo/project-revisions`), fakes under
+`packages/tests/src/{durable-job-runtime,project-revisions,code-generation-worker}/testing`,
+`parseJsonObject` (`prompt-analysis/openrouter-prompt-analysis-model.ts`),
+`@repo/generation-display-formatters`, `@repo/ui-web`, `@repo/ui-mobile`,
+`@repo/client-state`.
 
 ## Deliberate repetition and known debt
 
@@ -124,7 +129,7 @@ them; LLM output is parsed with a zod schema.
   600+ lines: debt. New modules split repository and keep controllers thin; do
   not grow those two files.
 - Web calls the backend through `shared/api/backend-api.ts` `fetchBackend`;
-  mobile through `@repo/api-client`. Keep each app on its own path.
+  mobile through `@repo/backend-api-client`. Keep each app on its own path.
 - All tables sit in `schema/auth.ts`; new domains add `schema/<domain>.ts`
   re-exported from `schema.ts`.
 - Known open risks (from `docs/architecture-revamp.html`), being fixed by
@@ -133,8 +138,8 @@ them; LLM output is parsed with a zod schema.
 
 ## Generated files (never hand-edit)
 
-`packages/db/drizzle/*.sql` and `drizzle/meta/*` (from `bun run db:generate`),
-`apps/web/next-env.d.ts`, Next typegen output.
+`packages/database/drizzle/*.sql` and `drizzle/meta/*` (from
+`bun run db:generate`), `apps/web/next-env.d.ts`, Next typegen output.
 
 ## Tests
 
@@ -143,7 +148,7 @@ them; LLM output is parsed with a zod schema.
   `apps/backend/src/modules/x/x.service.ts` →
   `packages/tests/src/backend/modules/x/x.service.test.ts`) and imports the code
   under test by workspace path with extension
-  (`backend/src/modules/x/x.service.ts`, `@repo/revisions/src/…`). First
+  (`backend/src/modules/x/x.service.ts`, `@repo/project-revisions/src/…`). First
   targets: parsers (Bolt XML `artifact-parser.ts`), zod schemas for
   jobs/events/LLM output, processors with Redis/DB/LLM replaced by fakes,
   backend services.

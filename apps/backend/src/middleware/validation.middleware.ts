@@ -1,14 +1,14 @@
-import { ZodError, type ZodType, type ZodTypeDef } from '@repo/validation/backend/zod';
+import { ZodError, type ZodType, type ZodTypeDef } from '@repo/validation-schemas/backend/zod';
 
 import { ValidationError } from '../errors/api-error';
 
 import type {
   ValidationIssue,
   ValidationSource,
-} from '@repo/types/backend/middleware/validation.middleware';
+} from '@repo/shared-types/backend/middleware/validation.middleware';
 import type { NextFunction, Request, Response } from 'express';
 
-export type { ValidatedRequest } from '@repo/types/backend/middleware/validation.middleware';
+export type { ValidatedRequest } from '@repo/shared-types/backend/middleware/validation.middleware';
 
 const formatPath = (issue: ValidationIssue): string => {
   const field = issue.path

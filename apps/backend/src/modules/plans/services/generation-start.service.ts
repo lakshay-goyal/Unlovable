@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import { createCodeGenerationStreamToken, logPlanProcess } from '@repo/config/plans';
+import {
+  createCodeGenerationStreamToken,
+  logGenerationPipelineEvent,
+} from '@repo/service-integrations/plans';
 
 import { BadRequestError, NotFoundError, ServiceUnavailableError } from '../../../errors/api-error';
 import { backendEventPublisher } from '../../../shared/events/backend-event-publisher';
@@ -17,12 +20,12 @@ import { codeGenerationResponseService } from './code-generation-response.servic
 import { planStreamUrlService } from './stream-url.service';
 
 import type { CreatePlanInput } from '../validators/plans.schema';
-import type { GeneratedPlan, PlanMode, QueryMeaning, TechStack } from '@repo/types';
+import type { GeneratedPlan, PlanMode, QueryMeaning, TechStack } from '@repo/shared-types';
 import type {
   GenerationStartDependencies,
   GenerationStartResult,
   PlanForGeneration,
-} from '@repo/types/backend/modules/plans/services/generation-start.service';
+} from '@repo/shared-types/backend/modules/plans/services/generation-start.service';
 
 /** Statuses that mean the plan already has a generation worth returning instead of a new one. */
 const EXISTING_GENERATION_STATUSES = ['queued', 'assigned', 'running', 'completed'];
@@ -80,7 +83,7 @@ export class GenerationStartService {
       });
 
     if (existing && EXISTING_GENERATION_STATUSES.includes(existing.status)) {
-      logPlanProcess('info', 'backend.generation.start.already_exists', {
+      logGenerationPipelineEvent('info', 'backend.generation.start.already_exists', {
         userId: input.userId,
         planId: plan.id,
         codeGenerationId: existing.id,
@@ -172,7 +175,7 @@ export class GenerationStartService {
         jobId,
       });
     const projectId = records.project.id;
-    logPlanProcess('info', 'backend.generation.start.created', {
+    logGenerationPipelineEvent('info', 'backend.generation.start.created', {
       userId,
       planId: plan.id,
       projectId,
@@ -201,7 +204,7 @@ export class GenerationStartService {
       });
     } catch (error) {
       const message = errorMessageOf(error, 'Redis queue unavailable.');
-      logPlanProcess('error', 'backend.generation.start.enqueue_failed', {
+      logGenerationPipelineEvent('error', 'backend.generation.start.enqueue_failed', {
         userId,
         projectId,
         turnId,
@@ -235,7 +238,7 @@ export class GenerationStartService {
       kind: 'create',
       createdAt,
     });
-    logPlanProcess('info', 'backend.generation.start.queued', {
+    logGenerationPipelineEvent('info', 'backend.generation.start.queued', {
       userId,
       projectId,
       turnId,

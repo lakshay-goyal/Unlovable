@@ -1,18 +1,18 @@
 import { and, count, eq, inArray, isNull } from 'drizzle-orm';
 
-import { codeGeneration, turn } from '@repo/db/schema';
+import { codeGeneration, turn } from '@repo/database/schema';
 
 import type {
   ActiveGenerationsRepository,
   Database,
-} from '@repo/types/backend/modules/limits/repositories/active-generations.repository';
+} from '@repo/shared-types/backend/modules/limits/repositories/active-generations.repository';
 
 const ACTIVE_TURN_STATUSES = ['queued', 'running'] as const;
 const ACTIVE_LEGACY_CODE_GENERATION_STATUSES = ['queued', 'assigned', 'running'];
 
 /** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
 async function defaultDatabase(): Promise<Database> {
-  return (await import('@repo/db')).db;
+  return (await import('@repo/database')).db;
 }
 
 export class PostgresActiveGenerationsRepository implements ActiveGenerationsRepository {

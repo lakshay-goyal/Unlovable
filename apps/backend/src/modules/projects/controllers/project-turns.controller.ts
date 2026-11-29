@@ -7,7 +7,7 @@ import type {
   CreateTurnBody,
   ProjectIdParams,
   ProjectRevisionParams,
-} from '@repo/validation/backend/projects';
+} from '@repo/validation-schemas/backend/projects';
 import type { Request, Response } from 'express';
 
 // Built by spec 11 of feature 001-architecture-revamp: ask for a change, or go back to a revision.

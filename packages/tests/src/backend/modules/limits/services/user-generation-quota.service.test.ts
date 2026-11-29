@@ -2,7 +2,7 @@ import { ServiceUnavailableError, TooManyRequestsError } from 'backend/src/error
 import { createUserGenerationQuotaChecker } from 'backend/src/modules/limits/services/user-generation-quota.service.ts';
 import { describe, expect, test } from 'bun:test';
 
-import type { ActiveGenerationsRepository } from '@repo/types/backend/modules/limits/repositories/active-generations.repository';
+import type { ActiveGenerationsRepository } from '@repo/shared-types/backend/modules/limits/repositories/active-generations.repository';
 
 function repositoryReporting(activeGenerations: number): ActiveGenerationsRepository {
   return { countActiveGenerationsForUser: async () => activeGenerations };

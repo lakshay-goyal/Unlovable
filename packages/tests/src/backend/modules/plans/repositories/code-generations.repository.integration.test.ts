@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 
-import * as schema from '@repo/db/schema';
+import * as schema from '@repo/database/schema';
 
 // Integration test: needs `docker compose up -d postgres` and `db:migrate`. Skips when Postgres is unreachable.
 const databaseUrl =

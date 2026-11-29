@@ -10,12 +10,12 @@ import {
   getBuildModeLabel,
   getPlanStatusShortLabel,
   getTechStackLabel,
-} from '@repo/product-formatters';
+} from '@repo/generation-display-formatters';
 import { Skeleton } from '@repo/ui-web/components/skeleton';
 
 import { landingContainerClassName, SectionIntro } from './landing-decor';
 
-import type { PlansResponse, PromptPlanWithCodeGeneration } from '@repo/types';
+import type { PlansResponse, PromptPlanWithCodeGeneration } from '@repo/shared-types';
 
 import { fetchBackend } from '@/shared/api/backend-api';
 

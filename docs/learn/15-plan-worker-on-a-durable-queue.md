@@ -73,7 +73,7 @@ is safe.
 ## 5. The 30 s model timeout
 
 `ChatOpenRouter` has no timeout field, but every LangChain call accepts a
-`timeout` option. `ChatOpenRouterWithDefaultTimeout` (in
+`timeout` option. `OpenRouterChatModelWithRequestTimeout` (in
 `query-intelligence/model.ts`) overrides `invoke` and `stream` to add
 `timeout: QUERY_MODEL_TIMEOUT_MS` when the caller did not pass one, and renames
 LangChain's "The operation timed out." to a message that says it was a timeout.
@@ -119,7 +119,8 @@ own retry from multiplying the wait.
 
 ## 8. Files in reading order
 
-1. `apps/planGeneration/src/features/plans/config.ts` — the new constants.
+1. `apps/plan-generation-worker/src/features/plans/plan-generation-config.ts` —
+   the new constants.
 2. `worker/plan-job-repository.ts` — forward-only status writes.
 3. `worker/plan-job-processor.ts` — `runPlanJob`, a numbered recipe.
 4. `worker/plan-job-failure.ts` — `recordPlanJobFailure`.
@@ -131,12 +132,12 @@ own retry from multiplying the wait.
 ## 9. Try it
 
 1. `docker compose up -d postgres redis qdrant` and `bun run db:migrate`.
-2. Start the worker: `bun run --cwd apps/planGeneration dev`.
+2. Start the worker: `bun run --cwd apps/plan-generation-worker dev`.
 3. Enqueue a plan (after spec 13 the backend `POST` plan does this).
 4. Kill the worker mid-plan (`Ctrl+C` waits for in-flight jobs; `kill -9`
    simulates a crash).
 5. Restart it. After `PLAN_JOB_RECLAIM_IDLE_MS` (2 min) the pending entry is
    reclaimed and the plan finishes.
 
-Tests: `bun test apps/planGeneration` (unit), and with Postgres running
-`bun test apps/planGeneration/src/features/plans/worker/plan-job-repository.integration.test.ts`.
+Tests: `bun test apps/plan-generation-worker` (unit), and with Postgres running
+`bun test apps/plan-generation-worker/src/features/plans/worker/plan-job-repository.integration.test.ts`.

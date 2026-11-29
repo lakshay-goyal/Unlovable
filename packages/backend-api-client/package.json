@@ -1,0 +1,25 @@
+{
+  "name": "@repo/backend-api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./src/*": "./src/*"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix --max-warnings 0"
+  },
+  "dependencies": {
+    "@repo/shared-types": "*",
+    "axios": "^1.13.2"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "*",
+    "typescript": "5.9.2",
+    "@repo/eslint-config": "workspace:*"
+  },
+  "description": "Typed HTTP client for plans, generations, projects, revisions, turns, and preview control."
+}

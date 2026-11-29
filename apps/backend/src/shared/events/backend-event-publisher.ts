@@ -1,16 +1,16 @@
+import { createJobEventStreamWriter } from '@repo/durable-job-runtime';
 import {
   buildCodegenEventStreamKey,
   buildProjectEventStreamKey,
   CODEGEN_EVENTS_CHANNEL,
   PROJECT_EVENTS_CHANNEL,
-} from '@repo/config';
-import { logPlanProcess } from '@repo/config/plans';
-import { createJobEventStreamWriter } from '@repo/pipeline-runtime';
+} from '@repo/service-integrations';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 
 import { env } from '../../config/env';
 
-import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/types';
-import type { JobEventStreamWriter } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/shared-types';
+import type { JobEventStreamWriter } from '@repo/shared-types/durable-job-runtime/job-queue-types';
 
 function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -27,7 +27,7 @@ export function createBackendEventPublisher(writer: JobEventStreamWriter) {
           event,
         });
       } catch (error) {
-        logPlanProcess('error', 'backend.events.publish.failed', {
+        logGenerationPipelineEvent('error', 'backend.events.publish.failed', {
           eventType: event.type,
           projectId: event.projectId,
           error: errorMessageOf(error),
@@ -43,7 +43,7 @@ export function createBackendEventPublisher(writer: JobEventStreamWriter) {
           event,
         });
       } catch (error) {
-        logPlanProcess('error', 'backend.events.publish.failed', {
+        logGenerationPipelineEvent('error', 'backend.events.publish.failed', {
           eventType: event.type,
           codeGenerationId: event.codeGenerationId,
           error: errorMessageOf(error),

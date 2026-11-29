@@ -9,16 +9,16 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   `loadProductionPlanJobDependencies()` before `createPlanDeadLetterHandler`'s
   own `try`, so an import/env failure escapes the handler spec R6 says never
   throws.
-  `apps/planGeneration/src/features/plans/worker/plan-job-consumer.ts:143-146` —
-  intent: production dependencies load lazily so importing the consumer in a
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-consumer.ts:143-146`
+  — intent: production dependencies load lazily so importing the consumer in a
   test opens no Postgres or Redis, and the dead-letter handler "never throws"
   (spec Changes 10). · failure: `await loadProductionPlanJobDependencies()` runs
   outside the dead-letter handler's `try/catch`, and nothing loads it at
   startup. With `DATABASE_URL` unset (`assertRequiredSecretsArePresent` is still
   a no-op stub), the service boots and logs `worker.start`. Each job's
   `handleJob` then rejects when `import('./plan-job-dependencies')` hits
-  `@repo/db`'s `throw new Error('DATABASE_URL is required…')`, so the job is
-  retried 3 times and dead-lettered. `onJobDeadLettered` rejects the same way
+  `@repo/database`'s `throw new Error('DATABASE_URL is required…')`, so the job
+  is retried 3 times and dead-lettered. `onJobDeadLettered` rejects the same way
   before reaching its `try`. The plan stays `queued` with no `error` event, and
   the config error only appears as per-job noise. At base, this import chain
   crashed the process at boot. · fix: in `startPlanJobConsumer`, resolve the
@@ -28,12 +28,12 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   so a missing config fails `start()`. TP10/TP17 then pass the harness
   dependencies. If lazy loading is kept, at least move the load inside the
   dead-letter handler's `try/catch` so it cannot throw. → fixed in
-  apps/planGeneration/src/features/plans/worker/plan-job-consumer.ts:128
+  apps/plan-generation-worker/src/features/plans/worker/plan-job-consumer.ts:128
   (`createLazyPlanDeadLetterHandler`; loader injected as
   `startPlanJobConsumer`'s optional 2nd param at :149; a load failure logs
   `worker.job.dead_letter_record_failed` and resolves; lazy load kept;
   `handleJob` still rejects so the queue retries) (test:
-  apps/planGeneration/src/features/plans/worker/plan-job-consumer.review.test.ts::a
+  apps/plan-generation-worker/src/features/plans/worker/plan-job-consumer.review.test.ts::a
   dead-lettered job is only logged, not thrown, when the worker dependencies
   cannot load, ::a dead-lettered job fails its plan through the dependencies the
   consumer was started with, ::starting the consumer does not load the worker
@@ -44,7 +44,7 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   TP14 asserts the raw text reaches the client. Changing it means amending the
   spec. Carried to the PR body as an open risk for spec 14 (security) / spec 99
   to map DB and timeout errors to a generic message.
-  `apps/planGeneration/src/features/plans/worker/plan-job-processor.ts:163-168`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-processor.ts:163-168`
   (with `plan-job-failure.ts:39-46`) — intent: a stage error fails the plan and
   tells the client with one `error` event. · failure: the `catch` also catches
   repository errors from `save…WhileRunning` /
@@ -70,12 +70,12 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   unhandled and no plan is consumed. Fix is merge-order documentation (15 lands
   after 01; legacy feed retired by 13), not a code change: TP17 requires the
   start rejection to propagate.
-  `apps/planGeneration/src/features/plans/worker/plan-job-consumer.ts:124,153`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-consumer.ts:124,153`
   (+ deleted `worker/runtime.ts`) — intent: replace the spec 00 stub with the
   durable consumer and retire the BLPOP loop. · failure: in this branch
   `RedisStreamJobConsumer.start()` is still spec 01's stub
-  (`packages/pipeline-runtime/src/redis-stream-job-consumer.ts:11` throws
-  `NotImplementedYetError`). `apps/planGeneration/src/index.ts:14` calls
+  (`packages/durable-job-runtime/src/redis-stream-job-consumer.ts:11` throws
+  `NotImplementedYetError`). `apps/plan-generation-worker/src/index.ts:14` calls
   `void startPlanJobConsumer()`, so on boot `start()` rejects with nothing to
   handle it and Bun exits. The backend still pushes `plans:requests` →
   `plans:workers` until T13, and nothing reads `plans:workers` any more. If T15
@@ -91,7 +91,8 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   docs/features/001-architecture-revamp/decisions.md "## Spec 15 · review
   (2026-11-28)" (after 01, with/after 13).
 
-- **F4 · minor · spec** `apps/planGeneration/src/features/plans/config.ts:10`
+- **F4 · minor · spec**
+  `apps/plan-generation-worker/src/features/plans/plan-generation-config.ts:10`
   (removed lines) — intent: tidy up a constant only `runtime.ts` used. ·
   failure: spec Changes 1 says "add the constants above (keep existing ones)".
   `apps/docker/env/.env.PlanGeneration.example:15` still documents
@@ -99,13 +100,13 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   `.env*.example`, so the example now lists a variable the service ignores. ·
   fix: keep `REDIS_RETRY_MS` until T99, or add the `.env.PlanGeneration.example`
   cleanup to T99's list in `progress.md`. → fixed in
-  apps/planGeneration/src/features/plans/config.ts:14: `REDIS_RETRY_MS` restored
-  (spec Changes 1 "keep existing ones"); the example file was not edited because
-  workflow.md forbids wave-1 `.env*.example` edits. No test: constant restore,
-  no behaviour change.
+  apps/plan-generation-worker/src/features/plans/plan-generation-config.ts:14:
+  `REDIS_RETRY_MS` restored (spec Changes 1 "keep existing ones"); the example
+  file was not edited because workflow.md forbids wave-1 `.env*.example` edits.
+  No test: constant restore, no behaviour change.
 
 - **F5 · minor · tests**
-  `apps/planGeneration/src/features/plans/worker/__tests__/in-memory-plan-job-repository.ts:72`
+  `apps/plan-generation-worker/src/features/plans/worker/__tests__/in-memory-plan-job-repository.ts:72`
   — intent: the fake applies "the same transition rules" as the Postgres
   repository (spec Changes 13). · failure: a row in `saved` returns
   `'already_finished'` from the fake.
@@ -119,7 +120,7 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   files; left per lead.
 
 - **F6 · minor · tests**
-  `apps/planGeneration/src/features/plans/worker/plan-job-consumer.test.ts:72-84`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-consumer.test.ts:72-84`
   — intent: prove the envelope → `PlanWorkerJob` mapping (TP08). · failure: the
   test asserts on `repository.claimedJobs`, a log of arguments passed to the
   fake. `.claude/rules/tests.md` says "never assert that a mock was called";
@@ -130,40 +131,42 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   left per lead.
 
 - **F7 · minor · style**
-  `apps/planGeneration/src/features/plans/query-intelligence/model.ts:49-51` —
-  intent: rename a timeout that happens while the stream is opening. · failure:
-  uses a `.catch(...)` promise chain. `coding-style.md` §3 says "`async`/`await`
-  with `try`/`catch`. No `.then()` chains." · fix:
+  `apps/plan-generation-worker/src/features/plans/prompt-analysis/openrouter-prompt-analysis-model.ts:49-51`
+  — intent: rename a timeout that happens while the stream is opening. ·
+  failure: uses a `.catch(...)` promise chain. `coding-style.md` §3 says
+  "`async`/`await` with `try`/`catch`. No `.then()` chains." · fix:
   `let chunks; try { chunks = await super.stream(…) } catch (error) { throw describeTimeout(error, timeout); }`.
   → fixed in
-  apps/planGeneration/src/features/plans/query-intelligence/model.ts:58 (style
-  only; existing model.test.ts still passes).
+  apps/plan-generation-worker/src/features/plans/prompt-analysis/openrouter-prompt-analysis-model.ts:58
+  (style only; existing model.test.ts still passes).
 
 - **F8 · minor · style**
-  `apps/planGeneration/src/features/plans/query-intelligence/model.ts:38,47,64`
+  `apps/plan-generation-worker/src/features/plans/prompt-analysis/openrouter-prompt-analysis-model.ts:38,47,64`
   — intent: exported model API. · failure: `createQueryModel()` and the
   `invoke`/`stream` overrides have no explicit return types. The spec contract
-  pins `createQueryModel(): ChatOpenRouterWithDefaultTimeout`, and
+  pins `createQueryModel(): OpenRouterChatModelWithRequestTimeout`, and
   `coding-style.md` §3 requires explicit return types on exported functions. ·
-  fix: add `: ChatOpenRouterWithDefaultTimeout` to `createQueryModel`, and the
-  base return types (`Promise<AIMessageChunk>`,
+  fix: add `: OpenRouterChatModelWithRequestTimeout` to `createQueryModel`, and
+  the base return types (`Promise<AIMessageChunk>`,
   `Promise<IterableReadableStream<AIMessageChunk>>`) to the overrides. → fixed
-  in apps/planGeneration/src/features/plans/query-intelligence/model.ts:39,51,74
+  in
+  apps/plan-generation-worker/src/features/plans/prompt-analysis/openrouter-prompt-analysis-model.ts:39,51,74
   (types only; check-types pass).
 
 - **F9 · minor · style**
-  `apps/planGeneration/src/features/plans/worker/plan-job-processor.ts:1` —
-  intent: a self-explanatory recipe module. · failure: the file starts straight
-  with imports and has no header comment saying what the file does and who calls
-  it (`coding-style.md` §2). The same applies to `plan-job-failure.ts:1`, whose
-  only comment is the function doc. · fix: add a 2–3 line header at the top of
-  each new file. → fixed in
-  apps/planGeneration/src/features/plans/worker/plan-job-processor.ts:1 and
-  apps/planGeneration/src/features/plans/worker/plan-job-failure.ts:1 (comments
-  only).
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-processor.ts:1`
+  — intent: a self-explanatory recipe module. · failure: the file starts
+  straight with imports and has no header comment saying what the file does and
+  who calls it (`coding-style.md` §2). The same applies to
+  `plan-job-failure.ts:1`, whose only comment is the function doc. · fix: add a
+  2–3 line header at the top of each new file. → fixed in
+  apps/plan-generation-worker/src/features/plans/worker/plan-job-processor.ts:1
+  and
+  apps/plan-generation-worker/src/features/plans/worker/plan-job-failure.ts:1
+  (comments only).
 
 - **F10 · minor · tests**
-  `apps/planGeneration/src/features/plans/worker/plan-job-processor.test.ts:20`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-processor.test.ts:20`
   (and every test in `plan-job-consumer.test.ts`,
   `plan-job-repository.integration.test.ts`, `model.test.ts`) — intent: tests
   that read like stories. · failure: no test body has the `// Arrange` /
@@ -197,8 +200,8 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   `timeout` overrides the default.
 - Layers — worker split config → consumer → processor → repository → events
   follows CLAUDE.md § Layers; collaborators injected via `PlanJobDependencies`;
-  `publishSafely`, `logPlanProcess`, `PermanentJobFailure`, queue constants
-  reused.
+  `publishSafely`, `logGenerationPipelineEvent`, `PermanentJobFailure`, queue
+  constants reused.
 - Data — no schema or migration change; every new query filters by primary key
   `prompt_plan.id`; no queries in loops.
 - Blast radius — no remaining importer of `runtime.ts`, `processor.ts`,
@@ -206,11 +209,11 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   TypeScript; `createQueryModel` call sites (`validation.ts:81`,
   `meaning.ts:56,90,124`) unchanged and type-check.
 - Repo checks — `bash .claude/scripts/repo-checks.sh <wt> 347f6ea` → `OK`.
-- Commands run — `bunx turbo run check-types --filter=plangeneration` pass;
-  `bun test apps/planGeneration` 49 pass / 0 fail (Postgres reachable, so
-  TP11/TP15 ran); `bunx prettier --check` on changed paths pass. Not run: full
-  CI verify (lint/build/root `bun test`), out of review scope; Bun services have
-  no lint script.
+- Commands run — `bunx turbo run check-types --filter=plan-generation-worker`
+  pass; `bun test apps/plan-generation-worker` 49 pass / 0 fail (Postgres
+  reachable, so TP11/TP15 ran); `bunx prettier --check` on changed paths pass.
+  Not run: full CI verify (lint/build/root `bun test`), out of review scope; Bun
+  services have no lint script.
 
 ## Result
 
@@ -231,15 +234,15 @@ Verify (in worktree, 2026-11-28):
   lint script; not covered)
 - format `bun run format:check` — fail: 45 files, all pre-existing
   (`.claude/**`, spec 00 tests, feature docs); none from spec 15.
-  `prettier --check apps/planGeneration docs/learn/15-*.md` — pass
+  `prettier --check apps/plan-generation-worker docs/learn/15-*.md` — pass
 - types `bunx turbo run check-types --filter='!mobile'` — pass
-- owned tests `bun test apps/planGeneration` — pass (52 pass, 0 fail, Postgres
-  reachable so TP11/TP15 ran)
+- owned tests `bun test apps/plan-generation-worker` — pass (52 pass, 0 fail,
+  Postgres reachable so TP11/TP15 ran)
 - root `bun test` — fail/hung: timeouts in
-  `packages/db/src/migrations.integration.test.ts` (TP38, TP06),
-  `packages/revisions/src/declared-dependencies.test.ts` (TP19), then hung in
-  `apps/codeGeneration/src/features/entry-point-stubs.test.ts`; stopped after
-  ~10 min. None in spec 15 paths; not compared against base.
+  `packages/database/src/migrations.integration.test.ts` (TP38, TP06),
+  `packages/project-revisions/src/declared-dependencies.test.ts` (TP19), then
+  hung in `apps/code-generation-worker/src/features/entry-point-stubs.test.ts`;
+  stopped after ~10 min. None in spec 15 paths; not compared against base.
 - build `bunx turbo run build --filter='!mobile'` — pass (6/6)
 - repo checks `repo-checks.sh <wt> 347f6ea` — OK
 - frozen guard `guard-paths.sh frozen <wt> tests/15-tests.sha` — OK

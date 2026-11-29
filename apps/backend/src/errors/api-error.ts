@@ -10,4 +10,4 @@ export {
   TooManyRequestsError,
   UnauthorizedError,
   ValidationError,
-} from '@repo/types/backend/errors/api-error';
+} from '@repo/shared-types/backend/errors/api-error';

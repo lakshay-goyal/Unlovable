@@ -212,19 +212,19 @@ async function main() {
     env,
   });
   spawnChild('plan-orchestrator', 'bun', ['run', 'dev'], {
-    cwd: path.join(repoRoot, 'apps/planOrchestrator'),
+    cwd: path.join(repoRoot, 'apps/plan-events-gateway'),
     env,
   });
   spawnChild('plan-generation', 'bun', ['run', 'dev'], {
-    cwd: path.join(repoRoot, 'apps/planGeneration'),
+    cwd: path.join(repoRoot, 'apps/plan-generation-worker'),
     env,
   });
   spawnChild('codegen-orchestrator', 'bun', ['run', 'dev'], {
-    cwd: path.join(repoRoot, 'apps/codegenOrchestrator'),
+    cwd: path.join(repoRoot, 'apps/code-generation-events-gateway'),
     env,
   });
   spawnChild('code-generation', 'bun', ['run', 'dev'], {
-    cwd: path.join(repoRoot, 'apps/codeGeneration'),
+    cwd: path.join(repoRoot, 'apps/code-generation-worker'),
     env,
   });
   spawnChild('web', 'bun', ['run', 'dev'], {

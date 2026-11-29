@@ -1,4 +1,21 @@
-# Mobile
+# Mobile application
+
+`mobile` — Expo client for authentication, generation prompts, streamed plans,
+and sandbox previews.
+
+## Where to start
+
+| Path            | Responsibility                                                             |
+| --------------- | -------------------------------------------------------------------------- |
+| `src/app/`      | Expo Router screens and layouts; route names are application URLs.         |
+| `src/features/` | Authentication, planning, and project preview behavior grouped by feature. |
+| `src/shared/`   | Shared API access, persistent stream metadata, progress, and UI.           |
+| `scripts/`      | Device development, network discovery, and local backend setup.            |
+
+Use the [project naming guide](../../docs/naming-conventions.md) when adding
+folders, files, functions, or classes.
+
+## Setup and further details
 
 Expo SDK 56 app managed inside the Turborepo workspace.
 

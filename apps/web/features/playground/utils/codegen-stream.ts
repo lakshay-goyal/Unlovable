@@ -1,4 +1,4 @@
-import type { CodeGenerationSandboxStatus } from '@repo/types';
+import type { CodeGenerationSandboxStatus } from '@repo/shared-types';
 
 export function shouldConnectCodegenStream(input: {
   codeGenerationId: string | null | undefined;

@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 
-import { logPlanProcess } from '@repo/config/plans';
-import { createRedisCommandClient } from '@repo/pipeline-runtime';
+import { createRedisCommandClient } from '@repo/durable-job-runtime';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 
 import { env } from '../../../config/env';
 
@@ -9,9 +9,9 @@ import type {
   DependencyCheck,
   DependencyHealth,
   ReadinessReport,
-} from '@repo/types/backend/modules/health/services/readiness.service';
-import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
-import type { RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
+} from '@repo/shared-types/backend/modules/health/services/readiness.service';
+import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
+import type { RedisCommandClient } from '@repo/shared-types/durable-job-runtime/job-queue-types';
 
 export const READINESS_CHECK_TIMEOUT_MS = 2_000;
 
@@ -64,11 +64,11 @@ export function createReadinessChecker(dependencies: {
   pingDatabase: DependencyCheck;
   pingRedis: DependencyCheck;
   timeoutMs?: number;
-  /** Tests pass a recording logger; production leaves it out (logPlanProcess). */
+  /** Tests pass a recording logger; production leaves it out (logGenerationPipelineEvent). */
   log?: PipelineLogger;
 }): () => Promise<ReadinessReport> {
   const timeoutMs = dependencies.timeoutMs ?? READINESS_CHECK_TIMEOUT_MS;
-  const log = dependencies.log ?? logPlanProcess;
+  const log = dependencies.log ?? logGenerationPipelineEvent;
   return async () => {
     // The two checks are independent and the probe must answer fast, so they run at the same time.
     const [database, redis] = await Promise.all([
@@ -86,7 +86,7 @@ export function createReadinessChecker(dependencies: {
 
 /** Postgres `SELECT 1`. The shared client is loaded on first use so importing this module needs no DATABASE_URL. */
 async function pingProductionDatabase(): Promise<void> {
-  const { db } = await import('@repo/db');
+  const { db } = await import('@repo/database');
   await db.execute(sql`select 1`);
 }
 

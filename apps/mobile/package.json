@@ -7,12 +7,12 @@
     "@expo-google-fonts/rajdhani": "^0.4.1",
     "@expo-google-fonts/space-grotesk": "^0.4.1",
     "@expo/ui": "~56.0.16",
-    "@repo/config": "*",
-    "@repo/product-formatters": "*",
-    "@repo/state-management": "*",
-    "@repo/types": "*",
+    "@repo/service-integrations": "*",
+    "@repo/generation-display-formatters": "*",
+    "@repo/client-state": "*",
+    "@repo/shared-types": "*",
     "@repo/ui-mobile": "*",
-    "@repo/validation": "*",
+    "@repo/validation-schemas": "*",
     "expo": "~56.0.9",
     "expo-constants": "~56.0.17",
     "expo-font": "~56.0.5",
@@ -62,5 +62,6 @@
     "check-types": "tsc --noEmit",
     "lint:fix": "eslint . --fix --max-warnings 0"
   },
-  "private": true
+  "private": true,
+  "description": "Expo client for authentication, generation prompts, streamed plans, and sandbox previews."
 }

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cn } from '../lib/cn';
 import { mobileTheme } from '../theme';
 
-import type { ScreenProps } from '@repo/types/ui-mobile/components/screen';
+import type { ScreenProps } from '@repo/shared-types/ui-mobile/components/screen';
 
 export const Screen = ({ children, className, contentClassName, style, ...props }: ScreenProps) => {
   const insets = useSafeAreaInsets();

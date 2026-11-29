@@ -2,14 +2,17 @@
 // A revert is a new revision that copies an older one; no worker is involved (decisions.md D16).
 import { randomUUID } from 'node:crypto';
 
-import { buildPreviewEnsureJobId, PREVIEW_ENSURE_DEDUPLICATE_SECONDS } from '@repo/config';
-import { logPlanProcess } from '@repo/config/plans';
-import { systemClock } from '@repo/pipeline-runtime';
+import { systemClock } from '@repo/durable-job-runtime';
 import {
   createRevisionStoreFromEnvironment,
   EmptyRevisionError,
   RevisionConflictError,
-} from '@repo/revisions';
+} from '@repo/project-revisions';
+import {
+  buildPreviewEnsureJobId,
+  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
+} from '@repo/service-integrations';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 
 import { ConflictError, NotFoundError } from '../../../errors/api-error';
 import { backendEventPublisher } from '../../../shared/events/backend-event-publisher';
@@ -31,17 +34,20 @@ import type {
   RevertRevisionResponseData,
   RevisionSummary,
   TurnFailureReason,
-} from '@repo/types';
+} from '@repo/shared-types';
 import type {
   RevisionInProjectRow,
   TurnRow,
-} from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
+} from '@repo/shared-types/backend/modules/projects/repositories/project-turns.repository';
 import type {
   ProjectRevertServiceDependencies,
   RevertInput,
-} from '@repo/types/backend/modules/projects/services/project-revert.service';
-import type { ProjectWithHead } from '@repo/types/backend/modules/projects/services/project-turn-guards';
-import type { CommittedRevision, RevisionFile } from '@repo/types/revisions/revision-types';
+} from '@repo/shared-types/backend/modules/projects/services/project-revert.service';
+import type { ProjectWithHead } from '@repo/shared-types/backend/modules/projects/services/project-turn-guards';
+import type {
+  CommittedRevision,
+  RevisionFile,
+} from '@repo/shared-types/project-revisions/revision-types';
 
 const ALREADY_CURRENT_MESSAGE = 'This revision is already the current version.';
 
@@ -53,7 +59,7 @@ export class ProjectRevertService {
   constructor(private readonly dependencies: ProjectRevertServiceDependencies) {}
 
   async revertProjectToRevisionForUser(input: RevertInput): Promise<RevertRevisionResponseData> {
-    logPlanProcess('info', 'backend.turns.revert.start', {
+    logGenerationPipelineEvent('info', 'backend.turns.revert.start', {
       userId: input.userId,
       projectId: input.projectId,
       revisionId: input.revisionId,
@@ -81,7 +87,7 @@ export class ProjectRevertService {
       userId: input.userId,
     });
 
-    logPlanProcess('info', 'backend.turns.revert.committed', {
+    logGenerationPipelineEvent('info', 'backend.turns.revert.committed', {
       userId: input.userId,
       projectId: project.id,
       turnId: turn.id,
@@ -134,7 +140,7 @@ export class ProjectRevertService {
       });
     } catch (error) {
       if (error instanceof ActiveTurnAlreadyExistsError) {
-        logPlanProcess('warn', 'backend.turns.revert.conflict', {
+        logGenerationPipelineEvent('warn', 'backend.turns.revert.conflict', {
           userId: input.userId,
           projectId: input.project.id,
           revisionId: input.target.id,
@@ -217,7 +223,7 @@ export class ProjectRevertService {
     },
     cause: unknown
   ): Promise<void> {
-    logPlanProcess('error', 'backend.turns.revert.failed', {
+    logGenerationPipelineEvent('error', 'backend.turns.revert.failed', {
       userId: input.userId,
       projectId: input.project.id,
       turnId: input.turn.id,
@@ -231,7 +237,7 @@ export class ProjectRevertService {
         message: input.message,
       });
     } catch (error) {
-      logPlanProcess('error', 'backend.turns.revert.failed', {
+      logGenerationPipelineEvent('error', 'backend.turns.revert.failed', {
         userId: input.userId,
         projectId: input.project.id,
         turnId: input.turn.id,
@@ -256,7 +262,7 @@ export class ProjectRevertService {
       });
       return completed ?? input.turn;
     } catch (error) {
-      logPlanProcess('error', 'backend.turns.revert.failed', {
+      logGenerationPipelineEvent('error', 'backend.turns.revert.failed', {
         userId: input.userId,
         projectId: input.project.id,
         turnId: input.turn.id,
@@ -318,7 +324,7 @@ export class ProjectRevertService {
         payload,
       });
     } catch (error) {
-      logPlanProcess('error', 'backend.turns.revert.preview_enqueue_failed', {
+      logGenerationPipelineEvent('error', 'backend.turns.revert.preview_enqueue_failed', {
         userId: input.userId,
         projectId: input.project.id,
         turnId: input.turn.id,

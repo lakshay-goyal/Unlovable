@@ -1,8 +1,12 @@
-import { parseCodeGenerationStreamEvent } from '@repo/validation/events/codegen-stream-events';
-import { parsePlanStreamEvent } from '@repo/validation/events/plan-stream-events';
-import { streamMetadataSchema } from '@repo/validation/streams/stream-metadata';
+import { parseCodeGenerationStreamEvent } from '@repo/validation-schemas/events/codegen-stream-events';
+import { parsePlanStreamEvent } from '@repo/validation-schemas/events/plan-stream-events';
+import { streamMetadataSchema } from '@repo/validation-schemas/streams/stream-metadata';
 
-import type { CodeGenerationStreamEvent, PlanStreamEvent, StreamMetadata } from '@repo/types';
+import type {
+  CodeGenerationStreamEvent,
+  PlanStreamEvent,
+  StreamMetadata,
+} from '@repo/shared-types';
 
 /**
  * Parses one WebSocket message body with an event contract parser. Returns null when the body

@@ -1,5 +1,23 @@
 # Docker Setup for Unlovable Application
 
+## Source workspace names
+
+Deployment service and environment names retain their existing spellings. The
+source workspace and Dockerfile describe the process they run:
+
+| Compose service        | Source workspace                      | Dockerfile                                  | Environment file           |
+| ---------------------- | ------------------------------------- | ------------------------------------------- | -------------------------- |
+| `backend`              | `apps/backend`                        | `backend-api.Dockerfile`                    | `.env.Backend`             |
+| `plan-orchestrator`    | `apps/plan-events-gateway`            | `plan-events-gateway.Dockerfile`            | `.env.PlanOrchestrator`    |
+| `codegen-orchestrator` | `apps/code-generation-events-gateway` | `code-generation-events-gateway.Dockerfile` | `.env.CodegenOrchestrator` |
+| `plan-generation`      | `apps/plan-generation-worker`         | `plan-generation-worker.Dockerfile`         | `.env.PlanGeneration`      |
+| `codegeneration`       | `apps/code-generation-worker`         | `code-generation-worker.Dockerfile`         | `.env.CodeGeneration`      |
+| `web`                  | `apps/web`                            | `web-application.Dockerfile`                | `.env.Web`                 |
+
+Dockerfiles are in this directory; environment files and templates are in
+`env/`. The gateways relay events and run maintenance. Workers claim durable
+jobs directly from Redis.
+
 This directory contains Docker configurations for the backend, web, workers, and
 infrastructure services in the Unlovable monorepo.
 
@@ -17,16 +35,16 @@ the same values.
 
 ## Services Overview
 
-| Service                | Dockerfile                     | Port | Description                      |
-| ---------------------- | ------------------------------ | ---- | -------------------------------- |
-| `postgres`             | (official image)               | 5434 | PostgreSQL database              |
-| `redis`                | (official image)               | 6379 | Redis for queues and caching     |
-| `web`                  | Web.Dockerfile                 | 3001 | Next.js frontend application     |
-| `backend`              | Backend.Dockerfile             | 3002 | Express API server with auth     |
-| `plan-orchestrator`    | PlanOrchestrator.Dockerfile    | 3003 | WebSocket/Queue router for plans |
-| `plan-generation`      | PlanGeneration.Dockerfile      | -    | AI worker for plan generation    |
-| `codegen-orchestrator` | CodegenOrchestrator.Dockerfile | 3004 | WebSocket/Queue router for code  |
-| `codegeneration`       | CodeGeneration.Dockerfile      | 3005 | AI worker with E2B sandboxes     |
+| Service                | Dockerfile                                | Port | Description                      |
+| ---------------------- | ----------------------------------------- | ---- | -------------------------------- |
+| `postgres`             | (official image)                          | 5434 | PostgreSQL database              |
+| `redis`                | (official image)                          | 6379 | Redis for queues and caching     |
+| `web`                  | web-application.Dockerfile                | 3001 | Next.js frontend application     |
+| `backend`              | backend-api.Dockerfile                    | 3002 | Express API server with auth     |
+| `plan-orchestrator`    | plan-events-gateway.Dockerfile            | 3003 | WebSocket/Queue router for plans |
+| `plan-generation`      | plan-generation-worker.Dockerfile         | -    | AI worker for plan generation    |
+| `codegen-orchestrator` | code-generation-events-gateway.Dockerfile | 3004 | WebSocket/Queue router for code  |
+| `codegeneration`       | code-generation-worker.Dockerfile         | 3005 | AI worker with E2B sandboxes     |
 
 ## Quick Start
 
@@ -115,7 +133,7 @@ You can build and run individual services if needed:
 
 ```bash
 # Build a specific service
-docker build -f apps/docker/Backend.Dockerfile --target development -t unlovable-backend .
+docker build -f apps/docker/backend-api.Dockerfile --target development -t unlovable-backend .
 
 # Run a specific service with custom env
 docker run -p 3002:3002 --env-file .env unlovable-backend

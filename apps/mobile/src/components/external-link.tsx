@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
 
-import type { Props } from '@repo/types/mobile/components/external-link';
+import type { Props } from '@repo/shared-types/mobile/components/external-link';
 
 export function ExternalLink({ href, ...rest }: Props) {
   return (

@@ -2,23 +2,23 @@
 
 Base 347f6ea · files 24 (2 modified, 22 new, uncommitted) · tier deep
 
-Paths below are relative to `apps/codeGeneration/src/features/preview/` unless
-they start with `apps/` or `packages/`.
+Paths below are relative to `apps/code-generation-worker/src/features/preview/`
+unless they start with `apps/` or `packages/`.
 
 Checks run:
 
-- `bun test apps/codeGeneration/src/features/preview`: pass (68/68; TP31 ran
-  against a reachable Postgres).
-- `bun test apps/codeGeneration`: fail (108 pass, 1 fail:
+- `bun test apps/code-generation-worker/src/features/preview`: pass (68/68; TP31
+  ran against a reachable Postgres).
+- `bun test apps/code-generation-worker`: fail (108 pass, 1 fail:
   `entry-point-stubs.test.ts` TP28, see F1).
-- `bunx turbo run check-types --filter=codegeneration`: pass.
+- `bunx turbo run check-types --filter=code-generation-worker`: pass.
 - `bash .claude/scripts/repo-checks.sh <wt> 347f6ea`: `OK`.
 - Full verify: not run (review scope). Bun services have no lint script, so lint
   does not cover them.
 
 ## Findings
 
-- **F1 · blocker · correctness** `apps/codeGeneration/src/index.ts:31` +
+- **F1 · blocker · correctness** `apps/code-generation-worker/src/index.ts:31` +
   `preview-job-consumer.ts:153`
   - Intent: start the preview consumer without blocking boot. Decisions "Spec 08
     · execute" says "`index.ts` already calls it with `void`, so the service
@@ -37,14 +37,14 @@ Checks run:
     only to an awaiting caller), or add `.catch(log)` at `index.ts:31`. Then
     settle the TP28 dispute by rescoping that test to "start failure is logged
     and the service keeps running", not deleting it. → fixed in
-    apps/codeGeneration/src/features/preview/preview-job-consumer.ts:156-171
+    apps/code-generation-worker/src/features/preview/preview-job-consumer.ts:156-171
     (test:
-    apps/codeGeneration/src/features/preview/preview-job-consumer.review.test.ts::a
+    apps/code-generation-worker/src/features/preview/preview-job-consumer.review.test.ts::a
     consumer that fails to start is logged, the start resolves and stop stays a
     no-op; also spec 00 `entry-point-stubs.test.ts` TP28 now green unchanged)
 
 - **F2 · blocker · correctness** `dev-server-controller.ts:27` with
-  `apps/codeGeneration/src/config/service-config.ts:102`
+  `apps/code-generation-worker/src/config/service-config.ts:102`
   - Intent: R15, the `up` verdict (the server answers with an error) keeps the
     session `ready` with its URL so the in-app overlay is visible.
   - Failure: the probe script loops 60 times and sleeps 2 s after every
@@ -62,10 +62,10 @@ Checks run:
     `--max-time`. Or print the running verdict on each iteration and read the
     last token of partial stdout. Add a test where the probe hits the timeout
     after the server answered 5xx, and expect `up`. → fixed in
-    apps/codeGeneration/src/features/preview/dev-server-controller.ts:34
+    apps/code-generation-worker/src/features/preview/dev-server-controller.ts:34
     (deadline = timeoutMs − 15 s, curl `-m 5`; also fixed refused connection
     read as UP, `000000`) (test:
-    apps/codeGeneration/src/features/preview/dev-server-controller.review.test.ts::a
+    apps/code-generation-worker/src/features/preview/dev-server-controller.review.test.ts::a
     server that answers 500 on every request is up within a 120000 ms probe
     timeout; …a refused connection (curl prints 000 and fails) is down, not up)
 
@@ -94,11 +94,11 @@ Checks run:
     `PreviewLockBusyError` or `PreviewLockLostError`. Add a TP30 case with the
     lock held. Record the spec gap, that lock-busy consumes attempts, in
     `decisions.md`. → fixed in
-    apps/codeGeneration/src/features/preview/preview-job-consumer.ts:74,84-96 +
-    apps/codeGeneration/src/features/preview/preview-errors.ts:29 (skip on
-    lock-contention message or held lock; decision in decisions.md "Spec 08 ·
+    apps/code-generation-worker/src/features/preview/preview-job-consumer.ts:74,84-96 +
+    apps/code-generation-worker/src/features/preview/preview-errors.ts:29 (skip
+    on lock-contention message or held lock; decision in decisions.md "Spec 08 ·
     review") (test:
-    apps/codeGeneration/src/features/preview/preview-job-consumer.review.test.ts::F3
+    apps/code-generation-worker/src/features/preview/preview-job-consumer.review.test.ts::F3
     a dead-letter while another job holds the project lock leaves that job’s
     session alone; ::F3 a job that died only on lock contention does not fail
     the preview)
@@ -122,13 +122,14 @@ Checks run:
     of the project's latest non-active session with `endedAt` set and a non-null
     `sandboxId`. Add a test: `down`, then a second ensure, gives exactly one
     live sandbox in `RecordingSandboxGateway`. → fixed in
-    apps/codeGeneration/src/features/preview/preview-ensure-job-processor.ts:685
-    and apps/codeGeneration/src/features/preview/preview-job-consumer.ts:120
+    apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.ts:685
+    and
+    apps/code-generation-worker/src/features/preview/preview-job-consumer.ts:120
     (test:
-    apps/codeGeneration/src/features/preview/preview-ensure-job-processor.review.test.ts::a
+    apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.review.test.ts::a
     down preview kills its sandbox, so the next ensure leaves exactly one live
     sandbox;
-    apps/codeGeneration/src/features/preview/preview-job-consumer.review.test.ts::F4
+    apps/code-generation-worker/src/features/preview/preview-job-consumer.review.test.ts::F4
     a dead-lettered job kills the failed session’s sandbox and frees the lock)
 
 - **F5 · major · correctness (R16)** `preview-job-lock.ts:86-106`
@@ -145,8 +146,9 @@ Checks run:
     `lastSuccessfulLockExtendAt` and set `hasLostLock` once
     `now − lastSuccessfulLockExtendAt ≥ previewLockTtlMs`, or simply on any
     extend error. Add a test where `extend` rejects. → fixed in
-    apps/codeGeneration/src/features/preview/preview-job-lock.ts:89-124 (test:
-    apps/codeGeneration/src/features/preview/preview-ensure-job-processor.review.test.ts::a
+    apps/code-generation-worker/src/features/preview/preview-job-lock.ts:89-124
+    (test:
+    apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.review.test.ts::a
     lock extend that throws counts as a lost lock, and the lease and sandbox
     timeout are still extended)
 
@@ -162,8 +164,9 @@ Checks run:
     real SDK never does.
   - Fix: `return (await this.sandboxSdk.kill(...)) ? 'killed' : 'missing'`. Make
     the fake return `false` on not-found. → fixed in
-    apps/codeGeneration/src/features/preview/e2b-sandbox-gateway.ts:119 (test:
-    apps/codeGeneration/src/features/preview/e2b-sandbox-gateway.review.test.ts::F6
+    apps/code-generation-worker/src/features/preview/e2b-sandbox-gateway.ts:119
+    (test:
+    apps/code-generation-worker/src/features/preview/e2b-sandbox-gateway.review.test.ts::F6
     kill reports missing when E2B answers false for an unknown sandbox)
 
 - **F7 · major · spec (R12)** `preview-ensure-job-processor.ts:579-582`
@@ -178,12 +181,12 @@ Checks run:
     through `markPreviewSessionReady` (or add a column) and restart when it is
     non-null. Add a TP17-style test for "previous `up` leads to a restart". →
     fixed in
-    apps/codeGeneration/src/features/preview/preview-ensure-job-processor.ts:596 +
+    apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.ts:596 +
     :677 (`up` stores errorMessage via optional
     `markPreviewSessionReady.errorMessage`,
-    apps/codeGeneration/src/features/preview/preview-session-repository.ts)
+    apps/code-generation-worker/src/features/preview/preview-session-repository.ts)
     (test:
-    apps/codeGeneration/src/features/preview/preview-ensure-job-processor.review.test.ts::a
+    apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.review.test.ts::a
     previous up verdict makes the next ensure restart the dev server before
     probing)
 
@@ -205,9 +208,9 @@ Checks run:
     `runCommand('tail -c 6000 …')`. Add a test: reused ready session, edit,
     `down`, and the repair job's `errorText` contains the server error. → fixed
     in
-    apps/codeGeneration/src/features/preview/preview-ensure-job-processor.ts:618
+    apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.ts:618
     (restart once and re-probe when unhealthy without a restart this job) (test:
-    apps/codeGeneration/src/features/preview/preview-ensure-job-processor.review.test.ts::an
+    apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.review.test.ts::an
     edit that breaks a reused healthy preview restarts once so the repair gets
     the server error)
 
@@ -222,10 +225,10 @@ Checks run:
   - Fix: if `parent.resultRevisionId !== targetRevisionId`, skip with reason
     `no_trigger`. The turn that produced HEAD has its own ensure job. Add a
     test. → fixed in
-    apps/codeGeneration/src/features/preview/preview-ensure-job-processor.ts:734
+    apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.ts:734
     (reason `stale_trigger` when trigger's non-null resultRevisionId ≠ HEAD)
     (test:
-    apps/codeGeneration/src/features/preview/preview-ensure-job-processor.review.test.ts::a
+    apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.review.test.ts::a
     late ensure whose trigger turn did not produce HEAD starts no repair)
 
 - **F10 · major · tests** `job-keepalive-ticker.test.ts:22,42,45,60,63`
@@ -249,7 +252,7 @@ Checks run:
     - the Q4 default, where a deleted triggering turn ends as `no_trigger`.
   - Deleting either branch leaves the suite green.
   - Fix: add one processor test for each. → fixed (tests only) (test:
-    apps/codeGeneration/src/features/preview/preview-ensure-job-processor.review.test.ts::a
+    apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.review.test.ts::a
     reused sandbox whose shown revision no longer exists gets every file of
     HEAD; ::a deleted triggering turn ends without a repair and with build
     status failing)
@@ -265,9 +268,9 @@ Checks run:
   - Fix: if the returned row's id is not the one this job kept, or its
     `sandboxId` is non-null, throw `PreviewLockLostError` before
     `createSandbox`. → fixed in
-    apps/codeGeneration/src/features/preview/preview-ensure-job-processor.ts:392
+    apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.ts:392
     (test:
-    apps/codeGeneration/src/features/preview/preview-ensure-job-processor.review.test.ts::when
+    apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.review.test.ts::when
     the creating row returned already has a sandbox, the job stops with
     PreviewLockLostError and creates none)
 
@@ -278,9 +281,9 @@ Checks run:
     cached handle is stale, and the map grows with every project ever previewed.
   - Fix: evict the entry in `extendSandboxTimeout` on `'missing'`, and when a
     job finishes, or cap the map with an LRU. → fixed in
-    apps/codeGeneration/src/features/preview/e2b-sandbox-gateway.ts:65,96,108
+    apps/code-generation-worker/src/features/preview/e2b-sandbox-gateway.ts:65,96,108
     (evict cached handle on not-found in state/extend/pause; no LRU) (test:
-    apps/codeGeneration/src/features/preview/e2b-sandbox-gateway.review.test.ts::F13
+    apps/code-generation-worker/src/features/preview/e2b-sandbox-gateway.review.test.ts::F13
     after E2B reports the sandbox missing on extend, file writes no longer use
     the stale handle)
 
@@ -293,12 +296,12 @@ Checks run:
     probe result therefore cannot be traced to its job.
   - Fix: pass `job.context.jobId` (and `projectId`) into these calls. Give the
     timer a context argument or log from `PreviewJobLock`. → fixed in
-    apps/codeGeneration/src/features/preview/preview-ensure-job-processor.ts
+    apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.ts
     (jobId on every ensure log) and
-    apps/codeGeneration/src/features/preview/preview-job-lock.ts (keep-alive
-    step failures log jobId + projectId as `…keepalive_step_failed`);
-    `job-keepalive-ticker.ts` `tick_failed` left without context (rarely reached
-    now) — no test (logging only)
+    apps/code-generation-worker/src/features/preview/preview-job-lock.ts
+    (keep-alive step failures log jobId + projectId as
+    `…keepalive_step_failed`); `job-keepalive-ticker.ts` `tick_failed` left
+    without context (rarely reached now) — no test (logging only)
 
 ## Checked and fine
 
@@ -308,7 +311,7 @@ Checks run:
 - Layers: worker layout (consumer → processors → stage modules → repository →
   events). E2B is reached only through `e2b-sandbox-gateway.ts`. Shared helpers
   (`sanitizeGeneratedFilePath`, `getSandboxTemplateAlias`,
-  `isUnfixableBuildError`, `logPlanProcess`) are reused.
+  `isUnfixableBuildError`, `logGenerationPipelineEvent`) are reused.
 - Errors and validation: the payload is parsed with `parsePreviewJobPayload`. An
   unknown kind raises `PermanentJobFailure`. Every swallowed catch has a stage
   log and a comment.
@@ -318,8 +321,8 @@ Checks run:
 - Data: no migration. Status writes are guarded by active status, as the spec's
   SQL table says. Lookups use the spec 00 partial unique index.
 - Blast radius: the only importers of the changed exports are
-  `apps/codeGeneration/src/index.ts` and `entry-point-stubs.test.ts`, both
-  covered in F1. `createE2bSandboxGateway` keeps its signature.
+  `apps/code-generation-worker/src/index.ts` and `entry-point-stubs.test.ts`,
+  both covered in F1. `createE2bSandboxGateway` keeps its signature.
 - Repo checks: `repo-checks.sh` printed `OK`.
 
 ## Lead verification

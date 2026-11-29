@@ -32,7 +32,7 @@ fact is `path:line`.
   `validators/plans.schema.ts` + `services/stream-url.service.ts` (small
   service).
 
-## Code generation worker (`apps/codeGeneration`)
+## Code generation worker (`apps/code-generation-worker`)
 
 - Entrypoint starts control server + worker: `src/index.ts:8-12`.
 - Serial BLPOP loop, restore queue first: `features/codegen/worker.ts:32-123`.
@@ -59,7 +59,7 @@ fact is `path:line`.
   `starter-files.ts:44-186`.
 - Config: `features/codegen/config.ts:10-55` (model hard-coded `:13`).
 
-## Plan worker (`apps/planGeneration`)
+## Plan worker (`apps/plan-generation-worker`)
 
 - BLPOP loop `worker/runtime.ts:47-86`; processor `worker/processor.ts:14-178`;
   unconditional writes `worker/repository.ts:15-128`; pub/sub events
@@ -70,25 +70,27 @@ fact is `path:line`.
 
 - Codegen: `QueueRouter` pops `codegen:requests`, pushes `codegen:workers`; on
   push failure the job is logged and lost
-  (`packages/pipeline-runtime/src/index.ts:215-254`); WS server
-  `apps/codegenOrchestrator/src/server.ts:19-86`.
-- Plan: same shape in one file `apps/planOrchestrator/src/index.ts:43-199`.
+  (`packages/durable-job-runtime/src/index.ts:215-254`); WS server
+  `apps/code-generation-events-gateway/src/generation-events-websocket-server.ts:19-86`.
+- Plan: same shape in one file `apps/plan-events-gateway/src/index.ts:43-199`.
 
 ## Shared packages
 
-- Queue names: `packages/config/src/constants/queues.ts:6-14`. Token secrets
-  fall back to public strings: `packages/config/src/constants/auth.ts:23-24`,
-  `packages/config/src/plans/index.ts:66-83` (P7).
+- Queue names: `packages/service-integrations/src/constants/queues.ts:6-14`.
+  Token secrets fall back to public strings:
+  `packages/service-integrations/src/constants/auth.ts:23-24`,
+  `packages/service-integrations/src/plans/index.ts:66-83` (P7).
 - Redis client (Bun `RedisClient`, list + pub/sub only):
-  `packages/config/src/redis/index.ts:12-168`.
+  `packages/service-integrations/src/redis/index.ts:12-168`.
 - S3 key not versioned, no checksum/compression:
-  `packages/config/src/storage/s3-artifact-storage.ts:27-69`.
-- Types (jobs, events, DTOs): `packages/types/src/index.ts:155-552`; re-exported
-  for workers by `packages/config/src/plans/index.ts:3-28`.
-- DB: all tables in `packages/db/src/schema/auth.ts`; `prompt_plan` `:66-85`,
-  `code_generation` `:87-116`; no indexes beyond PK/unique; status columns are
-  free text.
-- **Migration gap:** `packages/db/drizzle/meta/` has snapshots only up to
+  `packages/service-integrations/src/storage/s3-artifact-storage.ts:27-69`.
+- Types (jobs, events, DTOs): `packages/shared-types/src/index.ts:155-552`;
+  re-exported for workers by
+  `packages/service-integrations/src/plans/index.ts:3-28`.
+- DB: all tables in `packages/database/src/schema/auth.ts`; `prompt_plan`
+  `:66-85`, `code_generation` `:87-116`; no indexes beyond PK/unique; status
+  columns are free text.
+- **Migration gap:** `packages/database/drizzle/meta/` has snapshots only up to
   `0003`; migrations `0004–0007` exist without snapshots, so `db:generate` would
   re-emit `code_generation` and `prompt_plan.query_*` columns.
   `baseline-migrations.ts:5-20` special-cases `0007`.

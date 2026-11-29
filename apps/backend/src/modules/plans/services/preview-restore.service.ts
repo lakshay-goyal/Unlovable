@@ -1,5 +1,8 @@
-import { buildPreviewEnsureJobId, PREVIEW_ENSURE_DEDUPLICATE_SECONDS } from '@repo/config';
-import { logPlanProcess } from '@repo/config/plans';
+import {
+  buildPreviewEnsureJobId,
+  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
+} from '@repo/service-integrations';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 
 import {
   BadRequestError,
@@ -22,7 +25,7 @@ import {
   legacyProjectBackfillService,
 } from './legacy-project-backfill.service';
 
-import type { PreviewRestoreDependencies } from '@repo/types/backend/modules/plans/services/preview-restore.service';
+import type { PreviewRestoreDependencies } from '@repo/shared-types/backend/modules/plans/services/preview-restore.service';
 
 const ARTIFACT_UNAVAILABLE_MESSAGE = 'Stored project artifact is unavailable.';
 
@@ -75,7 +78,7 @@ export class PreviewRestoreService {
       });
       enqueueStatus = result.status;
     } catch (error) {
-      logPlanProcess('error', 'backend.restore.preview.enqueue_failed', {
+      logGenerationPipelineEvent('error', 'backend.restore.preview.enqueue_failed', {
         userId: input.userId,
         codeGenerationId: record.id,
         projectId,
@@ -86,7 +89,7 @@ export class PreviewRestoreService {
       );
     }
 
-    logPlanProcess(
+    logGenerationPipelineEvent(
       'info',
       enqueueStatus === 'duplicate'
         ? 'backend.restore.preview.duplicate'
@@ -125,7 +128,7 @@ export class PreviewRestoreService {
       });
     } catch (error) {
       if (error instanceof LegacyArtifactUnavailableError) {
-        logPlanProcess('error', 'backend.restore.preview.backfill_failed', {
+        logGenerationPipelineEvent('error', 'backend.restore.preview.backfill_failed', {
           userId,
           codeGenerationId: record.id,
         });

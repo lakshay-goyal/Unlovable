@@ -18,7 +18,7 @@ Base 347f6ea · files 8 · tier standard
   errors. · fix: the test file is frozen, so this goes back to the test author
   through `/feature-tdd`. Give the helper the return type
   `EnqueueJobInput<PreviewJobPayload>` (already importable from
-  `@repo/pipeline-runtime` / `@repo/types`), or write
+  `@repo/durable-job-runtime` / `@repo/shared-types`), or write
   `kind: 'preview.ensure' as const`. Then re-snapshot `tests/12-tests.sha` and
   rerun check-types. → not fixed: frozen test file
   (`project-preview.service.test.ts`); route to `/feature-tdd` to add the helper
@@ -100,7 +100,7 @@ Base 347f6ea · files 8 · tier standard
   TP16 was rerun in this review with Postgres reachable on :5434: 4 pass, 0
   skipped. Nothing out of scope was built (no validator, route, rate-limit or
   web changes). The extra `backend.preview.stop.enqueue_failed` log and the lazy
-  `@repo/db` constructor are recorded in decisions.md.
+  `@repo/database` constructor are recorded in decisions.md.
 - Correctness: `decideHeartbeatFollowUp` matches the 5-row table, including
   `ready` with `revisionId null`. Ensure returns the existing session summary on
   202 (TP17). The stop job id uses the injected clock in epoch seconds. Every
@@ -152,8 +152,8 @@ Verify (inside worktree, after fix):
 - `bunx turbo run check-types --filter='!mobile'` → fail. The 6 errors are all
   TS2769 in `project-preview.service.test.ts` (F1). Production code has none.
 - `bun test` → 192 pass / 1 fail. The failure is
-  `apps/codeGeneration/src/declared-dependencies.test.ts` TP20, which hit its 5
-  s timeout under load. Rerun alone, it passes 2/2. This diff makes no
+  `apps/code-generation-worker/src/declared-dependencies.test.ts` TP20, which
+  hit its 5 s timeout under load. Rerun alone, it passes 2/2. This diff makes no
   codeGeneration change.
 - `bunx turbo run build --filter='!mobile'` → pass.
 - TP16 Postgres integration → pass (4/4; the reviewer ran it with Postgres up).

@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, inArray, isNull, lt, type SQL } from 'drizzle-orm';
 
-import { previewSession, project, revision, thread, turn } from '@repo/db/schema';
+import { previewSession, project, revision, thread, turn } from '@repo/database/schema';
 
-import type { PreviewSessionStatus } from '@repo/types';
+import type { PreviewSessionStatus } from '@repo/shared-types';
 import type {
   Database,
   PreviewSessionRow,
@@ -10,12 +10,12 @@ import type {
   ProjectReadRepository,
   RevisionRow,
   TurnRow,
-} from '@repo/types/backend/modules/projects/repositories/project-read.repository';
+} from '@repo/shared-types/backend/modules/projects/repositories/project-read.repository';
 
 export type {
   ProjectReadRepository,
   TurnRow,
-} from '@repo/types/backend/modules/projects/repositories/project-read.repository';
+} from '@repo/shared-types/backend/modules/projects/repositories/project-read.repository';
 
 /** A preview in one of these states is the project's active preview. */
 const ACTIVE_PREVIEW_STATUSES: PreviewSessionStatus[] = ['creating', 'ready', 'paused'];
@@ -85,7 +85,7 @@ const previewSessionColumns = {
 
 /** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
 async function defaultDatabase(): Promise<Database> {
-  return (await import('@repo/db')).db;
+  return (await import('@repo/database')).db;
 }
 
 /** Read-only project queries: explicit columns, owner checks, archived projects hidden. */

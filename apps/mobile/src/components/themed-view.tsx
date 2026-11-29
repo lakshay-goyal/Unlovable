@@ -1,10 +1,10 @@
 import { View } from 'react-native';
 
-import type { ThemedViewProps } from '@repo/types/mobile/components/themed-view';
+import type { ThemedViewProps } from '@repo/shared-types/mobile/components/themed-view';
 
 import { useTheme } from '@/hooks/use-theme';
 
-export type { ThemedViewProps } from '@repo/types/mobile/components/themed-view';
+export type { ThemedViewProps } from '@repo/shared-types/mobile/components/themed-view';
 
 export function ThemedView({ style, lightColor, darkColor, type, ...otherProps }: ThemedViewProps) {
   const theme = useTheme();

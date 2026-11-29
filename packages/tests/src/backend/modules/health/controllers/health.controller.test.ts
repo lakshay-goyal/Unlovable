@@ -6,7 +6,7 @@ import {
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import express from 'express';
 
-import type { ReadinessReport } from '@repo/types/backend/modules/health/services/readiness.service';
+import type { ReadinessReport } from '@repo/shared-types/backend/modules/health/services/readiness.service';
 import type { Server } from 'node:http';
 
 let server: Server;

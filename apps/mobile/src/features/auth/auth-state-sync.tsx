@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
-import { useAuthStore } from '@repo/state-management';
+import { useAuthStore } from '@repo/client-state';
 
 import { authClient } from './auth-client';
 

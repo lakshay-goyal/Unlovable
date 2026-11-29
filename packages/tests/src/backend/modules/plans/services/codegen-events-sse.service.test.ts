@@ -4,8 +4,8 @@ import { describe, expect, test } from 'bun:test';
 
 import { createInMemoryPlansModuleRepositories } from '../repositories/__tests__/in-memory-plans-module-repositories';
 
-import type { CodeGenerationStreamEvent } from '@repo/types';
-import type { ResumableSseStreamOptions } from '@repo/types/backend/shared/sse/resumable-sse-stream';
+import type { CodeGenerationStreamEvent } from '@repo/shared-types';
+import type { ResumableSseStreamOptions } from '@repo/shared-types/backend/shared/sse/resumable-sse-stream';
 import type { Request, Response } from 'express';
 
 const ownerId = 'user-owner';

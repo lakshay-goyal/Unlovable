@@ -4,7 +4,7 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 
 import { Text } from '@repo/ui-mobile';
 
-import type { GeneratedPlan, GeneratedPlanSection } from '@repo/api-client';
+import type { GeneratedPlan, GeneratedPlanSection } from '@repo/backend-api-client';
 
 export function formatPlanDocument(
   generatedPlan: GeneratedPlan | null,

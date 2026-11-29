@@ -8,7 +8,7 @@ T00
 Today a sandbox stays alive only because the browser calls
 `POST /sandbox/heartbeat` on the codeGeneration control server, which
 immediately calls `Sandbox.setTimeout(record.sandboxId, 180 s)`
-(`apps/codeGeneration/src/features/codegen/sandbox-control-server.ts:144-198`,
+(`apps/code-generation-worker/src/features/code-generation/sandbox-control-server.ts:144-198`,
 timeout from `features/codegen/config.ts:24-26`). Every heartbeat is an E2B
 round-trip on the request path. When the heartbeats stop, E2B **kills** the
 sandbox (default lifecycle), so a user who steps away for a coffee comes back to
@@ -130,14 +130,14 @@ Shared shapes (`SandboxGateway`, `PreviewEnsureJobPayload`,
 spec 00. This spec introduces:
 
 ```ts
-// apps/codeGeneration/src/features/preview-presence/presence-constants.ts
+// apps/code-generation-worker/src/features/preview-presence/presence-constants.ts
 export const PRESENCE_SWEEP_BATCH_SIZE = 500;
 export const LEGACY_SANDBOX_HEARTBEAT_TIMEOUT_MS = 180_000; // same default as features/codegen/config.ts:24-26
 export const PRESENCE_PAUSED_MESSAGE =
   'The preview was paused because nobody is viewing it.';
 export const PRESENCE_STOPPED_MESSAGE = 'The preview sandbox stopped.';
 
-// apps/codeGeneration/src/features/preview-presence/presence-session-repository.ts
+// apps/code-generation-worker/src/features/preview-presence/presence-session-repository.ts
 export type PresenceSessionRow = {
   id: string;
   projectId: string;
@@ -200,7 +200,7 @@ export class PostgresPresenceSessionRepository implements PresenceSessionReposit
   constructor(database = db);
 }
 
-// apps/codeGeneration/src/features/preview-presence/keepalive-decision.ts (pure)
+// apps/code-generation-worker/src/features/preview-presence/keepalive-decision.ts (pure)
 export type KeepAliveAction =
   | 'extend_because_server_is_building'
   | 'extend_because_user_is_present'
@@ -216,7 +216,7 @@ export function decideKeepAliveActionForSession(input: {
   pausedKillAfterMs: number;
 }): KeepAliveAction;
 
-// apps/codeGeneration/src/features/preview-presence/preview-keepalive-sweeper.ts
+// apps/code-generation-worker/src/features/preview-presence/preview-keepalive-sweeper.ts
 export class PreviewKeepAliveSweeper {
   constructor(dependencies: {
     presenceRepository: PresenceSessionRepository;
@@ -239,7 +239,7 @@ export class PreviewKeepAliveSweeper {
   }>;
 }
 
-// apps/codeGeneration/src/features/preview-presence/preview-keepalive-loop.ts (replaces the spec 00 stub; same exports)
+// apps/code-generation-worker/src/features/preview-presence/preview-keepalive-loop.ts (replaces the spec 00 stub; same exports)
 export class PreviewKeepAliveLoop {
   constructor(dependencies: {
     sweeper: Pick<PreviewKeepAliveSweeper, 'runOneKeepAliveSweep'>;
@@ -253,7 +253,7 @@ export class PreviewKeepAliveLoop {
 export function startPreviewKeepAliveLoop(): Promise<void>;
 export function stopPreviewKeepAliveLoop(): Promise<void>;
 
-// apps/codeGeneration/src/features/codegen/sandbox-control-server.ts (rewritten; startSandboxControlServer keeps its signature)
+// apps/code-generation-worker/src/features/code-generation/sandbox-control-server.ts (rewritten; startSandboxControlServer keeps its signature)
 export type LegacySandboxClient = {
   setTimeout(
     sandboxId: string,
@@ -349,22 +349,22 @@ HTTP responses (`application/json`, CORS headers from today's `getCorsHeaders`):
 
 Build order. (new) = new file.
 
-1. `apps/codeGeneration/src/features/preview-presence/presence-constants.ts`
+1. `apps/code-generation-worker/src/features/preview-presence/presence-constants.ts`
    (new) — constants above.
-2. `apps/codeGeneration/src/features/preview-presence/keepalive-decision.ts`
+2. `apps/code-generation-worker/src/features/preview-presence/keepalive-decision.ts`
    (new) + `keepalive-decision.test.ts` (new) — the decision table as a chain of
    early `return`s, one `if` per row, each with a one-line comment quoting the
    row.
-3. `apps/codeGeneration/src/features/preview-presence/presence-session-repository.ts`
+3. `apps/code-generation-worker/src/features/preview-presence/presence-session-repository.ts`
    (new) + `presence-session-repository.integration.test.ts` (new, skips without
    Postgres) — interface + `PostgresPresenceSessionRepository` per the SQL
    table;
    `export const presenceSessionRepository = new PostgresPresenceSessionRepository()`.
-4. `apps/codeGeneration/src/features/preview-presence/__fixtures__/in-memory-presence-session-repository.ts`
+4. `apps/code-generation-worker/src/features/preview-presence/__fixtures__/in-memory-presence-session-repository.ts`
    (new, written and frozen by `/feature-tdd`) — arrays of sessions/code
    generations/projects with the same conditional-update semantics; exposes
    `sessions` for assertions. Do not edit during execution.
-5. `apps/codeGeneration/src/features/preview-presence/preview-keepalive-sweeper.ts`
+5. `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-sweeper.ts`
    (new) + `preview-keepalive-sweeper.test.ts` (new) — `runOneKeepAliveSweep`:
    - Step 1: `now = clock.now()`;
      `sessions = listSessionsWithSandbox(PRESENCE_SWEEP_BATCH_SIZE)`.
@@ -389,7 +389,7 @@ Build order. (new) = new file.
      `markPreviewSessionStopped({ endedAt: now })`; only when `true`: publish
      `preview_status stopped`, log with reason, `stopped += 1`.
    - Step 3: log `sweep.completed` with the counters and return them.
-6. `apps/codeGeneration/src/features/preview-presence/preview-keepalive-loop.ts`
+6. `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-loop.ts`
    (replaces stub) + `preview-keepalive-loop.test.ts` (new) —
    `PreviewKeepAliveLoop.start()` registers
    `setIntervalFunction(() => void this.runTickUnlessBusy(), intervalMs)`;
@@ -402,7 +402,7 @@ Build order. (new) = new file.
    `serviceConfiguration`), creates the loop with
    `serviceConfiguration.previewKeepAliveIntervalMs`, logs `loop.start`, starts
    it and resolves; `stopPreviewKeepAliveLoop` awaits `loop?.stop()`.
-7. `apps/codeGeneration/src/features/codegen/sandbox-control-server.ts`
+7. `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.ts`
    (rewritten) + `sandbox-control-server.test.ts` (new) — keep `getCorsHeaders`,
    `jsonResponse`, `readSandboxControlRequest` (`:23-77`) as they are, now
    taking `allowedOrigins` from dependencies. New
@@ -478,92 +478,92 @@ TDD order: pure decision → sweeper with fakes → loop timing → HTTP handler
 Postgres.
 
 - **TP01** (R2) A creating session is always extended ·
-  `apps/codeGeneration/src/features/preview-presence/keepalive-decision.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/keepalive-decision.test.ts`
 - **TP02** (R3, E1) A ready session with a heartbeat 60 s ago and a 90 s window
   is "extend because user is present" ·
-  `apps/codeGeneration/src/features/preview-presence/keepalive-decision.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/keepalive-decision.test.ts`
 - **TP03** (R4, R6) A ready session last seen 3 min ago waits; last seen 7 min
   ago is checked for pause; a ready session without any heartbeat uses `readyAt`
   ·
-  `apps/codeGeneration/src/features/preview-presence/keepalive-decision.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/keepalive-decision.test.ts`
 - **TP04** (R5, R6) A session paused 25 h ago is killed; paused 1 h ago is left
   alone ·
-  `apps/codeGeneration/src/features/preview-presence/keepalive-decision.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/keepalive-decision.test.ts`
 - **TP05** (R2, R3) The sweep extends creating and present sessions by the idle
   timeout on the in-memory gateway and reports the count ·
-  `apps/codeGeneration/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
 - **TP06** (R3, E5) Extending a sandbox the gateway reports missing marks the
   session stopped and publishes `preview_status stopped` ·
-  `apps/codeGeneration/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
 - **TP07** (R4, E2) An absent session past the threshold whose sandbox is paused
   becomes paused and publishes the paused message once ·
-  `apps/codeGeneration/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
 - **TP08** (R4) An absent session past the threshold whose sandbox still runs is
   paused through the gateway and recorded as paused ·
-  `apps/codeGeneration/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
 - **TP09** (R6) An absent session inside the threshold and a recently paused
   session cause no gateway calls (gateway records no extend/pause/kill) ·
-  `apps/codeGeneration/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
 - **TP10** (R5, E6, E7) A session paused for 25 h is killed and stopped, also
   when the gateway reports it missing ·
-  `apps/codeGeneration/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
 - **TP11** (R7, E8) A gateway that throws for the first session still lets the
   second session be extended, and the result counts one failure ·
-  `apps/codeGeneration/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
 - **TP12** (R4, E10) Marking an already paused session paused again publishes
   nothing the second time ·
-  `apps/codeGeneration/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-sweeper.test.ts`
 - **TP13** (R1, E9) With a manual timer, a second tick while the first sweep is
   pending does not start another sweep ·
-  `apps/codeGeneration/src/features/preview-presence/preview-keepalive-loop.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-loop.test.ts`
 - **TP14** (R1) `stop()` clears the timer and resolves only after the running
   sweep finishes; a rejecting sweep does not crash the loop ·
-  `apps/codeGeneration/src/features/preview-presence/preview-keepalive-loop.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-loop.test.ts`
 - **TP15** (R8, E13) Missing credentials → 400, mismatched token → 401, unknown
   code generation → 404 ·
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.test.ts`
 - **TP16** (R9) A heartbeat for a project with a ready session updates its last
   heartbeat and answers 200 with status `ready` without enqueuing ·
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.test.ts`
 - **TP17** (R9, E3) Two heartbeats for a paused session enqueue exactly one
   `preview.ensure` with reason `heartbeat_resume` and the HEAD revision (second
   is a duplicate) ·
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.test.ts`
 - **TP18** (R9, E4) A heartbeat for a project without HEAD and without a session
   enqueues nothing and answers 200 ·
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.test.ts`
 - **TP19** (R10, E11) A heartbeat for a legacy row extends the legacy sandbox; a
   stopped legacy row answers `stopped: true`; a gone legacy sandbox answers 404
   and marks the row failed ·
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.test.ts`
 - **TP20** (R11, E14) A stop for a project kills the session sandbox, marks the
   session stopped, sets the legacy row to stopped and publishes both stopped
   events ·
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.test.ts`
 - **TP21** (R12) A stop for a legacy row kills it through the legacy client and
   marks the row stopped ·
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.test.ts`
 - **TP22** (R13, E12) A queue that throws on enqueue still yields a 200
   heartbeat with the session status ·
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.test.ts`
 - **TP23** (R4, R5, R9) The Postgres repository pauses only ready sessions,
   stops only active ones, and touches the heartbeat only of the active session
   (skips without Postgres) ·
-  `apps/codeGeneration/src/features/preview-presence/presence-session-repository.integration.test.ts`
+  `apps/code-generation-worker/src/features/preview-presence/presence-session-repository.integration.test.ts`
 - **TP24** (R9) A heartbeat for a code generation whose `project_id` points to a
   deleted project answers 200 with `status: 'none'` and enqueues nothing ·
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.test.ts`
 - **TP25** (R13, R9) A queue that throws on enqueue while there is no active
   session answers 200 with `status: 'none'`, never `'resuming'` ·
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.test.ts`
 - **TP26** (R11, E14) A stop with no active session answers 200 with
   `sandboxId: null` and marks the legacy row stopped; a repeated stop publishes
   `preview_status stopped` only once ·
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.test.ts`
 - **TP27** (R11) A gateway `killSandbox` that throws (not `missing`) makes the
   stop handler reject; the session stays active, the legacy row is unchanged and
   nothing is published ·
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.test.ts`
 
 ## Out of scope
 
@@ -611,9 +611,9 @@ Postgres.
 ## Verification
 
 ```
-bun test apps/codeGeneration/src/features/preview-presence apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts
-bunx turbo run check-types --filter=codegeneration
-docker compose up -d postgres && bun test apps/codeGeneration/src/features/preview-presence/presence-session-repository.integration.test.ts
+bun test apps/code-generation-worker/src/features/preview-presence apps/code-generation-worker/src/features/code-generation/sandbox-control-server.test.ts
+bunx turbo run check-types --filter=code-generation-worker
+docker compose up -d postgres && bun test apps/code-generation-worker/src/features/preview-presence/presence-session-repository.integration.test.ts
 bash .claude/scripts/repo-checks.sh .claude/worktrees/001-architecture-revamp-09 <base-sha>
 ```
 

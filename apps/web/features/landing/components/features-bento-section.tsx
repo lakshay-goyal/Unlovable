@@ -3,7 +3,7 @@ import Image from 'next/image';
 
 import { BrowserDots, Doodle, landingContainerClassName, SectionIntro } from './landing-decor';
 
-import type { BentoCardProps } from '@repo/types/web/features/landing/components/features-bento-section';
+import type { BentoCardProps } from '@repo/shared-types/web/features/landing/components/features-bento-section';
 
 const BentoCard = ({
   className,
