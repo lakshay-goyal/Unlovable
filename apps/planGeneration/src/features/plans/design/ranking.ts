@@ -1,7 +1,7 @@
-import type { RetrievedComponent } from '@repo/types';
-
 import { ANCHOR_RELATIVE_FLOOR, COMPONENT_EXCERPT_CHARS, MAX_PLAN_COMPONENTS } from './config';
 import { impactWeightFor, normalizeComponentType } from './impact';
+
+import type { RetrievedComponent } from '@repo/types';
 import type { RankingCandidate } from '@repo/types/planGeneration/features/plans/design/ranking';
 
 function truncate(text: string, max: number): string {

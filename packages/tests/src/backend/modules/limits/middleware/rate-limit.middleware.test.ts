@@ -1,11 +1,12 @@
-import { describe, expect, test } from 'bun:test';
-import { FakeClock } from '../../../../pipeline-runtime/testing';
-import type { Request, Response } from 'express';
-
 import { TooManyRequestsError } from 'backend/src/errors/api-error.ts';
-import { FixedWindowRateLimiter } from 'backend/src/modules/limits/services/fixed-window-rate-limiter.service.ts';
 import { createRateLimitMiddlewareFactory } from 'backend/src/modules/limits/middleware/rate-limit.middleware.ts';
+import { FixedWindowRateLimiter } from 'backend/src/modules/limits/services/fixed-window-rate-limiter.service.ts';
+import { describe, expect, test } from 'bun:test';
+
+import { FakeClock } from '../../../../pipeline-runtime/testing';
+
 import type { IncrementWindowCounter } from '@repo/types/backend/modules/limits/services/fixed-window-rate-limiter.service';
+import type { Request, Response } from 'express';
 
 // In-memory stand-in for Redis INCR/EXPIRE: one count per counter key.
 function createFakeWindowCounter() {
@@ -76,7 +77,7 @@ describe('rateLimitRequests middleware', () => {
 
   // TP12 (R6, E11, E13)
   test('TP12 signed-in requests count per user, anonymous and session-error requests count per IP', async () => {
-    const sessions: Record<string, string | null | 'throws'> = {
+    const sessions: Record<string, string | null> = {
       alice: 'user-alice',
       bob: 'user-bob',
       anonymous: null,

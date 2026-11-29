@@ -1,10 +1,9 @@
-import type { Server } from 'node:http';
-
+import { errorHandler } from 'backend/src/http/error-handler.ts';
+import { JSON_BODY_LIMIT } from 'backend/src/http/request-limits.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import express from 'express';
 
-import { errorHandler } from 'backend/src/http/error-handler.ts';
-import { JSON_BODY_LIMIT } from 'backend/src/http/request-limits.ts';
+import type { Server } from 'node:http';
 
 let server: Server;
 let baseUrl = '';

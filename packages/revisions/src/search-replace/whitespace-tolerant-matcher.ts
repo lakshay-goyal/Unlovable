@@ -3,6 +3,7 @@
 // window of file lines must match; the REPLACE lines are re-indented to fit.
 
 import { createLineWindowMatch, prepareSearchAndReplaceLines } from './line-window';
+
 import type { BlockMatch } from '@repo/types/revisions/search-replace/block-match';
 
 export { reindentReplacementLines } from './line-window';

@@ -1,13 +1,11 @@
-const path = require('path');
 const { createRequire } = require('module');
 const Module = require('module');
+const path = require('path');
 
 const projectRoot = __dirname;
 const monorepoRoot = path.resolve(projectRoot, '../..');
 const mobileRequire = createRequire(path.join(projectRoot, 'package.json'));
-const mobileTailwindRoot = path.dirname(
-  mobileRequire.resolve('tailwindcss/package.json')
-);
+const mobileTailwindRoot = path.dirname(mobileRequire.resolve('tailwindcss/package.json'));
 
 if (!mobileRequire('tailwindcss/package.json').version.startsWith('3.')) {
   throw new Error(

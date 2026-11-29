@@ -289,10 +289,10 @@ finished.
     behaviour; export `publishSafely` (already exported) for the production
     dependencies.
 13. `apps/planGeneration/src/features/plans/worker/__tests__/in-memory-plan-job-repository.ts`
-    (new, written in the TDD stage) — `Map<planId, { status, … }>` with the
-    same transition rules; shared fixtures in `__tests__/plan-job-test-fixtures.ts`.
-    Lives in `__tests__/` (not `__test-helpers__/`) so the TDD path guard
-    treats it as test code.
+    (new, written in the TDD stage) — `Map<planId, { status, … }>` with the same
+    transition rules; shared fixtures in `__tests__/plan-job-test-fixtures.ts`.
+    Lives in `__tests__/` (not `__test-helpers__/`) so the TDD path guard treats
+    it as test code.
 14. Tests (new): `worker/plan-job-processor.test.ts`,
     `worker/plan-job-consumer.test.ts`,
     `worker/plan-job-repository.integration.test.ts`.
@@ -378,9 +378,9 @@ finished.
   `markPlanAsFailedIfNotFinished` both throw (Postgres drops after the claim) →
   outcome `failed`, no throw, no `completed` event, exactly one `error` event ·
   `apps/planGeneration/src/features/plans/worker/plan-job-processor.test.ts`
-- **TP15** (R7, E1) Postgres repository: plan `running` with `worker_id =
-  'plan-0'` claimed by `plan-1` → `'started'`, row holds `plan-1` (skips
-  without Postgres) ·
+- **TP15** (R7, E1) Postgres repository: plan `running` with
+  `worker_id = 'plan-0'` claimed by `plan-1` → `'started'`, row holds `plan-1`
+  (skips without Postgres) ·
   `apps/planGeneration/src/features/plans/worker/plan-job-repository.integration.test.ts`
 - **TP16** (R8, E4) `ChatOpenRouterWithDefaultTimeout.stream` against a local
   server that sends one SSE delta then stalls → the first chunk arrives, then
@@ -420,21 +420,21 @@ test observes the options without Redis. Its type is
   extension fails longer than `PLAN_JOB_RECLAIM_IDLE_MS`: the claim allows
   `running → running` without a `worker_id` check, so both stream into the same
   socket. Add `AND worker_id = $workerId` to the `…WhileRunning` updates? —
-  default: no in this spec (depends on spec 01 lease behaviour); revisit in
-  spec 99 — blocks: nothing.
-- **Q4** (edge-case-finder) A model timeout stores LangChain's raw abort text
-  in `prompt_plan.error_message` and the client error event. Map timeouts to a
+  default: no in this spec (depends on spec 01 lease behaviour); revisit in spec
+  99 — blocks: nothing.
+- **Q4** (edge-case-finder) A model timeout stores LangChain's raw abort text in
+  `prompt_plan.error_message` and the client error event. Map timeouts to a
   friendly message like `DEAD_LETTERED_PLAN_MESSAGE`? — default: keep raw text
   (today's behaviour) — blocks: nothing.
 - **Q5** (edge-case-finder) The claim fallback SELECT has no rule for a row in
-  `saved` (or any status other than queued/assigned/running/completed/failed).
-  — default: throw `PermanentJobFailure` so the job dead-letters without
-  retries — blocks: nothing (untested until decided).
-- **Q6** (edge-case-finder) `validation.ts:102` / `meaning.ts:146` catch
-  "failed to parse" errors; a timeout must not be swallowed there into an
-  invalid-query result. Testing it needs a model seam in those modules, which
-  the spec does not name. — default: executor checks those catch blocks
-  rethrow non-parse errors; no test here — blocks: nothing.
+  `saved` (or any status other than queued/assigned/running/completed/failed). —
+  default: throw `PermanentJobFailure` so the job dead-letters without retries —
+  blocks: nothing (untested until decided).
+- **Q6** (edge-case-finder) `validation.ts:102` / `meaning.ts:146` catch "failed
+  to parse" errors; a timeout must not be swallowed there into an invalid-query
+  result. Testing it needs a model seam in those modules, which the spec does
+  not name. — default: executor checks those catch blocks rethrow non-parse
+  errors; no test here — blocks: nothing.
 
 ## Verification
 

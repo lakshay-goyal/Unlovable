@@ -1,10 +1,12 @@
+import { ZodError, type ZodType, type ZodTypeDef } from '@repo/validation/backend/zod';
+
+import { ValidationError } from '../errors/api-error';
+
 import type {
   ValidationIssue,
   ValidationSource,
 } from '@repo/types/backend/middleware/validation.middleware';
-import { ZodError, type ZodType, type ZodTypeDef } from '@repo/validation/backend/zod';
 import type { NextFunction, Request, Response } from 'express';
-import { ValidationError } from '../errors/api-error';
 
 export type { ValidatedRequest } from '@repo/types/backend/middleware/validation.middleware';
 

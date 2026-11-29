@@ -1,5 +1,15 @@
 import { logPlanProcess } from '@repo/config/plans';
 import { systemClock } from '@repo/pipeline-runtime';
+
+import { serviceConfiguration } from '../../config/service-config';
+
+import { PostgresLlmCallLedger } from './llm-call-ledger-repository';
+import { shouldRetryWithFallbackModel } from './llm-model-fallback';
+import { LlmCallFailedError } from './llm-types';
+import { mapOpenRouterFinishReason, parseOpenRouterStreamLine } from './openrouter-chunk-parser';
+import { ServerSentEventLineReader } from './sse-line-reader';
+import { realTimerScheduler } from './timer-scheduler';
+
 import type {
   LlmChatMessage,
   LlmChatRequest,
@@ -17,13 +27,6 @@ import type {
   StreamState,
 } from '@repo/types/codeGeneration/features/llm/openrouter-llm-stream-client';
 import type { TimerHandle } from '@repo/types/codeGeneration/features/llm/timer-scheduler';
-import { serviceConfiguration } from '../../config/service-config';
-import { PostgresLlmCallLedger } from './llm-call-ledger-repository';
-import { shouldRetryWithFallbackModel } from './llm-model-fallback';
-import { LlmCallFailedError } from './llm-types';
-import { mapOpenRouterFinishReason, parseOpenRouterStreamLine } from './openrouter-chunk-parser';
-import { ServerSentEventLineReader } from './sse-line-reader';
-import { realTimerScheduler } from './timer-scheduler';
 
 export type { OpenRouterLlmStreamClientDependencies } from '@repo/types/codeGeneration/features/llm/openrouter-llm-stream-client';
 /**
@@ -323,7 +326,7 @@ export class OpenRouterLlmStreamClient implements LlmStreamClient {
     if (response.body === null) {
       throw new LlmCallFailedError('provider_error', 'The model provider sent no response body.');
     }
-    return response.body;
+    return response.body as ResponseBodyStream;
   }
 
   private buildRequestHeaders(apiKey: string): Record<string, string> {

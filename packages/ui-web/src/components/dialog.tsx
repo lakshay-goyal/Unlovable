@@ -1,10 +1,11 @@
 'use client';
 
-import { Button } from '@repo/ui-web/components/button';
-import { cn } from '@repo/ui-web/lib/utils';
 import { XIcon } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import * as React from 'react';
+
+import { Button } from '@repo/ui-web/components/button';
+import { cn } from '@repo/ui-web/lib/utils';
 
 const Dialog = ({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) => (
   <DialogPrimitive.Root data-slot="dialog" {...props} />

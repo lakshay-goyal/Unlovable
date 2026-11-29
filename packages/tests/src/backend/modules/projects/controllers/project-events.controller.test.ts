@@ -1,24 +1,24 @@
-import type { Server } from 'node:http';
-
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { PROJECT_EVENTS_CHANNEL, buildProjectEventStreamKey } from '@repo/config';
-
-import { InMemoryJobEventStream } from '../../../../pipeline-runtime/testing';
-import type { ProjectStreamEvent } from '@repo/types';
-import express, { type Request, Router } from 'express';
-
 import { NotFoundError, UnauthorizedError } from 'backend/src/errors/api-error.ts';
 import { errorHandler, notFoundHandler } from 'backend/src/http/error-handler.ts';
 import { asyncHandler, validateRequest } from 'backend/src/middleware/index.ts';
-import { ManualIntervalTimers } from '../../../shared/sse/__tests__/fake-sse-response';
-import { RedisChannelFanout } from 'backend/src/shared/sse/redis-channel-fanout.ts';
-import { createResumableSseStreamer } from 'backend/src/shared/sse/resumable-sse-stream.ts';
+import { createProjectEventsController } from 'backend/src/modules/projects/controllers/project-events.controller.ts';
 import {
   ProjectEventsQuerySchema,
   ProjectIdParamsSchema,
 } from 'backend/src/modules/projects/validators/projects.schema.ts';
-import { createProjectEventsController } from 'backend/src/modules/projects/controllers/project-events.controller.ts';
+import { RedisChannelFanout } from 'backend/src/shared/sse/redis-channel-fanout.ts';
+import { createResumableSseStreamer } from 'backend/src/shared/sse/resumable-sse-stream.ts';
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import express, { type Request, Router } from 'express';
+
+import { PROJECT_EVENTS_CHANNEL, buildProjectEventStreamKey } from '@repo/config';
+
+import { InMemoryJobEventStream } from '../../../../pipeline-runtime/testing';
+import { ManualIntervalTimers } from '../../../shared/sse/__tests__/fake-sse-response';
+
+import type { ProjectStreamEvent } from '@repo/types';
 import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { Server } from 'node:http';
 
 const ownerId = 'user-owner';
 const projectId = '6f1c1c1e-1d2b-4a4e-9a51-3c7d1a2b3c4d';
@@ -151,7 +151,7 @@ describe('project events controller', () => {
 
     expect(result.status).toBe(404);
     expect(result.contentType).not.toContain('text/event-stream');
-    expect(JSON.parse(result.text).message).toBe('Project not found.');
+    expect((JSON.parse(result.text) as Record<string, unknown>).message).toBe('Project not found.');
   });
 
   // TP28 (R9)

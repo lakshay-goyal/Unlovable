@@ -1,15 +1,15 @@
 import { randomUUID } from 'node:crypto';
 
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import * as schema from '@repo/db/schema';
-import { drizzle } from 'drizzle-orm/node-postgres';
-import pg from 'pg';
-
 import { NotFoundError } from 'backend/src/errors/api-error.ts';
 import {
   findProjectOwnedByUser,
   requireProjectOwnedByUser,
 } from 'backend/src/shared/projects/project-ownership.repository.ts';
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import pg from 'pg';
+
+import * as schema from '@repo/db/schema';
 
 // Integration test: needs `docker compose up -d postgres` and `db:migrate`. Skips when Postgres is unreachable.
 const databaseUrl =

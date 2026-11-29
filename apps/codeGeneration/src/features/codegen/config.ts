@@ -1,4 +1,5 @@
 import { parseCodegenConfig } from '@repo/validation/environment/codegen-worker';
+
 import { serviceConfiguration } from '../../config/service-config';
 
 export { parseCodegenConfig } from '@repo/validation/environment/codegen-worker';

@@ -2,13 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { RevisionFilesResponseData } from '@repo/types';
-import type {
-  UseProjectEditTurnsInput,
-  UseProjectEditTurnsResult,
-} from '@repo/types/web/features/playground/hooks/use-project-edit-turns';
-import type { PlaygroundChatMessage } from '@repo/types/web/features/playground/utils/project-turn-chat';
-
 import { previewPatchFromProjectEvent } from '../utils/project-preview-state';
 import {
   applyProjectEventToChatMessages,
@@ -17,6 +10,13 @@ import {
   parseProjectStreamEventData,
 } from '../utils/project-turn-chat';
 import { createRevisionLoadTracker } from '../utils/revision-load-tracker';
+
+import type { RevisionFilesResponseData } from '@repo/types';
+import type {
+  UseProjectEditTurnsInput,
+  UseProjectEditTurnsResult,
+} from '@repo/types/web/features/playground/hooks/use-project-edit-turns';
+import type { PlaygroundChatMessage } from '@repo/types/web/features/playground/utils/project-turn-chat';
 
 import { fetchBackend, getBackendUrl } from '@/shared/api/backend-api';
 

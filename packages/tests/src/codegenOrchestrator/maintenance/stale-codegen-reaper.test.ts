@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  PREVIEW_CREATION_STALE_MESSAGE,
+  STALE_JOB_MESSAGE,
+} from 'codegen-orchestrator/src/config.ts';
+import { StaleCodegenReaper } from 'codegen-orchestrator/src/maintenance/stale-codegen-reaper.ts';
+
+import {
   CODEGEN_EVENTS_CHANNEL,
   PROJECT_EVENTS_CHANNEL,
   buildCodegenEventStreamKey,
@@ -8,12 +14,8 @@ import {
 
 import { FakeClock, InMemoryJobEventStream } from '../../pipeline-runtime/testing';
 
-import {
-  PREVIEW_CREATION_STALE_MESSAGE,
-  STALE_JOB_MESSAGE,
-} from 'codegen-orchestrator/src/config.ts';
 import { InMemoryStaleCodegenRowsRepository } from './__test-helpers__/in-memory-stale-codegen-rows.repository';
-import { StaleCodegenReaper } from 'codegen-orchestrator/src/maintenance/stale-codegen-reaper.ts';
+
 import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 
 const NOW = new Date('2026-06-01T12:00:00.000Z');

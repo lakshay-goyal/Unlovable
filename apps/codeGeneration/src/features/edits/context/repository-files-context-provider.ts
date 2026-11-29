@@ -6,12 +6,13 @@
 
 import { ENTRY_FILE_PATHS, scoreFilesByRelevanceToMessage } from './relevance-scoring';
 import { buildRepositoryMapText } from './repo-map';
-import type { RevisionFile } from '@repo/types/revisions/revision-types';
+
 import type {
   ContextSnippet,
   ContextSourceProvider,
   EditContextRequest,
 } from '@repo/types/codeGeneration/features/edits/context/context-source-provider';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 export const MAXIMUM_SINGLE_EDITABLE_FILE_CHARACTERS = 40_000;
 export const FILES_NEVER_SHOWN_IN_FULL = [
@@ -48,6 +49,7 @@ function listCandidatePathsInOrder(request: EditContextRequest): string[] {
 export class RepositoryFilesContextProvider implements ContextSourceProvider {
   readonly providerName = REPOSITORY_FILES_SOURCE_NAME;
 
+  // eslint-disable-next-line @typescript-eslint/require-await -- Preserve the asynchronous interface and reject synchronous implementation failures.
   async collectContext(request: EditContextRequest): Promise<ContextSnippet[]> {
     const fileByPath = new Map(request.files.map((file) => [file.path, file]));
     const budgetForFiles = request.maxCharacters - buildRepositoryMapText(request.files).length;

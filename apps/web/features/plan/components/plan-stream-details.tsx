@@ -1,12 +1,6 @@
 'use client';
 
 import {
-  createPlanStreamState,
-  isTerminalPlanStatus,
-  planStreamReducer,
-} from '@repo/state-management';
-import { cn } from '@repo/ui-web/lib/utils';
-import {
   CheckCircle2Icon,
   CircleCheckIcon,
   HammerIcon,
@@ -32,13 +26,19 @@ import {
   useState,
 } from 'react';
 
-import type { CodeGenerationResponse, PlanResponse, PromptPlan, StreamMetadata } from '@repo/types';
-import type { StoredStream } from '@repo/types/web/features/plan/components/plan-stream-details';
+import {
+  createPlanStreamState,
+  isTerminalPlanStatus,
+  planStreamReducer,
+} from '@repo/state-management';
+import { cn } from '@repo/ui-web/lib/utils';
 
 import { formatPlanDate, getBuildModeLabel, getTechStackLabel } from '../utils/plan-formatters';
 
 import { DesignDocumentView } from './design-document-view';
 
+import type { CodeGenerationResponse, PlanResponse, PromptPlan, StreamMetadata } from '@repo/types';
+import type { StoredStream } from '@repo/types/web/features/plan/components/plan-stream-details';
 import type { ReactNode } from 'react';
 
 import { fetchBackend } from '@/shared/api/backend-api';
@@ -213,7 +213,6 @@ export const PlanStreamDetails = ({
     const response = await fetchBackend(`/api/plans/${encodeURIComponent(planId)}`);
     const payload = (await response.json().catch(() => null)) as PlanResponse | null;
 
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     const responsePlan = payload?.data?.plan;
     if (responsePlan === null || responsePlan === undefined) {
       logPlanClient('web.plan.refresh.empty', {
@@ -224,7 +223,7 @@ export const PlanStreamDetails = ({
     }
 
     const planData = responsePlan;
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
     const stream = payload?.data?.stream;
 
     if (stream?.url && planData.jobId) {
@@ -259,7 +258,7 @@ export const PlanStreamDetails = ({
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30_000)]),
         });
         const payload = (await response.json().catch(() => null)) as PlanResponse | null;
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
         const planData = payload?.data?.plan;
 
         if (controller.signal.aborted) {
@@ -278,7 +277,6 @@ export const PlanStreamDetails = ({
           return;
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         const stream = payload?.data?.stream;
         if (stream?.url && planData.jobId) {
           writePlanStreamSession(planData.jobId, stream);
@@ -481,17 +479,15 @@ export const PlanStreamDetails = ({
     }
 
     const payloadData = payload.data;
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
     const codeGeneration = payloadData?.codeGeneration;
     const codeGenId = codeGeneration?.id;
 
     if (!response.ok || codeGenId === undefined) {
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       setApprovalError(payload.message ?? 'Unable to start code generation.');
       return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     const approvalJobId = payloadData?.jobId ?? codeGeneration?.jobId ?? null;
 
     const playgroundUrl = new URL('/playground', window.location.origin);

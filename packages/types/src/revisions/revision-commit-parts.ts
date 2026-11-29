@@ -1,6 +1,6 @@
-import type { SnapshotXmlInput, ParsedRevisionSnapshot } from '../artifact-xml/artifact-xml-types';
 import type { NewRevisionValues } from './revision-repository';
 import type { RevisionManifest } from './revision-types';
+import type { SnapshotXmlInput, ParsedRevisionSnapshot } from '../artifact-xml/artifact-xml-types';
 
 export type RevisionSnapshotCodec = {
   serialize(input: SnapshotXmlInput): string;

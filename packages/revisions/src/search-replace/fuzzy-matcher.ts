@@ -10,6 +10,7 @@ import {
   FUZZY_MATCH_MAXIMUM_SEARCH_LINES,
   FUZZY_MATCH_MINIMUM_LEAD,
 } from './search-replace-constants';
+
 import type { BlockMatch } from '@repo/types/revisions/search-replace/block-match';
 
 /** 1 minus distance over the longer length; 1 when both texts are empty. */

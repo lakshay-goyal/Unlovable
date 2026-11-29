@@ -1,23 +1,25 @@
 // Review 10 F2 (R3): an archived project counts as missing for the events route too.
-import type { Server } from 'node:http';
 import { randomUUID } from 'node:crypto';
-
-import { afterAll, beforeAll, describe, expect, mock, test } from 'bun:test';
-import * as schema from '@repo/db/schema';
-import { InMemoryRevisionStore } from '../../../../revisions/testing';
-import { drizzle } from 'drizzle-orm/node-postgres';
-import express, { type Request, Router } from 'express';
-import pg from 'pg';
 
 import { NotFoundError, UnauthorizedError } from 'backend/src/errors/api-error.ts';
 import { errorHandler, notFoundHandler } from 'backend/src/http/error-handler.ts';
 import { asyncHandler, validateRequest } from 'backend/src/middleware/index.ts';
-import { InMemoryProjectReadRepository } from '../repositories/__tests__/in-memory-project-read-repository';
 import { ProjectReadService } from 'backend/src/modules/projects/services/project-read.service.ts';
 import {
   ProjectEventsQuerySchema,
   ProjectIdParamsSchema,
 } from 'backend/src/modules/projects/validators/projects.schema.ts';
+import { afterAll, beforeAll, describe, expect, mock, test } from 'bun:test';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import express, { type Request, Router } from 'express';
+import pg from 'pg';
+
+import * as schema from '@repo/db/schema';
+
+import { InMemoryRevisionStore } from '../../../../revisions/testing';
+import { InMemoryProjectReadRepository } from '../repositories/__tests__/in-memory-project-read-repository';
+
+import type { Server } from 'node:http';
 
 // The Postgres part needs `docker compose up -d postgres` and `db:migrate`; it skips when unreachable.
 const databaseUrl =
@@ -86,7 +88,7 @@ describe.skipIf(!reachable)('project events controller with its default owner ch
 
   beforeAll(async () => {
     // The default owner check loads the shared client lazily; point it at the test database.
-    mock.module('@repo/db', () => ({ ...schema, db: database, pool }));
+    await mock.module('@repo/db', () => ({ ...schema, db: database, pool }));
     const { createProjectEventsController } =
       await import('backend/src/modules/projects/controllers/project-events.controller.ts');
 

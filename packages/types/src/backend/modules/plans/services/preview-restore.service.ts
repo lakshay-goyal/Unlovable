@@ -1,10 +1,10 @@
+import type { CodeGenerationReadServiceContract as CodeGenerationReadService } from './code-generation-read.service';
+import type { LegacyProjectBackfillServiceContract as LegacyProjectBackfillService } from './legacy-project-backfill.service';
 import type { PreviewJobPayload } from '../../../../index';
 import type { JobQueueProducer } from '../../../../pipeline-runtime/job-queue-types';
 import type { CodeGenerationsRepository } from '../repositories/code-generations.repository';
 import type { GenerationStartRepository } from '../repositories/generation-start.repository';
 import type { PlanRepository } from '../repositories/plans.repository';
-import type { CodeGenerationReadServiceContract as CodeGenerationReadService } from './code-generation-read.service';
-import type { LegacyProjectBackfillServiceContract as LegacyProjectBackfillService } from './legacy-project-backfill.service';
 
 export type PreviewRestoreDependencies = {
   codeGenerationsRepository: CodeGenerationsRepository;

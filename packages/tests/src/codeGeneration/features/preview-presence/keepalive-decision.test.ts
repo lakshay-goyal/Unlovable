@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-
 import { decideKeepAliveActionForSession } from 'codegeneration/src/features/preview-presence/keepalive-decision.ts';
+
 import type { PresenceSessionRow } from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
 
 const now = new Date('2026-11-28T12:00:00.000Z');

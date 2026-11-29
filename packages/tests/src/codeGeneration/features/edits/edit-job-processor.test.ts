@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { EDIT_SYSTEM_PROMPT } from 'codegeneration/src/features/edits/edit-prompts.ts';
+import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
 
 import {
   PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
@@ -6,9 +8,7 @@ import {
 } from '@repo/config/constants';
 import { PermanentJobFailure } from '@repo/pipeline-runtime';
 import { EmptyRevisionError, RevisionConflictError } from '@repo/revisions';
-import type { ProjectStreamEvent, TurnFailureReason } from '@repo/types';
 
-import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
 import {
   BASE_REVISION_ID,
   EDIT_TURN_ID,
@@ -23,7 +23,8 @@ import {
   readEditFixture,
 } from './__test-helpers__/edit-test-setup';
 import { buildPatchReplyXml } from './__test-helpers__/fixture-edits-parser';
-import { EDIT_SYSTEM_PROMPT } from 'codegeneration/src/features/edits/edit-prompts.ts';
+
+import type { ProjectStreamEvent, TurnFailureReason } from '@repo/types';
 import type { LlmFailureReason } from '@repo/types/codeGeneration/features/llm/llm-types';
 
 const HERO_PATH = 'src/components/hero.tsx';
@@ -112,7 +113,7 @@ describe('edit turn job processor — successful edit', () => {
     expect(transcriptXml).toBeDefined();
     const transcript = JSON.parse(
       transcriptXml!.replace('<turnTranscript>', '').replace('</turnTranscript>', '')
-    );
+    ) as { contextFilePaths: string[]; editOutcomes: Array<{ path: string; status: string }> };
     expect(transcript).toMatchObject({
       turnId: EDIT_TURN_ID,
       threadId: THREAD_ID,

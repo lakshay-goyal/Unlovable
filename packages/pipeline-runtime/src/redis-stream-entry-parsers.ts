@@ -7,6 +7,7 @@
 import { parseJobEnvelope } from '@repo/validation';
 
 import { JOB_ENVELOPE_FIELD_NAME } from './redis-stream-job-queue';
+
 import type { JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
 import type { RawStreamEntry } from '@repo/types/pipeline-runtime/redis-stream-entry-parsers';
 
@@ -23,7 +24,7 @@ export function readStreamEntriesFromReply(reply: unknown): RawStreamEntry[] {
       if (Array.isArray(streamAndEntries)) entryLists.push(streamAndEntries[1]);
     }
   } else if (typeof reply === 'object') {
-    entryLists.push(...Object.values(reply));
+    entryLists.push(...Object.values(reply as Record<string, unknown>));
   }
 
   const entries: RawStreamEntry[] = [];

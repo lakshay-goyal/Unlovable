@@ -1,3 +1,5 @@
+import { Sandbox, SandboxNotFoundError } from 'e2b';
+
 import {
   buildPreviewEnsureJobId,
   PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
@@ -5,6 +7,19 @@ import {
 } from '@repo/config/constants';
 import { logPlanProcess, verifyCodeGenerationSandboxControlToken } from '@repo/config/plans';
 import { RedisStreamJobQueue, systemClock } from '@repo/pipeline-runtime';
+import { sandboxControlBodySchema, sandboxControlRequestSchema } from '@repo/validation';
+
+import { serviceConfiguration } from '../../config/service-config';
+import { workerEventPublisher } from '../events/worker-event-publisher';
+import { createE2bSandboxGateway } from '../preview/e2b-sandbox-gateway';
+import {
+  LEGACY_SANDBOX_HEARTBEAT_TIMEOUT_MS,
+  PRESENCE_STOPPED_MESSAGE,
+} from '../preview-presence/presence-constants';
+import { presenceSessionRepository } from '../preview-presence/presence-session-repository';
+
+import { sandboxControlAllowedOrigins, sandboxControlPort } from './config';
+
 import type { PreviewJobPayload } from '@repo/types';
 import type {
   ProjectPreviewStatus,
@@ -12,17 +27,6 @@ import type {
   VerifiedControlRequest,
 } from '@repo/types/codeGeneration/features/codegen/sandbox-control-server';
 import type { ControlledCodeGenerationRow } from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
-import { sandboxControlBodySchema, sandboxControlRequestSchema } from '@repo/validation';
-import { Sandbox, SandboxNotFoundError } from 'e2b';
-import { serviceConfiguration } from '../../config/service-config';
-import { workerEventPublisher } from '../events/worker-event-publisher';
-import {
-  LEGACY_SANDBOX_HEARTBEAT_TIMEOUT_MS,
-  PRESENCE_STOPPED_MESSAGE,
-} from '../preview-presence/presence-constants';
-import { presenceSessionRepository } from '../preview-presence/presence-session-repository';
-import { createE2bSandboxGateway } from '../preview/e2b-sandbox-gateway';
-import { sandboxControlAllowedOrigins, sandboxControlPort } from './config';
 
 export type { SandboxControlDependencies } from '@repo/types/codeGeneration/features/codegen/sandbox-control-server';
 /**

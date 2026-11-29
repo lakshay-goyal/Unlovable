@@ -1,5 +1,6 @@
-import { cn } from '@repo/ui-web/lib/utils';
 import * as React from 'react';
+
+import { cn } from '@repo/ui-web/lib/utils';
 
 const Card = ({
   className,

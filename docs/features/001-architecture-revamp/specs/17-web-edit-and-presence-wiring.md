@@ -250,7 +250,8 @@ HTTP used (owned by specs 10/11/12): `POST /api/projects/:id/turns`,
 
 - **TP08** (R3, E4) `parseProjectStreamEventData` returns `null` for JSON that
   is not an event object: `'null'`, `'42'`, `'"hello"'`, `'[]'`, `'{}'`,
-  `'{"type":123}'` · `apps/web/features/playground/utils/project-turn-chat.test.ts`
+  `'{"type":123}'` ·
+  `apps/web/features/playground/utils/project-turn-chat.test.ts`
 - **TP09** (R6, E7) `readNextHeartbeatDelay` with a missing, `NaN` or string
   `nextHeartbeatInMs` → 30 000; `0` and `-1` → 5 000 ·
   `apps/web/features/playground/utils/preview-presence.test.ts`
@@ -301,9 +302,9 @@ dependencies).
   nothing.
 - **Q4** Should a `401` from creating a turn say "sign in again" instead of the
   generic message? — default: no, generic message (TP14) — blocks: nothing.
-- **Q5** Input of `selectPlaygroundBackendMode`: `{ projectId?: string | null } |
-  null | undefined` (a `CodeGeneration` fits) — default: as stated — blocks:
-  nothing.
+- **Q5** Input of `selectPlaygroundBackendMode`:
+  `{ projectId?: string | null } | null | undefined` (a `CodeGeneration` fits) —
+  default: as stated — blocks: nothing.
 
 ## Verification
 

@@ -1,8 +1,9 @@
 'use client';
 
-import { cn } from '@repo/ui-web/lib/utils';
 import { HoverCard as HoverCardPrimitive } from 'radix-ui';
 import * as React from 'react';
+
+import { cn } from '@repo/ui-web/lib/utils';
 
 const HoverCard = ({ ...props }: React.ComponentProps<typeof HoverCardPrimitive.Root>) => (
   <HoverCardPrimitive.Root data-slot="hover-card" {...props} />

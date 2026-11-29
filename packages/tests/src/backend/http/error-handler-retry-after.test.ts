@@ -1,10 +1,9 @@
-import type { Server } from 'node:http';
-
+import { TooManyRequestsError } from 'backend/src/errors/api-error.ts';
+import { errorHandler } from 'backend/src/http/error-handler.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import express from 'express';
 
-import { TooManyRequestsError } from 'backend/src/errors/api-error.ts';
-import { errorHandler } from 'backend/src/http/error-handler.ts';
+import type { Server } from 'node:http';
 
 let server: Server;
 let baseUrl = '';

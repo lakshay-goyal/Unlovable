@@ -4,6 +4,7 @@
  * point outside the app folder.
  */
 import { InvalidRevisionFilePathError } from './revision-types';
+
 import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 /**

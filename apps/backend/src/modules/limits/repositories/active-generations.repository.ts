@@ -1,9 +1,11 @@
+import { and, count, eq, inArray, isNull } from 'drizzle-orm';
+
 import { codeGeneration, turn } from '@repo/db/schema';
+
 import type {
   ActiveGenerationsRepository,
   Database,
 } from '@repo/types/backend/modules/limits/repositories/active-generations.repository';
-import { and, count, eq, inArray, isNull } from 'drizzle-orm';
 
 const ACTIVE_TURN_STATUSES = ['queued', 'running'] as const;
 const ACTIVE_LEGACY_CODE_GENERATION_STATUSES = ['queued', 'assigned', 'running'];

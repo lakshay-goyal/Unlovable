@@ -1,15 +1,13 @@
-import type { Server } from 'node:http';
-
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import express from 'express';
-
 import { errorHandler } from 'backend/src/http/error-handler.ts';
-
 import {
   createReadinessController,
   getHealth,
 } from 'backend/src/modules/health/controllers/health.controller.ts';
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import express from 'express';
+
 import type { ReadinessReport } from '@repo/types/backend/modules/health/services/readiness.service';
+import type { Server } from 'node:http';
 
 let server: Server;
 let baseUrl = '';

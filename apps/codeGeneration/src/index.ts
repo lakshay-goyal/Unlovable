@@ -16,13 +16,13 @@ import {
 } from './features/codegen/codegen-job-consumer';
 import { startSandboxControlServer } from './features/codegen/sandbox-control-server';
 import {
-  startPreviewKeepAliveLoop,
-  stopPreviewKeepAliveLoop,
-} from './features/preview-presence/preview-keepalive-loop';
-import {
   startPreviewJobConsumer,
   stopPreviewJobConsumer,
 } from './features/preview/preview-job-consumer';
+import {
+  startPreviewKeepAliveLoop,
+  stopPreviewKeepAliveLoop,
+} from './features/preview-presence/preview-keepalive-loop';
 
 assertRequiredSecretsArePresent('codegeneration');
 startSandboxControlServer();

@@ -5,28 +5,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { buildProjectEventStreamKey } from '@repo/config/constants';
-
-import {
-  FakeClock,
-  InMemoryJobEventStream,
-  InMemoryJobQueueProducer,
-} from '../../../../pipeline-runtime/testing';
-
-import { InMemoryRevisionStore } from '../../../../revisions/testing';
-import type {
-  CodegenEditJobPayload,
-  CodegenRepairJobPayload,
-  PreviewJobPayload,
-  ProjectStreamEvent,
-  TurnKind,
-  TurnStatus,
-} from '@repo/types';
-
-import { FakeLlmStreamClient } from '../../../testing/fake-llm-stream-client';
-import { InMemoryTurnRepository } from '../../../testing/in-memory-turn-repository';
-import { createWorkerEventPublisher } from 'codegeneration/src/features/events/worker-event-publisher.ts';
-import type { TurnRecord } from 'codegeneration/src/features/turns/turn-repository.ts';
 import { EditContextBuilder } from 'codegeneration/src/features/edits/context/edit-context-builder.ts';
 import { RepositoryFilesContextProvider } from 'codegeneration/src/features/edits/context/repository-files-context-provider.ts';
 import { EditApplyPipeline } from 'codegeneration/src/features/edits/edit-apply-pipeline.ts';
@@ -35,14 +13,37 @@ import {
   type EditTurnJobProcessorDependencies,
 } from 'codegeneration/src/features/edits/edit-job-processor.ts';
 import { RepairTurnJobProcessor } from 'codegeneration/src/features/edits/repair-job-processor.ts';
+import { createWorkerEventPublisher } from 'codegeneration/src/features/events/worker-event-publisher.ts';
+
+import { buildProjectEventStreamKey } from '@repo/config/constants';
+
+import {
+  FakeClock,
+  InMemoryJobEventStream,
+  InMemoryJobQueueProducer,
+} from '../../../../pipeline-runtime/testing';
+import { InMemoryRevisionStore } from '../../../../revisions/testing';
+import { FakeLlmStreamClient } from '../../../testing/fake-llm-stream-client';
+import { InMemoryTurnRepository } from '../../../testing/in-memory-turn-repository';
+
 import { applyEditsWithExactMatchOnly } from './exact-match-edit-applier';
 import { parseFixtureEditsXml } from './fixture-edits-parser';
+
+import type {
+  CodegenEditJobPayload,
+  CodegenRepairJobPayload,
+  PreviewJobPayload,
+  ProjectStreamEvent,
+  TurnKind,
+  TurnStatus,
+} from '@repo/types';
 import type {
   EnqueueJobInput,
   EnqueueJobResult,
   JobHandlerContext,
 } from '@repo/types/pipeline-runtime/job-queue-types';
 import type { RevisionFile } from '@repo/types/revisions/revision-types';
+import type { TurnRecord } from 'codegeneration/src/features/turns/turn-repository.ts';
 
 export const TEST_EDIT_MODEL = 'test/edit-model';
 export const TEST_FALLBACK_MODEL = 'test/fallback-model';

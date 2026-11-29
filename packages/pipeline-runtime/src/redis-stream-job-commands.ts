@@ -5,8 +5,8 @@
 // beginner can read next to the spec's command table. Only the consumer calls these. Spec 01.
 
 import { readErrorMessage } from './pipeline-runtime-logger';
-
 import { JOB_ENVELOPE_FIELD_NAME, JOB_STREAM_MAXIMUM_LENGTH } from './redis-stream-job-queue';
+
 import type { JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
 import type { RawStreamEntry } from '@repo/types/pipeline-runtime/redis-stream-entry-parsers';
 import type { StreamCommandContext } from '@repo/types/pipeline-runtime/redis-stream-job-commands';

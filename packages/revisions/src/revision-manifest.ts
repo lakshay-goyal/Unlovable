@@ -1,5 +1,6 @@
-import type { RevisionFile, RevisionManifest } from '@repo/types/revisions/revision-types';
 import { createHash } from 'node:crypto';
+
+import type { RevisionFile, RevisionManifest } from '@repo/types/revisions/revision-types';
 
 export { revisionManifestSchema } from '@repo/validation/revisions/revision-manifest';
 /**

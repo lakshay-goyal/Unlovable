@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-
 import { shouldRetryWithFallbackModel } from 'codegeneration/src/features/llm/llm-model-fallback.ts';
 import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
+
 import type { LlmFailureReason } from '@repo/types/codeGeneration/features/llm/llm-types';
 
 const primaryModel = 'moonshotai/kimi-k2.5';

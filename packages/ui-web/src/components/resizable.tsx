@@ -1,7 +1,8 @@
 'use client';
 
-import { cn } from '@repo/ui-web/lib/utils';
 import * as ResizablePrimitive from 'react-resizable-panels';
+
+import { cn } from '@repo/ui-web/lib/utils';
 
 const ResizablePanelGroup = ({ className, ...props }: ResizablePrimitive.PanelGroupProps) => (
   <ResizablePrimitive.PanelGroup

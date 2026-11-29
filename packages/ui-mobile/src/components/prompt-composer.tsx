@@ -1,11 +1,11 @@
 import { Pressable, TextInput, View } from 'react-native';
 
-import type { PromptComposerProps } from '@repo/types/ui-mobile/components/prompt-composer';
-
 import { cn } from '../lib/cn';
 import { mobileTheme } from '../theme';
 
 import { Text } from './text';
+
+import type { PromptComposerProps } from '@repo/types/ui-mobile/components/prompt-composer';
 
 export const PromptComposer = ({
   accessoryLeft,

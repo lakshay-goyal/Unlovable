@@ -1,15 +1,4 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-
-import {
-  JOB_DEFAULT_MAX_ATTEMPTS,
-  JOB_RETRY_DELAYS_MS,
-  PLAN_JOBS_STREAM,
-  PLAN_WORKERS_GROUP,
-} from '@repo/config';
-import { parsePlanJobPayload } from '@repo/validation';
-import { PermanentJobFailure } from '@repo/pipeline-runtime';
-import type { PlanGenerateJobPayload } from '@repo/types';
-
 import {
   DEAD_LETTERED_PLAN_MESSAGE,
   PLAN_JOB_BLOCK_TIMEOUT_MS,
@@ -17,13 +6,25 @@ import {
   PLAN_JOB_RECLAIM_IDLE_MS,
   PLAN_WORKER_CONCURRENCY,
 } from 'plangeneration/src/features/plans/config.ts';
-import { createPlanJobTestHarness } from './__tests__/plan-job-test-fixtures';
 import {
   createPlanDeadLetterHandler,
   createPlanJobHandler,
   startPlanJobConsumer,
   stopPlanJobConsumer,
 } from 'plangeneration/src/features/plans/worker/plan-job-consumer.ts';
+
+import {
+  JOB_DEFAULT_MAX_ATTEMPTS,
+  JOB_RETRY_DELAYS_MS,
+  PLAN_JOBS_STREAM,
+  PLAN_WORKERS_GROUP,
+} from '@repo/config';
+import { PermanentJobFailure } from '@repo/pipeline-runtime';
+import { parsePlanJobPayload } from '@repo/validation';
+
+import { createPlanJobTestHarness } from './__tests__/plan-job-test-fixtures';
+
+import type { PlanGenerateJobPayload } from '@repo/types';
 import type {
   JobConsumerOptions,
   JobEnvelope,
@@ -250,7 +251,6 @@ describe('createPlanDeadLetterHandler', () => {
 });
 
 type CreatePlanJobConsumer = NonNullable<Parameters<typeof startPlanJobConsumer>[0]>;
-type PlanJobConsumer = ReturnType<CreatePlanJobConsumer>;
 
 /** Fake consumer factory: records the options each consumer was built with and its lifecycle. */
 function createRecordingConsumerFactory(behaviour: { failFirstStart?: boolean } = {}) {
@@ -276,7 +276,7 @@ function createRecordingConsumerFactory(behaviour: { failFirstStart?: boolean } 
         record.stopped = true;
       },
     };
-    return consumer as unknown as PlanJobConsumer;
+    return consumer;
   };
   return { built, createConsumer };
 }
@@ -309,6 +309,7 @@ describe('startPlanJobConsumer / stopPlanJobConsumer', () => {
     expect(options.streamKey).toBe('stream:jobs:plan');
     expect(options.groupName).toBe('plan-workers');
     expect(PLAN_WORKER_CONCURRENCY).toBe(2);
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- Compare callback identity without invoking the method.
     expect(options.parsePayload).toBe(parsePlanJobPayload);
     expect(factory.built[0]!.started).toBe(true);
   });

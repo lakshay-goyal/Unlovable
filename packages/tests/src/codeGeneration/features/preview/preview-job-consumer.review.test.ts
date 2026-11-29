@@ -4,8 +4,15 @@
  * killing its sandbox so at most one sandbox per project survives.
  */
 import { describe, expect, test } from 'bun:test';
-
-import type { PreviewJobPayload } from '@repo/types';
+import {
+  PreviewLockBusyError,
+  PreviewLockLostError,
+} from 'codegeneration/src/features/preview/preview-errors.ts';
+import {
+  createPreviewDeadLetterHandler,
+  startPreviewJobConsumer,
+  stopPreviewJobConsumer,
+} from 'codegeneration/src/features/preview/preview-job-consumer.ts';
 
 import {
   PROJECT_ID,
@@ -17,15 +24,8 @@ import {
   seedSession,
   type PreviewTestWorld,
 } from './__fixtures__/preview-test-world';
-import {
-  PreviewLockBusyError,
-  PreviewLockLostError,
-} from 'codegeneration/src/features/preview/preview-errors.ts';
-import {
-  createPreviewDeadLetterHandler,
-  startPreviewJobConsumer,
-  stopPreviewJobConsumer,
-} from 'codegeneration/src/features/preview/preview-job-consumer.ts';
+
+import type { PreviewJobPayload } from '@repo/types';
 import type { JobConsumerOptions, JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
 
 function envelope(payload: PreviewJobPayload): JobEnvelope<PreviewJobPayload> {

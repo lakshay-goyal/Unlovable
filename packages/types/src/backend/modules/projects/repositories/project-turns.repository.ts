@@ -1,4 +1,3 @@
-import type { db } from '@repo/db';
 import type {
   RevisionBuildStatus,
   RevisionSource,
@@ -6,6 +5,7 @@ import type {
   TurnKind,
   TurnStatus,
 } from '../../../../projects';
+import type { db } from '@repo/db';
 
 export type ProjectForTurnRow = {
   id: string;

@@ -1,5 +1,6 @@
-import type { RevisionManifest } from '@repo/types/revisions/revision-types';
 import { z } from 'zod';
+
+import type { RevisionManifest } from '@repo/types/revisions/revision-types';
 
 /** Shape of a manifest read back from storage; anything else is a corrupt revision. */
 export const revisionManifestSchema = z.object({

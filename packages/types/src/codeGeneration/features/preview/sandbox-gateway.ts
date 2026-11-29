@@ -35,7 +35,7 @@ export interface SandboxGateway {
       command: string;
       cwd: string;
       envs?: Record<string, string>;
-      onStderr?(text: string): void;
+      onStderr?(this: void, text: string): void;
     }
   ): Promise<void>;
   getPreviewHost(sandboxId: string, port: number): Promise<string>;

@@ -1,18 +1,5 @@
-import {
-  buildModeLabels,
-  techStackLabels,
-  useAuthStore,
-  useAuthStatus,
-  useAuthUser,
-  usePromptDraftStore,
-  type BuildMode,
-  type TechStack,
-} from '@repo/state-management';
-import type { PromptPlan } from '@repo/api-client';
-import { NativePickerMenu, PromptComposer, Screen, SegmentedControl, Text } from '@repo/ui-mobile';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -25,13 +12,27 @@ import {
   View,
 } from 'react-native';
 
+import {
+  buildModeLabels,
+  techStackLabels,
+  useAuthStore,
+  useAuthStatus,
+  useAuthUser,
+  usePromptDraftStore,
+  type BuildMode,
+  type TechStack,
+} from '@repo/state-management';
+import { NativePickerMenu, PromptComposer, Screen, SegmentedControl, Text } from '@repo/ui-mobile';
+
+import type { PromptPlan } from '@repo/api-client';
+import type { SidebarTab, SymbolName } from '@repo/types/mobile/app/home';
+
 import { authClient } from '@/features/auth/auth-client';
 import { mobileApiClient } from '@/shared/api/mobile-api';
 import { MobileLogo } from '@/shared/brand/mobile-logo';
 import { routes } from '@/shared/navigation/routes';
 import { writeStoredStream } from '@/shared/storage/stream-storage';
 import { AppHeader } from '@/shared/ui/app-header';
-import type { SidebarTab, SymbolName } from '@repo/types/mobile/app/home';
 
 const techStackOptions = Object.entries(techStackLabels).map(([value, label]) => ({
   label,
@@ -260,7 +261,9 @@ export default function HomeScreen() {
                 errorMessage={errorMessage}
                 loading={isSubmitting}
                 onChangeText={setPrompt}
-                onSubmit={onSubmit}
+                onSubmit={() => {
+                  void onSubmit();
+                }}
                 placeholder="Describe your idea..."
                 value={prompt}
               />
@@ -300,8 +303,12 @@ export default function HomeScreen() {
           setSidebarOpen(false);
           router.push(routes.execution(project.id, project.jobId));
         }}
-        onRefreshProjects={loadProjects}
-        onSignOut={onSignOut}
+        onRefreshProjects={() => {
+          void loadProjects();
+        }}
+        onSignOut={() => {
+          void onSignOut();
+        }}
         onTabChange={setSidebarTab}
         open={sidebarOpen}
         projects={projects}
@@ -378,7 +385,12 @@ function Sidebar({
 
           <View className="mt-5 flex-1">
             {activeTab === 'profile' ? (
-              <ProfileTab onSignOut={onSignOut} user={user} />
+              <ProfileTab
+                onSignOut={() => {
+                  void onSignOut();
+                }}
+                user={user}
+              />
             ) : (
               <ProjectsTab
                 loading={loading}

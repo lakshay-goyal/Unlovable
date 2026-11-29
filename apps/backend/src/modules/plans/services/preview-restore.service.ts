@@ -1,6 +1,6 @@
 import { buildPreviewEnsureJobId, PREVIEW_ENSURE_DEDUPLICATE_SECONDS } from '@repo/config';
 import { logPlanProcess } from '@repo/config/plans';
-import type { PreviewRestoreDependencies } from '@repo/types/backend/modules/plans/services/preview-restore.service';
+
 import {
   BadRequestError,
   ConflictError,
@@ -14,12 +14,15 @@ import {
 } from '../repositories/code-generations.repository';
 import { generationStartRepository } from '../repositories/generation-start.repository';
 import { planRepository } from '../repositories/plans.repository';
+
 import { isStoredArtifactReady } from './artifact-storage.service';
 import { codeGenerationReadService } from './code-generation-read.service';
 import {
   LegacyArtifactUnavailableError,
   legacyProjectBackfillService,
 } from './legacy-project-backfill.service';
+
+import type { PreviewRestoreDependencies } from '@repo/types/backend/modules/plans/services/preview-restore.service';
 
 const ARTIFACT_UNAVAILABLE_MESSAGE = 'Stored project artifact is unavailable.';
 

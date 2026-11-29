@@ -3,12 +3,13 @@
  * model again), F2 (TP35 against spec 04's per-edit outcomes) and F4 (pipeline stage_log events).
  */
 import { describe, expect, test } from 'bun:test';
+import { EditApplyPipeline } from 'codegeneration/src/features/edits/edit-apply-pipeline.ts';
+import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
 
 import { buildPreviewEnsureJobId } from '@repo/config/constants';
-import type { ProjectStreamEvent } from '@repo/types';
 
 import { FakeLlmStreamClient } from '../../testing/fake-llm-stream-client';
-import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
+
 import {
   BASE_REVISION_ID,
   EDIT_TURN_ID,
@@ -20,7 +21,8 @@ import {
 } from './__test-helpers__/edit-test-setup';
 import { buildPatchReplyXml, parseFixtureEditsXml } from './__test-helpers__/fixture-edits-parser';
 import { applyEachEditWithExactMatchOnly } from './__test-helpers__/per-edit-exact-match-edit-applier';
-import { EditApplyPipeline } from 'codegeneration/src/features/edits/edit-apply-pipeline.ts';
+
+import type { ProjectStreamEvent } from '@repo/types';
 
 const INDEX_CSS_PATH = 'src/index.css';
 const FOOTER_PATH = 'src/components/footer.tsx';

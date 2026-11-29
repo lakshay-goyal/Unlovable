@@ -21,11 +21,13 @@ import {
   WATCHED_DEAD_LETTER_STREAMS,
   redisUrl,
 } from '../config';
+
 import { DeadLetterMonitor } from './dead-letter-monitor';
 import { drainLegacyCodegenLists } from './legacy-list-drain';
 import { runEvery } from './run-every';
 import { StaleCodegenReaper } from './stale-codegen-reaper';
 import { PostgresStaleCodegenRowsRepository } from './stale-codegen-rows.repository';
+
 import type {
   CodegenMaintenanceDependencies,
   RunningMaintenance,

@@ -1,16 +1,17 @@
 // Spec 01 against a real Redis. Skipped when `PING` does not answer within 500 ms.
 // Run: docker compose up -d redis && REDIS_URL=redis://localhost:6379 bun test <this file>
-import { afterAll, describe, expect, test } from 'bun:test';
 import { RedisClient } from 'bun';
+import { afterAll, describe, expect, test } from 'bun:test';
 
-import { isRedisReachable, testRedisUrl } from './__tests__/redis-availability';
 import {
   createJobEventStreamReader,
   createJobEventStreamWriter,
 } from '@repo/pipeline-runtime/src/job-event-stream.ts';
-
 import { RedisStreamJobConsumer } from '@repo/pipeline-runtime/src/redis-stream-job-consumer.ts';
 import { RedisStreamJobQueue } from '@repo/pipeline-runtime/src/redis-stream-job-queue.ts';
+
+import { isRedisReachable, testRedisUrl } from './__tests__/redis-availability';
+
 import type {
   JobEnvelope,
   PublishedStreamEvent,

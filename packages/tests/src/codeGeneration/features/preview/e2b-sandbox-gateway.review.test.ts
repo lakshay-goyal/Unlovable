@@ -4,10 +4,8 @@
  * sandboxes E2B no longer knows.
  */
 import { describe, expect, test } from 'bun:test';
-
-import { SandboxNotFoundError } from 'e2b';
-
 import { E2bSandboxGateway } from 'codegeneration/src/features/preview/e2b-sandbox-gateway.ts';
+import { SandboxNotFoundError } from 'e2b';
 
 type GatewayOptions = ConstructorParameters<typeof E2bSandboxGateway>[0];
 

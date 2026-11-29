@@ -1,9 +1,10 @@
+import { z } from 'zod';
+
 import type {
   CodeGenerationSandboxControlTokenPayload,
   CodeGenerationStreamTokenPayload,
   PlanStreamTokenPayload,
 } from '@repo/types';
-import { z } from 'zod';
 
 /**
  * Shapes of the signed stream/control token payloads. A valid HMAC only proves the token was

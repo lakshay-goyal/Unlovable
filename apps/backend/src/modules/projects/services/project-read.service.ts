@@ -13,6 +13,14 @@ import {
   type TurnsListResponseData,
   type TurnSummary,
 } from '@repo/types';
+
+import { InternalServerError, NotFoundError } from '../../../errors/api-error';
+import {
+  projectReadRepository,
+  type ProjectReadRepository,
+  type TurnRow,
+} from '../repositories/project-read.repository';
+
 import type {
   PreviewSessionRow,
   ProjectListRow,
@@ -20,12 +28,6 @@ import type {
 } from '@repo/types/backend/modules/projects/repositories/project-read.repository';
 import type { ProjectReadServiceDependencies } from '@repo/types/backend/modules/projects/services/project-read.service';
 import type { RevisionStore } from '@repo/types/revisions/revision-types';
-import { InternalServerError, NotFoundError } from '../../../errors/api-error';
-import {
-  projectReadRepository,
-  type ProjectReadRepository,
-  type TurnRow,
-} from '../repositories/project-read.repository';
 
 const DEFAULT_LIST_LIMIT = 50;
 const MAX_LIST_LIMIT = 100;

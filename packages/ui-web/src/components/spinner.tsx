@@ -1,5 +1,6 @@
-import { cn } from '@repo/ui-web/lib/utils';
 import { Loader2Icon } from 'lucide-react';
+
+import { cn } from '@repo/ui-web/lib/utils';
 
 const Spinner = ({ className, ...props }: React.ComponentProps<'svg'>) => (
   <Loader2Icon

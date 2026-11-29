@@ -2,18 +2,18 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import {
+  decideWhetherToSendHeartbeat,
+  DEFAULT_PREVIEW_HEARTBEAT_INTERVAL_MS,
+  readNextHeartbeatDelay,
+} from '../utils/preview-presence';
+
 import type {
   EnsurePreviewResponseData,
   PreviewHeartbeatResponseData,
   PreviewSessionSummary,
 } from '@repo/types';
 import type { UseProjectPreviewPresenceResult } from '@repo/types/web/features/playground/hooks/use-project-preview-presence';
-
-import {
-  decideWhetherToSendHeartbeat,
-  DEFAULT_PREVIEW_HEARTBEAT_INTERVAL_MS,
-  readNextHeartbeatDelay,
-} from '../utils/preview-presence';
 
 import { fetchBackend } from '@/shared/api/backend-api';
 

@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-
 import { createRevisionLoadTracker } from 'web/features/playground/utils/revision-load-tracker.ts';
 
 describe('revision loads only ever show the newest revision', () => {

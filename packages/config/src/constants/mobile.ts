@@ -1,33 +1,32 @@
 /**
  * Mobile-specific constants (routes, platform-specific values)
  */
-import type { Href } from 'expo-router';
 
 // Mobile routes
 export const mobileRoutes = {
-  auth: '/auth' as Href,
-  onboarding: '/onboarding' as Href,
+  auth: '/auth' as const,
+  onboarding: '/onboarding' as const,
   execution: (id: string, jobId?: string | null) =>
     ({
       pathname: '/execution',
       params: jobId ? { id, jobId } : { id },
-    }) as unknown as Href,
-  home: '/home' as Href,
+    }) as const,
+  home: '/home' as const,
   plan: (id: string) =>
     ({
       pathname: '/plan',
       params: { id },
-    }) as unknown as Href,
+    }) as const,
   projectStatus: (id: string, jobId?: string | null) =>
     ({
       pathname: '/project-status',
       params: jobId ? { id, jobId } : { id },
-    }) as unknown as Href,
+    }) as const,
   preview: (id: string) =>
     ({
       pathname: '/preview',
       params: { id },
-    }) as unknown as Href,
+    }) as const,
 };
 
 // Platform-specific insets

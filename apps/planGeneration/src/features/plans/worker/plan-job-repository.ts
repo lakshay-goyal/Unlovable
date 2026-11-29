@@ -1,3 +1,5 @@
+import { and, eq, inArray } from 'drizzle-orm';
+
 import {
   logPlanProcess,
   type GeneratedPlan,
@@ -7,12 +9,12 @@ import {
 } from '@repo/config/plans';
 import { promptPlan } from '@repo/db/schema';
 import { PermanentJobFailure } from '@repo/pipeline-runtime';
+
 import type {
   PlanDatabase,
   PlanJobRepository,
   PlanRunningClaim,
 } from '@repo/types/planGeneration/features/plans/worker/plan-job-repository';
-import { and, eq, inArray } from 'drizzle-orm';
 
 /** Statuses a plan can still be started or failed from. */
 const NOT_FINISHED_STATUSES = ['queued', 'assigned', 'running'];

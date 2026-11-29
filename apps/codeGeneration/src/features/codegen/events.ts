@@ -15,6 +15,7 @@ import {
   type CodeGenerationWorkerJob,
 } from '@repo/config/plans';
 import { redisJsonClient } from '@repo/config/redis';
+
 import { redisUrl } from './config';
 
 let eventClient = redisJsonClient(redisUrl);
@@ -33,7 +34,7 @@ export async function publishSafely(event: CodeGenerationStreamEvent) {
       eventType: event.type,
       error: error instanceof Error ? error.message : 'Unknown Redis error',
     });
-    eventClient.disconnect();
+    await eventClient.disconnect();
     eventClient = redisJsonClient(redisUrl);
   }
 }

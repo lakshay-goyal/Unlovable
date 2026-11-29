@@ -5,7 +5,7 @@ import type { CodeGenerationWorkerJob } from '@repo/config/plans';
 // The stream publishes over Redis; record events instead.
 const publishedEvents: Array<{ type: string; stage?: string; delta?: string }> = [];
 const stageLogs: Array<{ stage: string; level?: string }> = [];
-mock.module('codegeneration/src/features/codegen/events.ts', () => ({
+await mock.module('codegeneration/src/features/codegen/events.ts', () => ({
   publishSafely: async (event: { type: string; delta?: string }) => {
     publishedEvents.push(event);
   },

@@ -187,12 +187,13 @@ caller does
    — Step 1 split file and search into lines; drop leading and trailing blank
    lines from the search (`searchFirstLine` is the first non-blank line — TP18);
    drop up to the same number of blank lines from the start and end of REPLACE,
-   removing only lines that are blank (TP17; review 04 F2); Step 2 `trimmedSearch = searchLines.map(trim)`; Step 3 for every
-   start line `i` where `i + searchLines.length <= fileLines.length`, compare
-   trimmed file lines one by one; collect matching starts; Step 4 0 →
-   `not_found`, >1 → `ambiguous`; Step 5 one → compute character offsets of that
-   line window (start of line `i` to end of the last matched line, without its
-   trailing `\n`), `replacementText = reindentReplacementLines(…).join('\n')`.
+   removing only lines that are blank (TP17; review 04 F2); Step 2
+   `trimmedSearch = searchLines.map(trim)`; Step 3 for every start line `i`
+   where `i + searchLines.length <= fileLines.length`, compare trimmed file
+   lines one by one; collect matching starts; Step 4 0 → `not_found`, >1 →
+   `ambiguous`; Step 5 one → compute character offsets of that line window
+   (start of line `i` to end of the last matched line, without its trailing
+   `\n`), `replacementText = reindentReplacementLines(…).join('\n')`.
    `reindentReplacementLines`: `difference =
    leadingWhitespace(fileFirstMatchedLine).length
    - leadingWhitespace(searchFirstLine).length`; positive → prefix that many

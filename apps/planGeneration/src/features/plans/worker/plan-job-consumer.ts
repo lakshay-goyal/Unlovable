@@ -6,6 +6,23 @@ import {
 } from '@repo/config';
 import { logPlanProcess, type PlanWorkerJob } from '@repo/config/plans';
 import { RedisStreamJobConsumer } from '@repo/pipeline-runtime';
+import { parsePlanJobPayload } from '@repo/validation';
+
+import {
+  DEAD_LETTERED_PLAN_MESSAGE,
+  PLAN_JOB_BLOCK_TIMEOUT_MS,
+  PLAN_JOB_LEASE_EXTEND_INTERVAL_MS,
+  PLAN_JOB_RECLAIM_IDLE_MS,
+  PLAN_WORKER_CONCURRENCY,
+  REDIS_URL,
+} from '../config';
+
+import {
+  loadProductionPlanJobDependencies,
+  runPlanJob,
+  type PlanJobDependencies,
+} from './plan-job-processor';
+
 import type { PlanGenerateJobPayload } from '@repo/types';
 import type {
   Clock,
@@ -18,20 +35,6 @@ import type {
   PlanJobEnvelope,
 } from '@repo/types/planGeneration/features/plans/worker/plan-job-consumer';
 import type { LoadPlanJobDependencies } from '@repo/types/planGeneration/features/plans/worker/plan-job-processor';
-import { parsePlanJobPayload } from '@repo/validation';
-import {
-  DEAD_LETTERED_PLAN_MESSAGE,
-  PLAN_JOB_BLOCK_TIMEOUT_MS,
-  PLAN_JOB_LEASE_EXTEND_INTERVAL_MS,
-  PLAN_JOB_RECLAIM_IDLE_MS,
-  PLAN_WORKER_CONCURRENCY,
-  REDIS_URL,
-} from '../config';
-import {
-  loadProductionPlanJobDependencies,
-  runPlanJob,
-  type PlanJobDependencies,
-} from './plan-job-processor';
 
 function buildPlanWorkerJobFromEnvelope(
   envelope: PlanJobEnvelope,

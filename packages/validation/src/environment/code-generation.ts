@@ -1,8 +1,9 @@
+import { z } from 'zod';
+
 import type {
   ServiceConfiguration,
   ServiceRole,
 } from '@repo/types/codeGeneration/config/service-config';
-import { z } from 'zod';
 
 const allowedRoles = ['codegen', 'preview', 'presence'] as const;
 
@@ -13,10 +14,6 @@ function blankAsUnset(value: unknown): unknown {
 
 function positiveInteger(defaultValue: number) {
   return z.preprocess(blankAsUnset, z.coerce.number().int().min(1).default(defaultValue));
-}
-
-function positiveNumber(defaultValue: number) {
-  return z.preprocess(blankAsUnset, z.coerce.number().positive().default(defaultValue));
 }
 
 function optionalText() {

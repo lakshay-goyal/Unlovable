@@ -1,9 +1,10 @@
 'use client';
 
-import { cn } from '@repo/ui-web/lib/utils';
 import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 import { Menubar as MenubarPrimitive } from 'radix-ui';
 import * as React from 'react';
+
+import { cn } from '@repo/ui-web/lib/utils';
 
 const Menubar = ({ className, ...props }: React.ComponentProps<typeof MenubarPrimitive.Root>) => (
   <MenubarPrimitive.Root

@@ -1,4 +1,5 @@
 import path from 'node:path';
+
 import type { RevisionStorageConfiguration } from '@repo/types/revisions/revision-storage-config';
 
 function readNonEmpty(value: string | undefined): string | null {

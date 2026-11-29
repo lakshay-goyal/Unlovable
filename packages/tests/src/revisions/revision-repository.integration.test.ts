@@ -4,10 +4,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { NotImplementedYetError } from '@repo/types';
 import pg from 'pg';
 
 import { RevisionConflictError } from '@repo/revisions/src/revision-types.ts';
+import { NotImplementedYetError } from '@repo/types';
+
+import type { NewRevisionValues } from '@repo/types/revisions/revision-repository';
 
 // Integration test: needs `docker compose up -d postgres` and `db:migrate`. Skips when Postgres is unreachable.
 const databaseUrl =
@@ -84,14 +86,14 @@ describe.skipIf(!reachable)('revision database step against Postgres', () => {
     projectId: string;
     turnId: string;
     parentRevisionId: string | null;
-  }) {
+  }): NewRevisionValues {
     const id = randomUUID();
     return {
       id,
       projectId: input.projectId,
       parentRevisionId: input.parentRevisionId,
       turnId: input.turnId,
-      source: (input.parentRevisionId ? 'edit' : 'create') as 'edit' | 'create',
+      source: input.parentRevisionId ? 'edit' : 'create',
       snapshotKey: `projects/${input.projectId}/revisions/${id}/snapshot.xml.gz`,
       manifestKey: `projects/${input.projectId}/revisions/${id}/manifest.json`,
       patchKey: input.parentRevisionId

@@ -1,12 +1,14 @@
 import { buildProjectEventStreamKey, PROJECT_EVENTS_CHANNEL } from '@repo/config';
-import type { ProjectEventsControllerDependencies } from '@repo/types/backend/modules/projects/controllers/project-events.controller';
 import { parseProjectStreamEvent } from '@repo/validation';
-import type { ProjectEventsQuery, ProjectIdParams } from '@repo/validation/backend/projects';
-import type { Request, RequestHandler } from 'express';
+
 import { streamResumableEventsToResponse } from '../../../shared/sse/resumable-sse-stream';
 import { isValidStreamId } from '../../../shared/sse/stream-id-comparison';
 import { requireSessionUserId } from '../../../utils/require-session-user';
 import { projectReadService } from '../services/project-read.service';
+
+import type { ProjectEventsControllerDependencies } from '@repo/types/backend/modules/projects/controllers/project-events.controller';
+import type { ProjectEventsQuery, ProjectIdParams } from '@repo/validation/backend/projects';
+import type { Request, RequestHandler } from 'express';
 
 /** The Last-Event-ID header when it is a stream id, else ?lastEventId=, else null (replay all). */
 function readLastEventId(request: Request): string | null {

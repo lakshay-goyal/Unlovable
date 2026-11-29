@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import pg from 'pg';
 
+import type { NewRevisionValues } from '@repo/types/revisions/revision-repository';
+
 // Integration test: needs `docker compose up -d postgres` and `db:migrate`. Skips when Postgres is unreachable.
 const databaseUrl =
   process.env.DATABASE_URL?.replace('@postgres:5432', '@localhost:5434') ??
@@ -55,14 +57,14 @@ describe.skipIf(!reachable)('same-turn race against Postgres (review F1)', () =>
     projectId: string;
     turnId: string;
     parentRevisionId: string | null;
-  }) {
+  }): NewRevisionValues {
     const id = randomUUID();
     return {
       id,
       projectId: input.projectId,
       parentRevisionId: input.parentRevisionId,
       turnId: input.turnId,
-      source: (input.parentRevisionId ? 'edit' : 'create') as 'edit' | 'create',
+      source: input.parentRevisionId ? 'edit' : 'create',
       snapshotKey: `projects/${input.projectId}/revisions/${id}/snapshot.xml.gz`,
       manifestKey: `projects/${input.projectId}/revisions/${id}/manifest.json`,
       patchKey: input.parentRevisionId
@@ -131,9 +133,7 @@ describe.skipIf(!reachable)('same-turn race against Postgres (review F1)', () =>
       ]);
 
       const rejected = results.filter((result) => result.status === 'rejected');
-      expect(rejected.map((result) => String((result as PromiseRejectedResult).reason))).toEqual(
-        []
-      );
+      expect(rejected.map((result) => String(result.reason))).toEqual([]);
       const outcomes = results.map(
         (result) =>
           (result as PromiseFulfilledResult<{ status: string; revision: { id: string } }>).value

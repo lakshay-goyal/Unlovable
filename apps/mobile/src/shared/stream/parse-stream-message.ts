@@ -1,7 +1,8 @@
-import type { CodeGenerationStreamEvent, PlanStreamEvent, StreamMetadata } from '@repo/types';
 import { parseCodeGenerationStreamEvent } from '@repo/validation/events/codegen-stream-events';
 import { parsePlanStreamEvent } from '@repo/validation/events/plan-stream-events';
 import { streamMetadataSchema } from '@repo/validation/streams/stream-metadata';
+
+import type { CodeGenerationStreamEvent, PlanStreamEvent, StreamMetadata } from '@repo/types';
 
 /**
  * Parses one WebSocket message body with an event contract parser. Returns null when the body

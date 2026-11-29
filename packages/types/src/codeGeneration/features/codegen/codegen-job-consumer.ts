@@ -1,7 +1,7 @@
+import type { CreateJobRepository } from './create-job-repository';
 import type { WorkerEventPublisher } from '../../../events/event-publisher';
 import type { Clock } from '../../../pipeline-runtime/job-queue-types';
 import type { TurnRepository } from '../turns/turn-repository';
-import type { CreateJobRepository } from './create-job-repository';
 
 export type CodegenJobConsumerHandle = {
   start(): Promise<void>;

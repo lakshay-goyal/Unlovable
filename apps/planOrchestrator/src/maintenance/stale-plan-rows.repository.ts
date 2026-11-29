@@ -1,10 +1,12 @@
+import { and, inArray, lt } from 'drizzle-orm';
+
 import { promptPlan } from '@repo/db/schema';
+
 import type {
   Database,
   FailedPlanRow,
   StalePlanRowsRepository,
 } from '@repo/types/planOrchestrator/maintenance/stale-plan-rows.repository';
-import { and, inArray, lt } from 'drizzle-orm';
 
 /**
  * Database write for the plan reaper.

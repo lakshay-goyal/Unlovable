@@ -1,14 +1,17 @@
 import { logPlanProcess } from '@repo/config/plans';
 import { createJobEventStreamReader } from '@repo/pipeline-runtime';
+
+import { env } from '../../config/env';
+
+import { redisChannelFanout } from './redis-channel-fanout';
+import { isStreamIdGreaterThan, isValidStreamId, STREAM_START_ID } from './stream-id-comparison';
+
 import type {
   LiveMessage,
   ResumableSseStreamOptions,
   StreamerDependencies,
   StreamState,
 } from '@repo/types/backend/shared/sse/resumable-sse-stream';
-import { env } from '../../config/env';
-import { redisChannelFanout } from './redis-channel-fanout';
-import { isStreamIdGreaterThan, isValidStreamId, STREAM_START_ID } from './stream-id-comparison';
 
 // Subscribe first, catch up from the Redis stream, then go live (spec 10 of feature
 // 001-architecture-revamp). Closes the gap between "read history" and "subscribe".

@@ -11,8 +11,7 @@ const runtimeEnv = {
   ...process.env,
 };
 
-const backendPort =
-  runtimeEnv.EXPO_PUBLIC_BACKEND_PORT ?? runtimeEnv.PORT ?? '3002';
+const backendPort = runtimeEnv.EXPO_PUBLIC_BACKEND_PORT ?? runtimeEnv.PORT ?? '3002';
 const shouldStartBackend = runtimeEnv.MOBILE_START_BACKEND !== '0';
 const shouldUseNgrok = runtimeEnv.MOBILE_USE_NGROK === '1';
 

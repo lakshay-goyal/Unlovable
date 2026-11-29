@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 
-import { loadSearchReplaceFixture } from './__fixtures__/load-search-replace-fixture';
 import { applyFileEditsToFiles } from '@repo/revisions/src/search-replace/apply-file-edits.ts';
 import { applyPatchEditToFileContent } from '@repo/revisions/src/search-replace/apply-patch-edit-to-file.ts';
+
+import { loadSearchReplaceFixture } from './__fixtures__/load-search-replace-fixture';
 
 const FUZZY_MINIMUM_SIMILARITY = 0.9;
 

@@ -6,6 +6,7 @@
  * `create-job-processor.ts` when it builds the LLM request.
  */
 import { withoutComponentSources } from '@repo/config/plans';
+
 import type { CodegenCreateJobPayload, GeneratedPlan, TechStack } from '@repo/types';
 import type {
   ComponentLibraryEntry,

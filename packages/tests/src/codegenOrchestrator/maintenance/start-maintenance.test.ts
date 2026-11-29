@@ -1,20 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-
-import { FakeClock, InMemoryJobEventStream } from '../../pipeline-runtime/testing';
-
 import {
   CODEGEN_REAPER_INTERVAL_MS,
   WATCHED_DEAD_LETTER_STREAMS,
 } from 'codegen-orchestrator/src/config.ts';
+import { startCodegenMaintenance } from 'codegen-orchestrator/src/maintenance/start-maintenance.ts';
+
+import { FakeClock, InMemoryJobEventStream } from '../../pipeline-runtime/testing';
+
 import { FakeLegacyListReader } from './__test-helpers__/fake-legacy-list-reader';
 import { InMemoryStaleCodegenRowsRepository } from './__test-helpers__/in-memory-stale-codegen-rows.repository';
 
-import { startCodegenMaintenance } from 'codegen-orchestrator/src/maintenance/start-maintenance.ts';
-import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
-import type { RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
 import type { LegacyListReader } from '@repo/types/codegenOrchestrator/maintenance/legacy-list-drain';
 import type { IntervalScheduler } from '@repo/types/codegenOrchestrator/maintenance/run-every';
 import type { CodegenMaintenanceDependencies } from '@repo/types/codegenOrchestrator/maintenance/start-maintenance';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
 
 // R5, R11, R12: the wiring in start-maintenance.ts (boot survives a failing drain, the first
 // dead-letter check runs at once, pass failures are logged under their stage names).

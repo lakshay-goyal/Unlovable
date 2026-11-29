@@ -3,16 +3,17 @@
  * inside the sandbox, capping what its stderr publishes, and turning probe output into a verdict.
  */
 import { describe, expect, test } from 'bun:test';
-
-import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/config/codegen-templates';
-
-import { RecordingSandboxGateway } from './__fixtures__/recording-sandbox-gateway';
 import { DevServerController } from 'codegeneration/src/features/preview/dev-server-controller.ts';
 import {
   PREVIEW_DEV_SERVER_KILL_COMMAND,
   PREVIEW_STDERR_STAGE_LOG_LIMIT,
   PREVIEW_STDERR_TAIL_MAX_CHARACTERS,
 } from 'codegeneration/src/features/preview/preview-constants.ts';
+
+import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/config/codegen-templates';
+
+import { RecordingSandboxGateway } from './__fixtures__/recording-sandbox-gateway';
+
 import type { PublishPreviewStageLog } from '@repo/types/codeGeneration/features/preview/dev-server-controller';
 
 const viteTemplate = CODEGEN_PREVIEW_TEMPLATES.reactjs;
@@ -70,11 +71,13 @@ describe('DevServerController.restartDevServer', () => {
   test('TP07 keeps only the last 6 000 stderr characters and publishes at most 50 stderr stage logs', async () => {
     const { controller, sandboxGateway, publishedLogs } = createController();
     await controller.restartDevServer({ sandboxId: 'sbx-1', template: viteTemplate, previewHost });
-    const onStderr = sandboxGateway.startedProcesses[0]?.onStderr;
-    expect(onStderr).toBeDefined();
+    const startedProcess = sandboxGateway.startedProcesses[0];
+    expect(typeof startedProcess?.onStderr).toBe('function');
 
     for (let chunkNumber = 0; chunkNumber < 60; chunkNumber += 1) {
-      onStderr?.(`chunk-${String(chunkNumber).padStart(2, '0')}:${'x'.repeat(191)}`);
+      startedProcess?.onStderr?.(
+        `chunk-${String(chunkNumber).padStart(2, '0')}:${'x'.repeat(191)}`
+      );
     }
     await Bun.sleep(0);
 

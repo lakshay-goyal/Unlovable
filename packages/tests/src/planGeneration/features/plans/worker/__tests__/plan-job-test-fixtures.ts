@@ -1,3 +1,7 @@
+import { FakeClock } from '../../../../../pipeline-runtime/testing';
+
+import { InMemoryPlanJobRepository } from './in-memory-plan-job-repository';
+
 import type {
   GeneratedPlan,
   PlanStreamEvent,
@@ -5,13 +9,10 @@ import type {
   QueryMeaning,
   QueryValidationResult,
 } from '@repo/config/plans';
-import { FakeClock } from '../../../../../pipeline-runtime/testing';
-
 import type {
   PlanJobDependencies,
   PlanStageFunctions,
 } from 'plangeneration/src/features/plans/worker/plan-job-processor.ts';
-import { InMemoryPlanJobRepository } from './in-memory-plan-job-repository';
 
 export const VALID_QUERY_VALIDATION: QueryValidationResult = {
   status: 'valid',
@@ -74,7 +75,7 @@ export function makeSucceedingStages(
     extractPlanQueryMeaning: async () => QUERY_MEANING,
     buildDesignPlan: async () => GENERATED_PLAN,
     ...overrides,
-  } as PlanStageFunctions;
+  };
 }
 
 export type PlanJobTestHarness = {

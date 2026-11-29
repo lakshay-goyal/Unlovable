@@ -1,5 +1,6 @@
 import { DEFAULT_CODEGEN_STREAM_SECRET, DEFAULT_STREAM_TOKEN_SECRET } from '../constants/index';
 import { isPublicDevelopmentDefault, MissingRequiredSecretsError } from '../env/required-secrets';
+
 import type { Environment } from '@repo/types/config/plans/stream-token-secrets';
 
 /**

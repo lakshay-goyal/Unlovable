@@ -4,6 +4,13 @@
 import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/config';
 import { logPlanProcess } from '@repo/config/plans';
 import { systemClock } from '@repo/pipeline-runtime';
+
+import { env } from '../../../config/env';
+import { ConflictError, ServiceUnavailableError } from '../../../errors/api-error';
+import { requireProjectOwnedByUser } from '../../../shared/projects/project-ownership.repository';
+import { previewJobQueue } from '../../../shared/queues/backend-job-queues';
+import { projectPreviewRepository } from '../repositories/project-preview.repository';
+
 import type {
   PreviewEnsureReason,
   PreviewHeartbeatAction,
@@ -11,13 +18,6 @@ import type {
   PreviewSessionSummary,
   StopPreviewResponseData,
 } from '@repo/types';
-
-import { env } from '../../../config/env';
-import { ConflictError, ServiceUnavailableError } from '../../../errors/api-error';
-import { requireProjectOwnedByUser } from '../../../shared/projects/project-ownership.repository';
-import { previewJobQueue } from '../../../shared/queues/backend-job-queues';
-import { projectPreviewRepository } from '../repositories/project-preview.repository';
-import type { EnqueueJobResult } from '@repo/types/pipeline-runtime/job-queue-types';
 import type { PreviewSessionRow } from '@repo/types/backend/modules/projects/repositories/project-preview.repository';
 import type {
   EnsurePreviewResult,
@@ -27,6 +27,7 @@ import type {
   ProjectPreviewServiceDependencies,
   ProjectWithHead,
 } from '@repo/types/backend/modules/projects/services/project-preview.service';
+import type { EnqueueJobResult } from '@repo/types/pipeline-runtime/job-queue-types';
 
 const PREVIEW_QUEUE_UNAVAILABLE_MESSAGE = 'Preview queue is unavailable. Please try again.';
 

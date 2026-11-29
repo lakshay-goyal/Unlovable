@@ -12,15 +12,17 @@ import {
 import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, PREVIEW_JOBS_STREAM } from '@repo/config/constants';
 import { RedisStreamJobQueue, systemClock } from '@repo/pipeline-runtime';
 import { createRevisionStoreFromEnvironment } from '@repo/revisions';
-import type { PreviewJobPayload } from '@repo/types';
 
 import { serviceConfiguration } from '../../config/service-config';
 import { workerEventPublisher } from '../events/worker-event-publisher';
 import { createOpenRouterLlmStreamClient } from '../llm/openrouter-llm-stream-client';
 import { turnRepository } from '../turns/turn-repository';
-import type { CreateGenerationJobProcessorDependencies } from './create-job-processor';
+
 import { createJobRepository } from './create-job-repository';
 import { buildFullAppFilesFromStarterAndGeneratedFiles } from './starter-app-files';
+
+import type { CreateGenerationJobProcessorDependencies } from './create-job-processor';
+import type { PreviewJobPayload } from '@repo/types';
 
 export function buildProductionCreateJobProcessorDependencies(): CreateGenerationJobProcessorDependencies {
   return {

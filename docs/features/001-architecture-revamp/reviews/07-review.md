@@ -40,8 +40,22 @@ Commands run in the worktree:
   transcript/complete/publish/enqueue with that revision and its stored title as
   the summary. Only when none exists, run the HEAD check and the normal path.
   Add a test where the redelivered model reply is a timeout (or no-edit) and the
-  turn must still complete with `rev_2`.
-  → fixed in apps/codeGeneration/src/features/edits/edit-turn-commit-steps.ts:282 (`findRevisionAlreadyCommittedByTurn`) and :312 (`finishTurnFromItsEarlierCommitIfAny`), wired at apps/codeGeneration/src/features/edits/edit-job-processor.ts:75 and apps/codeGeneration/src/features/edits/repair-job-processor.ts:73 (test: apps/codeGeneration/src/features/edits/edit-job-processor-review.test.ts::a re-delivered turn that already committed completes with its revision even when the model would now time out; also ::…even when the new reply would hold no edit, ::a re-delivered turn that never committed while HEAD moved fails with conflict and makes no model call, ::a re-delivered turn that never committed runs the normal edit path; apps/codeGeneration/src/features/edits/repair-job-processor-review.test.ts::a re-delivered repair that already committed completes with its revision without a model call). Lookup via existing `commitRevision` idempotency (spec 03 R2), no interface change; see decisions.md § Spec 07 · review.
+  turn must still complete with `rev_2`. → fixed in
+  apps/codeGeneration/src/features/edits/edit-turn-commit-steps.ts:282
+  (`findRevisionAlreadyCommittedByTurn`) and :312
+  (`finishTurnFromItsEarlierCommitIfAny`), wired at
+  apps/codeGeneration/src/features/edits/edit-job-processor.ts:75 and
+  apps/codeGeneration/src/features/edits/repair-job-processor.ts:73 (test:
+  apps/codeGeneration/src/features/edits/edit-job-processor-review.test.ts::a
+  re-delivered turn that already committed completes with its revision even when
+  the model would now time out; also ::…even when the new reply would hold no
+  edit, ::a re-delivered turn that never committed while HEAD moved fails with
+  conflict and makes no model call, ::a re-delivered turn that never committed
+  runs the normal edit path;
+  apps/codeGeneration/src/features/edits/repair-job-processor-review.test.ts::a
+  re-delivered repair that already committed completes with its revision without
+  a model call). Lookup via existing `commitRevision` idempotency (spec 03 R2),
+  no interface change; see decisions.md § Spec 07 · review.
 
 - **F2 · blocker · correctness**
   `apps/codeGeneration/src/features/edits/edit-apply-pipeline.ts:112-133` (with
@@ -76,8 +90,23 @@ Commands run in the worktree:
   failed path, restore its content to the base content in `workingFiles`, so
   self-correct and rewrite see one consistent file, and run the ladder once.
   Make `exact-match-edit-applier.ts` return per-edit outcomes in edit order like
-  spec 04. Then TP35 (both sides) checks the production contract.
-  → fixed in apps/codeGeneration/src/features/edits/edit-apply-pipeline.ts:92 (`collapseOutcomesByPath`), :123 (`restorePathToBaseContent`), :160, :298 (`retryEditsForPath` all-edits-applied), :346 (create→rewrite with the path's other edits) (test: apps/codeGeneration/src/features/edits/edit-apply-pipeline-review.test.ts::two edits for one path that both apply give a single applied result for that path; ::a path whose second edit fails is reset to its base content before self-correct and reported once; ::two failing edits for one path run the fallback ladder once: at most two extra calls; ::the fallback cap counts failed paths, not failed edits; ::a create of an existing file followed by a patch of it takes the free rewrite path; apps/codeGeneration/src/features/edits/edit-job-processor-review.test.ts::two edit blocks for one path both apply and produce a single edit_applied with the per-edit engine). New helper apps/codeGeneration/src/features/edits/__test-helpers__/per-edit-exact-match-edit-applier.ts; the frozen `exact-match-edit-applier.ts` is unchanged.
+  spec 04. Then TP35 (both sides) checks the production contract. → fixed in
+  apps/codeGeneration/src/features/edits/edit-apply-pipeline.ts:92
+  (`collapseOutcomesByPath`), :123 (`restorePathToBaseContent`), :160, :298
+  (`retryEditsForPath` all-edits-applied), :346 (create→rewrite with the path's
+  other edits) (test:
+  apps/codeGeneration/src/features/edits/edit-apply-pipeline-review.test.ts::two
+  edits for one path that both apply give a single applied result for that path;
+  ::a path whose second edit fails is reset to its base content before
+  self-correct and reported once; ::two failing edits for one path run the
+  fallback ladder once: at most two extra calls; ::the fallback cap counts
+  failed paths, not failed edits; ::a create of an existing file followed by a
+  patch of it takes the free rewrite path;
+  apps/codeGeneration/src/features/edits/edit-job-processor-review.test.ts::two
+  edit blocks for one path both apply and produce a single edit_applied with the
+  per-edit engine). New helper
+  apps/codeGeneration/src/features/edits/**test-helpers**/per-edit-exact-match-edit-applier.ts;
+  the frozen `exact-match-edit-applier.ts` is unchanged.
 
 - **F3 · major · spec coverage**
   `apps/codeGeneration/src/features/edits/repair-job-processor.ts:82-87`.
@@ -93,8 +122,11 @@ Commands run in the worktree:
   `payload.errorText` to `extractKnownFilePathsFromErrorText`. Keep the tail
   only for the prompt (which `buildRepairUserMessage` already slices) and, if
   wanted, for scoring. Add a TP28 variant with the path in the first line and
-  more than 6 000 characters after it.
-  → fixed in apps/codeGeneration/src/features/edits/repair-job-processor.ts:93 (test: apps/codeGeneration/src/features/edits/repair-job-processor-review.test.ts::a repair puts the file named in the first line first even when the error is longer than the prompt cap)
+  more than 6 000 characters after it. → fixed in
+  apps/codeGeneration/src/features/edits/repair-job-processor.ts:93 (test:
+  apps/codeGeneration/src/features/edits/repair-job-processor-review.test.ts::a
+  repair puts the file named in the first line first even when the error is
+  longer than the prompt cap)
 
 - **F4 · major · tests**
   `apps/codeGeneration/src/features/edits/edit-turn-commit-steps.ts:76-84`,
@@ -109,8 +141,15 @@ Commands run in the worktree:
   failing test for every added behaviour. Fix: in `edit-job-processor.test.ts`,
   extend TP36 (or TP23) to assert the `stage_log` events for the self-correct
   and rewrite calls, with stage, level `info` and message. Add a
-  delete-of-missing-file case asserting `edits.delete.already_missing`.
-  → fixed in apps/codeGeneration/src/features/edits/edit-job-processor-review.test.ts:185 and :214 (test: apps/codeGeneration/src/features/edits/edit-job-processor-review.test.ts::the self-correct and file-rewrite fallbacks each publish an info stage_log naming the file; ::deleting a file that is already missing publishes an info stage_log and the turn still completes). Mutation check: removing the `publishStageLog` wiring in edit-turn-commit-steps.ts makes both fail.
+  delete-of-missing-file case asserting `edits.delete.already_missing`. → fixed
+  in
+  apps/codeGeneration/src/features/edits/edit-job-processor-review.test.ts:185
+  and :214 (test:
+  apps/codeGeneration/src/features/edits/edit-job-processor-review.test.ts::the
+  self-correct and file-rewrite fallbacks each publish an info stage_log naming
+  the file; ::deleting a file that is already missing publishes an info
+  stage_log and the turn still completes). Mutation check: removing the
+  `publishStageLog` wiring in edit-turn-commit-steps.ts makes both fail.
 
 - **F5 · minor · errors/logging**
   `apps/codeGeneration/src/features/edits/context/edit-context-builder.ts:57`,
@@ -120,8 +159,14 @@ Commands run in the worktree:
   A future MCP or web-crawl provider error, or an S3/Redis client error, can
   carry URLs with credentials or request bodies into the logs. Fix: log
   `errorName` (`error.name`) or a classified code, or amend the spec to allow a
-  bounded message and note it in decisions.md.
-  → fixed in apps/codeGeneration/src/features/edits/context/edit-context-builder.ts:57, apps/codeGeneration/src/features/edits/edit-turn-commit-steps.ts:174, :204 (log `errorName`) (test: apps/codeGeneration/src/features/edits/edit-log-fields-review.test.ts::provider, transcript and preview-enqueue failures log the error name and never its message; child-process helper apps/codeGeneration/src/features/edits/__test-helpers__/run-edit-job-with-leaky-errors.ts)
+  bounded message and note it in decisions.md. → fixed in
+  apps/codeGeneration/src/features/edits/context/edit-context-builder.ts:57,
+  apps/codeGeneration/src/features/edits/edit-turn-commit-steps.ts:174, :204
+  (log `errorName`) (test:
+  apps/codeGeneration/src/features/edits/edit-log-fields-review.test.ts::provider,
+  transcript and preview-enqueue failures log the error name and never its
+  message; child-process helper
+  apps/codeGeneration/src/features/edits/**test-helpers**/run-edit-job-with-leaky-errors.ts)
 
 - **F6 · minor · spec coverage**
   `apps/codeGeneration/src/features/edits/edit-apply-pipeline.ts:41-43`, `:277`,
@@ -138,8 +183,10 @@ Commands run in the worktree:
   fallback requests carry `codegenTemperature`. Fix: make `temperature` required
   (production already passes it) and drop `DEFAULT_FALLBACK_CALL_TEMPERATURE`.
   Then record the contract additions and the file split in decisions.md §
-  Spec 07.
-  → not fixed: `temperature` cannot become required because the frozen `edit-test-setup.ts` / `edit-apply-pipeline.test.ts` build the pipeline without it. The optional `temperature`, `publishStageLog` and the file split are now recorded in decisions.md § Spec 07 · review.
+  Spec 07. → not fixed: `temperature` cannot become required because the frozen
+  `edit-test-setup.ts` / `edit-apply-pipeline.test.ts` build the pipeline
+  without it. The optional `temperature`, `publishStageLog` and the file split
+  are now recorded in decisions.md § Spec 07 · review.
 
 - **F7 · minor · correctness**
   `apps/codeGeneration/src/features/edits/context/repository-files-context-provider.ts:53`.
@@ -153,8 +200,8 @@ Commands run in the worktree:
   `codegen.edit.context.built` log under-reports what the provider budgeted.
   Fix: clamp the budget at 0, then log or `stage_log` a warning when the map
   alone uses up the budget. Decide (and document) whether `usedCharacters`
-  includes the map.
-  → not fixed: minor, left as written per lead instruction; noted in decisions.md § Spec 07 · review.
+  includes the map. → not fixed: minor, left as written per lead instruction;
+  noted in decisions.md § Spec 07 · review.
 
 ## Checked and fine
 
@@ -175,22 +222,53 @@ Commands run in the worktree:
 
 ## Lead verification
 
-- **F1 · confirmed.** `edit-job-processor.ts:66-73` / `repair-job-processor.ts:65-70`: on `already_running` the processor calls `editAndCommit` → `streamEditReplyFromModel` before any check for an existing revision of this turn. `RevisionStore` (`packages/revisions/src/revision-types.ts:78-90`) has no turn lookup, so idempotency lives only in `commitRevision`. A second-call timeout/no-edit/apply failure reaches `failTurnWithReason` while HEAD is this turn's revision. Spec E13 only describes the success path; the failure path is a spec gap, fix stays inside spec 07's owned paths where possible.
-- **F2 · confirmed.** Spec 04 engine (`../001-architecture-revamp-04/packages/revisions/src/search-replace/apply-file-edits.ts:99-119`, spec 04 step 5 "outcomes in edit order") pushes one outcome per edit, not per path. `edit-apply-pipeline.ts:107-127` iterates outcomes as if one per path; the exact-match test helper hides it.
-- **F3 · confirmed.** Spec 07 § repair differences: `focusPaths = extractKnownFilePathsFromErrorText({ errorText, … })` — full text. `repair-job-processor.ts:82-87` passes `errorTextTail`. Only the prompt's `## Error output` is capped at 6 000.
-- **F4 · confirmed.** Definition of done requires a failing test for every added behaviour; deleting the `edits.fallback.*` / `edits.delete.already_missing` log wiring leaves the suite green.
+- **F1 · confirmed.** `edit-job-processor.ts:66-73` /
+  `repair-job-processor.ts:65-70`: on `already_running` the processor calls
+  `editAndCommit` → `streamEditReplyFromModel` before any check for an existing
+  revision of this turn. `RevisionStore`
+  (`packages/revisions/src/revision-types.ts:78-90`) has no turn lookup, so
+  idempotency lives only in `commitRevision`. A second-call
+  timeout/no-edit/apply failure reaches `failTurnWithReason` while HEAD is this
+  turn's revision. Spec E13 only describes the success path; the failure path is
+  a spec gap, fix stays inside spec 07's owned paths where possible.
+- **F2 · confirmed.** Spec 04 engine
+  (`../001-architecture-revamp-04/packages/revisions/src/search-replace/apply-file-edits.ts:99-119`,
+  spec 04 step 5 "outcomes in edit order") pushes one outcome per edit, not per
+  path. `edit-apply-pipeline.ts:107-127` iterates outcomes as if one per path;
+  the exact-match test helper hides it.
+- **F3 · confirmed.** Spec 07 § repair differences:
+  `focusPaths = extractKnownFilePathsFromErrorText({ errorText, … })` — full
+  text. `repair-job-processor.ts:82-87` passes `errorTextTail`. Only the
+  prompt's `## Error output` is capped at 6 000.
+- **F4 · confirmed.** Definition of done requires a failing test for every added
+  behaviour; deleting the `edits.fallback.*` / `edits.delete.already_missing`
+  log wiring leaves the suite green.
 
 ## Result
 
-Findings: 2 blockers (F1, F2) fixed · 2 majors (F3, F4) fixed · 3 minors: F5 fixed, F6 recorded in decisions.md § Spec 07 · review (no code change; frozen tests construct without `temperature`), F7 open.
+Findings: 2 blockers (F1, F2) fixed · 2 majors (F3, F4) fixed · 3 minors: F5
+fixed, F6 recorded in decisions.md § Spec 07 · review (no code change; frozen
+tests construct without `temperature`), F7 open.
 
 Lead notes on fixer hunks:
-- F1 probe calls `commitRevision(base files on base revision)`. Against spec 03 step order (turn lookup step 2 → `EmptyRevisionError` step 4 → blobs step 6) it never writes. Residual minor: a base revision with zero files would fail R1 validation (not Empty/Conflict) and be rethrown to queue retry. Recovered turn has default summary, no transcript, no `edit_applied` (first reply lost) — documented.
-- F2 collapse groups by `outcome.path`; spec 04 reports `invalid_path` with the raw path while others are normalized, so `./a.ts` + `a.ts` could split into two groups. Minor, not opened.
+
+- F1 probe calls `commitRevision(base files on base revision)`. Against spec 03
+  step order (turn lookup step 2 → `EmptyRevisionError` step 4 → blobs step 6)
+  it never writes. Residual minor: a base revision with zero files would fail R1
+  validation (not Empty/Conflict) and be rethrown to queue retry. Recovered turn
+  has default summary, no transcript, no `edit_applied` (first reply lost) —
+  documented.
+- F2 collapse groups by `outcome.path`; spec 04 reports `invalid_path` with the
+  raw path while others are normalized, so `./a.ts` + `a.ts` could split into
+  two groups. Minor, not opened.
 
 Verify (inside worktree, after fixes):
-- `bunx turbo run lint --filter='!mobile'` → pass (Bun services have no lint script; codeGeneration not covered)
-- `bun run format:check` → fail (46 warnings, all pre-existing: `.claude/**`, other specs' tests and docs; none under `features/edits/` or `docs/learn/07-*`)
+
+- `bunx turbo run lint --filter='!mobile'` → pass (Bun services have no lint
+  script; codeGeneration not covered)
+- `bun run format:check` → fail (46 warnings, all pre-existing: `.claude/**`,
+  other specs' tests and docs; none under `features/edits/` or
+  `docs/learn/07-*`)
 - `bunx turbo run check-types --filter='!mobile'` → pass
 - `bun test` → pass (224 pass, 0 fail)
 - `bunx turbo run build --filter='!mobile'` → pass

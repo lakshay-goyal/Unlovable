@@ -2,10 +2,11 @@
 // Mirrors the two database rules the services depend on:
 //   1. one active (queued/running) turn per project — a second one is a ConflictError and nothing is kept;
 //   2. the backfill claim links a code_generation row only while its project_id is still null.
-import type { CreatePlanPayload } from '@repo/types';
-import type { codeGeneration, project, promptPlan, thread, turn } from '@repo/db/schema';
-
 import { ConflictError } from 'backend/src/errors/api-error.ts';
+
+import type { codeGeneration, project, promptPlan, thread, turn } from '@repo/db/schema';
+import type { CreatePlanPayload } from '@repo/types';
+import type { CodeGenerationHistoryRow } from '@repo/types/backend/modules/plans/repositories/code-generations.repository';
 import type {
   CodeGenerationDetailRow,
   CodeGenerationsRepository,
@@ -14,7 +15,6 @@ import type {
   CreatedGenerationRecords,
   GenerationStartRepository,
 } from 'backend/src/modules/plans/repositories/generation-start.repository.ts';
-import type { CodeGenerationHistoryRow } from '@repo/types/backend/modules/plans/repositories/code-generations.repository';
 
 export type PlanRow = typeof promptPlan.$inferSelect;
 export type ProjectRow = typeof project.$inferSelect;

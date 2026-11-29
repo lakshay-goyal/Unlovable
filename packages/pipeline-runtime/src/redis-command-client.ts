@@ -3,6 +3,7 @@
 // The job queue, consumer, event stream and lock all talk to Redis through this one shape
 // (`send(command, args)`), so tests can hand them an in-memory fake instead. Built by spec 01.
 import { RedisClient } from 'bun';
+
 import type { RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
 
 /** How long the first connection attempt may take before Bun gives up. */

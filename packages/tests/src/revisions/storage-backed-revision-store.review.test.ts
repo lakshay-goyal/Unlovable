@@ -10,8 +10,9 @@ import { BlobNotFoundError } from '@repo/revisions/src/storage/blob-storage.ts';
 import { InMemoryBlobStorage } from '@repo/revisions/src/storage/in-memory-blob-storage.ts';
 import { InMemoryRevisionRepository } from '@repo/revisions/src/storage/in-memory-revision-repository.ts';
 import { StorageBackedRevisionStore } from '@repo/revisions/src/storage-backed-revision-store.ts';
-import type { CommitRevisionInput, RevisionFile } from '@repo/types/revisions/revision-types';
+
 import type { RevisionSnapshotCodec } from '@repo/types/revisions/revision-commit-parts';
+import type { CommitRevisionInput, RevisionFile } from '@repo/types/revisions/revision-types';
 
 const fakeSnapshotCodec: RevisionSnapshotCodec = {
   serialize: (input) => JSON.stringify(input),

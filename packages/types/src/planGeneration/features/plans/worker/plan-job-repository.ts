@@ -1,10 +1,10 @@
-import type { db } from '@repo/db';
 import type {
   GeneratedPlan,
   PlanWorkerJob,
   QueryMeaning,
   QueryValidationResult,
 } from '../../../../index';
+import type { db } from '@repo/db';
 
 /**
  * Status writes for a plan job on its `prompt_plan` row. Every write only moves the plan forward

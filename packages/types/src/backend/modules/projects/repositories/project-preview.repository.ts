@@ -1,5 +1,5 @@
-import type { db } from '@repo/db';
 import type { PreviewSessionStatus } from '../../../../projects';
+import type { db } from '@repo/db';
 
 export type PreviewSessionRow = {
   id: string;

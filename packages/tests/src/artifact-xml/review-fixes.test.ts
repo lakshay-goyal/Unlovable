@@ -10,7 +10,7 @@ import { readCdataContentWithResumeState } from '@repo/artifact-xml/src/xml-scan
 
 describe('F1 (R8, Q6) the open action is not rescanned from its start', () => {
   test('a not-closed CDATA read returns a resume position at the end of the text, past code that contains ]]>', () => {
-    const partialText = '<![CDATA[const big = a[b[0]]>1;\n' + 'x'.repeat(1000);
+    const partialText = `<![CDATA[const big = a[b[0]]>1;\n${'x'.repeat(1000)}`;
 
     const result = readCdataContentWithResumeState({
       text: partialText,
@@ -40,10 +40,8 @@ describe('F1 (R8, Q6) the open action is not rescanned from its start', () => {
 
   test('a read resumed from the returned state gives the same result as a fresh read', () => {
     const fullText =
-      '\n<![CDATA[const m = a[i[0]]>0;\n' +
-      'const s = "]]]]><![CDATA[>";\n' +
-      'x'.repeat(50) +
-      ']]></boltAction>trailing';
+      `\n<![CDATA[const m = a[i[0]]>0;\n` +
+      `const s = "]]]]><![CDATA[>";\n${'x'.repeat(50)}]]></boltAction>trailing`;
     const freshResult = readCdataContentWithResumeState({
       text: fullText,
       startIndex: 0,

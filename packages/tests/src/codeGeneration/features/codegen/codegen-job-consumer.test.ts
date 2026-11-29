@@ -1,4 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+import { serviceConfiguration } from 'codegeneration/src/config/service-config.ts';
+import {
+  buildCodegenJobConsumerOptions,
+  markDeadLetteredCodegenJobAsFailed,
+  startCodegenJobConsumer,
+  stopCodegenJobConsumer,
+} from 'codegeneration/src/features/codegen/codegen-job-consumer.ts';
+import { createWorkerEventPublisher } from 'codegeneration/src/features/events/worker-event-publisher.ts';
+import { routeCodegenJobToProcessor } from 'codegeneration/src/features/jobs/codegen-job-router.ts';
 
 import {
   CODEGEN_JOBS_STREAM,
@@ -11,6 +20,11 @@ import { logPlanProcess } from '@repo/config/plans';
 import { parseCodegenJobPayload } from '@repo/validation';
 
 import { FakeClock, InMemoryJobEventStream } from '../../../pipeline-runtime/testing';
+import { InMemoryTurnRepository } from '../../testing/in-memory-turn-repository';
+
+import { buildCreateJobPayload, buildTurnRecord } from './__test-helpers__/create-job-payload';
+import { InMemoryCreateJobRepository } from './__test-helpers__/in-memory-create-job-repository';
+
 import type {
   CodeGenerationStreamEvent,
   CodegenEditJobPayload,
@@ -18,19 +32,6 @@ import type {
   ProjectStreamEvent,
   TurnStatus,
 } from '@repo/types';
-
-import { serviceConfiguration } from 'codegeneration/src/config/service-config.ts';
-import { InMemoryTurnRepository } from '../../testing/in-memory-turn-repository';
-import { createWorkerEventPublisher } from 'codegeneration/src/features/events/worker-event-publisher.ts';
-import { routeCodegenJobToProcessor } from 'codegeneration/src/features/jobs/codegen-job-router.ts';
-import { buildCreateJobPayload, buildTurnRecord } from './__test-helpers__/create-job-payload';
-import { InMemoryCreateJobRepository } from './__test-helpers__/in-memory-create-job-repository';
-import {
-  buildCodegenJobConsumerOptions,
-  markDeadLetteredCodegenJobAsFailed,
-  startCodegenJobConsumer,
-  stopCodegenJobConsumer,
-} from 'codegeneration/src/features/codegen/codegen-job-consumer.ts';
 import type { JobConsumerOptions, JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
 
 const NOW = '2026-11-28T12:00:00.000Z';
@@ -97,7 +98,9 @@ describe('codegen job consumer options', () => {
     expect(options.leaseExtendIntervalMs).toBe(serviceConfiguration.jobLeaseExtendIntervalMs);
     expect(options.reclaimIdleAfterMs).toBe(serviceConfiguration.jobReclaimIdleMs);
     expect(options.blockTimeoutMs).toBe(serviceConfiguration.jobBlockTimeoutMs);
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- Compare callback identity without invoking the method.
     expect(options.parsePayload).toBe(parseCodegenJobPayload);
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- Compare callback identity without invoking the method.
     expect(options.handleJob).toBe(routeCodegenJobToProcessor);
     expect(options.log).toBe(logPlanProcess);
   });

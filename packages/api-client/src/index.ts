@@ -1,4 +1,26 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
+
+import type {
+  ApiResponse,
+  CreateTurnRequestBody,
+  CreateTurnResponseData,
+  EnsurePreviewResponseData,
+  PreviewHeartbeatResponseData,
+  ProjectDetailResponseData,
+  ProjectsListResponseData,
+  RevertRevisionResponseData,
+  RevisionDiffResponseData,
+  RevisionFilesResponseData,
+  RevisionsListResponseData,
+  StopPreviewResponseData,
+  TurnsListResponseData,
+  CodeGenerationResponse,
+  CreatePlanInput,
+  HealthResponse,
+  PlanResponse,
+  PlansResponse,
+} from '@repo/types';
+import type { BackendApiClientOptions } from '@repo/types/api-client/index';
 export type {
   ApiResponse,
   CodeGeneration,
@@ -44,27 +66,6 @@ export type {
   TurnsListResponseData,
   TurnSummary,
 } from '@repo/types';
-import type {
-  ApiResponse,
-  CreateTurnRequestBody,
-  CreateTurnResponseData,
-  EnsurePreviewResponseData,
-  PreviewHeartbeatResponseData,
-  ProjectDetailResponseData,
-  ProjectsListResponseData,
-  RevertRevisionResponseData,
-  RevisionDiffResponseData,
-  RevisionFilesResponseData,
-  RevisionsListResponseData,
-  StopPreviewResponseData,
-  TurnsListResponseData,
-  CodeGenerationResponse,
-  CreatePlanInput,
-  HealthResponse,
-  PlanResponse,
-  PlansResponse,
-} from '@repo/types';
-import type { BackendApiClientOptions } from '@repo/types/api-client/index';
 
 function getDefaultBaseURL() {
   return (

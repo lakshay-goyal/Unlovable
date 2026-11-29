@@ -1,16 +1,15 @@
 import { ArrowRightIcon, FlameIcon, Flower2Icon, MenuIcon, XIcon } from 'lucide-react';
 
-import type {
-  DecorItem,
-  UnlovableLandingPageProps,
-  UnlovableNavbarProps,
-} from '@repo/types/ui-web/components/unlovable-landing';
-
 import { unlovableLandingConfig } from '../config/unlovable-landing-config';
 import { cn } from '../lib/utils';
 
 import { UnlovableFooter } from './unlovable-footer';
 
+import type {
+  DecorItem,
+  UnlovableLandingPageProps,
+  UnlovableNavbarProps,
+} from '@repo/types/ui-web/components/unlovable-landing';
 import type { CSSProperties, ReactNode } from 'react';
 
 const { brand, hero, navItems } = unlovableLandingConfig;

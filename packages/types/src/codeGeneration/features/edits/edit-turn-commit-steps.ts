@@ -1,6 +1,6 @@
-import type { RevisionFile } from '../../../revisions/revision-types';
 import type { EditContext } from './context/edit-context-builder';
 import type { EditTurnDescription } from './edit-turn-shared-steps';
+import type { RevisionFile } from '../../../revisions/revision-types';
 
 export type FinishEditTurnInput = {
   turn: EditTurnDescription;

@@ -1,6 +1,5 @@
 import { logPlanProcess } from '@repo/config/plans';
 import { collectionNameForCategory, embedTexts, getQdrantClient } from '@repo/ingestion-data';
-import type { RetrievedComponent } from '@repo/types';
 
 import {
   COMPONENT_CONTENT_MAX_CHARS,
@@ -9,6 +8,8 @@ import {
   RETRIEVAL_CANDIDATE_LIMIT,
 } from './config';
 import { rankComponents } from './ranking';
+
+import type { RetrievedComponent } from '@repo/types';
 import type { RankingCandidate } from '@repo/types/planGeneration/features/plans/design/ranking';
 
 /** Read a string field from a Qdrant payload, falling back when absent. */
@@ -76,7 +77,7 @@ async function fetchDocumentContent(category: string, source: string): Promise<s
     });
 
     const chunks = result.points.map((point) => {
-      const payload = (point.payload ?? {}) as Record<string, unknown>;
+      const payload = point.payload ?? {};
       return {
         chunkIndex: payloadNumber(payload, 'chunkIndex'),
         content: payloadString(payload, 'content'),
@@ -113,7 +114,7 @@ async function searchCollection(name: string, vector: number[]): Promise<Ranking
   });
 
   return hits.map((hit) => {
-    const payload = (hit.payload ?? {}) as Record<string, unknown>;
+    const payload = hit.payload ?? {};
     const subcategory = payloadString(payload, 'subcategory');
     const title = payloadString(payload, 'title');
     const componentType = subcategory || title || payloadString(payload, 'fileName') || 'Component';

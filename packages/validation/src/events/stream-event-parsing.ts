@@ -1,5 +1,6 @@
-import { InvalidStreamEventError } from '@repo/types/validation/events/stream-event-parsing';
 import { z } from 'zod';
+
+import { InvalidStreamEventError } from '@repo/types/validation/events/stream-event-parsing';
 
 export { InvalidStreamEventError } from '@repo/types/validation/events/stream-event-parsing';
 

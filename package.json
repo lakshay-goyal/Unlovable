@@ -7,22 +7,26 @@
     "dev:local": "turbo run dev --filter=backend --filter=plan-orchestrator --filter=plangeneration --filter=codegen-orchestrator --filter=codegeneration --filter=web --filter=mobile",
     "dev:mobile": "bun run --cwd apps/mobile dev",
     "dev:mobile:tunnel": "MOBILE_USE_NGROK=1 MOBILE_EXPO_TUNNEL=1 MOBILE_START_BACKEND=1 bun run --cwd apps/mobile dev",
-    "lint": "turbo run lint",
+    "lint": "eslint . --max-warnings 0",
     "check-types": "turbo run check-types",
     "vectordb:up": "docker compose up -d qdrant",
     "vectordb:down": "docker compose stop qdrant",
     "vectordb:ingest": "bun run --cwd packages/ingestion-data ingest",
     "vectordb:reingest": "bun run --cwd packages/ingestion-data ingest:recreate",
     "vectordb": "docker compose up -d --wait qdrant && bun run --cwd packages/ingestion-data ingest",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,md}\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "e2b:build:dev": "cd unlovable && bunx tsx build.dev.ts",
     "e2b:build:prod": "cd unlovable && bunx tsx build.prod.ts",
     "e2b:build:vite:dev": "cd unlovable && bunx tsx build.one.ts dev vite",
     "e2b:build:vite:prod": "cd unlovable && bunx tsx build.one.ts prod vite",
     "e2b:build:next:dev": "cd unlovable && bunx tsx build.one.ts dev next",
     "e2b:build:next:prod": "cd unlovable && bunx tsx build.one.ts prod next",
-    "test": "bun run --cwd packages/tests test"
+    "test": "bun run --cwd packages/tests test",
+    "lint:fix": "bun run lint --fix",
+    "check": "bun run lint && bun run format:check && bun run check-types",
+    "prepare": "husky",
+    "lint:staged": "lint-staged --concurrent false"
   },
   "devDependencies": {
     "@types/pg": "^8.20.0",
@@ -31,7 +35,12 @@
     "prettier": "^3.6.0",
     "prettier-plugin-tailwindcss": "^0.7.1",
     "tsx": "^4.22.3",
-    "turbo": "^2.9.16"
+    "turbo": "^2.9.16",
+    "@repo/eslint-config": "workspace:*",
+    "eslint": "^9.39.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.2",
+    "@types/node": "^22.15.30"
   },
   "engines": {
     "node": ">=18"
@@ -51,5 +60,12 @@
     "drizzle-orm": "^0.45.2",
     "e2b": "^2.28.0",
     "pg": "^8.21.0"
+  },
+  "lint-staged": {
+    "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}": [
+      "eslint --config eslint.config.mjs --fix --max-warnings 0 --no-warn-ignored",
+      "prettier --write --ignore-unknown"
+    ],
+    "*.{json,jsonc,css,scss,html,md,mdx,yml,yaml}": "prettier --write --ignore-unknown"
   }
 }

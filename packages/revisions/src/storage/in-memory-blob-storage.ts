@@ -3,6 +3,7 @@
  * out so a test cannot change a stored object by accident.
  */
 import { BlobNotFoundError } from './blob-storage';
+
 import type { BlobStorage } from '@repo/types/revisions/storage/blob-storage';
 
 export class InMemoryBlobStorage implements BlobStorage {

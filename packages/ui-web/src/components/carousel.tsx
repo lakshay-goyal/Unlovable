@@ -1,10 +1,11 @@
 'use client';
 
-import { Button } from '@repo/ui-web/components/button';
-import { cn } from '@repo/ui-web/lib/utils';
 import useEmblaCarousel from 'embla-carousel-react';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import * as React from 'react';
+
+import { Button } from '@repo/ui-web/components/button';
+import { cn } from '@repo/ui-web/lib/utils';
 
 import type {
   CarouselApi,
@@ -92,7 +93,7 @@ const Carousel = ({
     <CarouselContext.Provider
       value={{
         carouselRef,
-        api: api,
+        api,
         opts,
         orientation: computedOrientation,
         scrollPrev,

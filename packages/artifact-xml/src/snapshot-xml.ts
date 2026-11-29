@@ -1,8 +1,5 @@
-import type {
-  ParsedRevisionSnapshot,
-  SnapshotXmlInput,
-} from '@repo/types/artifact-xml/artifact-xml-types';
 import { SnapshotXmlFormatError } from '@repo/types/artifact-xml/snapshot-xml';
+
 import { escapeTextForCdata } from './cdata';
 import { getLanguageFromFilePath } from './file-language';
 import {
@@ -12,6 +9,11 @@ import {
   readCdataContentUntilClosingTag,
   readXmlAttributes,
 } from './xml-scanner';
+
+import type {
+  ParsedRevisionSnapshot,
+  SnapshotXmlInput,
+} from '@repo/types/artifact-xml/artifact-xml-types';
 
 export { SnapshotXmlFormatError } from '@repo/types/artifact-xml/snapshot-xml';
 // The `unlovable/snapshot@2` document: every file of one project revision in

@@ -2,6 +2,13 @@
  * Builds a `CreateGenerationJobProcessor` wired to spec 00 fakes and returns every fake, so spec 06
  * tests can assert stored state, recorded events and queued preview jobs.
  */
+import {
+  CreateGenerationJobProcessor,
+  type CreateGenerationJobProcessorDependencies,
+} from 'codegeneration/src/features/codegen/create-job-processor.ts';
+import { buildFullAppFilesFromStarterAndGeneratedFiles } from 'codegeneration/src/features/codegen/starter-app-files.ts';
+import { createWorkerEventPublisher } from 'codegeneration/src/features/events/worker-event-publisher.ts';
+
 import { buildCodegenEventStreamKey, buildProjectEventStreamKey } from '@repo/config/constants';
 
 import {
@@ -10,6 +17,22 @@ import {
   InMemoryJobQueueProducer,
 } from '../../../../pipeline-runtime/testing';
 import { InMemoryRevisionStore } from '../../../../revisions/testing';
+import { FakeLlmStreamClient } from '../../../testing/fake-llm-stream-client';
+import { InMemoryTurnRepository } from '../../../testing/in-memory-turn-repository';
+
+import {
+  TEST_CODEGEN_MODEL,
+  TEST_FALLBACK_MODEL,
+  buildCreateJobPayload,
+  buildJobHandlerContext,
+  buildTurnRecord,
+} from './create-job-payload';
+import {
+  createFixtureIncrementalParser,
+  parseFixtureBoltArtifact,
+} from './fixture-bolt-artifact-parser';
+import { InMemoryCreateJobRepository } from './in-memory-create-job-repository';
+
 import type {
   CodeGenerationStreamEvent,
   CodegenCreateJobPayload,
@@ -18,27 +41,6 @@ import type {
   ProjectStreamEvent,
   TurnStatus,
 } from '@repo/types';
-
-import { InMemoryTurnRepository } from '../../../testing/in-memory-turn-repository';
-import { FakeLlmStreamClient } from '../../../testing/fake-llm-stream-client';
-import { createWorkerEventPublisher } from 'codegeneration/src/features/events/worker-event-publisher.ts';
-import {
-  CreateGenerationJobProcessor,
-  type CreateGenerationJobProcessorDependencies,
-} from 'codegeneration/src/features/codegen/create-job-processor.ts';
-import { buildFullAppFilesFromStarterAndGeneratedFiles } from 'codegeneration/src/features/codegen/starter-app-files.ts';
-import {
-  createFixtureIncrementalParser,
-  parseFixtureBoltArtifact,
-} from './fixture-bolt-artifact-parser';
-import { InMemoryCreateJobRepository } from './in-memory-create-job-repository';
-import {
-  TEST_CODEGEN_MODEL,
-  TEST_FALLBACK_MODEL,
-  buildCreateJobPayload,
-  buildJobHandlerContext,
-  buildTurnRecord,
-} from './create-job-payload';
 import type {
   EnqueueJobInput,
   EnqueueJobResult,

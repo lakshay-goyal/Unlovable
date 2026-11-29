@@ -4,6 +4,7 @@
 
 import { escapeTextForCdata } from './cdata';
 import { escapeXmlAttributeValue } from './xml-scanner';
+
 import type { TurnTranscriptXmlInput } from '@repo/types/artifact-xml/artifact-xml-types';
 
 // Wraps free text in a CDATA section that stays valid even when the text contains `]]>`.

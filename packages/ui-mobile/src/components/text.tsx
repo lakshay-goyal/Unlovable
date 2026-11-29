@@ -1,9 +1,9 @@
 import { Text as NativeText } from 'react-native';
 
-import type { TextFamily, TextProps, TextVariant } from '@repo/types/ui-mobile/components/text';
-
 import { cn } from '../lib/cn';
 import { mobileTheme } from '../theme';
+
+import type { TextFamily, TextProps, TextVariant } from '@repo/types/ui-mobile/components/text';
 
 export type { TextProps, TextVariant } from '@repo/types/ui-mobile/components/text';
 

@@ -1,12 +1,12 @@
-import { describe, expect, test } from 'bun:test';
-import type { CodeGenerationStreamEvent } from '@repo/types';
-import type { Request, Response } from 'express';
-
 import { NotFoundError } from 'backend/src/errors/api-error.ts';
+import { CodegenEventsSseService } from 'backend/src/modules/plans/services/codegen-events-sse.service.ts';
+import { describe, expect, test } from 'bun:test';
 
 import { createInMemoryPlansModuleRepositories } from '../repositories/__tests__/in-memory-plans-module-repositories';
-import { CodegenEventsSseService } from 'backend/src/modules/plans/services/codegen-events-sse.service.ts';
+
+import type { CodeGenerationStreamEvent } from '@repo/types';
 import type { ResumableSseStreamOptions } from '@repo/types/backend/shared/sse/resumable-sse-stream';
+import type { Request, Response } from 'express';
 
 const ownerId = 'user-owner';
 const strangerId = 'user-stranger';
@@ -36,7 +36,7 @@ function createService() {
   const service = new CodegenEventsSseService({
     codeGenerationsRepository: repositories.codeGenerationsRepository,
     streamResumableEventsToResponse: async (options) => {
-      streamedWith.push(options as ResumableSseStreamOptions<CodeGenerationStreamEvent>);
+      streamedWith.push(options);
     },
   });
   return { service, store: repositories.store, streamedWith };

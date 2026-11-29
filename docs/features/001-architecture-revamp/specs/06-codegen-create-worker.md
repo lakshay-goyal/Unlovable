@@ -692,10 +692,10 @@ options and dead-letter handler → repository integration.
   makes `stop` a no-op. Expected behaviour? — traces to no R-id.
 - **Q9** A failed create turn leaves the warm sandbox running until idle
   timeout; should failure enqueue `preview.stop`? — spec 08 cost question.
-- **Q10** (review F3) The dead-letter message embeds the raw last handler
-  error (often a driver message with hosts or SQL) in stored rows and browser
-  events. Store and publish a fixed sentence and log the raw error instead?
-  Needs R3, the algorithm line and TP21 amended together — traces to R3.
+- **Q10** (review F3) The dead-letter message embeds the raw last handler error
+  (often a driver message with hosts or SQL) in stored rows and browser events.
+  Store and publish a fixed sentence and log the raw error instead? Needs R3,
+  the algorithm line and TP21 amended together — traces to R3.
 
 ## Verification
 

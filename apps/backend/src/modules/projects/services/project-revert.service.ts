@@ -10,12 +10,6 @@ import {
   EmptyRevisionError,
   RevisionConflictError,
 } from '@repo/revisions';
-import type {
-  PreviewEnsureJobPayload,
-  RevertRevisionResponseData,
-  RevisionSummary,
-  TurnFailureReason,
-} from '@repo/types';
 
 import { ConflictError, NotFoundError } from '../../../errors/api-error';
 import { backendEventPublisher } from '../../../shared/events/backend-event-publisher';
@@ -25,21 +19,29 @@ import {
   mapTurnRowToSummary,
   projectTurnsRepository,
 } from '../repositories/project-turns.repository';
+
 import {
   ACTIVE_TURN_CONFLICT_MESSAGE,
   assertProjectHasHeadRevision,
   requireOwnedProjectForTurns,
 } from './project-turn-guards';
-import type { CommittedRevision, RevisionFile } from '@repo/types/revisions/revision-types';
+
+import type {
+  PreviewEnsureJobPayload,
+  RevertRevisionResponseData,
+  RevisionSummary,
+  TurnFailureReason,
+} from '@repo/types';
 import type {
   RevisionInProjectRow,
   TurnRow,
 } from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
-import type { ProjectWithHead } from '@repo/types/backend/modules/projects/services/project-turn-guards';
 import type {
   ProjectRevertServiceDependencies,
   RevertInput,
 } from '@repo/types/backend/modules/projects/services/project-revert.service';
+import type { ProjectWithHead } from '@repo/types/backend/modules/projects/services/project-turn-guards';
+import type { CommittedRevision, RevisionFile } from '@repo/types/revisions/revision-types';
 
 const ALREADY_CURRENT_MESSAGE = 'This revision is already the current version.';
 

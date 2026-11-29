@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-
 import { buildRepositoryMapText } from 'codegeneration/src/features/edits/context/repo-map.ts';
 import { RepositoryFilesContextProvider } from 'codegeneration/src/features/edits/context/repository-files-context-provider.ts';
-import type { RevisionFile } from '@repo/types/revisions/revision-types';
+
 import type { EditContextRequest } from '@repo/types/codeGeneration/features/edits/context/context-source-provider';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 function padTo(text: string, length: number): string {
-  return text + '\n' + '/'.repeat(Math.max(0, length - text.length - 1));
+  return `${text}\n${'/'.repeat(Math.max(0, length - text.length - 1))}`;
 }
 
 function buildRequest(

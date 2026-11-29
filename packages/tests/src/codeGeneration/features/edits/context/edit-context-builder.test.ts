@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-
 import { EditContextBuilder } from 'codegeneration/src/features/edits/context/edit-context-builder.ts';
 import { buildRepositoryMapText } from 'codegeneration/src/features/edits/context/repo-map.ts';
-import type { RevisionFile } from '@repo/types/revisions/revision-types';
+
 import type {
   ContextSnippet,
   ContextSourceProvider,
   EditContextRequest,
 } from '@repo/types/codeGeneration/features/edits/context/context-source-provider';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 class FixedSnippetsProvider implements ContextSourceProvider {
   constructor(

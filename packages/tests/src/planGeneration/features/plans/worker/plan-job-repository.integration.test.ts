@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import * as schema from '@repo/db/schema';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
+import { PostgresPlanJobRepository } from 'plangeneration/src/features/plans/worker/plan-job-repository.ts';
+
+import * as schema from '@repo/db/schema';
 
 import {
   GENERATED_PLAN,
@@ -11,7 +13,6 @@ import {
   QUERY_MEANING,
   VALID_QUERY_VALIDATION,
 } from './__tests__/plan-job-test-fixtures';
-import { PostgresPlanJobRepository } from 'plangeneration/src/features/plans/worker/plan-job-repository.ts';
 
 // Integration test: needs `docker compose up -d postgres` and `db:migrate`. Skips when Postgres is unreachable.
 const databaseUrl =

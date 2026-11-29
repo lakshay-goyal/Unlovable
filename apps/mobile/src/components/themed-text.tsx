@@ -1,7 +1,9 @@
+import { Platform, StyleSheet, Text } from 'react-native';
+
+import type { ThemedTextProps } from '@repo/types/mobile/components/themed-text';
+
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import type { ThemedTextProps } from '@repo/types/mobile/components/themed-text';
-import { Platform, StyleSheet, Text } from 'react-native';
 
 export type { ThemedTextProps } from '@repo/types/mobile/components/themed-text';
 

@@ -1,7 +1,8 @@
-import type { ErrorRequestHandler, RequestHandler } from 'express';
+import { ApiError, ValidationError, TooManyRequestsError } from '../errors/api-error';
 
-import { ApiError, TooManyRequestsError } from '../errors/api-error';
 import ResponseWriter from './response-writer';
+
+import type { ErrorRequestHandler, RequestHandler } from 'express';
 
 export const notFoundHandler: RequestHandler = (_request, response) => {
   ResponseWriter.notFound(response, 'Route not found.');
@@ -38,7 +39,7 @@ export const errorHandler: ErrorRequestHandler = (error, _request, response, _ne
 
   if (error instanceof ApiError) {
     if (error.statusCode === 400) {
-      if ('errors' in error && Array.isArray(error.errors)) {
+      if (error instanceof ValidationError) {
         ResponseWriter.badRequest(
           response,
           `${error.message}: ${error.errors.map((e) => `${e.field} - ${e.message}`).join(', ')}`

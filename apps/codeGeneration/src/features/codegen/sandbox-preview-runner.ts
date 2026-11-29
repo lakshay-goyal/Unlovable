@@ -9,13 +9,11 @@
  * cap. It also publishes every status transition over Redis.
  */
 
-import {
-  type CodeGenerationSandboxStatus,
-  type CodeGenerationWorkerJob,
-  type GeneratedCodeFile,
-} from '@repo/config/plans';
 import { Sandbox } from 'e2b';
+
 import { openRouterCompletionResponseSchema } from '@repo/validation';
+
+import { parseCompletedActions } from './artifact-parser';
 import {
   buildRepairErrorChars,
   buildRepairFilesChars,
@@ -31,7 +29,6 @@ import {
   sandboxStartTimeoutMs,
   startStderrPublishCap,
 } from './config';
-import { parseCompletedActions } from './artifact-parser';
 import { buildErrorText, isUnfixableBuildError } from './errors';
 import { publishSafely, publishStageLog } from './events';
 import { getOpenRouterHeaders } from './openrouter';
@@ -44,6 +41,12 @@ import {
   mergePackageJsonDependencies,
   sanitizeGeneratedFilePath,
 } from './starter-files';
+
+import type {
+  CodeGenerationSandboxStatus,
+  CodeGenerationWorkerJob,
+  GeneratedCodeFile,
+} from '@repo/config/plans';
 import type { CodegenPreviewTemplate } from '@repo/types/config/constants/codegen';
 
 export class SandboxPreviewRunner {

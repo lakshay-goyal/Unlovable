@@ -60,8 +60,15 @@ Commands run in the worktree:
   lines from the start and end of `replaceLines` too, removing a line only when
   it is blank. This replaces the one-off `endsWith('\n')` trim and still covers
   TP17. Add tests for the first two inputs above, expecting `"  x\n  y\n\nc\n"`
-  and `"b\n\n    x\nc\n"`. Amend spec Change 6 to match.
-  → fixed in packages/revisions/src/search-replace/line-window.ts:24 (test: packages/revisions/src/search-replace/line-window-blank-lines.test.ts::a trailing blank line in both SEARCH and REPLACE keeps the single blank line in the file; ::a leading blank line in both SEARCH and REPLACE adds no blank line above the edit). Third input (SEARCH without trailing newline, REPLACE with one) left as is: SEARCH drops no trailing blank line, so REPLACE keeps its newline, the same result the exact matcher gives for that block. Spec Change 6 amendment not made (spec frozen for the fixer).
+  and `"b\n\n    x\nc\n"`. Amend spec Change 6 to match. → fixed in
+  packages/revisions/src/search-replace/line-window.ts:24 (test:
+  packages/revisions/src/search-replace/line-window-blank-lines.test.ts::a
+  trailing blank line in both SEARCH and REPLACE keeps the single blank line in
+  the file; ::a leading blank line in both SEARCH and REPLACE adds no blank line
+  above the edit). Third input (SEARCH without trailing newline, REPLACE with
+  one) left as is: SEARCH drops no trailing blank line, so REPLACE keeps its
+  newline, the same result the exact matcher gives for that block. Spec Change 6
+  amendment not made (spec frozen for the fixer).
 
 - **F3 · minor · tests**
   `packages/revisions/src/search-replace/fuzzy-matcher.test.ts:68-79` — intent:
@@ -101,13 +108,17 @@ Commands run in the worktree:
 ## Lead verification
 
 - **F1 · confirmed (spec/test defect, not code)** — R9 (spec line 57) says
-  normalize "before matching"; TP05 row (line 298) contradicts it for the
-  engine path. Engine is correct. Fix needs an edit to a frozen test and the
-  spec row, which the fixer may not make; held for the owner's decision.
-  → not fixed: held for owner decision (frozen test + spec row).
+  normalize "before matching"; TP05 row (line 298) contradicts it for the engine
+  path. Engine is correct. Fix needs an edit to a frozen test and the spec row,
+  which the fixer may not make; held for the owner's decision. → not fixed: held
+  for owner decision (frozen test + spec row).
 - **F2 · confirmed (code)** — reproduced in a probe against the worktree:
   `"  a\n  b\n\nc\n"` + SEARCH `"a\nb\n\n"` / REPLACE `"x\ny\n\n"` →
   `"  x\n  y\n\n\nc\n"`; `"b\n\n    a\nc\n"` + SEARCH `"\n  a\n"` / REPLACE
-  `"\n  x\n"` → `"b\n\n\n    x\nc\n"`. Sent to fixer.
-  → fixed in packages/revisions/src/search-replace/line-window.ts:24 (test: packages/revisions/src/search-replace/line-window-blank-lines.test.ts::a trailing blank line in both SEARCH and REPLACE keeps the single blank line in the file, ::a leading blank line in both SEARCH and REPLACE adds no blank line above the edit).
+  `"\n  x\n"` → `"b\n\n\n    x\nc\n"`. Sent to fixer. → fixed in
+  packages/revisions/src/search-replace/line-window.ts:24 (test:
+  packages/revisions/src/search-replace/line-window-blank-lines.test.ts::a
+  trailing blank line in both SEARCH and REPLACE keeps the single blank line in
+  the file, ::a leading blank line in both SEARCH and REPLACE adds no blank line
+  above the edit).
 - **F3 · minor** — stays as written (edits an existing test; not for fixer).

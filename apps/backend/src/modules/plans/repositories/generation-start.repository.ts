@@ -1,4 +1,12 @@
+import { randomUUID } from 'node:crypto';
+
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
+
 import { codeGeneration, project, thread, turn } from '@repo/db/schema';
+import { BackfillLostRaceError } from '@repo/types/backend/modules/plans/repositories/generation-start.repository';
+
+import { ConflictError } from '../../../errors/api-error';
+
 import type {
   BackfillClaimResult,
   CreatedGenerationRecords,
@@ -7,10 +15,6 @@ import type {
   ProjectHead,
   Transaction,
 } from '@repo/types/backend/modules/plans/repositories/generation-start.repository';
-import { BackfillLostRaceError } from '@repo/types/backend/modules/plans/repositories/generation-start.repository';
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { randomUUID } from 'node:crypto';
-import { ConflictError } from '../../../errors/api-error';
 
 export type {
   CreatedGenerationRecords,

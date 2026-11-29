@@ -1,4 +1,7 @@
+import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm';
+
 import { codeGeneration, previewSession, project } from '@repo/db/schema';
+
 import type { CodeGenerationSandboxStatus } from '@repo/types';
 import type {
   ActivePreviewSessionStatus,
@@ -9,7 +12,6 @@ import type {
   PresenceSessionRow,
   TouchedPreviewSession,
 } from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
-import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm';
 
 /**
  * Postgres reads and conditional writes for preview presence (spec 09).

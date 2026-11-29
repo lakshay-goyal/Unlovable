@@ -1,5 +1,10 @@
 'use client';
 
+import { ArrowRightIcon } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useCallback, useEffect, useState } from 'react';
+
 import {
   formatPlanDate,
   getBuildModeLabel,
@@ -7,14 +12,10 @@ import {
   getTechStackLabel,
 } from '@repo/product-formatters';
 import { Skeleton } from '@repo/ui-web/components/skeleton';
-import { ArrowRightIcon } from 'lucide-react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
-
-import type { PlansResponse, PromptPlanWithCodeGeneration } from '@repo/types';
 
 import { landingContainerClassName, SectionIntro } from './landing-decor';
+
+import type { PlansResponse, PromptPlanWithCodeGeneration } from '@repo/types';
 
 import { fetchBackend } from '@/shared/api/backend-api';
 

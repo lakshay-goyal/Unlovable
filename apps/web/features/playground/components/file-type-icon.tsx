@@ -1,4 +1,3 @@
-import { cn } from '@repo/ui-web/lib/utils';
 import {
   BracesIcon,
   FileCodeIcon,
@@ -8,6 +7,8 @@ import {
   PaletteIcon,
   Settings2Icon,
 } from 'lucide-react';
+
+import { cn } from '@repo/ui-web/lib/utils';
 
 import type { FileTone } from '@repo/types/web/features/playground/components/file-type-icon';
 

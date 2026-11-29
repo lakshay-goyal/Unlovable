@@ -5,6 +5,7 @@ import {
   readCdataContentUntilClosingTag,
   readXmlAttributes,
 } from '@repo/artifact-xml/src/xml-scanner.ts';
+
 import type { TurnTranscriptXmlInput } from '@repo/types/artifact-xml/artifact-xml-types';
 
 const RAW_MODEL_OUTPUT =

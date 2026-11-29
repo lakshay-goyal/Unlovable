@@ -1,12 +1,12 @@
+import type { LegacyListReader } from './legacy-list-drain';
+import type { IntervalScheduler } from './run-every';
+import type { StaleCodegenRowsRepository } from './stale-codegen-rows.repository';
 import type { PipelineLogger } from '../../pipeline-runtime/index';
 import type {
   JobEventStreamWriter,
   RedisCommandClient,
   Clock,
 } from '../../pipeline-runtime/job-queue-types';
-import type { LegacyListReader } from './legacy-list-drain';
-import type { IntervalScheduler } from './run-every';
-import type { StaleCodegenRowsRepository } from './stale-codegen-rows.repository';
 
 export type CodegenMaintenanceDependencies = {
   repository: StaleCodegenRowsRepository;

@@ -7,9 +7,19 @@
 import { createHash } from 'node:crypto';
 
 import { describe, expect, test } from 'bun:test';
+import {
+  PREVIEW_JOB_KEEPALIVE_INTERVAL_MS,
+  PREVIEW_UNSUPPORTED_STACK_MESSAGE,
+} from 'codegeneration/src/features/preview/preview-constants.ts';
+import { PreviewEnsureJobProcessor } from 'codegeneration/src/features/preview/preview-ensure-job-processor.ts';
+import {
+  PreviewLockBusyError,
+  PreviewLockLostError,
+} from 'codegeneration/src/features/preview/preview-errors.ts';
 
 import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/config/codegen-templates';
 import { RevisionNotFoundError } from '@repo/revisions';
+
 import { InMemoryRevisionStore } from '../../../revisions/testing';
 
 import {
@@ -30,15 +40,6 @@ import {
   seedTurn,
   type PreviewTestWorld,
 } from './__fixtures__/preview-test-world';
-import {
-  PREVIEW_JOB_KEEPALIVE_INTERVAL_MS,
-  PREVIEW_UNSUPPORTED_STACK_MESSAGE,
-} from 'codegeneration/src/features/preview/preview-constants.ts';
-import { PreviewEnsureJobProcessor } from 'codegeneration/src/features/preview/preview-ensure-job-processor.ts';
-import {
-  PreviewLockBusyError,
-  PreviewLockLostError,
-} from 'codegeneration/src/features/preview/preview-errors.ts';
 
 const viteTemplate = CODEGEN_PREVIEW_TEMPLATES.reactjs;
 

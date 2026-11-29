@@ -8,8 +8,8 @@
  */
 
 import { PLAN_JOBS_STREAM, buildDeadLetterStreamKey } from '@repo/config/constants';
-
 import { redisJsonClient } from '@repo/config/redis';
+
 import { parsePlanOrchestratorConfig } from './environment';
 
 const orchestratorConfig = parsePlanOrchestratorConfig(process.env);

@@ -1,5 +1,6 @@
-import { createExpoAuthClient } from '@repo/auth/expo';
 import * as SecureStore from 'expo-secure-store';
+
+import { createExpoAuthClient } from '@repo/auth/expo';
 
 import { resolveBackendBaseURL } from '@/shared/network/backend-url';
 

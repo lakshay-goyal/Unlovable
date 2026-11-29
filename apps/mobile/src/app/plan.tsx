@@ -1,9 +1,11 @@
-import type { PromptPlan } from '@repo/api-client';
-import { BrandBackground, Button, GlassSurface, PlanSummary, Screen, Text } from '@repo/ui-mobile';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
+
+import { BrandBackground, Button, GlassSurface, PlanSummary, Screen, Text } from '@repo/ui-mobile';
+
+import type { PromptPlan } from '@repo/api-client';
 
 import { mobileApiClient } from '@/shared/api/mobile-api';
 import { MobileLogo } from '@/shared/brand/mobile-logo';

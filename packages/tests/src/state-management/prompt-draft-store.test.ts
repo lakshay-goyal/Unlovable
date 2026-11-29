@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 
 import { defaultPromptDraft, landingDraftStorageKey } from '@repo/config';
-import type { DraftStorageBackend } from '@repo/types/state-management/prompt-draft-store';
-
 import {
   createPromptDraftStorage,
   usePromptDraftStore,
 } from '@repo/state-management/src/prompt-draft-store.ts';
+
+import type { DraftStorageBackend } from '@repo/types/state-management/prompt-draft-store';
 
 function memoryBackend(initial: Record<string, string> = {}) {
   const values = new Map(Object.entries(initial));

@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-
-import type { PreviewSessionSummary, ProjectStreamEvent } from '@repo/types';
-
 import {
   previewPatchFromProjectEvent,
   previewPatchFromSummary,
   PREVIEW_FAILED_FALLBACK_MESSAGE,
 } from 'web/features/playground/utils/project-preview-state.ts';
+
+import type { PreviewSessionSummary, ProjectStreamEvent } from '@repo/types';
 
 const PROJECT_ID = 'project-1';
 const CREATED_AT = '2026-11-28T10:00:00.000Z';

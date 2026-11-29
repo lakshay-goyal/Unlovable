@@ -1,11 +1,14 @@
 import { logPlanProcess } from '@repo/config/plans';
 import { systemClock } from '@repo/pipeline-runtime';
-import type { PreviewKeepAliveLoopDependencies } from '@repo/types/codeGeneration/features/preview-presence/preview-keepalive-loop';
+
 import { serviceConfiguration } from '../../config/service-config';
 import { workerEventPublisher } from '../events/worker-event-publisher';
 import { createE2bSandboxGateway } from '../preview/e2b-sandbox-gateway';
+
 import { presenceSessionRepository } from './presence-session-repository';
 import { PreviewKeepAliveSweeper } from './preview-keepalive-sweeper';
+
+import type { PreviewKeepAliveLoopDependencies } from '@repo/types/codeGeneration/features/preview-presence/preview-keepalive-loop';
 
 /**
  * Runs the preview keep-alive sweep on a timer (spec 09), for the `presence` role.
@@ -65,6 +68,7 @@ export class PreviewKeepAliveLoop {
 
 let loop: PreviewKeepAliveLoop | null = null;
 
+// eslint-disable-next-line @typescript-eslint/require-await -- Preserve the asynchronous interface and reject synchronous implementation failures.
 export async function startPreviewKeepAliveLoop(): Promise<void> {
   const sweeper = new PreviewKeepAliveSweeper({
     presenceRepository: presenceSessionRepository,

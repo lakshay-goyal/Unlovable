@@ -1,12 +1,14 @@
-import type { QueryMeaning } from '@repo/types';
-import type { EnhancedPromptState } from '@repo/types/planGeneration/features/plans/query-intelligence/state';
 import { meaningMetadataSchema, meaningModelOutputSchema, meaningSchema } from '@repo/validation';
+
 import {
   assertOpenRouterConfigured,
   createQueryModel,
   getMessageText,
   parseJsonObject,
 } from './model';
+
+import type { QueryMeaning } from '@repo/types';
+import type { EnhancedPromptState } from '@repo/types/planGeneration/features/plans/query-intelligence/state';
 
 const ENHANCED_PROMPT_SYSTEM_PROMPT =
   "You rewrite user prompts into richer generation briefs for a website, web app, and UI generation service. Output ONLY the enhanced prompt text. Do not return JSON, markdown fences, labels, or commentary. Preserve the user's intent and add only reasonable context from the selected tech stack and mode.";

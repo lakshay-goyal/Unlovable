@@ -14,11 +14,12 @@ import {
   CODEGEN_RESTORE_QUEUE,
   CODEGEN_WORKER_QUEUE,
 } from '@repo/config/constants';
-
 import { legacyCodegenItemSchema } from '@repo/validation';
 
 import { LEGACY_DRAIN_MAX_ITEMS_PER_LIST, LEGACY_QUEUED_REQUEST_MESSAGE } from '../config';
+
 import { publishLegacyCodegenErrorSafely } from './codegen-maintenance-events';
+
 import type {
   CodegenDrainResult,
   DrainCodegenInput,
@@ -43,11 +44,12 @@ export async function drainLegacyCodegenLists(
   }
 
   // Step 2: drop old restore requests; the new preview manager restores on demand.
-  await drainOneList(input, CODEGEN_RESTORE_QUEUE, result, async (item) => {
+  await drainOneList(input, CODEGEN_RESTORE_QUEUE, result, (item) => {
     input.log('info', 'codegen.orchestrator.legacy_drain.restore_dropped', {
       codeGenerationId: readCodeGenerationId(item) ?? undefined,
     });
     result.droppedRestores += 1;
+    return Promise.resolve();
   });
 
   input.log('info', 'codegen.orchestrator.legacy_drain.completed', result);

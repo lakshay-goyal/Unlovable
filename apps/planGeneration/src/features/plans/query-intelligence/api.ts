@@ -1,7 +1,7 @@
-import type { PlanMode, QueryValidationResult, TechStack } from '@repo/types';
-
 import { buildQueryMeaningFromEnhancedPrompt, streamPlanEnhancedPrompt } from './meaning';
 import { validateQueryNode } from './validation';
+
+import type { PlanMode, QueryValidationResult, TechStack } from '@repo/types';
 
 /** Validate a single query directly (without running the whole graph). */
 export async function validatePlanQuery(input: {
