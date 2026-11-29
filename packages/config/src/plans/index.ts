@@ -310,6 +310,20 @@ export function verifyCodeGenerationSandboxControlToken(
   }
 }
 
+/**
+ * The plan as clients see it. Ranked components keep their metadata and excerpt but lose their
+ * full source `content`: the source can be large and is only for the design and codegen models.
+ * Used by the plan worker for published events and by the backend for plan read responses; the
+ * stored plan and the codegen job keep the full source.
+ */
+export function withoutComponentSources(plan: GeneratedPlan): GeneratedPlan {
+  if (!plan.components) return plan;
+  return {
+    ...plan,
+    components: plan.components.map((component) => ({ ...component, content: '' })),
+  };
+}
+
 export function createEmptyGeneratedPlan(summary: string): GeneratedPlan {
   return {
     title: 'Query processed',

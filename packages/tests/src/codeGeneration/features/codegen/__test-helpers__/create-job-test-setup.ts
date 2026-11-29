@@ -72,6 +72,7 @@ export type CreateJobTestSetup = ReturnType<typeof createCreateJobTestSetup>;
 export function createCreateJobTestSetup(
   input: {
     payload?: CodegenCreateJobPayload;
+    componentLibraryMaxCharacters?: number;
     turnStatus?: TurnStatus | 'missing';
     deltaSize?: number;
     overrides?: Partial<CreateGenerationJobProcessorDependencies>;
@@ -109,6 +110,7 @@ export function createCreateJobTestSetup(
       codegenModel: TEST_CODEGEN_MODEL,
       fallbackModel: TEST_FALLBACK_MODEL,
       codegenTemperature: 0.2,
+      codegenComponentLibraryMaxCharacters: input.componentLibraryMaxCharacters ?? 120_000,
     },
     clock,
     ...input.overrides,

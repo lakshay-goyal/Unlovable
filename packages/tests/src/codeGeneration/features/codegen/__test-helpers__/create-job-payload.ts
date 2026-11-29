@@ -1,6 +1,6 @@
 /** Payload, turn and job-context builders shared by the spec 06 tests. Imports no code under test. */
 
-import type { CodegenCreateJobPayload, TurnStatus } from '@repo/types';
+import type { CodegenCreateJobPayload, RetrievedComponent, TurnStatus } from '@repo/types';
 
 import type { TurnRecord } from 'codegeneration/src/features/turns/turn-repository.ts';
 import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
@@ -39,6 +39,25 @@ export function buildCreateJobPayload(
       assumptions: [],
       missingContext: [],
     },
+    ...overrides,
+  };
+}
+
+/** A ranked library component as the plan worker stores it, full source included. */
+export function buildLibraryComponent(
+  overrides: Partial<RetrievedComponent> = {}
+): RetrievedComponent {
+  return {
+    componentType: 'HeroSection',
+    category: 'Components',
+    title: 'Floating icons hero',
+    source: 'Components/HeroSection/1.md',
+    similarity: 0.82,
+    impactWeight: 1,
+    score: 0.82,
+    priority: 1,
+    excerpt: 'A hero with floating icons',
+    content: '```tsx\nexport function FloatingIconsHero() { return <section />; }\n```',
     ...overrides,
   };
 }

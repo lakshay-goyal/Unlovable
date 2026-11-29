@@ -86,6 +86,7 @@ const environmentSchema = z.object({
   LLM_TOTAL_TIMEOUT_MS: positiveInteger(600_000),
   LLM_MAX_CONTINUATIONS: z.preprocess(blankAsUnset, z.coerce.number().int().min(0).default(2)),
   LLM_LEDGER_TIMEOUT_MS: positiveInteger(2_000),
+  CODEGEN_COMPONENT_LIBRARY_MAX_CHARACTERS: positiveInteger(120_000),
   EDIT_CONTEXT_MAX_CHARACTERS: positiveInteger(60_000),
   EDIT_FUZZY_MINIMUM_SIMILARITY: z.preprocess(
     blankAsUnset,
@@ -140,6 +141,7 @@ export function readServiceConfiguration(
     llmTotalTimeoutMs: values.LLM_TOTAL_TIMEOUT_MS,
     llmMaxContinuations: values.LLM_MAX_CONTINUATIONS,
     llmLedgerTimeoutMs: values.LLM_LEDGER_TIMEOUT_MS,
+    codegenComponentLibraryMaxCharacters: values.CODEGEN_COMPONENT_LIBRARY_MAX_CHARACTERS,
     editContextMaxCharacters: values.EDIT_CONTEXT_MAX_CHARACTERS,
     editFuzzyMinimumSimilarity: values.EDIT_FUZZY_MINIMUM_SIMILARITY,
     editThreadHistoryTurns: values.EDIT_THREAD_HISTORY_TURNS,
