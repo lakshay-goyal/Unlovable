@@ -1,7 +1,7 @@
 'use client';
 
-import { buildModeLabels, defaultPromptDraft, techStackLabels } from '@repo/config';
-import { useAuthStatus } from '@repo/state-management';
+import { buildModeLabels, techStackLabels } from '@repo/config';
+import { useAuthStatus, usePromptDraftStore } from '@repo/state-management';
 import { unlovableLandingConfig } from '@repo/ui-web/config/unlovable-landing-config';
 import {
   ArrowUpIcon,
@@ -13,18 +13,13 @@ import {
   SparklesIcon,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
-import type { BuildMode, LandingDraft, TechStack } from '@repo/types';
+import type { BuildMode, TechStack } from '@repo/types';
 import type { CreatePlanResponse } from '@repo/types/web/features/landing/components/hero-prompt-form';
 
-import {
-  clearStoredLandingDraft,
-  readStoredLandingDraft,
-  writeStoredLandingDraft,
-} from '../utils/landing-draft-storage';
-
 import { fetchBackend } from '@/shared/api/backend-api';
+import { writePlanStreamSession } from '@/shared/stream/plan-stream-session';
 
 const { hero } = unlovableLandingConfig;
 
@@ -46,59 +41,51 @@ function logPlanClient(stage: string, fields: Record<string, unknown> = {}) {
 export const HeroPromptForm = () => {
   const router = useRouter();
   const authStatus = useAuthStatus();
-  const [draft, setDraft] = useState<LandingDraft>(defaultPromptDraft);
-  const [hasRestoredDraft, setHasRestoredDraft] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const prompt = usePromptDraftStore((state) => state.prompt);
+  const techStack = usePromptDraftStore((state) => state.techStack);
+  const mode = usePromptDraftStore((state) => state.mode);
+  const isSubmitting = usePromptDraftStore((state) => state.isSubmitting);
+  const errorMessage = usePromptDraftStore((state) => state.errorMessage);
+  const setPrompt = usePromptDraftStore((state) => state.setPrompt);
+  const setTechStack = usePromptDraftStore((state) => state.setTechStack);
+  const setMode = usePromptDraftStore((state) => state.setMode);
+  const setSubmitting = usePromptDraftStore((state) => state.setSubmitting);
+  const setErrorMessage = usePromptDraftStore((state) => state.setErrorMessage);
+  const resetDraft = usePromptDraftStore((state) => state.resetDraft);
   const promptRef = useRef<HTMLTextAreaElement>(null);
 
+  // The store skips hydration so SSR and the first client render match; restore the
+  // saved draft once mounted. A stale error from an earlier visit is not restored.
   useEffect(() => {
-    setDraft(readStoredLandingDraft());
-    setHasRestoredDraft(true);
-  }, []);
-
-  useEffect(() => {
-    if (!hasRestoredDraft) {
-      return;
-    }
-
-    writeStoredLandingDraft(draft);
-  }, [draft, hasRestoredDraft]);
-
-  const updateDraft = useCallback((nextDraft: Partial<LandingDraft>) => {
-    setDraft((currentDraft) => {
-      return {
-        ...currentDraft,
-        ...nextDraft,
-      };
-    });
+    usePromptDraftStore.getState().setErrorMessage(null);
+    void usePromptDraftStore.persist.rehydrate();
   }, []);
 
   const handlePromptChange = useCallback(
     (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-      updateDraft({ prompt: event.target.value });
+      setPrompt(event.target.value);
     },
-    [updateDraft]
+    [setPrompt]
   );
 
   const handleTechStackChange = useCallback(
     (event: React.ChangeEvent<HTMLSelectElement>) => {
-      updateDraft({ techStack: event.target.value as TechStack });
+      setTechStack(event.target.value as TechStack);
     },
-    [updateDraft]
+    [setTechStack]
   );
 
   const handleModeChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
-      updateDraft({ mode: event.target.value as BuildMode });
+      setMode(event.target.value as BuildMode);
     },
-    [updateDraft]
+    [setMode]
   );
 
   const handleExamplePromptClick = useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
-      const prompt = event.currentTarget.dataset.prompt ?? '';
-      updateDraft({ prompt });
+      const examplePrompt = event.currentTarget.dataset.prompt ?? '';
+      setPrompt(examplePrompt);
       setErrorMessage(null);
 
       const textarea = promptRef.current;
@@ -106,11 +93,11 @@ export const HeroPromptForm = () => {
       if (textarea) {
         textarea.focus();
         requestAnimationFrame(() => {
-          textarea.setSelectionRange(prompt.length, prompt.length);
+          textarea.setSelectionRange(examplePrompt.length, examplePrompt.length);
         });
       }
     },
-    [updateDraft]
+    [setErrorMessage, setPrompt]
   );
 
   const handleSubmit = useCallback(
@@ -119,9 +106,14 @@ export const HeroPromptForm = () => {
       setErrorMessage(null);
       logPlanClient('web.submit.start');
 
+      if (isSubmitting) {
+        return;
+      }
+
       const nextDraft = {
-        ...draft,
-        prompt: draft.prompt.trim(),
+        prompt: prompt.trim(),
+        techStack,
+        mode,
       };
 
       if (!nextDraft.prompt) {
@@ -131,8 +123,6 @@ export const HeroPromptForm = () => {
         setErrorMessage('Enter what you want to build.');
         return;
       }
-
-      writeStoredLandingDraft(nextDraft);
 
       if (authStatus === 'pending') {
         logPlanClient('web.submit.auth_pending');
@@ -146,24 +136,36 @@ export const HeroPromptForm = () => {
         return;
       }
 
-      setIsSubmitting(true);
+      setSubmitting(true);
       logPlanClient('web.submit.request', {
         techStack: nextDraft.techStack,
         mode: nextDraft.mode,
       });
 
-      const response = await fetchBackend('/api/plans', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(nextDraft),
-      });
-      const payload = (await response.json().catch(() => {
-        return {};
-      })) as CreatePlanResponse;
+      let response: Response;
+      let payload: CreatePlanResponse;
 
-      setIsSubmitting(false);
+      try {
+        response = await fetchBackend('/api/plans', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(nextDraft),
+        });
+        payload = (await response.json().catch(() => {
+          return {};
+        })) as CreatePlanResponse;
+      } catch (error) {
+        logPlanClient('web.submit.network_error', {
+          error: error instanceof Error ? error.message : String(error),
+        });
+        setErrorMessage('Unable to reach the server. Check your connection and try again.');
+        return;
+      } finally {
+        setSubmitting(false);
+      }
+
       logPlanClient('web.submit.response', {
         status: response.status,
         ok: response.ok,
@@ -182,7 +184,6 @@ export const HeroPromptForm = () => {
       if (nextDraft.mode === 'build') {
         const codeGenId = payload.data?.codeGeneration?.id;
         const buildJobId = payload.data?.jobId ?? payload.data?.codeGeneration?.jobId ?? null;
-        const buildStream = payload.data?.stream;
 
         if (!response.ok || !codeGenId) {
           logPlanClient('web.submit.failed', {
@@ -193,18 +194,7 @@ export const HeroPromptForm = () => {
           return;
         }
 
-        if (buildJobId && buildStream?.url) {
-          sessionStorage.setItem(
-            `codegen-stream:${buildJobId}`,
-            JSON.stringify({
-              url: buildStream.url,
-              token: buildStream.token,
-              expiresAt: buildStream.expiresAt,
-            })
-          );
-        }
-
-        clearStoredLandingDraft();
+        resetDraft();
         logPlanClient('web.submit.navigate.build', { jobId: buildJobId, codeGenId });
 
         const playgroundUrl = new URL('/playground', window.location.origin);
@@ -241,17 +231,10 @@ export const HeroPromptForm = () => {
           planId,
           expiresAt: stream.expiresAt,
         });
-        sessionStorage.setItem(
-          `plan-stream:${jobId}`,
-          JSON.stringify({
-            url: stream.url,
-            token: stream.token,
-            expiresAt: stream.expiresAt,
-          })
-        );
+        writePlanStreamSession(jobId, stream);
       }
 
-      clearStoredLandingDraft();
+      resetDraft();
       logPlanClient('web.submit.navigate', {
         jobId,
         planId,
@@ -265,7 +248,17 @@ export const HeroPromptForm = () => {
 
       router.push(`${planUrl.pathname}${planUrl.search}`);
     },
-    [authStatus, draft, router]
+    [
+      authStatus,
+      isSubmitting,
+      mode,
+      prompt,
+      resetDraft,
+      router,
+      setErrorMessage,
+      setSubmitting,
+      techStack,
+    ]
   );
 
   const handleFormSubmit = useCallback(
@@ -293,7 +286,7 @@ export const HeroPromptForm = () => {
             placeholder={hero.inputPlaceholder}
             ref={promptRef}
             rows={3}
-            value={draft.prompt}
+            value={prompt}
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 px-1.5 pt-2 pb-0.5">
@@ -305,7 +298,7 @@ export const HeroPromptForm = () => {
                 id="landing-tech-stack"
                 name="techStack"
                 onChange={handleTechStackChange}
-                value={draft.techStack}
+                value={techStack}
               >
                 {Object.entries(techStackLabels).map(([value, label]) => (
                   <option key={value} value={value}>
@@ -325,7 +318,7 @@ export const HeroPromptForm = () => {
             <fieldset className="border-line bg-cream-deep/70 flex h-10 items-center rounded-full border p-1">
               <legend className="sr-only">Build mode</legend>
               {Object.entries(buildModeLabels).map(([value, label]) => {
-                const isActive = draft.mode === value;
+                const isActive = mode === value;
 
                 return (
                   <label

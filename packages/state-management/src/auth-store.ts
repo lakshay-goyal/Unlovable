@@ -42,6 +42,18 @@ export const useAuthStore = create<AuthState>()(
         errorMessage,
       });
     },
+    setAuthError: (errorMessage) => {
+      const current = get();
+      // A failed session check (network, 5xx) says nothing about the session itself:
+      // keep a known user signed in and only settle a still-pending check.
+      const status = current.status === 'pending' ? 'unauthenticated' : current.status;
+
+      if (current.status === status && current.errorMessage === errorMessage) {
+        return;
+      }
+
+      set({ status, errorMessage });
+    },
     clearAuthState: () => {
       const current = get();
 

@@ -1,5 +1,10 @@
 'use client';
 
+import {
+  createPlanStreamState,
+  isTerminalPlanStatus,
+  planStreamReducer,
+} from '@repo/state-management';
 import { cn } from '@repo/ui-web/lib/utils';
 import {
   CheckCircle2Icon,
@@ -17,23 +22,20 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 
-import type {
-  GeneratedPlan,
-  GeneratedPlanSection,
-  CodeGenerationResponse,
-  PlanResponse,
-  PromptPlan,
-  QueryMeaning,
-  QueryValidationResult,
-  RetrievedComponent,
-  StreamMetadata,
-} from '@repo/types';
+import type { CodeGenerationResponse, PlanResponse, PromptPlan, StreamMetadata } from '@repo/types';
 import type { StoredStream } from '@repo/types/web/features/plan/components/plan-stream-details';
 
 import { formatPlanDate, getBuildModeLabel, getTechStackLabel } from '../utils/plan-formatters';
-import { parseStoredStream } from '../utils/stored-stream';
 
 import { DesignDocumentView } from './design-document-view';
 
@@ -48,6 +50,11 @@ import {
   topbarPillClassName,
 } from '@/shared/components/layout/app-topbar';
 import { parsePlanStreamMessage } from '@/shared/stream/parse-stream-message';
+import {
+  readPlanStreamSession,
+  removePlanStreamSession,
+  writePlanStreamSession,
+} from '@/shared/stream/plan-stream-session';
 
 const shimmerLineClassName =
   'animate-shimmer block h-2.5 rounded-full bg-[linear-gradient(90deg,var(--color-cream-deep)_0%,var(--color-paper)_50%,var(--color-cream-deep)_100%)] bg-[length:200%_100%]';
@@ -119,24 +126,16 @@ function logPlanClient(stage: string, fields: Record<string, unknown> = {}) {
   });
 }
 
-function getStoredStream(jobId: string) {
-  try {
-    return parseStoredStream(sessionStorage.getItem(`plan-stream:${jobId}`));
-  } catch {
-    return null;
-  }
-}
-
 function resolveStreamMetadata(
   jobId: string,
   initialStream?: StreamMetadata | null
 ): StoredStream | null {
   if (initialStream?.url) {
-    sessionStorage.setItem(`plan-stream:${jobId}`, JSON.stringify(initialStream));
+    writePlanStreamSession(jobId, initialStream);
     return initialStream;
   }
 
-  return getStoredStream(jobId);
+  return readPlanStreamSession(jobId);
 }
 
 function getStatusLabel(status?: string): string {
@@ -168,31 +167,20 @@ export const PlanStreamDetails = ({
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [plan, setPlan] = useState(initialPlan);
-  const [status, setStatus] = useState(initialPlan?.status ?? 'saved');
-  const [workerId, setWorkerId] = useState(initialPlan?.workerId ?? null);
-  const [queryValidation, setQueryValidation] = useState<QueryValidationResult | null>(
-    initialPlan?.queryValidation ?? null
-  );
-  const [queryMeaning, setQueryMeaning] = useState<QueryMeaning | null>(
-    initialPlan?.queryMeaning ?? null
-  );
-  const [streamedEnhancedPrompt, setStreamedEnhancedPrompt] = useState(
-    initialPlan?.queryMeaning?.enhancedPrompt ?? ''
-  );
-  const [sections, setSections] = useState<GeneratedPlanSection[]>(
-    initialPlan?.generatedPlan?.sections ?? []
-  );
-  const [generatedPlan, setGeneratedPlan] = useState<GeneratedPlan | null>(
-    initialPlan?.generatedPlan ?? null
-  );
-  const [retrievedComponents, setRetrievedComponents] = useState<RetrievedComponent[]>(
-    initialPlan?.generatedPlan?.components ?? []
-  );
-  const [designMarkdown, setDesignMarkdown] = useState(
-    initialPlan?.generatedPlan?.designMarkdown ?? ''
-  );
-  const [streamError, setStreamError] = useState<string | null>(initialPlan?.errorMessage ?? null);
+  const [planState, dispatch] = useReducer(planStreamReducer, initialPlan, createPlanStreamState);
+  const {
+    plan,
+    status,
+    workerId,
+    queryValidation,
+    queryMeaning,
+    enhancedPrompt: streamedEnhancedPrompt,
+    sections,
+    generatedPlan,
+    retrievedComponents,
+    designMarkdown,
+    errorMessage: streamError,
+  } = planState;
   const [isApproving, setIsApproving] = useState(false);
   const [approvalError, setApprovalError] = useState<string | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
@@ -204,7 +192,7 @@ export const PlanStreamDetails = ({
 
   const effectiveJobId = jobId ?? plan?.jobId ?? null;
   const isLive = useMemo(
-    () => Boolean(effectiveJobId && !['completed', 'failed'].includes(status)),
+    () => Boolean(effectiveJobId && !isTerminalPlanStatus(status)),
     [effectiveJobId, status]
   );
 
@@ -230,18 +218,14 @@ export const PlanStreamDetails = ({
     const stream = payload?.data?.stream;
 
     if (stream?.url && planData.jobId) {
-      sessionStorage.setItem(`plan-stream:${planData.jobId}`, JSON.stringify(stream));
+      writePlanStreamSession(planData.jobId, stream);
     }
 
     logPlanClient('web.plan.refresh.success', {
       planId,
       status: planData.status,
     });
-    setPlan(planData);
-    setStatus(planData.status ?? 'completed');
-    setQueryValidation(planData.queryValidation ?? null);
-    setQueryMeaning(planData.queryMeaning ?? null);
-    setStreamedEnhancedPrompt(planData.queryMeaning?.enhancedPrompt ?? '');
+    dispatch({ type: 'plan_loaded', plan: planData });
   }, []);
 
   // In prod the web origin and API origin are cross-site, so the session cookie
@@ -278,19 +262,11 @@ export const PlanStreamDetails = ({
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       const stream = payload?.data?.stream;
       if (stream?.url && planData.jobId) {
-        sessionStorage.setItem(`plan-stream:${planData.jobId}`, JSON.stringify(stream));
+        writePlanStreamSession(planData.jobId, stream);
       }
 
       logPlanClient('web.plan.hydrate.success', { planId: planData.id, status: planData.status });
-      setPlan(planData);
-      setStatus(planData.status ?? 'completed');
-      setWorkerId(planData.workerId ?? null);
-      setQueryValidation(planData.queryValidation ?? null);
-      setQueryMeaning(planData.queryMeaning ?? null);
-      setStreamedEnhancedPrompt(planData.queryMeaning?.enhancedPrompt ?? '');
-      setSections(planData.generatedPlan?.sections ?? []);
-      setGeneratedPlan(planData.generatedPlan ?? null);
-      setStreamError(planData.errorMessage ?? null);
+      dispatch({ type: 'plan_loaded', plan: planData });
     })();
 
     return () => {
@@ -351,7 +327,7 @@ export const PlanStreamDetails = ({
         jobId: effectiveJobId,
         planId: plan.id,
       });
-      setStreamError(null);
+      dispatch({ type: 'error_message_set', message: null });
     };
 
     socket.onmessage = (message) => {
@@ -368,94 +344,11 @@ export const PlanStreamDetails = ({
         eventType: event.type,
       });
 
-      if (event.type === 'heartbeat') {
-        return;
-      }
-
-      if (event.type === 'queued') {
-        setStatus('queued');
-        return;
-      }
-
-      if (event.type === 'claimed') {
-        setStatus('running');
-        setWorkerId(event.workerId);
-        return;
-      }
-
-      if (event.type === 'query_validation') {
-        setStatus('running');
-        setWorkerId(event.workerId);
-        setQueryValidation(event.validation);
-        setStreamedEnhancedPrompt('');
-        return;
-      }
-
-      if (event.type === 'query_meaning_delta') {
-        setStatus('running');
-        setWorkerId(event.workerId);
-        setStreamedEnhancedPrompt((currentPrompt) => currentPrompt + event.delta);
-        return;
-      }
-
-      if (event.type === 'query_meaning') {
-        setStatus('running');
-        setWorkerId(event.workerId);
-        setQueryMeaning(event.meaning);
-        setStreamedEnhancedPrompt((currentPrompt) => currentPrompt || event.meaning.enhancedPrompt);
-        return;
-      }
-
-      if (event.type === 'components_retrieved') {
-        setStatus('running');
-        setWorkerId(event.workerId);
-        setRetrievedComponents(event.components);
-        setDesignMarkdown('');
-        return;
-      }
-
-      if (event.type === 'design_doc_delta') {
-        setStatus('running');
-        setWorkerId(event.workerId);
-        setDesignMarkdown((current) => current + event.delta);
-        return;
-      }
-
-      if (event.type === 'design_doc') {
-        setStatus('running');
-        setWorkerId(event.workerId);
-        setRetrievedComponents(event.design.components);
-        setDesignMarkdown((current) => current || event.design.markdown);
-        return;
-      }
-
-      if (event.type === 'chunk') {
-        setStreamError(null);
-        setStatus('running');
-        setWorkerId(event.workerId);
-        setSections((currentSections) => {
-          const nextSections = [...currentSections];
-          nextSections[event.chunkIndex] = event.content;
-
-          return nextSections.filter(Boolean);
-        });
-        return;
-      }
+      dispatch({ type: 'stream_event', event });
 
       if (event.type === 'completed') {
         intentionalClose = true;
-        setStatus('completed');
-        setWorkerId(event.workerId);
-        setGeneratedPlan(event.plan);
-        setSections(event.plan.sections);
-        if (event.plan.components?.length) {
-          setRetrievedComponents(event.plan.components);
-        }
-        if (event.plan.designMarkdown) {
-          setDesignMarkdown(event.plan.designMarkdown);
-        }
-        setStreamError(null);
-        sessionStorage.removeItem(`plan-stream:${effectiveJobId}`);
+        removePlanStreamSession(effectiveJobId);
         logPlanClient('web.stream.completed', {
           jobId: event.jobId,
           planId: event.planId,
@@ -466,18 +359,17 @@ export const PlanStreamDetails = ({
         return;
       }
 
-      // Handle error event
-      intentionalClose = true;
-      setStatus('failed');
-      setStreamError(event.message);
-      sessionStorage.removeItem(`plan-stream:${effectiveJobId}`);
-      logPlanClient('web.stream.error_event', {
-        jobId: event.jobId,
-        planId: event.planId,
-        workerId: event.workerId,
-        error: event.message,
-      });
-      socket.close();
+      if (event.type === 'error') {
+        intentionalClose = true;
+        removePlanStreamSession(effectiveJobId);
+        logPlanClient('web.stream.error_event', {
+          jobId: event.jobId,
+          planId: event.planId,
+          workerId: event.workerId,
+          error: event.message,
+        });
+        socket.close();
+      }
     };
 
     socket.onerror = () => {
@@ -495,7 +387,10 @@ export const PlanStreamDetails = ({
       });
 
       if (hasOpened) {
-        setStreamError('Live stream disconnected. Refresh to load saved progress.');
+        dispatch({
+          type: 'error_message_set',
+          message: 'Live stream disconnected. Refresh to load saved progress.',
+        });
       }
     };
 
@@ -532,12 +427,20 @@ export const PlanStreamDetails = ({
     setIsApproving(true);
     setApprovalError(null);
 
-    const response = await fetchBackend(`/api/plans/${encodeURIComponent(plan.id)}/approve`, {
-      method: 'POST',
-    });
-    const payload = (await response.json().catch(() => null)) as CodeGenerationResponse | null;
+    let response: Response;
+    let payload: CodeGenerationResponse | null;
 
-    setIsApproving(false);
+    try {
+      response = await fetchBackend(`/api/plans/${encodeURIComponent(plan.id)}/approve`, {
+        method: 'POST',
+      });
+      payload = (await response.json().catch(() => null)) as CodeGenerationResponse | null;
+    } catch {
+      setApprovalError('Unable to reach the server. Check your connection and try again.');
+      return;
+    } finally {
+      setIsApproving(false);
+    }
 
     if (response.status === 401) {
       router.push('/signup');
@@ -562,19 +465,6 @@ export const PlanStreamDetails = ({
 
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     const approvalJobId = payloadData?.jobId ?? codeGeneration?.jobId ?? null;
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    const stream = payloadData?.stream;
-
-    if (approvalJobId !== null && stream?.url !== undefined) {
-      sessionStorage.setItem(
-        `codegen-stream:${approvalJobId}`,
-        JSON.stringify({
-          url: stream.url,
-          token: stream.token,
-          expiresAt: stream.expiresAt,
-        })
-      );
-    }
 
     const playgroundUrl = new URL('/playground', window.location.origin);
     playgroundUrl.searchParams.set('id', codeGenId);
