@@ -10,3 +10,9 @@ body {
   background: var(--color-coral-soft);
   color: var(--color-ink);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='skeleton'] {
+    animation: none;
+  }
+}

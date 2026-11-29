@@ -2,6 +2,7 @@
 
 import { authClient } from '@repo/auth/client';
 import { useAuthStatus, useAuthStore, useAuthUser } from '@repo/state-management';
+import { Skeleton } from '@repo/ui-web/components/skeleton';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
@@ -31,6 +32,16 @@ export const NavbarActions = () => {
       }
     })();
   }, [clearAuthState, router]);
+
+  if (status === 'pending') {
+    return (
+      <span aria-busy="true" className="flex items-center gap-2" role="status">
+        <span className="sr-only">Loading account…</span>
+        <Skeleton aria-hidden="true" className="bg-cream-deep h-9 w-16 rounded-full" />
+        <Skeleton aria-hidden="true" className="bg-cream-deep h-9 w-20 rounded-full" />
+      </span>
+    );
+  }
 
   if (status === 'authenticated') {
     const displayName = user ? user.name || user.email : '';
