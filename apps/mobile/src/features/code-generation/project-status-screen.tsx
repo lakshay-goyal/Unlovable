@@ -10,6 +10,7 @@ import {
   parseGeneratedFileProgressFromXml,
 } from '@repo/generation-display-formatters';
 import { Screen, Text } from '@repo/ui-mobile';
+import { MOBILE_GENERATION_POLL_INTERVAL_MS as POLL_INTERVAL_MS } from '@repo/utils/constants/mobile';
 
 import type {
   CodeGeneration,
@@ -27,8 +28,6 @@ import { readStoredStream, removeStoredStream } from '@/shared/storage/stream-st
 import { parseCodeGenerationStreamMessage } from '@/shared/stream/parse-stream-message';
 import { AppHeader } from '@/shared/ui/app-header';
 import { BuildProcessStepper, BuildTipBanner } from '@/shared/ui/build-process-stepper';
-
-const POLL_INTERVAL_MS = 2_500;
 
 function resolveActiveStep(
   codegenStatus: string,

@@ -9,8 +9,7 @@ const { OpenRouterChatModelWithRequestTimeout, createQueryModel } =
   await import('plan-generation-worker/src/features/plans/prompt-analysis/openrouter-prompt-analysis-model.ts');
 const { LlmFinishReasonError } =
   await import('plan-generation-worker/src/features/plans/prompt-analysis/model-response-completion-checks.ts');
-const { QUERY_MODEL_TIMEOUT_MS } =
-  await import('plan-generation-worker/src/features/plans/plan-generation-config.ts');
+const { QUERY_MODEL_TIMEOUT_MS } = await import('@repo/utils/config/plan-generation');
 
 type LocalServer = ReturnType<typeof Bun.serve>;
 const openServers: LocalServer[] = [];

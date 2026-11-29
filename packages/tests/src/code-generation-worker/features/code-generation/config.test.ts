@@ -1,8 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  parseCodegenConfig,
-  readOpenRouterApiKey,
-} from 'code-generation-worker/src/features/code-generation/config.ts';
+
+import { parseCodegenConfig, readOpenRouterApiKey } from '@repo/utils/config/code-generation';
 
 function errorMessageOf(run: () => unknown): string {
   try {

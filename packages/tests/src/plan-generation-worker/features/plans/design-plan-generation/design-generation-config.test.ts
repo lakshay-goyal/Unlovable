@@ -1,8 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  DEFAULT_DESIGN_MODEL,
-  parseDesignConfig,
-} from 'plan-generation-worker/src/features/plans/design-plan-generation/design-generation-config.ts';
+
+import { DEFAULT_DESIGN_MODEL, parseDesignConfig } from '@repo/utils/config/plan-design';
 
 function errorMessageOf(run: () => unknown): string {
   try {

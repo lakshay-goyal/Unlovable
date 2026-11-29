@@ -8,7 +8,8 @@
  * `jobId`. Called by `start-maintenance.ts`.
  */
 
-import { PLAN_REQUEST_QUEUE, PLAN_WORKER_QUEUE } from '@repo/service-integrations/constants';
+import { PLAN_REQUEST_QUEUE, PLAN_WORKER_QUEUE } from '@repo/utils/constants';
+import { LEGACY_POP_TIMEOUT_SECONDS } from '@repo/utils/constants/plan-events-gateway';
 import { parsePlanJobPayload } from '@repo/validation-schemas';
 
 import { LEGACY_DRAIN_MAX_ITEMS_PER_LIST } from '../generation-events-gateway-config';
@@ -21,7 +22,6 @@ import type {
 } from '@repo/shared-types/plan-events-gateway/maintenance/migrate-legacy-queued-jobs';
 
 /** Wait at most one second on an empty list: an empty drain costs one short BLPOP per list. */
-const LEGACY_POP_TIMEOUT_SECONDS = 1;
 
 const DRAIN_ITEM_FAILED_STAGE = 'orchestrator.legacy_drain.item_failed';
 

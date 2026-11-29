@@ -3,10 +3,7 @@ import { ProjectRevertService } from 'backend/src/modules/projects/services/proj
 import { describe, expect, test } from 'bun:test';
 
 import { RevisionConflictError, RevisionIntegrityError } from '@repo/project-revisions';
-import {
-  buildPreviewEnsureJobId,
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-} from '@repo/service-integrations';
+import { buildPreviewEnsureJobId, PREVIEW_ENSURE_DEDUPLICATE_SECONDS } from '@repo/utils/constants';
 
 import { FakeClock, InMemoryJobQueueProducer } from '../../../../durable-job-runtime/testing';
 import { InMemoryRevisionStore } from '../../../../project-revisions/testing';

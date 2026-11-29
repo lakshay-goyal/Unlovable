@@ -10,10 +10,7 @@ import {
 } from 'backend/src/modules/projects/services/project-preview.service.ts';
 import { describe, expect, test } from 'bun:test';
 
-import {
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-  buildPreviewEnsureJobId,
-} from '@repo/service-integrations';
+import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/utils/constants';
 
 import { FakeClock, InMemoryJobQueueProducer } from '../../../../durable-job-runtime/testing';
 

@@ -1,7 +1,6 @@
 import { createJobEventStreamReader } from '@repo/durable-job-runtime';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
-
-import { env } from '../../config/env';
+import { env } from '@repo/utils/config/backend';
 
 import type {
   ChannelEntry,

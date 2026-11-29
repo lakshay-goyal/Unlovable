@@ -4,14 +4,14 @@ import {
   getQdrantClient,
 } from '@repo/component-library-indexer';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
-
-import { rankComponentCandidatesByRelevanceAndImpact } from './component-relevance-ranking';
 import {
   COMPONENT_CONTENT_MAX_CHARS,
   DOCUMENT_CHUNK_SCROLL_LIMIT,
   QDRANT_COLLECTION_PREFIX,
   RETRIEVAL_CANDIDATE_LIMIT,
-} from './design-generation-config';
+} from '@repo/utils/config/plan-design';
+
+import { rankComponentCandidatesByRelevanceAndImpact } from './component-relevance-ranking';
 
 import type { RetrievedComponent } from '@repo/shared-types';
 import type { RankingCandidate } from '@repo/shared-types/plan-generation-worker/features/plans/design-plan-generation/component-relevance-ranking';

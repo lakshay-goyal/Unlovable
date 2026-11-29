@@ -6,7 +6,7 @@
  * the revision commit so the stored code equals the code the preview runs. Called by
  * `create-job-processor.ts`.
  */
-import { getCodegenPreviewTemplate } from '@repo/service-integrations/codegen-templates';
+import { getCodegenPreviewTemplate } from '@repo/utils/constants/codegen';
 
 import {
   getStarterFiles,

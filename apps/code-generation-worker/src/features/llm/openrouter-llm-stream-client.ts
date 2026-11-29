@@ -1,7 +1,12 @@
 import { systemClock } from '@repo/durable-job-runtime';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
-
-import { serviceConfiguration } from '../../config/service-config';
+import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
+import {
+  MAXIMUM_MALFORMED_LINES_PER_STREAM,
+  OPENROUTER_CHAT_COMPLETIONS_URL,
+  PROVIDER_ERROR_BODY_PREVIEW_CHARACTERS,
+  DEFAULT_LEDGER_TIMEOUT_MS,
+} from '@repo/utils/constants/code-generation-worker';
 
 import { PostgresLlmCallLedger } from './llm-call-ledger-repository';
 import { shouldRetryWithFallbackModel } from './llm-model-fallback';
@@ -37,11 +42,10 @@ export type { OpenRouterLlmStreamClientDependencies } from '@repo/shared-types/c
  * was streamed yet, and writes one `llm_call` ledger row per call.
  */
 
-export const OPENROUTER_CHAT_COMPLETIONS_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const MAXIMUM_MALFORMED_LINES_PER_STREAM = 20;
-const PROVIDER_ERROR_BODY_PREVIEW_CHARACTERS = 500;
+export { OPENROUTER_CHAT_COMPLETIONS_URL } from '@repo/utils/constants/code-generation-worker';
+
 /** Used when no ledgerTimeoutMs is injected; production passes LLM_LEDGER_TIMEOUT_MS. */
-const DEFAULT_LEDGER_TIMEOUT_MS = 2_000;
+
 export const CONTINUATION_PROMPT =
   'Continue exactly where you stopped. Do not repeat anything you already wrote. Start with the next action.';
 
@@ -308,7 +312,7 @@ export class OpenRouterLlmStreamClient implements LlmStreamClient {
         method: 'POST',
         headers: this.buildRequestHeaders(apiKey),
         body: JSON.stringify(this.buildRequestBody(model, messages, request)),
-        signal: abortController.signal as RequestInit['signal'],
+        signal: abortController.signal,
       });
     } catch (error) {
       throw this.convertAbortOrNetworkErrorIntoLlmFailure(error, abortController);

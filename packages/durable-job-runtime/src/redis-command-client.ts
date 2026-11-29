@@ -1,13 +1,16 @@
+import { RedisClient } from 'bun';
+
+import { REDIS_COMMAND_CONNECTION_TIMEOUT_MS } from '@repo/utils/constants/durable-job-runtime';
+
 // A tiny wrapper around Bun's built-in `RedisClient` that only knows how to send a raw command.
 //
 // The job queue, consumer, event stream and lock all talk to Redis through this one shape
 // (`send(command, args)`), so tests can hand them an in-memory fake instead. Built by spec 01.
-import { RedisClient } from 'bun';
 
 import type { RedisCommandClient } from '@repo/shared-types/durable-job-runtime/job-queue-types';
 
 /** How long the first connection attempt may take before Bun gives up. */
-export const REDIS_COMMAND_CONNECTION_TIMEOUT_MS = 2_000;
+export { REDIS_COMMAND_CONNECTION_TIMEOUT_MS } from '@repo/utils/constants/durable-job-runtime';
 
 export function createRedisCommandClient(redisUrl: string): RedisCommandClient {
   // Building a Bun RedisClient does not open a socket; the first command does.

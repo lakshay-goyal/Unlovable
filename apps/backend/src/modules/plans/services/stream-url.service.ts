@@ -1,4 +1,4 @@
-import { env } from '../../../config/env';
+import { env } from '@repo/utils/config/backend';
 
 function createStreamUrl(baseUrl: string, path: string, jobId: string, token: string) {
   const url = new URL(path, baseUrl);

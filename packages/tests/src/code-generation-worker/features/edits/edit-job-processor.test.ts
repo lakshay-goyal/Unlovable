@@ -4,10 +4,7 @@ import { LlmCallFailedError } from 'code-generation-worker/src/features/llm/llm-
 
 import { PermanentJobFailure } from '@repo/durable-job-runtime';
 import { EmptyRevisionError, RevisionConflictError } from '@repo/project-revisions';
-import {
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-  buildPreviewEnsureJobId,
-} from '@repo/service-integrations/constants';
+import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/utils/constants';
 
 import {
   BASE_REVISION_ID,

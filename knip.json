@@ -16,6 +16,10 @@
     "packages/typescript-config": {
       "includeEntryExports": true,
       "ignoreUnresolved": ["next"]
+    },
+    "packages/utils": {
+      "includeEntryExports": true,
+      "ignore": ["src/**/*.d.cts"]
     }
   }
 }

@@ -8,11 +8,9 @@ import {
   EmptyRevisionError,
   RevisionConflictError,
 } from '@repo/project-revisions';
-import {
-  buildPreviewEnsureJobId,
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-} from '@repo/service-integrations';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { buildPreviewEnsureJobId, PREVIEW_ENSURE_DEDUPLICATE_SECONDS } from '@repo/utils/constants';
+import { ALREADY_CURRENT_MESSAGE } from '@repo/utils/constants/backend';
 
 import { ConflictError, NotFoundError } from '../../../errors/api-error';
 import { backendEventPublisher } from '../../../shared/events/backend-event-publisher';
@@ -48,8 +46,6 @@ import type {
   CommittedRevision,
   RevisionFile,
 } from '@repo/shared-types/project-revisions/revision-types';
-
-const ALREADY_CURRENT_MESSAGE = 'This revision is already the current version.';
 
 function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

@@ -1,5 +1,5 @@
 import { createRedisCommandClient } from '@repo/durable-job-runtime';
-import { buildRateLimitKey } from '@repo/service-integrations/constants';
+import { buildRateLimitKey } from '@repo/utils/constants';
 
 import { RATE_LIMIT_RULES } from '../rate-limit-rules';
 

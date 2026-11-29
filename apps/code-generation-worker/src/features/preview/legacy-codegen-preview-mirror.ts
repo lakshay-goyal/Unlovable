@@ -1,3 +1,5 @@
+import { LEGACY_READY_MESSAGE } from '@repo/utils/constants/code-generation-worker';
+
 import type { PreviewSessionRepository } from './preview-session-repository';
 import type { CodeGenerationSandboxStatus, CodeGenerationStreamEvent } from '@repo/shared-types';
 import type {
@@ -10,8 +12,6 @@ import type { Clock } from '@repo/shared-types/durable-job-runtime/job-queue-typ
  * Mirrors preview progress onto the project's legacy `code_generation` row and its legacy
  * event stream, so the current web playground keeps working. Projects without a row are skipped.
  */
-
-const LEGACY_READY_MESSAGE = 'Generated app preview is ready.';
 
 export class LegacyCodegenPreviewMirror implements LegacyCodegenPreviewMirrorContract {
   private readonly sessionRepository: PreviewSessionRepository;

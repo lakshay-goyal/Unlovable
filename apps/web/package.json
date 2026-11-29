@@ -14,7 +14,6 @@
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "@repo/auth": "*",
-    "@repo/service-integrations": "*",
     "@repo/generation-display-formatters": "*",
     "@repo/client-state": "*",
     "@repo/shared-types": "*",
@@ -28,7 +27,8 @@
     "react": "^19.2.0",
     "react-dom": "^19.1.0",
     "react-markdown": "^9.0.1",
-    "remark-gfm": "^4.0.0"
+    "remark-gfm": "^4.0.0",
+    "@repo/utils": "*"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",

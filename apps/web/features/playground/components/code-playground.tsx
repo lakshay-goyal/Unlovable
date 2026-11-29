@@ -35,6 +35,8 @@ import { ScrollArea } from '@repo/ui-web/components/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui-web/components/tabs';
 import { Textarea } from '@repo/ui-web/components/textarea';
 import { cn } from '@repo/ui-web/lib/utils';
+import { CODEGENERATION_SANDBOX_HEARTBEAT_INTERVAL_MS as DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS } from '@repo/utils/constants/timeouts';
+import { SANDBOX_BOOT_STAGES as SANDBOX_STAGES } from '@repo/utils/constants/web';
 
 import { useProjectEditTurns } from '../hooks/use-project-edit-turns';
 import { useProjectPreviewPresence } from '../hooks/use-project-preview-presence';
@@ -85,16 +87,7 @@ const MonacoEditor = dynamic(async () => await import('@monaco-editor/react'), {
   loading: () => <EditorSkeleton />,
 });
 
-const DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS = 60_000;
-
 /** Ordered sandbox boot stages, used only to draw the preview progress dots. */
-const SANDBOX_STAGES: Array<{ status: CodeGenerationSandboxStatus; label: string }> = [
-  { status: 'creating', label: 'Sandbox' },
-  { status: 'syncing', label: 'Sync' },
-  { status: 'installing', label: 'Install' },
-  { status: 'building', label: 'Build' },
-  { status: 'starting', label: 'Start' },
-];
 
 function getSandboxTone(status: CodeGenerationSandboxStatus | null): StatusTone {
   if (status === 'ready') {

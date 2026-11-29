@@ -14,7 +14,8 @@
   },
   "dependencies": {
     "@repo/shared-types": "*",
-    "axios": "^1.13.2"
+    "axios": "^1.13.2",
+    "@repo/utils": "*"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",

@@ -9,10 +9,7 @@ import {
 import { buildFullAppFilesFromStarterAndGeneratedFiles } from 'code-generation-worker/src/features/code-generation/starter-app-files.ts';
 import { createWorkerEventPublisher } from 'code-generation-worker/src/features/events/worker-event-publisher.ts';
 
-import {
-  buildCodegenEventStreamKey,
-  buildProjectEventStreamKey,
-} from '@repo/service-integrations/constants';
+import { buildCodegenEventStreamKey, buildProjectEventStreamKey } from '@repo/utils/constants';
 
 import {
   FakeClock,

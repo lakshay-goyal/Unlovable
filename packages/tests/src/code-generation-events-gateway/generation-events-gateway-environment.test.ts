@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { parseCodegenOrchestratorConfig } from 'code-generation-events-gateway/src/generation-events-gateway-environment.ts';
+
+import { parseCodegenOrchestratorConfig } from '@repo/utils/env/code-generation-events-gateway';
 
 function errorMessageOf(run: () => unknown): string {
   try {

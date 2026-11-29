@@ -1,7 +1,11 @@
 import { createJobEventStreamReader } from '@repo/durable-job-runtime';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
-
-import { env } from '../../config/env';
+import { env } from '@repo/utils/config/backend';
+import {
+  SSE_PING_INTERVAL_MS,
+  SSE_CATCH_UP_PAGE_SIZE,
+  SSE_CLIENT_RETRY_MS,
+} from '@repo/utils/constants/backend';
 
 import { redisChannelFanout } from './redis-channel-fanout';
 import { isStreamIdGreaterThan, isValidStreamId, STREAM_START_ID } from './stream-id-comparison';
@@ -16,9 +20,9 @@ import type {
 // Subscribe first, catch up from the Redis stream, then go live (spec 10 of feature
 // 001-architecture-revamp). Closes the gap between "read history" and "subscribe".
 
-export const SSE_PING_INTERVAL_MS = 25_000;
-export const SSE_CATCH_UP_PAGE_SIZE = 500;
-export const SSE_CLIENT_RETRY_MS = 3_000;
+export { SSE_PING_INTERVAL_MS } from '@repo/utils/constants/backend';
+export { SSE_CATCH_UP_PAGE_SIZE } from '@repo/utils/constants/backend';
+export { SSE_CLIENT_RETRY_MS } from '@repo/utils/constants/backend';
 
 const STREAM_ERROR_EVENT = {
   type: 'stream_error',

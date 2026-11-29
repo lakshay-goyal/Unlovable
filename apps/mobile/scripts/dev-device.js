@@ -1,6 +1,9 @@
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 
+const { readMobileDevelopmentConfiguration } = require('@repo/utils/config/development');
+const { mergeOrigins } = require('@repo/utils/env/load-files');
+
 const { loadMobileEnv } = require('./load-env');
 
 const mobileRoot = path.resolve(__dirname, '..');
@@ -11,22 +14,10 @@ const runtimeEnv = {
   ...process.env,
 };
 
-const backendPort = runtimeEnv.EXPO_PUBLIC_BACKEND_PORT ?? runtimeEnv.PORT ?? '3002';
-const shouldStartBackend = runtimeEnv.MOBILE_START_BACKEND !== '0';
-const shouldUseNgrok = runtimeEnv.MOBILE_USE_NGROK === '1';
+const { backendPort, shouldStartBackend, shouldUseNgrok, shouldTunnelExpo, authScheme } =
+  readMobileDevelopmentConfiguration(runtimeEnv);
 
 const childProcesses = new Set();
-
-function mergeOrigins(...values) {
-  return [
-    ...new Set(
-      values
-        .flatMap((value) => (value ? value.split(',') : []))
-        .map((value) => value.trim())
-        .filter(Boolean)
-    ),
-  ].join(',');
-}
 
 function spawnChild(command, args, options = {}) {
   const child = spawn(command, args, {
@@ -123,7 +114,7 @@ async function main() {
       env.BETTER_AUTH_TRUSTED_ORIGINS,
       ngrokURL,
       env.NEXT_PUBLIC_WEB_URL,
-      `${env.EXPO_PUBLIC_AUTH_SCHEME ?? env.EXPO_AUTH_SCHEME ?? 'unlovable'}://`
+      `${authScheme}://`
     );
   }
 
@@ -135,7 +126,7 @@ async function main() {
 
   const expoArgs = ['x', 'expo', 'start', '--dev-client'];
 
-  if (runtimeEnv.MOBILE_EXPO_TUNNEL === '1') {
+  if (shouldTunnelExpo) {
     expoArgs.push('--tunnel');
   }
 

@@ -25,15 +25,15 @@ Run commands from the repository root.
 
 ```bash
 bun install
-cp apps/mobile/.env.example apps/mobile/.env
-cp apps/mobile/.env.local.example apps/mobile/.env.local
+cp packages/utils/src/env/examples/.env.MobileApp.example apps/mobile/.env
+cp packages/utils/src/env/examples/.env.MobileLocal.example apps/mobile/.env.local
 bun run dev
 ```
 
 ## Environment
 
-Mobile reads all runtime config from `apps/mobile/.env`. Copy `.env.example` to
-`.env` and adjust for your workflow.
+Mobile loads `apps/mobile/.env` and `.env.local`. Copy the templates from
+`packages/utils/src/env/examples/` as shown above and adjust for your workflow.
 
 | Workflow                               | `MOBILE_START_BACKEND` | `EXPO_PUBLIC_AUTH_URL`          |
 | -------------------------------------- | ---------------------- | ------------------------------- |

@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, test } from 'bun:test';
-import { readServiceConfiguration } from 'code-generation-worker/src/config/service-config.ts';
+
+import { readServiceConfiguration } from '@repo/utils/config/code-generation-service';
 
 import { repositoryRoot } from '../../support/paths';
 
@@ -165,7 +166,7 @@ describe('codeGeneration service configuration', () => {
   // TP22 (R17)
   test('TP22 every configuration variable is listed in .env.CodeGeneration.example and turbo.json', () => {
     const exampleFile = readFileSync(
-      path.join(repositoryRoot, 'apps/docker/env/.env.CodeGeneration.example'),
+      path.join(repositoryRoot, 'packages/utils/src/env/examples/.env.CodeGeneration.example'),
       'utf8'
     );
     const turbo = JSON.parse(readFileSync(path.join(repositoryRoot, 'turbo.json'), 'utf8')) as {

@@ -1,4 +1,5 @@
-import { QDRANT_DISTANCE, QDRANT_UPSERT_BATCH_SIZE } from '../config/component-indexing-config';
+import { QDRANT_DISTANCE, QDRANT_UPSERT_BATCH_SIZE } from '@repo/utils/config/component-indexing';
+
 import { log } from '../logging/component-indexing-logger';
 
 import { getQdrantCollectionNameForCategory, getQdrantClient } from './qdrant-client';

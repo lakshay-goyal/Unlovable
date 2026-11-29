@@ -1,8 +1,7 @@
+import type { ButtonVariant, ButtonSize } from '@repo/utils/constants/types/mobile-ui';
 import type { ReactNode } from 'react';
 import type { PressableProps } from 'react-native';
 
-export type ButtonVariant = 'primary' | 'brand' | 'secondary' | 'outline' | 'ghost';
-export type ButtonSize = 'sm' | 'md' | 'lg';
 export type ButtonProps = PressableProps & {
   children: ReactNode;
   className?: string;

@@ -1,7 +1,8 @@
 import { systemClock } from '@repo/durable-job-runtime';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { env } from '@repo/utils/config/backend';
+import { SESSION_LOOKUP_TIMEOUT_MS } from '@repo/utils/constants/backend';
 
-import { env } from '../../../config/env';
 import { TooManyRequestsError } from '../../../errors/api-error';
 import {
   createRedisIncrementWindowCounter,
@@ -16,7 +17,7 @@ import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/inde
 import type { Request, RequestHandler } from 'express';
 
 // A slow session lookup must not hold the request; past this the request is counted by IP.
-export const SESSION_LOOKUP_TIMEOUT_MS = 1_000;
+export { SESSION_LOOKUP_TIMEOUT_MS } from '@repo/utils/constants/backend';
 
 /** auth-session is loaded on first use so importing this middleware does not open a database connection. */
 async function getProductionAuthSession(request: Request): Promise<unknown> {

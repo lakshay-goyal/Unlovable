@@ -4,7 +4,8 @@ import {
   QDRANT_API_KEY,
   QDRANT_COLLECTION_PREFIX,
   QDRANT_URL,
-} from '../config/component-indexing-config';
+} from '@repo/utils/config/component-indexing';
+
 import { normalizeCollectionSegment } from '../identifiers/document-chunk-identifiers';
 
 let client: QdrantClient | null = null;

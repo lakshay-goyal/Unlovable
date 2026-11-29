@@ -15,11 +15,11 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getCodegenPreviewTemplateAlias } from '@repo/service-integrations/codegen-templates';
+import { e2bNextTemplate, e2bViteTemplate } from '@repo/utils/config/code-generation';
+import { getCodegenPreviewTemplateAlias } from '@repo/utils/constants/codegen';
 import { packageJsonDependenciesSchema } from '@repo/validation-schemas';
 
 import { getLanguageFromPath } from './artifact-parser';
-import { e2bNextTemplate, e2bViteTemplate } from './config';
 
 import type { GeneratedCodeFile } from '@repo/service-integrations/plans';
 import type { CodegenPreviewTemplate } from '@repo/shared-types/service-integrations/constants/codegen';

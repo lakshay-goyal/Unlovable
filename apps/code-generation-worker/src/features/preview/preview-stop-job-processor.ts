@@ -1,16 +1,16 @@
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { STOPPED_MESSAGE } from '@repo/utils/constants/code-generation-worker';
+
 /**
  * One `preview.stop` job: kill the project's preview sandbox, close its session and tell
  * listeners. A sandbox E2B already removed counts as killed.
  */
-import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 
 import { PreviewJobLock } from './preview-job-lock';
 
 import type { PreviewProcessorDependencies } from './preview-ensure-job-processor';
 import type { PreviewStopJobPayload } from '@repo/shared-types';
 import type { JobHandlerContext } from '@repo/shared-types/durable-job-runtime/job-queue-types';
-
-const STOPPED_MESSAGE = 'The preview was stopped.';
 
 export class PreviewStopJobProcessor {
   constructor(private readonly dependencies: PreviewProcessorDependencies) {}

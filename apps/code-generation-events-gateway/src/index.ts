@@ -7,8 +7,8 @@
  * durable jobs straight to the job streams.
  */
 
-import { assertRequiredSecretsArePresent } from '@repo/service-integrations/env';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { assertRequiredSecretsArePresent } from '@repo/utils/env/required-secrets';
 
 import { startCodeGenerationEventsWebSocketServer } from './generation-events-websocket-server';
 import { startCodeGenerationGatewayMaintenance } from './maintenance/start-gateway-maintenance';

@@ -7,8 +7,8 @@
  * writes durable plan jobs straight to the plan job stream.
  */
 
-import { assertRequiredSecretsArePresent } from '@repo/service-integrations/env';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { assertRequiredSecretsArePresent } from '@repo/utils/env/required-secrets';
 
 import { startPlanEventsWebSocketServer } from './generation-events-websocket-server';
 import { startPlanGatewayMaintenance } from './maintenance/start-gateway-maintenance';

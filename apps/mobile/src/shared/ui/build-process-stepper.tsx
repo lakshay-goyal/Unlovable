@@ -2,20 +2,12 @@ import { SymbolView } from 'expo-symbols';
 import { ActivityIndicator, View } from 'react-native';
 
 import { Text } from '@repo/ui-mobile';
+import { MOBILE_BUILD_PROCESS_STEPS as BUILD_PROCESS_STEPS } from '@repo/utils/constants/mobile';
 
 import type {
   BuildStepIndex,
   StepVisualState,
 } from '@repo/shared-types/mobile/shared/ui/build-process-stepper';
-
-const BUILD_PROCESS_STEPS = [
-  { id: 'understand', label: 'Understanding your idea' },
-  { id: 'plan', label: 'Planning the app structure' },
-  { id: 'design', label: 'Designing the UI' },
-  { id: 'build', label: 'Building the features', subtitle: 'Writing the code' },
-  { id: 'connect', label: 'Connecting everything' },
-  { id: 'test', label: 'Testing & optimizing' },
-] as const;
 
 function getStepState(
   stepIndex: number,

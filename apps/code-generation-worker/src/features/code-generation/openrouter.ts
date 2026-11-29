@@ -8,9 +8,6 @@
  * `getOpenRouterHeaders` is reused by the sandbox repair re-prompt.
  */
 
-import { parseOpenRouterStreamLine } from '../llm/openrouter-chunk-parser';
-
-import { ArtifactMetadataParser } from './artifact-parser';
 import {
   codegenModel,
   codegenTemperature,
@@ -18,7 +15,11 @@ import {
   openRouterSiteName,
   openRouterSiteUrl,
   openRouterUrl,
-} from './config';
+} from '@repo/utils/config/code-generation';
+
+import { parseOpenRouterStreamLine } from '../llm/openrouter-chunk-parser';
+
+import { ArtifactMetadataParser } from './artifact-parser';
 import { publishSafely, publishStageLog } from './events';
 import { createMessages } from './prompts';
 

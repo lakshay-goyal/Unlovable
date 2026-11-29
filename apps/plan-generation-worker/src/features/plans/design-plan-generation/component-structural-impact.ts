@@ -1,3 +1,5 @@
+import { DEFAULT_IMPACT_WEIGHT } from '@repo/utils/constants/plan-generation-worker';
+
 /**
  * Static impact weights for the anchor-ranking pass. Impact captures how much
  * structural weight a component type carries in a page/app — foundational
@@ -7,7 +9,6 @@
  */
 
 /** Weight applied to component types not present in {@link IMPACT_WEIGHTS}. */
-const DEFAULT_IMPACT_WEIGHT = 1;
 
 /** Keyed by {@link normalizeComponentType} output (lowercased, alphanumerics). */
 const IMPACT_WEIGHTS: Record<string, number> = {

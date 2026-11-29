@@ -39,7 +39,8 @@
     "eslint": "^9.39.1",
     "husky": "^9.1.7",
     "lint-staged": "^15.5.2",
-    "@types/node": "^22.15.30"
+    "@types/node": "^22.15.30",
+    "@repo/utils": "workspace:*"
   },
   "engines": {
     "node": ">=18"

@@ -5,6 +5,10 @@ import {
   EditApplyFailedError,
   NoChangesProposedError,
 } from '@repo/shared-types/code-generation-worker/features/edits/edit-turn-shared-steps';
+import {
+  PROJECT_CHANGED_MESSAGE,
+  EDITS_CHANGED_NOTHING_MESSAGE,
+} from '@repo/utils/constants/code-generation-worker';
 
 import { LlmCallFailedError } from '../llm/llm-types';
 
@@ -28,9 +32,8 @@ export {
  * failure path. The commit-side steps live in `edit-turn-commit-steps.ts`.
  */
 
-const PROJECT_CHANGED_MESSAGE = 'The project changed while this request was waiting.';
-export const NO_CHANGE_PROPOSED_MESSAGE = 'The model did not propose any change.';
-export const EDITS_CHANGED_NOTHING_MESSAGE = 'The proposed edits did not change any file.';
+export { NO_CHANGE_PROPOSED_MESSAGE } from '@repo/utils/constants/code-generation-worker';
+export { EDITS_CHANGED_NOTHING_MESSAGE } from '@repo/utils/constants/code-generation-worker';
 
 export function logStageFor(turn: EditTurnDescription, event: string): string {
   return `codegen.${turn.kind}.${event}`;

@@ -10,7 +10,7 @@ import {
   PROJECT_EVENTS_CHANNEL,
   buildCodegenEventStreamKey,
   buildProjectEventStreamKey,
-} from '@repo/service-integrations/constants';
+} from '@repo/utils/constants';
 
 import { FakeClock, InMemoryJobEventStream } from '../../durable-job-runtime/testing';
 

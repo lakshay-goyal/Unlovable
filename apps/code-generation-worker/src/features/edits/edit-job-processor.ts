@@ -6,13 +6,10 @@
 import { RedisStreamJobQueue, systemClock } from '@repo/durable-job-runtime';
 import { serializeTurnTranscriptXml, parseEditsXml } from '@repo/generated-artifact-xml';
 import { applyFileEditsToFiles, createRevisionStoreFromEnvironment } from '@repo/project-revisions';
-import {
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-  PREVIEW_JOBS_STREAM,
-} from '@repo/service-integrations/constants';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
+import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, PREVIEW_JOBS_STREAM } from '@repo/utils/constants';
 
-import { serviceConfiguration } from '../../config/service-config';
 import { workerEventPublisher } from '../events/worker-event-publisher';
 import { createOpenRouterLlmStreamClient } from '../llm/openrouter-llm-stream-client';
 import { turnRepository } from '../turns/turn-repository';

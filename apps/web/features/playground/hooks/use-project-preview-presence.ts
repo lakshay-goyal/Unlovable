@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { HEARTBEAT_TICK_INTERVAL_MS } from '@repo/utils/constants/web';
+
 import {
   decideWhetherToSendHeartbeat,
   DEFAULT_PREVIEW_HEARTBEAT_INTERVAL_MS,
@@ -16,8 +18,6 @@ import type {
 import type { UseProjectPreviewPresenceResult } from '@repo/shared-types/web/features/playground/hooks/use-project-preview-presence';
 
 import { fetchBackend } from '@/shared/api/backend-api';
-
-const HEARTBEAT_TICK_INTERVAL_MS = 5_000;
 
 export function useProjectPreviewPresence(input: {
   projectId: string | null;

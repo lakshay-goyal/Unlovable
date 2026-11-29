@@ -1,10 +1,16 @@
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
-
+import {
+  KILL_COMMAND_TIMEOUT_MS,
+  STDERR_STAGE_LOG_MAX_CHARACTERS,
+  PROBE_REQUEST_MAX_SECONDS,
+  PROBE_SLEEP_SECONDS,
+  PROBE_DEADLINE_MARGIN_SECONDS,
+} from '@repo/utils/constants/code-generation-worker';
 import {
   PREVIEW_DEV_SERVER_KILL_COMMAND,
   PREVIEW_STDERR_STAGE_LOG_LIMIT,
   PREVIEW_STDERR_TAIL_MAX_CHARACTERS,
-} from './preview-constants';
+} from '@repo/utils/constants/preview';
 
 import type {
   DevServerControllerContract,
@@ -19,12 +25,7 @@ import type { CodegenPreviewTemplate } from '@repo/shared-types/service-integrat
  * its stderr for the error text of a failed preview and publishes a capped number of stderr lines.
  */
 
-const KILL_COMMAND_TIMEOUT_MS = 30_000;
-const STDERR_STAGE_LOG_MAX_CHARACTERS = 1_000;
-const PROBE_REQUEST_MAX_SECONDS = 5;
-const PROBE_SLEEP_SECONDS = 2;
 /** Room between the polling deadline and the command timeout: one last request + sleep, plus slack. */
-const PROBE_DEADLINE_MARGIN_SECONDS = 15;
 
 /**
  * Polls the dev server until a deadline that ends before `timeoutMs`, so the verdict is always

@@ -1,4 +1,4 @@
-import { buildCodegenEventStreamKey, CODEGEN_EVENTS_CHANNEL } from '@repo/service-integrations';
+import { buildCodegenEventStreamKey, CODEGEN_EVENTS_CHANNEL } from '@repo/utils/constants';
 import { parseCodeGenerationStreamEvent } from '@repo/validation-schemas';
 
 import { NotFoundError } from '../../../errors/api-error';

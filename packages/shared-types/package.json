@@ -28,7 +28,8 @@
   },
   "dependencies": {
     "@repo/database": "*",
-    "zod": "4.4.3"
+    "zod": "4.4.3",
+    "@repo/utils": "*"
   },
   "description": "Shared application contracts, dependency interfaces, component props, and error classes mirrored by owning workspace."
 }

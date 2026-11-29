@@ -11,7 +11,7 @@ import {
   PROJECT_EVENTS_CHANNEL,
   buildCodegenEventStreamKey,
   buildProjectEventStreamKey,
-} from '@repo/service-integrations/constants';
+} from '@repo/utils/constants';
 
 import { CODEGEN_REAPER_WORKER_ID } from '../generation-events-gateway-config';
 

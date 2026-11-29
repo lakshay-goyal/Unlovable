@@ -1,11 +1,12 @@
 import { PermanentJobFailure } from '@repo/durable-job-runtime';
 import { RevisionConflictError } from '@repo/project-revisions';
-import { getCodegenPreviewTemplate } from '@repo/service-integrations/codegen-templates';
-import {
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-  buildPreviewEnsureJobId,
-} from '@repo/service-integrations/constants';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/utils/constants';
+import {
+  PREVIEW_UNSUPPORTED_MESSAGE,
+  NO_FILES_MESSAGE,
+} from '@repo/utils/constants/code-generation-worker';
+import { getCodegenPreviewTemplate } from '@repo/utils/constants/codegen';
 
 import { LlmCallFailedError } from '../llm/llm-types';
 
@@ -44,9 +45,6 @@ export type { CreateGenerationJobProcessorDependencies } from '@repo/shared-type
  * before it re-delivers the job and the retry redoes the work (the commit is idempotent on the turn,
  * so the first revision wins; row updates are conditional, so re-running them is harmless).
  */
-
-const PREVIEW_UNSUPPORTED_MESSAGE = 'Preview is only available for React and Next.js projects.';
-const NO_FILES_MESSAGE = 'The model finished without writing any files.';
 
 /**
  * Turns an error into the reason the turn failed for. `null` means "not a turn failure": the error

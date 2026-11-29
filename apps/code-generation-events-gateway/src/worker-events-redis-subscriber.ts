@@ -7,11 +7,11 @@
  */
 
 import { RedisJsonEventSubscriber } from '@repo/durable-job-runtime';
-import { CODEGEN_EVENTS_CHANNEL } from '@repo/service-integrations';
 import {
   logGenerationPipelineEvent,
   type CodeGenerationStreamEvent,
 } from '@repo/service-integrations/plans';
+import { CODEGEN_EVENTS_CHANNEL } from '@repo/utils/constants';
 import { parseCodeGenerationStreamEvent } from '@repo/validation-schemas';
 
 import { createRedisClient, redisRetryMs } from './generation-events-gateway-config';

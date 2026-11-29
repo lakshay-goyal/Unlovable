@@ -3,8 +3,8 @@
  * the files named in the preview error, the prompt asks for the smallest fix, and the commit is a
  * `repair` revision. Whether another repair may follow is decided by the preview manager (spec 08).
  */
-import { getCodegenPreviewTemplate } from '@repo/service-integrations/codegen-templates';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { getCodegenPreviewTemplate } from '@repo/utils/constants/codegen';
 
 import { AUTOMATIC_REPAIR_USER_MESSAGE } from '../turns/repair-turn-message';
 

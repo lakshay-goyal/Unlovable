@@ -4,6 +4,7 @@ import {
   serializeRevisionSnapshotXml,
 } from '@repo/generated-artifact-xml';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { readRevisionStorageConfiguration } from '@repo/utils/env/revision-storage';
 
 import {
   describeRevision,
@@ -18,7 +19,6 @@ import {
   type RevisionRecord,
   type RevisionRepository,
 } from './revision-repository';
-import { readRevisionStorageConfiguration } from './revision-storage-config';
 import {
   EmptyRevisionError,
   RevisionConflictError,

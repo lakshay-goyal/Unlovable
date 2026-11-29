@@ -1,17 +1,21 @@
 import { ChatOpenRouter } from '@langchain/openrouter';
 
 import {
+  DESIGN_MAX_TOKENS,
+  DESIGN_MODEL,
+  DESIGN_TEMPERATURE,
+} from '@repo/utils/config/plan-design';
+import {
   OPENROUTER_API_KEY,
   OPENROUTER_SITE_NAME,
   OPENROUTER_SITE_URL,
-} from '../plan-generation-config';
+} from '@repo/utils/config/plan-generation';
+
 import {
   assertNormalFinishReason,
   readFinishReason,
 } from '../prompt-analysis/model-response-completion-checks';
 import { extractTextFromModelMessage } from '../prompt-analysis/openrouter-prompt-analysis-model';
-
-import { DESIGN_MAX_TOKENS, DESIGN_MODEL, DESIGN_TEMPERATURE } from './design-generation-config';
 
 import type { RetrievedComponent, TechStack } from '@repo/shared-types';
 import type { DesignInput } from '@repo/shared-types/plan-generation-worker/features/plans/design-plan-generation/design-document-generator';

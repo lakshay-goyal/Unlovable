@@ -3,8 +3,8 @@
  * routes each job to the ensure or stop processor, and closes the preview when a job dead-letters.
  */
 import { PermanentJobFailure } from '@repo/durable-job-runtime';
-import { buildPreviewLockKey } from '@repo/service-integrations/constants';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { buildPreviewLockKey } from '@repo/utils/constants';
 
 import { isPreviewLockContentionMessage } from './preview-errors';
 
@@ -183,11 +183,11 @@ async function buildPreviewJobConsumer(
     JOB_RETRY_DELAYS_MS,
     PREVIEW_JOBS_STREAM,
     PREVIEW_WORKERS_GROUP,
-  } = await import('@repo/service-integrations/constants');
+  } = await import('@repo/utils/constants');
   const { parsePreviewJobPayload } = await import('@repo/validation-schemas');
   const runtime = await import('@repo/durable-job-runtime');
   const { createRevisionStoreFromEnvironment } = await import('@repo/project-revisions');
-  const { serviceConfiguration } = await import('../../config/service-config');
+  const { serviceConfiguration } = await import('@repo/utils/config/code-generation-service');
   const { workerEventPublisher } = await import('../events/worker-event-publisher');
   const { turnRepository } = await import('../turns/turn-repository');
   const { DevServerController } = await import('./dev-server-controller');

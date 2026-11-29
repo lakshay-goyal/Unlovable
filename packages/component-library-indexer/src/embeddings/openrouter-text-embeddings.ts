@@ -1,5 +1,3 @@
-import { embeddingResponseSchema } from '@repo/validation-schemas';
-
 import {
   assertEmbeddingsConfigured,
   EMBEDDING_BATCH_SIZE,
@@ -8,7 +6,9 @@ import {
   OPENROUTER_API_KEY,
   OPENROUTER_SITE_NAME,
   OPENROUTER_SITE_URL,
-} from '../config/component-indexing-config';
+} from '@repo/utils/config/component-indexing';
+import { embeddingResponseSchema } from '@repo/validation-schemas';
+
 import { log } from '../logging/component-indexing-logger';
 
 import type {

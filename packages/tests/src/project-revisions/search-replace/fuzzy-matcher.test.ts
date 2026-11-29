@@ -4,7 +4,7 @@ import { findFuzzyMatch } from '@repo/project-revisions/src/search-replace/fuzzy
 import {
   FUZZY_MATCH_MAXIMUM_FILE_LINES,
   FUZZY_MATCH_MAXIMUM_SEARCH_LINES,
-} from '@repo/project-revisions/src/search-replace/search-replace-constants.ts';
+} from '@repo/utils/constants/search-replace';
 
 import {
   applyFoundMatchToContent,

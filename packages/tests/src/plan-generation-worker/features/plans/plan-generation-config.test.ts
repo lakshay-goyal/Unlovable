@@ -4,8 +4,7 @@ import { describe, expect, test } from 'bun:test';
 // placeholder key in that snapshot, so set it before the first load of the module.
 process.env.OPENROUTER_API_KEY ??= 'test-openrouter-key';
 
-const { DEFAULT_QUERY_MODEL, parsePlanConfig } =
-  await import('plan-generation-worker/src/features/plans/plan-generation-config.ts');
+const { DEFAULT_QUERY_MODEL, parsePlanConfig } = await import('@repo/utils/config/plan-generation');
 
 function errorMessageOf(run: () => unknown): string {
   try {

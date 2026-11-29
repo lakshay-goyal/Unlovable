@@ -9,7 +9,7 @@ import { describe, expect, test } from 'bun:test';
 import { PreviewEnsureJobProcessor } from 'code-generation-worker/src/features/preview/preview-ensure-job-processor.ts';
 import { PreviewLockLostError } from 'code-generation-worker/src/features/preview/preview-errors.ts';
 
-import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/service-integrations/codegen-templates';
+import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/utils/constants/codegen';
 
 import {
   APP_DIRECTORY,

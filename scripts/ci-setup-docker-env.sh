@@ -34,7 +34,10 @@ patch_env_file() {
   fi
 }
 
-for example in "${ENV_DIR}"/.env.*.example; do
+EXAMPLE_DIR="${ROOT_DIR}/packages/utils/src/env/examples"
+
+for service in Backend Web PlanOrchestrator PlanGeneration CodegenOrchestrator CodeGeneration Mobile; do
+  example="${EXAMPLE_DIR}/.env.${service}.example"
   target="${ENV_DIR}/$(basename "${example%.example}")"
   cp "${example}" "${target}"
   patch_env_file "${target}"

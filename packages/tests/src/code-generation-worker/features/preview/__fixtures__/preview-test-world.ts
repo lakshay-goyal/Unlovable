@@ -8,7 +8,7 @@
 import { DevServerController } from 'code-generation-worker/src/features/preview/dev-server-controller.ts';
 import { LegacyCodegenPreviewMirror } from 'code-generation-worker/src/features/preview/legacy-codegen-preview-mirror.ts';
 
-import { buildPreviewLockKey } from '@repo/service-integrations/constants';
+import { buildPreviewLockKey } from '@repo/utils/constants';
 
 import {
   FakeClock,

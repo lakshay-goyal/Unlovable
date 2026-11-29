@@ -1,5 +1,5 @@
-import { PLAN_EVENTS_CHANNEL } from '@repo/service-integrations';
 import { logGenerationPipelineEvent, type PlanStreamEvent } from '@repo/service-integrations/plans';
+import { PLAN_EVENTS_CHANNEL } from '@repo/utils/constants';
 
 import { createRedisClient } from './plan-worker-redis-client';
 

@@ -1,7 +1,7 @@
 import { systemClock } from '@repo/durable-job-runtime';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
 
-import { serviceConfiguration } from '../../config/service-config';
 import { workerEventPublisher } from '../events/worker-event-publisher';
 import { createE2bSandboxGateway } from '../preview/e2b-sandbox-gateway';
 

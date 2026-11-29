@@ -1,13 +1,12 @@
 import { createJobEventStreamWriter } from '@repo/durable-job-runtime';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
 import {
   CODEGEN_EVENTS_CHANNEL,
   PROJECT_EVENTS_CHANNEL,
   buildCodegenEventStreamKey,
   buildProjectEventStreamKey,
-} from '@repo/service-integrations/constants';
-import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
-
-import { serviceConfiguration } from '../../config/service-config';
+} from '@repo/utils/constants';
 
 import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/shared-types';
 import type { JobEventStreamWriter } from '@repo/shared-types/durable-job-runtime/job-queue-types';
