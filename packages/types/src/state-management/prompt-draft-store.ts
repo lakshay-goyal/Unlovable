@@ -10,3 +10,6 @@ export type PromptDraftState = PromptDraft & {
   setErrorMessage: (errorMessage: string | null) => void;
   resetDraft: () => void;
 };
+
+/** The subset of the Web Storage API the prompt draft persists through. */
+export type DraftStorageBackend = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;

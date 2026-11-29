@@ -387,8 +387,12 @@ export default function ProjectStatusScreen() {
     [addCard, refreshCodeGeneration]
   );
 
+  // Reconnect only when the job changes or the run finishes; status changes inside a live
+  // run (queued -> running) must not tear down the socket and drop events.
+  const codegenIsTerminal = isTerminalStatus(codegenStatus);
+
   useEffect(() => {
-    if (!effectiveCodegenJobId || !codeGeneration?.id || isTerminalStatus(codegenStatus)) {
+    if (!effectiveCodegenJobId || !codeGeneration?.id || codegenIsTerminal) {
       return;
     }
 
@@ -440,7 +444,7 @@ export default function ProjectStatusScreen() {
       codegenSocketRef.current?.close();
       codegenSocketRef.current = null;
     };
-  }, [addCard, codeGeneration?.id, codegenStatus, effectiveCodegenJobId, handleCodegenEvent]);
+  }, [addCard, codeGeneration?.id, codegenIsTerminal, effectiveCodegenJobId, handleCodegenEvent]);
 
   useEffect(() => {
     const shouldPoll =

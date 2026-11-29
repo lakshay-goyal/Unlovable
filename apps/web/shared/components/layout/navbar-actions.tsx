@@ -20,10 +20,15 @@ export const NavbarActions = () => {
 
   const handleSignOut = useCallback(() => {
     void (async () => {
-      await authClient.signOut();
-      clearAuthState();
-      router.push('/login');
-      router.refresh();
+      try {
+        await authClient.signOut();
+      } finally {
+        // Clear local state even when the server call fails, so the UI never shows a
+        // signed-in user after they asked to sign out.
+        clearAuthState();
+        router.push('/login');
+        router.refresh();
+      }
     })();
   }, [clearAuthState, router]);
 

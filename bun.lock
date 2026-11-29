@@ -415,6 +415,7 @@
         "@repo/db": "*",
         "@repo/pipeline-runtime": "*",
         "@repo/revisions": "*",
+        "@repo/state-management": "*",
         "@repo/types": "*",
         "@repo/validation": "*",
         "backend": "*",
