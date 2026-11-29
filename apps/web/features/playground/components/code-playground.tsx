@@ -63,10 +63,12 @@ import { splitArtifactXmlIntoReplayChunks } from '../utils/replay-artifact-xml';
 import { FileTypeIcon } from './file-type-icon';
 import { FolderExplorer, getLanguageFromPath } from './folder-explorer';
 import { defineMonacoWarmTheme, MONACO_WARM_THEME } from './monaco-warm-theme';
+import { PreviewFrame } from './preview-frame';
 
 import type { OnMount } from '@monaco-editor/react';
 
 import { getBackendUrl, fetchBackend } from '@/shared/api/backend-api';
+import { ContentLoadError } from '@/shared/components/content-load-error';
 import {
   AppTopbar,
   getJobStatusTone,
@@ -75,10 +77,12 @@ import {
   topbarPillClassName,
   topbarPrimaryPillClassName,
 } from '@/shared/components/layout/app-topbar';
+import { EditorSkeleton, PlaygroundSkeleton } from '@/shared/components/loading-skeletons';
 import { parseCodeGenerationStreamMessage } from '@/shared/stream/parse-stream-message';
 
 const MonacoEditor = dynamic(async () => await import('@monaco-editor/react'), {
   ssr: false,
+  loading: () => <EditorSkeleton />,
 });
 
 const DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS = 60_000;
@@ -328,6 +332,14 @@ export const CodePlayground = ({
     [starterFiles]
   );
   const [codeGeneration, setCodeGeneration] = useState(initialCodeGeneration);
+  const [isLoadingProject, setIsLoadingProject] = useState(!initialCodeGeneration && !replayMode);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const handleRetryLoad = useCallback(() => {
+    setLoadError(null);
+    setIsLoadingProject(true);
+    setLoadAttempt((attempt) => attempt + 1);
+  }, []);
   const [status, setStatus] = useState(initialCodeGeneration?.status ?? 'saved');
   const [workerId, setWorkerId] = useState(initialCodeGeneration?.workerId ?? null);
   const [files, setFiles] = useState<GeneratedCodeFile[]>(
@@ -484,47 +496,62 @@ export const CodePlayground = ({
       return;
     }
 
-    let cancelled = false;
+    const controller = new AbortController();
 
     void (async () => {
-      const response = await fetchBackend(`/api/code-generations/${encodeURIComponent(id)}`);
-      const payload = (await response.json().catch(() => null)) as CodeGenerationResponse | null;
-      // Error envelopes omit `data`; the success type marks it required, so the
-      // chain trips no-unnecessary-condition despite being needed at runtime.
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      const hydrated = payload?.data?.codeGeneration ?? null;
+      try {
+        const response = await fetchBackend(`/api/code-generations/${encodeURIComponent(id)}`, {
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30_000)]),
+        });
+        const payload = (await response.json().catch(() => null)) as CodeGenerationResponse | null;
+        // Error envelopes omit `data`; the success type marks it required, so the
+        // chain trips no-unnecessary-condition despite being needed at runtime.
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        const hydrated = payload?.data?.codeGeneration ?? null;
 
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- reassigned by cleanup
-      if (cancelled || !hydrated) {
-        return;
-      }
+        if (controller.signal.aborted) {
+          return;
+        }
 
-      setCodeGeneration(hydrated);
-      setStatus(hydrated.status);
-      setWorkerId(hydrated.workerId ?? null);
-      setFiles(mergeTemplateAndGeneratedFiles(starterFiles, hydrated.files ?? []));
-      setActions(hydrated.actions ?? []);
-      setLiveXml(hydrated.artifactXml ?? '');
-      liveXmlRef.current = hydrated.artifactXml ?? '';
-      setSelectedFilePath(
-        (current) => current || hydrated.files?.[0]?.path || starterFiles[0]?.path || ''
-      );
-      setStreamError(hydrated.errorMessage ?? null);
-      setSandboxStatus(hydrated.sandboxStatus ?? null);
-      sandboxStatusRef.current = hydrated.sandboxStatus ?? null;
-      setSandboxPreviewUrl(hydrated.sandboxPreviewUrl ?? null);
-      setSandboxError(hydrated.sandboxErrorMessage ?? null);
-      setSandboxTemplate(hydrated.sandboxTemplate ?? null);
-      setSandboxId(hydrated.sandboxId ?? null);
-      if (hydrated.sandboxStatus === 'ready' && hydrated.sandboxPreviewUrl) {
-        setActiveWorkspaceTab('preview');
+        if (!response.ok || !hydrated) {
+          throw new Error('Unable to load your project. Check the link or try again.');
+        }
+
+        setCodeGeneration(hydrated);
+        setStatus(hydrated.status);
+        setWorkerId(hydrated.workerId ?? null);
+        setFiles(mergeTemplateAndGeneratedFiles(starterFiles, hydrated.files ?? []));
+        setActions(hydrated.actions ?? []);
+        setLiveXml(hydrated.artifactXml ?? '');
+        liveXmlRef.current = hydrated.artifactXml ?? '';
+        setSelectedFilePath(
+          (current) => current || hydrated.files?.[0]?.path || starterFiles[0]?.path || ''
+        );
+        setStreamError(hydrated.errorMessage ?? null);
+        setSandboxStatus(hydrated.sandboxStatus ?? null);
+        sandboxStatusRef.current = hydrated.sandboxStatus ?? null;
+        setSandboxPreviewUrl(hydrated.sandboxPreviewUrl ?? null);
+        setSandboxError(hydrated.sandboxErrorMessage ?? null);
+        setSandboxTemplate(hydrated.sandboxTemplate ?? null);
+        setSandboxId(hydrated.sandboxId ?? null);
+        if (hydrated.sandboxStatus === 'ready' && hydrated.sandboxPreviewUrl) {
+          setActiveWorkspaceTab('preview');
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setLoadError(error instanceof Error ? error.message : 'Unable to load your project.');
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoadingProject(false);
+        }
       }
     })();
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
-  }, [initialCodeGeneration, replayMode, searchParams, starterFiles]);
+  }, [initialCodeGeneration, replayMode, searchParams, starterFiles, loadAttempt]);
 
   const selectedFile = useMemo(
     () => files.find((file) => file.path === selectedFilePath) ?? files[0] ?? null,
@@ -997,6 +1024,14 @@ export const CodePlayground = ({
   const sandboxStageIndex = SANDBOX_STAGES.findIndex((stage) => stage.status === sandboxStatus);
   const showSandboxStages = !sandboxStatus || isSandboxWorking(sandboxStatus);
 
+  if (!codeGeneration && isLoadingProject) {
+    return <PlaygroundSkeleton />;
+  }
+
+  if (!codeGeneration && loadError) {
+    return <ContentLoadError message={loadError} onRetry={handleRetryLoad} />;
+  }
+
   return (
     <div className="mx-auto flex h-full w-full max-w-[1600px] flex-col gap-3">
       <AppTopbar
@@ -1365,6 +1400,7 @@ export const CodePlayground = ({
                           beforeMount={defineMonacoWarmTheme}
                           height="100%"
                           language={selectedFile.language ?? 'plaintext'}
+                          loading={<EditorSkeleton />}
                           onMount={handleEditorMount}
                           options={{
                             minimap: { enabled: false },
@@ -1424,12 +1460,9 @@ export const CodePlayground = ({
                         </a>
                       </div>
                     </div>
-                    <iframe
-                      className="h-full w-full flex-1 border-0 bg-white"
-                      key={previewFrameKey}
-                      sandbox="allow-forms allow-modals allow-popups allow-scripts allow-same-origin"
+                    <PreviewFrame
+                      key={`${sandboxPreviewUrl}-${previewFrameKey}`}
                       src={sandboxPreviewUrl}
-                      title="Generated app preview"
                     />
                   </div>
                 ) : (
