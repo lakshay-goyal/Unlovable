@@ -6,8 +6,6 @@ import { createLineWindowMatch, prepareSearchAndReplaceLines } from './line-wind
 
 import type { BlockMatch } from '@repo/shared-types/project-revisions/search-replace/block-match';
 
-export { reindentReplacementLines } from './line-window';
-
 function doesWindowMatchTrimmedLines(input: {
   fileLines: string[];
   startLine: number;

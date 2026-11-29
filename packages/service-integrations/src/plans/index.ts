@@ -2,16 +2,9 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 // Import constants from the centralized constants folder
 import {
-  CODEGEN_EVENTS_CHANNEL,
-  CODEGEN_REQUEST_QUEUE,
-  CODEGEN_RESTORE_QUEUE,
   CODEGEN_SANDBOX_CONTROL_TOKEN_TTL_MS,
   CODEGEN_STREAM_TOKEN_TTL_MS,
-  CODEGEN_WORKER_QUEUE,
-  PLAN_EVENTS_CHANNEL,
-  PLAN_REQUEST_QUEUE,
   PLAN_STREAM_TOKEN_TTL_MS,
-  PLAN_WORKER_QUEUE,
 } from '../constants/index';
 
 import {
@@ -31,45 +24,19 @@ import type {
 export * from './logger';
 export type {
   CodeGenerationRequestJob,
-  CodeGenerationRestoreWorkerJob,
   CodeGenerationSandboxControlTokenPayload,
   CodeGenerationSandboxStatus,
   CodeGenerationStreamEvent,
   CodeGenerationStreamTokenPayload,
   CodeGenerationWorkerJob,
-  CodeGenerationWorkerQueueJob,
-  DesignDocument,
-  GeneratedCodeAction,
   GeneratedCodeFile,
   GeneratedPlan,
-  GeneratedPlanSection,
-  PlanMode,
-  RetrievedComponent,
-  PlanRequestJob,
   PlanStreamEvent,
   PlanStreamTokenPayload,
   PlanWorkerJob,
   QueryMeaning,
   QueryValidationResult,
-  QueryValidationStatus,
-  TechStack,
 } from '@repo/shared-types';
-
-export { getCodegenStreamTokenSecret, getPlanStreamTokenSecret } from './stream-token-secrets';
-
-// Re-export for backward compatibility
-export {
-  CODEGEN_EVENTS_CHANNEL,
-  CODEGEN_REQUEST_QUEUE,
-  CODEGEN_RESTORE_QUEUE,
-  CODEGEN_SANDBOX_CONTROL_TOKEN_TTL_MS,
-  CODEGEN_STREAM_TOKEN_TTL_MS,
-  CODEGEN_WORKER_QUEUE,
-  PLAN_EVENTS_CHANNEL,
-  PLAN_REQUEST_QUEUE,
-  PLAN_STREAM_TOKEN_TTL_MS,
-  PLAN_WORKER_QUEUE,
-};
 
 function base64UrlEncode(value: string | Buffer) {
   return Buffer.from(value)
@@ -345,14 +312,6 @@ export function withoutComponentSources(plan: GeneratedPlan): GeneratedPlan {
   return {
     ...plan,
     components: plan.components.map((component) => ({ ...component, content: '' })),
-  };
-}
-
-export function createEmptyGeneratedPlan(summary: string): GeneratedPlan {
-  return {
-    title: 'Query processed',
-    summary,
-    sections: [],
   };
 }
 

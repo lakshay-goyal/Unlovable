@@ -8,7 +8,7 @@ import type {
   StepVisualState,
 } from '@repo/shared-types/mobile/shared/ui/build-process-stepper';
 
-export const BUILD_PROCESS_STEPS = [
+const BUILD_PROCESS_STEPS = [
   { id: 'understand', label: 'Understanding your idea' },
   { id: 'plan', label: 'Planning the app structure' },
   { id: 'design', label: 'Designing the UI' },

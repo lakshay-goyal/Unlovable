@@ -22,7 +22,7 @@ const corsMiddleware = cors({
   },
 });
 
-export function createApp() {
+function createApp() {
   const app = express();
 
   app.use(corsMiddleware);

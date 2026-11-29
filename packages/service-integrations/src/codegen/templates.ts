@@ -4,6 +4,3 @@ export {
   getCodegenPreviewTemplate,
   getCodegenPreviewTemplateAlias,
 } from '../constants/codegen';
-
-// Import type for any additional usage in this package
-export type { TechStack } from '@repo/shared-types';

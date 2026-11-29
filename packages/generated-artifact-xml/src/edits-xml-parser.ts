@@ -33,14 +33,14 @@ import type {
   RawEdit,
 } from '@repo/shared-types/generated-artifact-xml/edits-xml-parser';
 
-export const SEARCH_MARKER_LINE = '<<<<<<< SEARCH';
-export const DIVIDER_MARKER_LINE = '=======';
-export const REPLACE_MARKER_LINE = '>>>>>>> REPLACE';
+const SEARCH_MARKER_LINE = '<<<<<<< SEARCH';
+const DIVIDER_MARKER_LINE = '=======';
+const REPLACE_MARKER_LINE = '>>>>>>> REPLACE';
 
 const EDITS_END = '</edits>';
 
 /** Splits patch content into SEARCH/REPLACE blocks, listing every problem found. */
-export function readSearchReplaceBlocks(
+function readSearchReplaceBlocks(
   content: string,
   path: string
 ): { blocks: SearchReplaceBlock[]; problems: string[] } {

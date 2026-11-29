@@ -14,7 +14,7 @@ import type {
 } from '@repo/shared-types/client-state/prompt-draft-store';
 import type { PersistStorage, StorageValue } from 'zustand/middleware';
 
-export { buildModeLabels, defaultPromptDraft, techStackLabels } from '@repo/service-integrations';
+export { buildModeLabels, techStackLabels } from '@repo/service-integrations';
 export type { BuildMode, PromptDraft, TechStack } from '@repo/shared-types';
 
 function getBrowserStorage(): DraftStorageBackend | null {

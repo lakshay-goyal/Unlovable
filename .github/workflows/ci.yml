@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Lint, Prettier & Types
+    name: Lint, Dead Code, Prettier & Types
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -27,7 +27,7 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Lint
+      - name: Lint and dead code
         run: bun run lint
 
       - name: Prettier check

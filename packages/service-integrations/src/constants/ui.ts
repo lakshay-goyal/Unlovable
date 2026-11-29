@@ -8,21 +8,13 @@ import type {
 import type { ButtonSize, ButtonVariant } from '@repo/shared-types/ui-mobile/components/button';
 import type { TextVariant } from '@repo/shared-types/ui-mobile/components/text';
 
-/**
- * UI-related constants (landing page config, breakpoints, themes)
- */
-
-// Breakpoints
-
-export const MOBILE_BREAKPOINT = 768;
-
 // Max content widths
 export const MAX_CONTENT_WIDTH = 800;
-export const LANDING_MAX_WIDTH = '1110px';
-export const LANDING_ANNOUNCEMENT_WIDTH = '1088px';
-export const LANDING_NAVBAR_HEIGHT = '112px';
+const LANDING_MAX_WIDTH = '1110px';
+const LANDING_ANNOUNCEMENT_WIDTH = '1088px';
+const LANDING_NAVBAR_HEIGHT = '112px';
 
-export const UNLOVABLE_GITHUB_URL = 'https://github.com/lakshay-goyal/Unlovable';
+const UNLOVABLE_GITHUB_URL = 'https://github.com/lakshay-goyal/Unlovable';
 
 // Landing page configuration
 export const unlovableLandingConfig = {

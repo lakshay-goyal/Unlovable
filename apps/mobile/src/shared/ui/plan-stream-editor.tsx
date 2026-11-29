@@ -6,7 +6,7 @@ import { Text } from '@repo/ui-mobile';
 
 import type { GeneratedPlan, GeneratedPlanSection } from '@repo/backend-api-client';
 
-export function formatPlanDocument(
+function formatPlanDocument(
   generatedPlan: GeneratedPlan | null,
   sections: GeneratedPlanSection[]
 ): string {

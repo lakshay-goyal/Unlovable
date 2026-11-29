@@ -3,10 +3,11 @@ import { hostname } from 'node:os';
 import { afterEach, describe, expect, test } from 'bun:test';
 
 import { PermanentJobFailure } from '@repo/durable-job-runtime/src/job-queue-types.ts';
-// The parser helpers do not exist before spec 01 is built. A namespace import keeps the other
-// tests in this file runnable (a named import of a missing export fails the whole file).
-import * as consumerModule from '@repo/durable-job-runtime/src/redis-stream-job-consumer.ts';
-import { RedisStreamJobConsumer } from '@repo/durable-job-runtime/src/redis-stream-job-consumer.ts';
+import {
+  readEnvelopeFromStreamEntry,
+  readStreamEntriesFromReply,
+  RedisStreamJobConsumer,
+} from '@repo/durable-job-runtime/src/redis-stream-job-consumer.ts';
 
 import {
   FakeRedisCommandClient,
@@ -26,15 +27,6 @@ const deadStreamKey = `${streamKey}:dead`;
 const groupName = 'test-workers';
 
 type SamplePayload = { kind: string; shouldFail?: boolean };
-
-type ParserHelpers = {
-  readStreamEntriesFromReply(reply: unknown): { entryId: string; fields: Record<string, string> }[];
-  readEnvelopeFromStreamEntry(entry: {
-    entryId: string;
-    fields: Record<string, string>;
-  }): JobEnvelope<unknown> | null;
-};
-const parserHelpers = consumerModule as unknown as Partial<ParserHelpers>;
 
 /** Lets other loops run; time on the fake clock does not move. */
 const sleepWithoutMovingTime = async (_milliseconds: number) => {
@@ -488,24 +480,22 @@ describe('RedisStreamJobConsumer', () => {
 
   // TP16 (R6, R9)
   test('TP16 the reply parser reads the array shape, the map shape and an empty reply', () => {
-    const readStreamEntriesFromReply = parserHelpers.readStreamEntriesFromReply;
     expect(typeof readStreamEntriesFromReply).toBe('function');
 
     const arrayReply = [[streamKey, [['1-0', ['envelope', '{"a":1}', 'extra', 'x']]]]];
     const mapReply = { [streamKey]: [['2-0', ['envelope', '{"b":2}']]] };
 
-    expect(readStreamEntriesFromReply!(arrayReply)).toEqual([
+    expect(readStreamEntriesFromReply(arrayReply)).toEqual([
       { entryId: '1-0', fields: { envelope: '{"a":1}', extra: 'x' } },
     ]);
-    expect(readStreamEntriesFromReply!(mapReply)).toEqual([
+    expect(readStreamEntriesFromReply(mapReply)).toEqual([
       { entryId: '2-0', fields: { envelope: '{"b":2}' } },
     ]);
-    expect(readStreamEntriesFromReply!(null)).toEqual([]);
+    expect(readStreamEntriesFromReply(null)).toEqual([]);
   });
 
   // TP16 (R9)
   test('TP16 the envelope reader accepts a full envelope and rejects missing or wrong fields', () => {
-    const readEnvelopeFromStreamEntry = parserHelpers.readEnvelopeFromStreamEntry;
     expect(typeof readEnvelopeFromStreamEntry).toBe('function');
     const asEntry = (value: unknown) => ({
       entryId: '1-0',
@@ -513,30 +503,29 @@ describe('RedisStreamJobConsumer', () => {
     });
     const valid = buildEnvelope();
 
-    expect(readEnvelopeFromStreamEntry!(asEntry(valid))).toEqual(valid);
-    expect(readEnvelopeFromStreamEntry!(asEntry({ ...valid, jobId: '' }))).toBeNull();
-    expect(readEnvelopeFromStreamEntry!(asEntry({ ...valid, attempt: 0 }))).toBeNull();
-    expect(readEnvelopeFromStreamEntry!(asEntry({ ...valid, attempt: 1.5 }))).toBeNull();
-    expect(readEnvelopeFromStreamEntry!(asEntry({ ...valid, traceId: undefined }))).toBeNull();
-    expect(readEnvelopeFromStreamEntry!(asEntry({ ...valid, availableAt: 5 }))).toBeNull();
+    expect(readEnvelopeFromStreamEntry(asEntry(valid))).toEqual(valid);
+    expect(readEnvelopeFromStreamEntry(asEntry({ ...valid, jobId: '' }))).toBeNull();
+    expect(readEnvelopeFromStreamEntry(asEntry({ ...valid, attempt: 0 }))).toBeNull();
+    expect(readEnvelopeFromStreamEntry(asEntry({ ...valid, attempt: 1.5 }))).toBeNull();
+    expect(readEnvelopeFromStreamEntry(asEntry({ ...valid, traceId: undefined }))).toBeNull();
+    expect(readEnvelopeFromStreamEntry(asEntry({ ...valid, availableAt: 5 }))).toBeNull();
     const { payload: _payload, ...withoutPayload } = valid;
-    expect(readEnvelopeFromStreamEntry!(asEntry(withoutPayload))).toBeNull();
+    expect(readEnvelopeFromStreamEntry(asEntry(withoutPayload))).toBeNull();
     expect(
-      readEnvelopeFromStreamEntry!({ entryId: '1-0', fields: { envelope: '{broken' } })
+      readEnvelopeFromStreamEntry({ entryId: '1-0', fields: { envelope: '{broken' } })
     ).toBeNull();
   });
 
   // TP27 (R9) — from edge-case review: JSON that is not an object, and an entry with no envelope field.
   test('TP27 the envelope reader returns null for JSON null, numbers, arrays and a missing field', () => {
-    const readEnvelopeFromStreamEntry = parserHelpers.readEnvelopeFromStreamEntry;
     expect(typeof readEnvelopeFromStreamEntry).toBe('function');
 
     for (const json of ['null', '42', '[1,2]', '"text"']) {
       expect(
-        readEnvelopeFromStreamEntry!({ entryId: '1-0', fields: { envelope: json } })
+        readEnvelopeFromStreamEntry({ entryId: '1-0', fields: { envelope: json } })
       ).toBeNull();
     }
-    expect(readEnvelopeFromStreamEntry!({ entryId: '1-0', fields: { foo: 'bar' } })).toBeNull();
+    expect(readEnvelopeFromStreamEntry({ entryId: '1-0', fields: { foo: 'bar' } })).toBeNull();
   });
 
   // TP27 (R9) — from edge-case review.

@@ -36,7 +36,7 @@ export const UnlovableLandingPage = ({
 /* Navbar                                                                      */
 /* -------------------------------------------------------------------------- */
 
-export const UnlovableNavbar = ({ actions, className }: UnlovableNavbarProps) => (
+const UnlovableNavbar = ({ actions, className }: UnlovableNavbarProps) => (
   <header className={cn('sticky top-0 z-50 w-full px-3 pt-3 sm:px-4', className)}>
     <div className="bg-paper/85 shadow-soft relative mx-auto flex h-14 w-full max-w-[1080px] items-center justify-between gap-3 rounded-full border border-white/80 pr-2 pl-2.5 backdrop-blur-xl backdrop-saturate-150 sm:pl-3">
       <UnlovableLogo />
@@ -64,7 +64,7 @@ export const UnlovableNavbar = ({ actions, className }: UnlovableNavbarProps) =>
   </header>
 );
 
-export const UnlovableLogo = ({ className }: { className?: string }) => (
+const UnlovableLogo = ({ className }: { className?: string }) => (
   <a
     aria-label={`${brand.name} home`}
     className={cn(

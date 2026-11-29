@@ -75,7 +75,3 @@ export async function buildDesignPlan(input: {
 
   return buildGeneratedPlan(meaning, components, designMarkdown);
 }
-
-export { retrieveRankedComponents } from './component-library-retrieval';
-export { rankComponentCandidatesByRelevanceAndImpact } from './component-relevance-ranking';
-export { streamDesignDocument } from './design-document-generator';

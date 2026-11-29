@@ -1,6 +1,6 @@
 import type { ViewProps } from 'react-native';
 
-export interface SegmentedControlOption<TValue extends string> {
+interface SegmentedControlOption<TValue extends string> {
   label: string;
   value: TValue;
 }

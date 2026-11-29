@@ -9,8 +9,8 @@ function createBaseTemplate(starterPath: string, installCommand: string) {
     .runCmd('bun pm cache rm || true');
 }
 
-export const viteTemplate = createBaseTemplate('starters/vite', 'bun install');
-export const nextTemplate = createBaseTemplate('starters/next', 'bun install');
+const viteTemplate = createBaseTemplate('starters/vite', 'bun install');
+const nextTemplate = createBaseTemplate('starters/next', 'bun install');
 
 export const templates = [
   {

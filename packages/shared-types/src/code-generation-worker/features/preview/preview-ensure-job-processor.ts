@@ -45,7 +45,7 @@ export type PreviewProcessorDependencies = {
   >;
 };
 
-export type EnsureJobProgress = {
+type EnsureJobProgress = {
   session: PreviewSessionRecord | null;
   sandboxId: string | null;
   /** Sandboxes of sessions this job closed; killed before a new sandbox is created. */

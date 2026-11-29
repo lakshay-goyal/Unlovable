@@ -10,7 +10,6 @@ import type { RequiredSecretsServiceName } from '@repo/shared-types/service-inte
 
 export {
   MissingRequiredSecretsError,
-  REQUIRED_SECRETS_BY_SERVICE,
   UnknownServiceNameError,
 } from '@repo/shared-types/service-integrations/env/required-secrets';
 /**
@@ -18,13 +17,13 @@ export {
  * Spec 14 of feature 001-architecture-revamp.
  */
 
-export const TOKEN_SECRET_NAMES = [
+const TOKEN_SECRET_NAMES = [
   'BETTER_AUTH_SECRET',
   'PLAN_STREAM_TOKEN_SECRET',
   'CODEGEN_STREAM_TOKEN_SECRET',
 ] as const;
 
-export const MINIMUM_TOKEN_SECRET_LENGTH = 32;
+const MINIMUM_TOKEN_SECRET_LENGTH = 32;
 
 // Spellings without the dash are accepted for the orchestrators (spec 14 Q1).
 const SERVICE_NAME_ALIASES: Record<string, RequiredSecretsServiceName> = {

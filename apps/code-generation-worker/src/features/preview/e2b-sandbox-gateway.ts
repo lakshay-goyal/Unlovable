@@ -15,7 +15,7 @@ import type {
 } from '@repo/shared-types/code-generation-worker/features/preview/sandbox-gateway';
 
 /** Same default as `features/codegen/config.ts` `sandboxRequestTimeoutMs`. */
-export const E2B_REQUEST_TIMEOUT_MS = 120_000;
+const E2B_REQUEST_TIMEOUT_MS = 120_000;
 /** Exit code reported when the SDK aborts a command without one (timeout, lost connection). */
 const COMMAND_ABORTED_EXIT_CODE = 124;
 

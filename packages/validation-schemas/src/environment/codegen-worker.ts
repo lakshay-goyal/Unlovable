@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const defaultAllowedOrigins = 'http://localhost:3001,http://127.0.0.1:3001';
+const defaultAllowedOrigins = 'http://localhost:3001,http://127.0.0.1:3001';
 
 /** Blank values count as unset, so a copied-but-empty `.env` line uses the default. */
 function blankAsUnset(value: unknown): unknown {

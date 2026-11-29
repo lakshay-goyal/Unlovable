@@ -29,42 +29,26 @@ export type {
   CodeGenerationSandboxStatus,
   CodeGenerationStreamEvent,
   CreatePlanInput,
-  GeneratedCodeAction,
-  GeneratedCodeFile,
   GeneratedPlan,
   GeneratedPlanSection,
   HealthResponse,
-  PlanMode,
   PlanResponse,
   PlansResponse,
   PlanStreamEvent,
   PromptPlan,
-  QueryMeaning,
-  QueryValidationResult,
   StreamMetadata,
-  TechStack,
   CreateTurnRequestBody,
   CreateTurnResponseData,
   EnsurePreviewResponseData,
-  PreviewHeartbeatAction,
   PreviewHeartbeatResponseData,
-  PreviewSessionStatus,
-  PreviewSessionSummary,
-  ProjectDetail,
   ProjectDetailResponseData,
   ProjectsListResponseData,
-  ProjectStreamEvent,
-  ProjectSummary,
   RevertRevisionResponseData,
   RevisionDiffResponseData,
   RevisionFilesResponseData,
   RevisionsListResponseData,
-  RevisionSummary,
   StopPreviewResponseData,
-  TurnKind,
-  TurnStatus,
   TurnsListResponseData,
-  TurnSummary,
 } from '@repo/shared-types';
 
 function resolveBackendApiBaseUrl() {
@@ -263,5 +247,3 @@ export class BackendApiClient {
     return response.data;
   }
 }
-
-export const backendApiClient = new BackendApiClient();

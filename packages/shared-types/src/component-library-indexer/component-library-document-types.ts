@@ -25,7 +25,7 @@ export interface SourceDocument {
 }
 
 /** Metadata attached to every chunk and stored as the Qdrant point payload. */
-export interface ChunkMetadata {
+interface ChunkMetadata {
   category: string;
   subcategory: string;
   source: string;

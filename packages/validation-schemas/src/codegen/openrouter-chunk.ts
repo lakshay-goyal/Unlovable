@@ -8,13 +8,13 @@ import { z } from 'zod';
  */
 const optionalNumber = z.number().optional().catch(undefined);
 
-export const openRouterStreamUsageSchema = z.looseObject({
+const openRouterStreamUsageSchema = z.looseObject({
   prompt_tokens: optionalNumber,
   completion_tokens: optionalNumber,
   cost: optionalNumber,
 });
 
-export const openRouterStreamChoiceSchema = z.looseObject({
+const openRouterStreamChoiceSchema = z.looseObject({
   delta: z
     .looseObject({ content: z.string().optional().catch(undefined) })
     .optional()

@@ -52,7 +52,7 @@ import type {
 export * from './create-job-payload';
 
 /** Preview queue whose enqueue throws for the reasons a test lists (Redis down). */
-export class ControllablePreviewJobQueue extends InMemoryJobQueueProducer<PreviewJobPayload> {
+class ControllablePreviewJobQueue extends InMemoryJobQueueProducer<PreviewJobPayload> {
   private readonly failingReasons = new Set<PreviewEnsureReason>();
 
   failEnqueueForReason(reason: PreviewEnsureReason): void {
@@ -67,8 +67,6 @@ export class ControllablePreviewJobQueue extends InMemoryJobQueueProducer<Previe
     return super.enqueueJob(input);
   }
 }
-
-export type CreateJobTestSetup = ReturnType<typeof createCreateJobTestSetup>;
 
 /**
  * Seeds a turn (default `queued`) and a `queued` code generation row for the payload, and wires the

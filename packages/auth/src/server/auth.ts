@@ -115,7 +115,3 @@ const authOptions: BetterAuthOptions = {
 };
 
 export const auth: Auth = betterAuth(authOptions);
-
-export type AuthInstance = typeof auth;
-export type Session = typeof auth.$Infer.Session;
-export type User = typeof auth.$Infer.Session.user;

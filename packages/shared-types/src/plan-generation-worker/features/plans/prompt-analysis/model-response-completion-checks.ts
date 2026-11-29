@@ -5,7 +5,7 @@ export class LlmFinishReasonError extends Error {
   }
 }
 
-export function describeFinishReason(finishReason: string | null): string {
+function describeFinishReason(finishReason: string | null): string {
   if (finishReason === null) {
     return 'The model reply ended without a finish reason.';
   }

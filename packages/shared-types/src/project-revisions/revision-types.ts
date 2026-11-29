@@ -3,7 +3,7 @@ import type { RevisionSource } from '../projects';
 
 export type RevisionFile = { path: string; content: string };
 
-export type RevisionManifestEntry = {
+type RevisionManifestEntry = {
   path: string;
   sha256: string;
   bytes: number;

@@ -23,7 +23,6 @@ import { e2bNextTemplate, e2bViteTemplate } from './config';
 
 import type { GeneratedCodeFile } from '@repo/service-integrations/plans';
 import type { CodegenPreviewTemplate } from '@repo/shared-types/service-integrations/constants/codegen';
-import type { Sandbox } from 'e2b';
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const starterRootCandidates = [
@@ -42,10 +41,6 @@ const skippedStarterExtensions = new Set([
   '.png',
   '.webp',
 ]);
-
-export function getSandboxPreviewUrl(sandbox: Sandbox, port: number) {
-  return `https://${sandbox.getHost(port)}`;
-}
 
 export function getSandboxTemplateAlias(template: CodegenPreviewTemplate) {
   const envOverride = template.kind === 'vite' ? e2bViteTemplate : e2bNextTemplate;

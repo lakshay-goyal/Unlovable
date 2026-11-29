@@ -192,7 +192,7 @@ function buildRawChunks(markdown: string): RawChunk[] {
  * fragments are dropped as noise; code chunks are always kept. Chunk ids are
  * deterministic so re-ingestion upserts in place.
  */
-export function splitMarkdownDocumentIntoChunks(doc: SourceDocument): DocumentChunk[] {
+function splitMarkdownDocumentIntoChunks(doc: SourceDocument): DocumentChunk[] {
   const rawChunks = buildRawChunks(doc.content).filter(
     (chunk) => chunk.kind === 'code' || chunk.content.length >= CHUNK_MIN_CHARS
   );

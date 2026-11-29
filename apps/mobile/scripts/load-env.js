@@ -43,6 +43,4 @@ function loadMobileEnv(mobileRoot = path.resolve(__dirname, '..')) {
 
 module.exports = {
   loadMobileEnv,
-  parseEnvContent,
-  readEnvFile,
 };

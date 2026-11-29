@@ -8,7 +8,7 @@ import type {
   SameStreamEventShape,
 } from '@repo/shared-types/validation-schemas/events/stream-event-schema';
 
-export const codeGenerationSandboxStatusSchema = z.enum([
+const codeGenerationSandboxStatusSchema = z.enum([
   'unsupported',
   'creating',
   'syncing',
@@ -29,7 +29,7 @@ const codegenIds = {
   createdAt: z.string(),
 };
 
-export const codeGenerationStreamEventSchema = z.discriminatedUnion('type', [
+const codeGenerationStreamEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('queued'), ...codegenIds, message: z.string() }),
   z.object({
     type: z.literal('claimed'),
@@ -106,7 +106,7 @@ export const codeGenerationStreamEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('heartbeat'), ...codegenIds }),
 ]);
 
-/** Fails `check-types` when the schema and `CodeGenerationStreamEvent` drift apart. */
+/** @public Compile-time assertion. Fails `check-types` when the schema and `CodeGenerationStreamEvent` drift apart. */
 export type CodeGenerationStreamEventSchemaMatchesType = AssertTrue<
   SameStreamEventShape<z.infer<typeof codeGenerationStreamEventSchema>, CodeGenerationStreamEvent>
 >;
