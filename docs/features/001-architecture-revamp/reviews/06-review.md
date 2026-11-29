@@ -5,21 +5,21 @@ learning note) · tier deep
 
 Checks run in worktree `../Unlovable-worktrees/001-architecture-revamp-06`:
 
-- `bun test apps/codeGeneration/src/features/codegen` — pass (46/46)
-- `bun test apps/codeGeneration` — pass (87/87, includes
+- `bun test apps/code-generation-worker/src/features/codegen` — pass (46/46)
+- `bun test apps/code-generation-worker` — pass (87/87, includes
   `entry-point-stubs.test.ts`, which imports the changed consumer)
 - `bun test …/create-job-repository.integration.test.ts` — pass (3/3, Postgres
   was reachable, so the tests ran instead of skipping)
-- `bunx turbo run check-types --filter=codegeneration` — pass
+- `bunx turbo run check-types --filter=code-generation-worker` — pass
 - `bash .claude/scripts/repo-checks.sh <wt> 347f6ea` — `OK`
 - Full CI chain (lint / format:check / all check-types / root `bun test` /
   build) — not run (outside review scope). Lint does not cover
-  `apps/codeGeneration` because Bun services have no lint script.
+  `apps/code-generation-worker` because Bun services have no lint script.
 
 ## Findings
 
 - **F1 · blocker · correctness**
-  `apps/codeGeneration/src/features/codegen/create-job-processor.ts:401-417`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.ts:401-417`
   (also `:449-457`, and `codegen-job-consumer.ts:83-102`)
   - **Intent:** "commit → mark turn completed → publish → enqueue". A crash or
     infrastructure error is supposed to re-deliver the job, and the retry
@@ -50,20 +50,20 @@ Checks run in worktree `../Unlovable-worktrees/001-architecture-revamp-06`:
     PR, and add a processor test where `markCodeGenerationAsCompleted` throws
     once and the retry still leaves the row `completed`.
   - → fixed in
-    `apps/codeGeneration/src/features/codegen/create-job-processor.ts:404`
+    `apps/code-generation-worker/src/features/code-generation/create-job-processor.ts:404`
     (success: row before turn) and
-    `apps/codeGeneration/src/features/codegen/create-job-processor.ts:453`
+    `apps/code-generation-worker/src/features/code-generation/create-job-processor.ts:453`
     (failure: row before turn), header comment
-    `apps/codeGeneration/src/features/codegen/create-job-processor.ts:7-10`
+    `apps/code-generation-worker/src/features/code-generation/create-job-processor.ts:7-10`
     (test:
-    `apps/codeGeneration/src/features/codegen/create-job-processor.review.test.ts::review 06 F1: the turn is the last durable write > a row-completed write that throws once is finished by the retry…`
+    `apps/code-generation-worker/src/features/code-generation/create-job-processor.review.test.ts::review 06 F1: the turn is the last durable write > a row-completed write that throws once is finished by the retry…`
     and `…> a row-failed write that throws once is finished by the retry…`).
     Dead-letter handler order unchanged per lead verification. Spec 06 §
     Decisions "Ordering" not amended (fixer may not edit the spec) — lead to
     amend.
 
 - **F2 · major · correctness**
-  `apps/codeGeneration/src/features/codegen/create-job-processor.ts:449-477`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.ts:449-477`
   - **Intent:** `failCreateTurnWithReason` fails the turn and announces the
     failure.
   - **Failure:** the boolean from `markTurnAsFailed` (and from
@@ -86,16 +86,16 @@ Checks run in worktree `../Unlovable-worktrees/001-architecture-revamp-06`:
     processor test with a `completed` turn whose model call fails, asserting no
     `turn_failed`/`error`. Amend the spec's `failTurn` algorithm.
   - → fixed in
-    `apps/codeGeneration/src/features/codegen/create-job-processor.ts:457-470`
+    `apps/code-generation-worker/src/features/code-generation/create-job-processor.ts:457-470`
     (test:
-    `apps/codeGeneration/src/features/codegen/create-job-processor.review.test.ts::review 06 F2: a turn that is no longer running is not announced as failed > a turn completed by another attempt whose model call then fails publishes no turn_failed and no error`,
+    `apps/code-generation-worker/src/features/code-generation/create-job-processor.review.test.ts::review 06 F2: a turn that is no longer running is not announced as failed > a turn completed by another attempt whose model call then fails publishes no turn_failed and no error`,
     plus
     `…> a turn the reaper already failed whose model call then fails publishes no second turn_failed`).
     Spec `failTurn` algorithm not amended (fixer may not edit the spec) — lead
     to amend.
 
 - **F3 · major · errors**
-  `apps/codeGeneration/src/features/codegen/codegen-job-consumer.ts:79-82`
+  `apps/code-generation-worker/src/features/code-generation/codegen-job-consumer.ts:79-82`
   (published at `:103-123`)
   - **Intent:** tell the user that the job was given up on.
   - **Failure:** `input.errorMessage` is the raw last handler error. Per R14,
@@ -116,7 +116,7 @@ Checks run in worktree `../Unlovable-worktrees/001-architecture-revamp-06`:
     lead verification; frozen TP21 requires current behaviour.
 
 - **F4 · major · tests**
-  `apps/codeGeneration/src/features/codegen/create-job-processor.ts:340-349`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.ts:340-349`
   - **Intent:** E8: when the starter folder is missing, publish a warn
     `stage_log` `starter.merge.starter_missing`.
   - **Failure:** this added behaviour has no test. Nothing in
@@ -130,15 +130,15 @@ Checks run in worktree `../Unlovable-worktrees/001-architecture-revamp-06`:
     with stage `starter.merge.starter_missing`. Also assert none for
     `react-native`. Record the message text in the spec.
   - → fixed in
-    `apps/codeGeneration/src/features/codegen/create-job-processor.review.test.ts:180`
+    `apps/code-generation-worker/src/features/code-generation/create-job-processor.review.test.ts:180`
     and `:201` (test:
-    `apps/codeGeneration/src/features/codegen/create-job-processor.review.test.ts::review 06 F4: a missing starter is announced > a reactjs job whose starter is missing publishes one warn starter_missing stage_log`,
+    `apps/code-generation-worker/src/features/code-generation/create-job-processor.review.test.ts::review 06 F4: a missing starter is announced > a reactjs job whose starter is missing publishes one warn starter_missing stage_log`,
     `…> a react-native job with no starter files publishes no starter_missing stage_log`).
     Test-only; red proven by disabling the `create-job-processor.ts:343` block.
     Message text not recorded in the spec (fixer may not edit the spec).
 
 - **F5 · minor · layers/logging**
-  `apps/codeGeneration/src/features/codegen/create-job-processor.ts:164`,
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.ts:164`,
   `:390`, `:508-509`
   - **Intent:** spec § Contracts says log fields are "`jobId`, `projectId`,
     `turnId`, `codeGenerationId`, `workerName` and counts only", with a fixed
@@ -153,7 +153,7 @@ Checks run in worktree `../Unlovable-worktrees/001-architecture-revamp-06`:
   - → not fixed: minor, outside the fix scope set by the lead (F1, F2, F4 only).
 
 - **F6 · minor · clarity**
-  `apps/codeGeneration/src/features/codegen/create-job-processor.ts:340`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.ts:340`
   - **Intent:** decide once whether the stack has a preview.
   - **Failure:** `hasPreviewTemplate` is computed at `:182`, returned, and
     threaded into `generateAndCommitFullApp` (`:202`, `:241`).
@@ -166,13 +166,13 @@ Checks run in worktree `../Unlovable-worktrees/001-architecture-revamp-06`:
 
 - **F7 · minor · process**
   `docs/features/001-architecture-revamp/decisions.md:248` (and
-  `apps/codeGeneration/src/features/codegen/create-job-repository.ts:34`)
+  `apps/code-generation-worker/src/features/code-generation/create-job-repository.ts:34`)
   - **Intent:** execute-stage deviations go in decisions.md § "Spec 06 ·
     execute".
   - **Failure:** there is no such section; only "Spec 06 · TDD" exists. These
     deviations from the spec are unrecorded:
     - `PostgresCreateJobRepository` takes `injectedDatabase?` with a lazy
-      `import('@repo/db')` (`:34-38`) instead of the contract's
+      `import('@repo/database')` (`:34-38`) instead of the contract's
       `constructor(database = db)`.
     - The `starter_missing` warning text is chosen by the implementation
       (`create-job-processor.ts:345`).
@@ -272,14 +272,14 @@ Verify (worktree 06, after fixes):
 - `bunx turbo run lint --filter='!mobile'` → pass (Bun services have no lint
   script; codeGeneration not covered)
 - `bun run format:check` → fail (45 files, same pre-existing set as execute; no
-  `apps/codeGeneration/src/features/codegen/` file flagged)
+  `apps/code-generation-worker/src/features/code-generation/` file flagged)
 - `bunx turbo run check-types --filter='!mobile'` → pass
 - `bun test` → fail (202 pass, 2 fail: `migrations against Postgres > TP05` and
   `revisions package dependencies > TP19` timed out at 5000ms under load average
   ~55; reruns time out other dependency/migration tests, e.g. codeGeneration
   TP20, which timed out at base 347f6ea too. No spec 06 test failed.)
-- `bun test apps/codeGeneration` → 92 pass, 1 fail (TP20 dependency-resolution
-  timeout, load-related; passed in fixer's reruns)
+- `bun test apps/code-generation-worker` → 92 pass, 1 fail (TP20
+  dependency-resolution timeout, load-related; passed in fixer's reruns)
 - `bunx turbo run build --filter='!mobile'` → pass
 - `repo-checks.sh <wt> 347f6ea` → OK
 - `guard-paths.sh frozen` → OK

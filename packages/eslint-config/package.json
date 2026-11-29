@@ -26,5 +26,6 @@
   "scripts": {
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix --max-warnings 0"
-  }
+  },
+  "description": "Reusable ESLint rules for TypeScript, React, Next.js, and backend workspaces."
 }

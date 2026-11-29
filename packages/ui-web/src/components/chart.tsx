@@ -10,10 +10,10 @@ import type {
   ChartContextProps,
   ChartTheme,
   TooltipNameType,
-} from '@repo/types/ui-web/components/chart';
+} from '@repo/shared-types/ui-web/components/chart';
 import type { TooltipValueType } from 'recharts';
 
-export type { ChartConfig } from '@repo/types/ui-web/components/chart';
+export type { ChartConfig } from '@repo/shared-types/ui-web/components/chart';
 
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: '', dark: '.dark' } as const satisfies Record<ChartTheme, string>;

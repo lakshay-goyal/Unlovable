@@ -259,8 +259,8 @@ cp secrets.env .env
 docker image prune -af
 docker compose pull --quiet
 # Apply any pending DB migrations before rolling the services. The backend
-# image ships packages/db, so a one-off container does the job.
-docker compose run --rm backend bun run --cwd packages/db db:migrate
+# image ships packages/database, so a one-off container does the job.
+docker compose run --rm backend bun run --cwd packages/database db:migrate
 # --force-recreate: the image tag is :latest, so a new push leaves the tag
 # string unchanged and `up -d` alone will NOT replace a running container
 # whose only change is the underlying digest. Without this, deploys silently
@@ -277,7 +277,7 @@ docker run --rm --network host \
   --env-file secrets.env \
   -e QDRANT_URL=http://127.0.0.1:6333 \
   ${ecr_registry}/${project}/plan-generation:latest \
-  bun packages/ingestion-data/bin/ingest.ts || echo "ingestion failed (non-fatal)"
+  bun packages/component-library-indexer/bin/ingest.ts || echo "ingestion failed (non-fatal)"
 # Reclaim disk from old :latest digests left dangling by this deploy's pulls;
 # without this the 16G root fills over successive deploys (esp. the large
 # plan-generation image pulled for ingestion).
@@ -304,5 +304,5 @@ echo "* * * * * root /opt/unlovable/publish-queue-depth.sh" > /etc/cron.d/unlova
 aws ecr get-login-password --region ${aws_region} \
   | docker login --username AWS --password-stdin ${ecr_registry}
 docker compose pull --quiet || true # images may not exist before first CI run
-docker compose run --rm backend bun run --cwd packages/db db:migrate || true
+docker compose run --rm backend bun run --cwd packages/database db:migrate || true
 docker compose up -d || true

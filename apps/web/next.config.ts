@@ -19,12 +19,12 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: repoRoot,
   transpilePackages: [
     '@repo/auth',
-    '@repo/config',
-    '@repo/types',
-    '@repo/product-formatters',
-    '@repo/state-management',
+    '@repo/service-integrations',
+    '@repo/shared-types',
+    '@repo/generation-display-formatters',
+    '@repo/client-state',
     '@repo/ui-web',
-    '@repo/validation',
+    '@repo/validation-schemas',
   ],
   typescript: {
     ignoreBuildErrors: true,

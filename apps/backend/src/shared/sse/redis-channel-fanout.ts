@@ -1,5 +1,5 @@
-import { logPlanProcess } from '@repo/config/plans';
-import { createJobEventStreamReader } from '@repo/pipeline-runtime';
+import { createJobEventStreamReader } from '@repo/durable-job-runtime';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 
 import { env } from '../../config/env';
 
@@ -7,13 +7,13 @@ import type {
   ChannelEntry,
   ChannelMessageListener,
   RedisChannelFanoutContract,
-} from '@repo/types/backend/shared/sse/redis-channel-fanout';
-import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+} from '@repo/shared-types/backend/shared/sse/redis-channel-fanout';
+import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
 import type {
   JobEventStreamReader,
   PublishedStreamEvent,
   StreamEventParser,
-} from '@repo/types/pipeline-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/job-queue-types';
 
 function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -138,5 +138,5 @@ export class RedisChannelFanout implements RedisChannelFanoutContract {
 
 export const redisChannelFanout = new RedisChannelFanout({
   reader: createJobEventStreamReader(env.redisUrl),
-  log: logPlanProcess,
+  log: logGenerationPipelineEvent,
 });

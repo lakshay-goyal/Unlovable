@@ -12,12 +12,12 @@ import {
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
 
-import { buildModeLabels, techStackLabels } from '@repo/config';
-import { useAuthStatus, usePromptDraftStore } from '@repo/state-management';
+import { useAuthStatus, usePromptDraftStore } from '@repo/client-state';
+import { buildModeLabels, techStackLabels } from '@repo/service-integrations';
 import { unlovableLandingConfig } from '@repo/ui-web/config/unlovable-landing-config';
 
-import type { BuildMode, TechStack } from '@repo/types';
-import type { CreatePlanResponse } from '@repo/types/web/features/landing/components/hero-prompt-form';
+import type { BuildMode, TechStack } from '@repo/shared-types';
+import type { CreatePlanResponse } from '@repo/shared-types/web/features/landing/components/hero-prompt-form';
 
 import { fetchBackend } from '@/shared/api/backend-api';
 import { writePlanStreamSession } from '@/shared/stream/plan-stream-session';

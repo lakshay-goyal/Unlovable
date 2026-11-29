@@ -1,9 +1,9 @@
-import { DEFAULT_CODEGENERATION_CONTROL_PUBLIC_URL } from '@repo/config';
-import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
+import { DEFAULT_CODEGENERATION_CONTROL_PUBLIC_URL } from '@repo/service-integrations';
+import { getCodegenPreviewTemplate } from '@repo/service-integrations/codegen-templates';
 import {
   createCodeGenerationSandboxControlToken,
   type CodeGenerationRequestJob,
-} from '@repo/config/plans';
+} from '@repo/service-integrations/plans';
 
 import { env } from '../../../config/env';
 

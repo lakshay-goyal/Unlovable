@@ -1,9 +1,9 @@
 # 05 — Reliable LLM stream client
 
 Feature `001-architecture-revamp`, spec 05. Code lives in
-`apps/codeGeneration/src/features/llm/`. Every code-writing model call (create,
-edit, repair) goes through one class, `OpenRouterLlmStreamClient`, behind the
-`LlmStreamClient` interface from spec 00.
+`apps/code-generation-worker/src/features/llm/`. Every code-writing model call
+(create, edit, repair) goes through one class, `OpenRouterLlmStreamClient`,
+behind the `LlmStreamClient` interface from spec 00.
 
 ## 1. The problem
 
@@ -121,8 +121,8 @@ For a finish reason other than `stop`, `length` or `content_filter` (for example
 `error_message` reads
 `provider_error: The model stopped with finish reason "tool_calls".`
 
-To read rows: `bun run --cwd packages/db db:studio`, open `llm_call`, sort by
-`created_at`. A row with `status = failed` and `error_message` starting with
+To read rows: `bun run --cwd packages/database db:studio`, open `llm_call`, sort
+by `created_at`. A row with `status = failed` and `error_message` starting with
 `idle_timeout` means the provider went silent; `continuation_count > 0` means
 the reply hit the length limit and was stitched.
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { useAuthStatus } from '@repo/state-management';
+import { useAuthStatus } from '@repo/client-state';
 
 import { ArchitectureApiSection } from './architecture-api-section';
 import { ArchitectureLockedTeaser } from './architecture-locked-teaser';

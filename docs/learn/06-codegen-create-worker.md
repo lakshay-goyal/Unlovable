@@ -58,7 +58,8 @@ sandbox**. The stored code and the running code were different. Now
 `buildFullAppFilesFromStarterAndGeneratedFiles` does those same merges
 **before** the commit:
 
-1. Start from the starter project of the stack (`unlovable/starters/...`).
+1. Start from the starter project of the stack
+   (`sandbox-templates/starters/...`).
 2. Each generated file with a safe path replaces the starter file. Unsafe paths
    (`../../etc/passwd`, `node_modules/x.js`) are dropped and reported with a
    `stage_log` warning.

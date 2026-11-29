@@ -42,7 +42,7 @@ codegen.edit / codegen.repair job
 
 ## 3. Files in reading order
 
-All under `apps/codeGeneration/src/features/edits/`.
+All under `apps/code-generation-worker/src/features/edits/`.
 
 1. `context/context-source-provider.ts` — the `ContextSourceProvider` seam.
 2. `context/relevance-scoring.ts` — scores files against the request.
@@ -130,8 +130,8 @@ The preview manager, not this worker, decides when to stop repairing.
 ## 9. Try it
 
 ```
-bun test apps/codeGeneration/src/features/edits
-bunx turbo run check-types --filter=codegeneration
+bun test apps/code-generation-worker/src/features/edits
+bunx turbo run check-types --filter=code-generation-worker
 ```
 
 End-to-end needs specs 01–05, 08 and 11 merged: send "make the hero background

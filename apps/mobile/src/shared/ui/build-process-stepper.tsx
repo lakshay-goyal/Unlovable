@@ -6,7 +6,7 @@ import { Text } from '@repo/ui-mobile';
 import type {
   BuildStepIndex,
   StepVisualState,
-} from '@repo/types/mobile/shared/ui/build-process-stepper';
+} from '@repo/shared-types/mobile/shared/ui/build-process-stepper';
 
 export const BUILD_PROCESS_STEPS = [
   { id: 'understand', label: 'Understanding your idea' },

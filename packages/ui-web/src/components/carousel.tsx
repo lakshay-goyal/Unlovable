@@ -11,7 +11,7 @@ import type {
   CarouselApi,
   CarouselContextProps,
   CarouselProps,
-} from '@repo/types/ui-web/components/carousel';
+} from '@repo/shared-types/ui-web/components/carousel';
 
 const CarouselContext = React.createContext<CarouselContextProps | null>(null);
 

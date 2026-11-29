@@ -1,10 +1,10 @@
 import { parseProjectStreamMessage } from '../../../shared/stream/parse-stream-message';
 
-import type { ProjectStreamEvent } from '@repo/types';
+import type { ProjectStreamEvent } from '@repo/shared-types';
 import type {
   PlaygroundBackendMode,
   PlaygroundChatMessage,
-} from '@repo/types/web/features/playground/utils/project-turn-chat';
+} from '@repo/shared-types/web/features/playground/utils/project-turn-chat';
 
 export const WORKING_ON_CHANGE_MESSAGE = 'Working on your change…';
 export const APPLYING_CHANGE_MESSAGE = 'Applying your change…';

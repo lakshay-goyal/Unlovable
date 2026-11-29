@@ -9,8 +9,8 @@ import {
   DEFAULT_REDIS_URL,
   PREVIEW_HEARTBEAT_INTERVAL_MS,
   PREVIEW_PRESENCE_WINDOW_MS,
-} from '@repo/config';
-import { createBackendEnvironmentSchema } from '@repo/validation/environment/backend';
+} from '@repo/service-integrations';
+import { createBackendEnvironmentSchema } from '@repo/validation-schemas/environment/backend';
 
 /**
  * Validated backend environment. A bad value throws at boot naming the variable;

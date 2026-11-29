@@ -15,14 +15,15 @@ compiling (`workflow.md` "Legacy files that become dead code in wave 1"). After
 the merge:
 
 - The old codegen path is dead but still in the tree:
-  `apps/codeGeneration/src/features/codegen/worker.ts:32-123` (BLPOP loop),
-  `jobs.ts:50-272`, `repository.ts:26-129`, `events.ts:20-72`,
+  `apps/code-generation-worker/src/features/code-generation/worker.ts:32-123`
+  (BLPOP loop), `jobs.ts:50-272`, `repository.ts:26-129`, `events.ts:20-72`,
   `openrouter.ts:33-150`, `artifact-parser.ts:60-141`,
   `sandbox-preview-runner.ts:48-632`, `prompts.ts:12-74`. `errors.ts:26-30`
   (`isUnfixableBuildError`) is still imported by the preview feature from the
   old folder.
-- `QueueRouter` (`packages/pipeline-runtime/src/index.ts:156-255`) is no longer
-  started by either orchestrator (spec 16), and `CodeGenerationEventsService`
+- `QueueRouter` (`packages/durable-job-runtime/src/index.ts:156-255`) is no
+  longer started by either orchestrator (spec 16), and
+  `CodeGenerationEventsService`
   (`apps/backend/src/modules/plans/services/code-generation-events.service.ts:13-84`)
   is replaced by the resumable SSE helper (spec 10/13).
 - Stubs and the `NotImplementedYetError` / `NotImplementedError` classes from
@@ -41,12 +42,12 @@ prove the feature works against real services.
 ## Requirements
 
 - **R1** (P12) The repository shall no longer contain
-  `apps/codeGeneration/src/features/codegen/{worker,jobs,repository,events,openrouter,artifact-parser,sandbox-preview-runner,prompts}.ts`,
+  `apps/code-generation-worker/src/features/code-generation/{worker,jobs,repository,events,openrouter,artifact-parser,sandbox-preview-runner,prompts}.ts`,
   and no source file shall import any of them.
 - **R2** (P12) The codeGeneration app shall keep exactly one copy of the
   build-error classification (`isUnfixableBuildError`, `buildErrorText`) in
-  `apps/codeGeneration/src/features/preview/build-error-classification.ts`, and
-  `features/codegen/errors.ts` shall be deleted.
+  `apps/code-generation-worker/src/features/preview/build-error-classification.ts`,
+  and `features/codegen/errors.ts` shall be deleted.
 - **R3** (P12) The pipeline-runtime package shall no longer export `QueueRouter`
   when no workspace imports it, and the backend shall no longer contain
   `code-generation-events.service.ts` when no file imports it.
@@ -59,8 +60,8 @@ prove the feature works against real services.
   healthcheck, and the backend Dockerfile healthcheck (if any) shall do the
   same.
 - **R6** (P10) `apps/docker/env/README.md` shall document every environment
-  variable read by `apps/codeGeneration/src/config/service-config.ts` and
-  `apps/backend/src/config/env.ts`, with its default and one sentence of
+  variable read by `apps/code-generation-worker/src/config/service-config.ts`
+  and `apps/backend/src/config/env.ts`, with its default and one sentence of
   meaning.
 - **R7** (P10) `docs/learn/README.md` shall link every learning note
   `docs/learn/NN-*.md` in number order with a one-line summary each.
@@ -79,13 +80,13 @@ prove the feature works against real services.
 - **R10** (P6) If a smoke prerequisite is missing (API keys, backend not
   reachable), then the smoke script shall print which prerequisite is missing
   and exit `0` without calling any API ("skipped").
-- **R11** (P9) After cleanup, `bun run --cwd packages/db db:generate` shall
-  report no schema changes (the schema and snapshots agree).
+- **R11** (P9) After cleanup, `bun run --cwd packages/database db:generate`
+  shall report no schema changes (the schema and snapshots agree).
 
 ## Decisions
 
-- **Keep `packages/config/src/storage/s3-artifact-storage.ts` for now.** Spec
-  13's lazy backfill still downloads legacy
+- **Keep `packages/service-integrations/src/storage/s3-artifact-storage.ts` for
+  now.** Spec 13's lazy backfill still downloads legacy
   `codegen/{userId}/{codeGenerationId}/artifact.xml` objects for generations
   made before the revamp. Delete it (and the `code_generation.artifact_xml`,
   `files`, `actions` columns, in a separate additive-then-drop change) once
@@ -93,8 +94,9 @@ prove the feature works against real services.
   is 0 in production. Recorded in `decisions.md`.
 - **Keep the legacy queue constants** (`PLAN_REQUEST_QUEUE`,
   `CODEGEN_REQUEST_QUEUE`, `CODEGEN_WORKER_QUEUE`, `CODEGEN_RESTORE_QUEUE` in
-  `packages/config/src/constants/queues.ts:6-13`) because spec 16's boot-time
-  drain still reads them; remove them one release later together with the drain.
+  `packages/service-integrations/src/constants/queues.ts:6-13`) because spec
+  16's boot-time drain still reads them; remove them one release later together
+  with the drain.
 - **Keep the control server** (`/sandbox/heartbeat`, `/sandbox/stop`): mobile
   still calls it (`apps/mobile/src/app/preview.tsx:85-121`).
 - **Smoke test is a script, not a CI test.** It needs paid OpenRouter and E2B
@@ -158,27 +160,28 @@ Smoke script steps (each a named function with a timeout constant):
 
 Build order.
 
-1. `apps/codeGeneration/src/features/preview/build-error-classification.ts`
+1. `apps/code-generation-worker/src/features/preview/build-error-classification.ts`
    (new) — move `buildErrorText` and `isUnfixableBuildError` from
    `features/codegen/errors.ts:11-30` (it imports `buildRepairErrorChars` from
    the old `config.ts`; replace with a local constant
    `BUILD_ERROR_TEXT_MAX_CHARACTERS = 6_000`). Update every importer found with
-   `grep -rn "codegen/errors" apps/codeGeneration/src`.
-2. `apps/codeGeneration/src/features/preview/build-error-classification.test.ts`
+   `grep -rn "codegen/errors" apps/code-generation-worker/src`.
+2. `apps/code-generation-worker/src/features/preview/build-error-classification.test.ts`
    (new).
 3. Delete
-   `apps/codeGeneration/src/features/codegen/{worker,jobs,repository,events,openrouter,artifact-parser,sandbox-preview-runner,prompts,errors}.ts`.
+   `apps/code-generation-worker/src/features/code-generation/{worker,jobs,repository,events,openrouter,artifact-parser,sandbox-preview-runner,prompts,errors}.ts`.
    Before deleting each, `grep -rn "<basename>'" apps packages` must show no
    importer outside the deleted set; if spec 06's `codegen-job-consumer.ts`
    still references `startWorker`, remove that import (spec 06 should already
    have).
-4. `apps/codeGeneration/src/features/codegen/config.ts` — remove values no
-   remaining file reads (check each export with `grep`); keep
+4. `apps/code-generation-worker/src/features/code-generation/config.ts` — remove
+   values no remaining file reads (check each export with `grep`); keep
    `sandboxControlPort` / `sandboxControlAllowedOrigins` if the control server
    still imports them. If nothing remains, delete the file.
-5. `packages/pipeline-runtime/src/index.ts` — remove `QueueRouter` (and
-   `EventSubscriber` / `SocketRegistry` only if no orchestrator imports them —
-   they are expected to stay, the WebSocket servers use them).
+5. `packages/durable-job-runtime/src/index.ts` — remove `QueueRouter` (and
+   `RedisJsonEventSubscriber` / `JobEventWebSocketRegistry` only if no
+   orchestrator imports them — they are expected to stay, the WebSocket servers
+   use them).
 6. `apps/backend/src/modules/plans/services/code-generation-events.service.ts` —
    delete if no importer remains (spec 13 moved SSE to the resumable helper).
 7. Stub sweep:
@@ -186,15 +189,16 @@ Build order.
    Each hit outside a class definition is a missed wave-1 requirement → fix it
    here only if it is wiring (e.g. a factory still returning a placeholder);
    otherwise stop and report which spec left it. Then delete
-   `packages/types/src/not-implemented-yet-error.ts` (and its export in
-   `packages/types/src/index.ts`) and `NotImplementedError` in
+   `packages/shared-types/src/not-implemented-yet-error.ts` (and its export in
+   `packages/shared-types/src/index.ts`) and `NotImplementedError` in
    `apps/backend/src/errors/api-error.ts` if unreferenced.
 8. `scripts/no-stubs-left.test.ts` (new), `scripts/legacy-code-removed.test.ts`
    (new), `scripts/documentation-consistency.test.ts` (new) — guard tests (Test
    plan).
 9. `docker-compose.yml` — backend `healthcheck.test` →
    `["CMD", "curl", "-f", "http://localhost:3002/health/ready"]`;
-   `apps/docker/Backend.Dockerfile` — same path if it declares a `HEALTHCHECK`.
+   `apps/docker/backend-api.Dockerfile` — same path if it declares a
+   `HEALTHCHECK`.
 10. `apps/docker/env/README.md`, `apps/docker/env/.env.*.example` — one row per
     variable (name, default, meaning) for backend and codeGeneration; remove
     variables that no code reads any more (e.g. `E2B_BUILD_TIMEOUT_MS`,
@@ -264,8 +268,8 @@ what to observe:
 - **TP02** (R2) Build-error classification flags `JavaScript heap out of memory`
   and `Sandbox abc not found` as unfixable and a TypeScript error as fixable;
   `buildErrorText` joins message, stderr and stdout and caps the length ·
-  `apps/codeGeneration/src/features/preview/build-error-classification.test.ts`
-- **TP03** (R3) `@repo/pipeline-runtime` no longer exports `QueueRouter`, and
+  `apps/code-generation-worker/src/features/preview/build-error-classification.test.ts`
+- **TP03** (R3) `@repo/durable-job-runtime` no longer exports `QueueRouter`, and
   `code-generation-events.service.ts` does not exist ·
   `scripts/legacy-code-removed.test.ts`
 - **TP04** (R4, E2) No `.ts` source under `apps/` or `packages/` (excluding
@@ -279,9 +283,9 @@ what to observe:
 - **TP07** (R7, E6) `docs/learn/README.md` links every `docs/learn/NN-*.md` file
   and every link points to an existing file ·
   `scripts/documentation-consistency.test.ts`
-- **TP08** (R8) `.claude/CLAUDE.md` mentions `packages/revisions`,
-  `packages/artifact-xml`, `stream:jobs:codegen` and no longer lists "BLPOP
-  loses jobs on worker crash" as an open risk ·
+- **TP08** (R8) `.claude/CLAUDE.md` mentions `packages/project-revisions`,
+  `packages/generated-artifact-xml`, `stream:jobs:codegen` and no longer lists
+  "BLPOP loses jobs on worker crash" as an open risk ·
   `scripts/documentation-consistency.test.ts`
 - **TP09** (R10, E4) `findMissingSmokePrerequisites` with no keys and an
   unreachable backend → all three problems; with everything present → empty ·
@@ -320,7 +324,7 @@ bun install --frozen-lockfile
 bun test scripts
 bunx turbo run lint --filter='!mobile' && bun run format:check && bunx turbo run check-types --filter='!mobile' && bun test && bunx turbo run build --filter='!mobile'
 bunx turbo run check-types lint --filter=mobile
-docker compose up -d postgres redis && bun run --cwd packages/db db:migrate && bun run --cwd packages/db db:generate
+docker compose up -d postgres redis && bun run --cwd packages/database db:migrate && bun run --cwd packages/database db:generate
 bunx knip
 bash .claude/scripts/repo-checks.sh .claude/worktrees/001-architecture-revamp-99 <base-sha>
 bun run dev:local   # in another terminal

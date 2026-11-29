@@ -1,4 +1,20 @@
-# Shared code-quality rules
+# Shared ESLint configuration
+
+`@repo/eslint-config` — Reusable ESLint rules for TypeScript, React, Next.js,
+and backend workspaces.
+
+## Where to start
+
+| Path                | Responsibility                                           |
+| ------------------- | -------------------------------------------------------- |
+| `base.js`           | Shared safety, imports, TypeScript, and workspace rules. |
+| `next.js`           | Next.js-specific rules.                                  |
+| `react-internal.js` | Shared React and React Hooks rules.                      |
+
+Use the [project naming guide](../../docs/naming-conventions.md) when adding
+folders, files, functions, or classes.
+
+## Setup and further details
 
 All workspaces use this package. The root `eslint.config.mjs` also checks
 scripts and configuration files, and adds the React and Next.js rules where
@@ -39,10 +55,10 @@ changes outside the staged file list are also checked. Use `_` prefixes only for
 intentionally unused bindings, and explain any necessary ESLint suppression.
 
 Build output, native generated projects, dependency directories, and generated
-declarations are excluded. The sandbox starter apps under `unlovable/starters/`
-are checked for syntax, imports, React, and Next.js issues by the root lint run.
-Their own configs and TypeScript projects remain available when deployed
-independently.
+declarations are excluded. The sandbox starter apps under
+`sandbox-templates/starters/` are checked for syntax, imports, React, and
+Next.js issues by the root lint run. Their own configs and TypeScript projects
+remain available when deployed independently.
 
 See [typed linting](https://typescript-eslint.io/getting-started/typed-linting/)
 and [Prettier integration](https://prettier.io/docs/integrating-with-linters)

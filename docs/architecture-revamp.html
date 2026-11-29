@@ -1206,8 +1206,8 @@
                 ><span class="title">Repair patches never reach S3 or Postgres</span>
               </div>
               <div class="where">
-                apps/codeGeneration/src/features/codegen/sandbox-preview-runner.ts:607 · jobs.ts:238
-                · jobs.ts:102
+                apps/code-generation-worker/src/features/code-generation/sandbox-preview-runner.ts:607
+                · jobs.ts:238 · jobs.ts:102
               </div>
               <p>
                 <code>markCompleted</code> stores the artifact <em>before</em>
@@ -1228,8 +1228,8 @@
                 ><span class="title">Jobs are lost on crash or failed hand-off</span>
               </div>
               <div class="where">
-                apps/codeGeneration/src/features/codegen/worker.ts:36 ·
-                packages/pipeline-runtime/src/index.ts:202–240
+                apps/code-generation-worker/src/features/code-generation/worker.ts:36 ·
+                packages/durable-job-runtime/src/index.ts:202–240
               </div>
               <p>
                 <code>BLPOP</code> deletes the job on read. Three ways to lose it: (1) the worker
@@ -1251,8 +1251,8 @@
                 ><span class="title">Hard-coded fallback token secrets</span>
               </div>
               <div class="where">
-                packages/config/src/constants/auth.ts:23–24 ·
-                packages/config/src/plans/index.ts:66–82
+                packages/service-integrations/src/constants/auth.ts:23–24 ·
+                packages/service-integrations/src/plans/index.ts:66–82
               </div>
               <p>
                 If <code>CODEGEN_STREAM_TOKEN_SECRET</code>,
@@ -1293,7 +1293,7 @@
                 ><span class="title">LLM stream has no timeout or truncation check</span>
               </div>
               <div class="where">
-                apps/codeGeneration/src/features/codegen/openrouter.ts:44, 103
+                apps/code-generation-worker/src/features/code-generation/openrouter.ts:44, 103
               </div>
               <p>
                 The <code>fetch</code> has no <code>AbortController</code>, so a stalled provider
@@ -1338,7 +1338,7 @@
                 >
               </div>
               <div class="where">
-                apps/codeGeneration/src/features/codegen/repository.ts:59–66 ·
+                apps/code-generation-worker/src/features/code-generation/repository.ts:59–66 ·
                 apps/backend/src/modules/plans/services/plans.service.ts
                 (getLatestCodeGenerationsForUser)
               </div>
@@ -1359,7 +1359,9 @@
                 <span class="pill high">High</span
                 ><span class="title">S3 key is not versioned</span>
               </div>
-              <div class="where">packages/config/src/storage/s3-artifact-storage.ts:28–32</div>
+              <div class="where">
+                packages/service-integrations/src/storage/s3-artifact-storage.ts:28–32
+              </div>
               <p>
                 The key is fixed at <code>codegen/{userId}/{codeGenerationId}/artifact.xml</code>.
                 Once edits exist, every write overwrites history. There is no checksum
@@ -1381,7 +1383,9 @@
                   >One job per worker process; restores starve behind long builds</span
                 >
               </div>
-              <div class="where">apps/codeGeneration/src/features/codegen/worker.ts:32–64</div>
+              <div class="where">
+                apps/code-generation-worker/src/features/code-generation/worker.ts:32–64
+              </div>
               <p>
                 The worker loop is strictly serial. A generation (LLM stream, install, build, up to
                 two repairs) can take more than 10 minutes, and during that time restores, which
@@ -1420,7 +1424,7 @@
                 ><span class="title">Regex XML parsing breaks on <code>]]&gt;</code> in code</span>
               </div>
               <div class="where">
-                apps/codeGeneration/src/features/codegen/artifact-parser.ts:63 ·
+                apps/code-generation-worker/src/features/code-generation/artifact-parser.ts:63 ·
                 apps/web/features/playground/utils/replay-artifact-xml.ts
               </div>
               <p>
@@ -1497,7 +1501,7 @@
                 ><span class="title">No DB indexes; statuses are free-text</span>
               </div>
               <div class="where">
-                packages/db/src/schema/auth.ts:66–116 · packages/db/drizzle/*.sql
+                packages/database/src/schema/auth.ts:66–116 · packages/database/drizzle/*.sql
               </div>
               <p>
                 No index on <code>prompt_plan(user_id, created_at)</code>,
@@ -1537,7 +1541,8 @@
                 ><span class="title">Design system is prose, not enforced</span>
               </div>
               <div class="where">
-                apps/planGeneration/src/features/plans/design/ranking.ts · design-doc.ts
+                apps/plan-generation-worker/src/features/plans/design-plan-generation/component-relevance-ranking.ts
+                · design-doc.ts
               </div>
               <p>
                 Ranking is <code>cosine × static impactWeight</code> on a single embedding.
@@ -1559,7 +1564,7 @@
                 ><span class="title">Single model, single provider, prompt not versioned</span>
               </div>
               <div class="where">
-                apps/codeGeneration/src/features/codegen/config.ts:13 · prompts.ts
+                apps/code-generation-worker/src/features/code-generation/config.ts:13 · prompts.ts
               </div>
               <p>
                 The model is hard-coded to <code>moonshotai/kimi-k2.5</code> with reasoning off.
@@ -1577,7 +1582,7 @@
                 <span class="pill med">Medium</span
                 ><span class="title">Observability is logs only</span>
               </div>
-              <div class="where">packages/config/src/plans/logger.ts</div>
+              <div class="where">packages/service-integrations/src/plans/logger.ts</div>
               <p>
                 No traces across backend → Redis → worker → E2B, no metrics (queue depth,
                 time-to-first-token, time-to-preview, repair rate, sandbox cost), and no alerts.
@@ -2770,7 +2775,8 @@ export default function Page() { … }
                   Golden-prompt eval suite: build pass rate, judge score, tokens and cost per prompt
                 </li>
                 <li>
-                  Contract tests for job and event schemas (zod, shared in <code>@repo/types</code>)
+                  Contract tests for job and event schemas (zod, shared in
+                  <code>@repo/shared-types</code>)
                 </li>
                 <li>An E2E test that exercises a real sandbox nightly, not on every PR</li>
               </ul>
@@ -2836,8 +2842,8 @@ export default function Page() { … }
               </li>
               <li>
                 Versioned S3 layout: <code>snapshot.xml.gz</code> + <code>manifest.json</code> +
-                turn XML. A shared <code>@repo/artifact-xml</code> package (streaming parser +
-                serializer) used by worker, backend and web.
+                turn XML. A shared <code>@repo/generated-artifact-xml</code> package (streaming
+                parser + serializer) used by worker, backend and web.
               </li>
               <li>Presigned snapshot reads; instant file-tree render on reopen.</li>
               <li>Replace BLPOP lists with BullMQ; Redis Streams for events with SSE resume.</li>

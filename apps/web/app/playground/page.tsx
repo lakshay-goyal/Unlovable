@@ -1,7 +1,7 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import type { PlaygroundPageProps } from '@repo/types/web/app/playground/page';
+import type { PlaygroundPageProps } from '@repo/shared-types/web/app/playground/page';
 
 import { CodePlayground } from '@/features/playground/components/code-playground';
 import { fetchCodeGenerationById } from '@/features/playground/utils/fetch-code-generation';

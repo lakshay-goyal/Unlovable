@@ -5,7 +5,7 @@ import {
   PREVIEW_FAILED_FALLBACK_MESSAGE,
 } from 'web/features/playground/utils/project-preview-state.ts';
 
-import type { PreviewSessionSummary, ProjectStreamEvent } from '@repo/types';
+import type { PreviewSessionSummary, ProjectStreamEvent } from '@repo/shared-types';
 
 const PROJECT_ID = 'project-1';
 const CREATED_AT = '2026-11-28T10:00:00.000Z';

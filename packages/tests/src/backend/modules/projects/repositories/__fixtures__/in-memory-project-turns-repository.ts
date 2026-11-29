@@ -9,8 +9,8 @@ import type {
   RevisionInProjectRow,
   ThreadRow,
   TurnRow,
-} from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
-import type { Clock } from '@repo/types/pipeline-runtime/job-queue-types';
+} from '@repo/shared-types/backend/modules/projects/repositories/project-turns.repository';
+import type { Clock } from '@repo/shared-types/durable-job-runtime/job-queue-types';
 
 type StoredThread = ThreadRow & { createdAt: Date };
 type StoredTurn = TurnRow & { userId: string };

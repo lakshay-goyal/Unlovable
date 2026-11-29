@@ -13,14 +13,14 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1065.0",
-    "@repo/artifact-xml": "*",
+    "@repo/generated-artifact-xml": "*",
     "@repo/auth": "*",
-    "@repo/config": "*",
-    "@repo/db": "*",
-    "@repo/pipeline-runtime": "*",
-    "@repo/revisions": "*",
-    "@repo/types": "*",
-    "@repo/validation": "*",
+    "@repo/service-integrations": "*",
+    "@repo/database": "*",
+    "@repo/durable-job-runtime": "*",
+    "@repo/project-revisions": "*",
+    "@repo/shared-types": "*",
+    "@repo/validation-schemas": "*",
     "better-auth": "1.6.12",
     "cors": "^2.8.5",
     "drizzle-orm": "^0.45.2",
@@ -36,5 +36,6 @@
   },
   "peerDependencies": {
     "typescript": "^5"
-  }
+  },
+  "description": "Express API for authentication, plans, project revisions, generation requests, and preview control."
 }

@@ -9,7 +9,7 @@ import type {
   DecorItem,
   UnlovableLandingPageProps,
   UnlovableNavbarProps,
-} from '@repo/types/ui-web/components/unlovable-landing';
+} from '@repo/shared-types/ui-web/components/unlovable-landing';
 import type { CSSProperties, ReactNode } from 'react';
 
 const { brand, hero, navItems } = unlovableLandingConfig;

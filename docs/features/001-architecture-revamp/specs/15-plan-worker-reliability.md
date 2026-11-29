@@ -8,10 +8,10 @@ Depends: T00
 The plan worker loses jobs and can overwrite finished plans:
 
 - It reads jobs with `BLPOP`
-  (`apps/planGeneration/src/features/plans/worker/runtime.ts:47-86`). `BLPOP`
-  deletes the job before work starts, so a crash or deploy mid-job loses it and
-  the `prompt_plan` row stays `running` forever (`docs/architecture-revamp.html`
-  § "Jobs are lost on crash").
+  (`apps/plan-generation-worker/src/features/plans/worker/runtime.ts:47-86`).
+  `BLPOP` deletes the job before work starts, so a crash or deploy mid-job loses
+  it and the `prompt_plan` row stays `running` forever
+  (`docs/architecture-revamp.html` § "Jobs are lost on crash").
 - Every status write is unconditional (`worker/repository.ts:15-128`,
   `.where(eq(promptPlan.id, job.planId))`). A late `markFailed` can overwrite
   `completed`, and a replayed job re-runs from scratch over a finished plan.
@@ -75,7 +75,7 @@ gracefully on `SIGTERM`.
 - **`runtime.ts` is deleted.** Its failure helper moves to
   `plan-job-failure.ts`; the BLPOP loop goes away. `worker/index.ts` becomes a
   plain re-export file with no side effect. Spec 00 calls
-  `startPlanJobConsumer()` from `apps/planGeneration/src/index.ts`.
+  `startPlanJobConsumer()` from `apps/plan-generation-worker/src/index.ts`.
 - **Timeout mechanism:** `ChatOpenRouter`
   (`node_modules/@langchain/openrouter/dist/chat_models/types.d.ts:16-104`) has
   no timeout field, but LangChain's call config accepts `timeout` (ms)
@@ -83,11 +83,12 @@ gracefully on `SIGTERM`.
   `withConfig({ timeout })` would return a plain `Runnable` and break
   `createQueryModel().withStructuredOutput(…)` in
   `query-intelligence/meaning.ts:124`. So `model.ts` returns a small subclass
-  `ChatOpenRouterWithDefaultTimeout` that overrides `invoke` and `stream` to add
-  `timeout` when the caller did not pass one. `withStructuredOutput` delegates
-  to the model's `invoke`, so every current call site (`validation.ts`,
-  `meaning.ts:59,91,134`) gets the timeout without being edited. `maxRetries: 1`
-  is set so LangChain's own retry cannot multiply the wait.
+  `OpenRouterChatModelWithRequestTimeout` that overrides `invoke` and `stream`
+  to add `timeout` when the caller did not pass one. `withStructuredOutput`
+  delegates to the model's `invoke`, so every current call site
+  (`validation.ts`, `meaning.ts:59,91,134`) gets the timeout without being
+  edited. `maxRetries: 1` is set so LangChain's own retry cannot multiply the
+  wait.
 - **Concurrency 2** (`PLAN_WORKER_CONCURRENCY` constant): plan jobs are
   LLM-bound and short; two at once halves queueing without stressing OpenRouter
   limits. Constant, not env (workflow "Wave-1 rules").
@@ -105,7 +106,7 @@ Shared shapes (`PlanGenerateJobPayload`, `JobEnvelope`, `JobHandlerContext`,
 `JOB_RETRY_DELAYS_MS`) come from spec 00 § B–E. New shapes:
 
 ```ts
-// apps/planGeneration/src/features/plans/config.ts (additions)
+// apps/plan-generation-worker/src/features/plans/plan-generation-config.ts (additions)
 export const PLAN_WORKER_CONCURRENCY = 2;
 export const PLAN_JOB_LEASE_EXTEND_INTERVAL_MS = 30_000;
 export const PLAN_JOB_RECLAIM_IDLE_MS = 120_000;
@@ -188,14 +189,14 @@ export function createPlanDeadLetterHandler(
 }) => Promise<void>;
 
 // query-intelligence/model.ts
-export class ChatOpenRouterWithDefaultTimeout extends ChatOpenRouter {
+export class OpenRouterChatModelWithRequestTimeout extends ChatOpenRouter {
   constructor(
     fields: ConstructorParameters<typeof ChatOpenRouter>[0],
     defaultTimeoutMs: number
   );
   // override invoke(input, options) and stream(input, options): options = { ...options, timeout: options?.timeout ?? this.defaultTimeoutMs }
 }
-export function createQueryModel(): ChatOpenRouterWithDefaultTimeout; // same call sites, now with QUERY_MODEL_TIMEOUT_MS and maxRetries: 1
+export function createQueryModel(): OpenRouterChatModelWithRequestTimeout; // same call sites, now with QUERY_MODEL_TIMEOUT_MS and maxRetries: 1
 ```
 
 ```sql
@@ -214,25 +215,26 @@ finished.
 
 ## Changes
 
-1. `apps/planGeneration/src/features/plans/config.ts` — add the constants above
-   (keep existing ones).
-2. `apps/planGeneration/src/features/plans/query-intelligence/model.ts` — add
-   `ChatOpenRouterWithDefaultTimeout`; `createQueryModel()` builds it with the
-   existing fields plus `maxRetries: 1` and `QUERY_MODEL_TIMEOUT_MS`. Keep
-   `assertOpenRouterConfigured`, `assertQuerySize`, `getMessageText`,
-   `parseJsonObject` untouched (other modules import them).
-3. `apps/planGeneration/src/features/plans/query-intelligence/model.test.ts`
+1. `apps/plan-generation-worker/src/features/plans/plan-generation-config.ts` —
+   add the constants above (keep existing ones).
+2. `apps/plan-generation-worker/src/features/plans/prompt-analysis/openrouter-prompt-analysis-model.ts`
+   — add `OpenRouterChatModelWithRequestTimeout`; `createQueryModel()` builds it
+   with the existing fields plus `maxRetries: 1` and `QUERY_MODEL_TIMEOUT_MS`.
+   Keep `assertOpenRouterConfigured`, `assertQuerySize`,
+   `extractTextFromModelMessage`, `parseJsonObject` untouched (other modules
+   import them).
+3. `apps/plan-generation-worker/src/features/plans/query-intelligence/model.test.ts`
    (new).
-4. `apps/planGeneration/src/features/plans/worker/plan-job-repository.ts` (new)
-   — class with one method per SQL statement above, each with a one-line comment
-   naming the allowed transition; logs keep the existing stage names
+4. `apps/plan-generation-worker/src/features/plans/worker/plan-job-repository.ts`
+   (new) — class with one method per SQL statement above, each with a one-line
+   comment naming the allowed transition; logs keep the existing stage names
    (`worker.db.mark_running.start` …) so dashboards stay the same.
-5. `apps/planGeneration/src/features/plans/worker/repository.ts` — delete
-   (replaced by step 4; only `processor.ts` and `runtime.ts` import it, both
-   replaced here).
-6. `apps/planGeneration/src/features/plans/worker/plan-job-processor.ts` (new) —
-   `runPlanJob(job, dependencies = productionPlanJobDependencies)`, same stage
-   order and same events as `processor.ts:14-178`, with these steps:
+5. `apps/plan-generation-worker/src/features/plans/worker/repository.ts` —
+   delete (replaced by step 4; only `processor.ts` and `runtime.ts` import it,
+   both replaced here).
+6. `apps/plan-generation-worker/src/features/plans/worker/plan-job-processor.ts`
+   (new) — `runPlanJob(job, dependencies = productionPlanJobDependencies)`, same
+   stage order and same events as `processor.ts:14-178`, with these steps:
    - Step 1: `claim = await repository.markPlanAsRunningIfStillWaiting(job)`
      (errors propagate → retry, R5). `already_finished` → log
      `worker.job.replay_skipped`, return `'replay_skipped'`. `missing` → throw
@@ -246,20 +248,20 @@ finished.
      more events.
    - Invalid query path returns `'completed_invalid_query'` (same events as
      today, `processor.ts:50-68`).
-7. `apps/planGeneration/src/features/plans/worker/processor.ts` — delete
+7. `apps/plan-generation-worker/src/features/plans/worker/processor.ts` — delete
    (replaced by step 6).
-8. `apps/planGeneration/src/features/plans/worker/plan-job-failure.ts` (new) —
-   `recordPlanJobFailure`: log `worker.job.failed`;
+8. `apps/plan-generation-worker/src/features/plans/worker/plan-job-failure.ts`
+   (new) — `recordPlanJobFailure`: log `worker.job.failed`;
    `markPlanAsFailedIfNotFinished` inside `try/catch` (log
    `worker.db.mark_failed.failed` on error); publish `error` event with
    `workerId` and message when the mark returned `true` or threw. When it
    returned `false` (row already finished, e.g. failed by the spec 16 reaper,
    which published its own error) log `worker.job.failure_already_recorded` and
    publish nothing (TP12). Otherwise same behaviour as `runtime.ts:15-44`.
-9. `apps/planGeneration/src/features/plans/worker/runtime.ts` — delete (BLPOP
-   loop retired; failure helper moved in step 8).
-10. `apps/planGeneration/src/features/plans/worker/plan-job-consumer.ts` —
-    replace the stub:
+9. `apps/plan-generation-worker/src/features/plans/worker/runtime.ts` — delete
+   (BLPOP loop retired; failure helper moved in step 8).
+10. `apps/plan-generation-worker/src/features/plans/worker/plan-job-consumer.ts`
+    — replace the stub:
     - `createPlanJobHandler(deps)` returns
       `async (envelope, context) => { const job = buildPlanWorkerJobFromEnvelope(envelope, context, deps.clock); await runPlanJob(job, deps); }`.
     - `buildPlanWorkerJobFromEnvelope`:
@@ -274,7 +276,7 @@ finished.
       still fails the plan (TP13). Never throws (wrap in `try/catch`, log
       `worker.job.dead_letter_record_failed`).
     - `startPlanJobConsumer()`: creates one `RedisStreamJobConsumer` with
-      `{ redisUrl: REDIS_URL, streamKey: PLAN_JOBS_STREAM, groupName: PLAN_WORKERS_GROUP, workerNamePrefix: 'plan', concurrency: PLAN_WORKER_CONCURRENCY, maxAttempts: JOB_DEFAULT_MAX_ATTEMPTS, retryDelaysMs: JOB_RETRY_DELAYS_MS, leaseExtendIntervalMs, reclaimIdleAfterMs, blockTimeoutMs, parsePayload: parsePlanJobPayload, handleJob, onJobDeadLettered, log: logPlanProcess }`,
+      `{ redisUrl: REDIS_URL, streamKey: PLAN_JOBS_STREAM, groupName: PLAN_WORKERS_GROUP, workerNamePrefix: 'plan', concurrency: PLAN_WORKER_CONCURRENCY, maxAttempts: JOB_DEFAULT_MAX_ATTEMPTS, retryDelaysMs: JOB_RETRY_DELAYS_MS, leaseExtendIntervalMs, reclaimIdleAfterMs, blockTimeoutMs, parsePayload: parsePlanJobPayload, handleJob, onJobDeadLettered, log: logGenerationPipelineEvent }`,
       stores it in a module variable, logs `worker.start` with the stream name,
       awaits `start()`. Calling it twice returns without creating a second
       consumer. If `start()` rejects, clear the module variable and rethrow so
@@ -282,13 +284,13 @@ finished.
       `createConsumer` (see TP10 note).
     - `stopPlanJobConsumer()`: `await consumer?.stop()`; clears the module
       variable (so a later start builds a new consumer); logs `worker.stop`.
-11. `apps/planGeneration/src/features/plans/worker/index.ts` — remove
+11. `apps/plan-generation-worker/src/features/plans/worker/index.ts` — remove
     `void startWorker();`; re-export `startPlanJobConsumer`,
     `stopPlanJobConsumer`.
-12. `apps/planGeneration/src/features/plans/worker/events.ts` — unchanged
-    behaviour; export `publishSafely` (already exported) for the production
-    dependencies.
-13. `apps/planGeneration/src/features/plans/worker/__tests__/in-memory-plan-job-repository.ts`
+12. `apps/plan-generation-worker/src/features/plans/worker/plan-worker-event-publisher.ts`
+    — unchanged behaviour; export `publishSafely` (already exported) for the
+    production dependencies.
+13. `apps/plan-generation-worker/src/features/plans/worker/__tests__/in-memory-plan-job-repository.ts`
     (new, written in the TDD stage) — `Map<planId, { status, … }>` with the same
     transition rules; shared fixtures in `__tests__/plan-job-test-fixtures.ts`.
     Lives in `__tests__/` (not `__test-helpers__/`) so the TDD path guard treats
@@ -322,74 +324,74 @@ finished.
 
 ## Test plan
 
-- **TP01** (R8, E10) `ChatOpenRouterWithDefaultTimeout.invoke` against a local
-  `Bun.serve` that never answers, with a 50 ms default → rejects with a
+- **TP01** (R8, E10) `OpenRouterChatModelWithRequestTimeout.invoke` against a
+  local `Bun.serve` that never answers, with a 50 ms default → rejects with a
   timeout/abort error; an explicit `timeout` option overrides the default ·
-  `apps/planGeneration/src/features/plans/query-intelligence/model.test.ts`
+  `apps/plan-generation-worker/src/features/plans/query-intelligence/model.test.ts`
 - **TP02** (R8) `createQueryModel()` returns the timeout subclass and
   `withStructuredOutput` on it still resolves the structured call against a
   local server returning a canned completion → parsed object ·
-  `apps/planGeneration/src/features/plans/query-intelligence/model.test.ts`
+  `apps/plan-generation-worker/src/features/plans/query-intelligence/model.test.ts`
 - **TP03** (R2) A valid plan with fake stages → events
   `claimed, query_validation, query_meaning, design_doc, completed` in order and
   repository status `completed` ·
-  `apps/planGeneration/src/features/plans/worker/plan-job-processor.test.ts`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-processor.test.ts`
 - **TP04** (R3, E2) Plan already `completed` → outcome `replay_skipped`, zero
   events, status unchanged ·
-  `apps/planGeneration/src/features/plans/worker/plan-job-processor.test.ts`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-processor.test.ts`
 - **TP05** (R4, E4) Meaning stage throws → status `failed` with the message,
   exactly one `error` event after `claimed`, outcome `failed` (no throw) ·
-  `apps/planGeneration/src/features/plans/worker/plan-job-processor.test.ts`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-processor.test.ts`
 - **TP06** (R5, E5) Repository claim throws → `runPlanJob` rejects with the same
   error and no event is published ·
-  `apps/planGeneration/src/features/plans/worker/plan-job-processor.test.ts`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-processor.test.ts`
 - **TP07** (R7, E6) Row moved to `failed` between stages → remaining saves
   return false, no `completed` event ·
-  `apps/planGeneration/src/features/plans/worker/plan-job-processor.test.ts`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-processor.test.ts`
 - **TP08** (R2, E3) Handler maps the envelope to a `PlanWorkerJob` with
   `workerId` = context worker name and `assignedAt` from the fake clock; a
   missing plan raises `PermanentJobFailure` ·
-  `apps/planGeneration/src/features/plans/worker/plan-job-consumer.test.ts`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-consumer.test.ts`
 - **TP09** (R6, E8) Dead-letter handler with an envelope → plan failed with
   `DEAD_LETTERED_PLAN_MESSAGE` and one `error` event; with `null` envelope →
   nothing written, no throw ·
-  `apps/planGeneration/src/features/plans/worker/plan-job-consumer.test.ts`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-consumer.test.ts`
 - **TP10** (R1, R9) `startPlanJobConsumer` called twice creates one consumer
   configured with the plan stream, group and constants, and
   `stopPlanJobConsumer` resolves (consumer factory injected as a fake that
   records options) ·
-  `apps/planGeneration/src/features/plans/worker/plan-job-consumer.test.ts`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-consumer.test.ts`
 - **TP11** (R7, E7) Postgres repository: completed plan cannot be failed,
   running plan can be completed once, queued plan claims to `started` (skips
   without Postgres) ·
-  `apps/planGeneration/src/features/plans/worker/plan-job-repository.integration.test.ts`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-repository.integration.test.ts`
 
 - **TP12** (R4, R6, R7) A stage error on a plan already `failed` by someone
   else, and a dead-lettered job whose plan is already `completed` → status
   unchanged, zero `error` events ·
-  `apps/planGeneration/src/features/plans/worker/plan-job-processor.test.ts`,
-  `apps/planGeneration/src/features/plans/worker/plan-job-consumer.test.ts`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-processor.test.ts`,
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-consumer.test.ts`
 - **TP13** (R6) Dead-letter envelope whose payload has no `planId` → logged
   only, nothing written, no throw; payload with a `planId` but invalid
   `techStack` → plan failed with `DEAD_LETTERED_PLAN_MESSAGE` and one `error`
   event ·
-  `apps/planGeneration/src/features/plans/worker/plan-job-consumer.test.ts`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-consumer.test.ts`
 - **TP14** (R4) `markPlanAsCompletedWhileRunning` and
   `markPlanAsFailedIfNotFinished` both throw (Postgres drops after the claim) →
   outcome `failed`, no throw, no `completed` event, exactly one `error` event ·
-  `apps/planGeneration/src/features/plans/worker/plan-job-processor.test.ts`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-processor.test.ts`
 - **TP15** (R7, E1) Postgres repository: plan `running` with
   `worker_id = 'plan-0'` claimed by `plan-1` → `'started'`, row holds `plan-1`
   (skips without Postgres) ·
-  `apps/planGeneration/src/features/plans/worker/plan-job-repository.integration.test.ts`
-- **TP16** (R8, E4) `ChatOpenRouterWithDefaultTimeout.stream` against a local
-  server that sends one SSE delta then stalls → the first chunk arrives, then
-  iteration rejects with a timeout/abort error ·
-  `apps/planGeneration/src/features/plans/query-intelligence/model.test.ts`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-repository.integration.test.ts`
+- **TP16** (R8, E4) `OpenRouterChatModelWithRequestTimeout.stream` against a
+  local server that sends one SSE delta then stalls → the first chunk arrives,
+  then iteration rejects with a timeout/abort error ·
+  `apps/plan-generation-worker/src/features/plans/query-intelligence/model.test.ts`
 - **TP17** (R1) `createConsumer` whose first `start()` rejects →
   `startPlanJobConsumer` rejects, and the next call builds a second consumer
   that starts ·
-  `apps/planGeneration/src/features/plans/worker/plan-job-consumer.test.ts`
+  `apps/plan-generation-worker/src/features/plans/worker/plan-job-consumer.test.ts`
 
 For TP10, `startPlanJobConsumer` gets an optional `createConsumer` parameter
 (production default `(options) => new RedisStreamJobConsumer(options)`), so the
@@ -400,8 +402,9 @@ test observes the options without Redis. Its type is
 ## Out of scope
 
 - The design-doc LLM in
-  `apps/planGeneration/src/features/plans/design/design-doc.ts` (not owned). It
-  does not use `createQueryModel()`, so it gets no timeout here — see Q1.
+  `apps/plan-generation-worker/src/features/plans/design-plan-generation/design-document-generator.ts`
+  (not owned). It does not use `createQueryModel()`, so it gets no timeout here
+  — see Q1.
 - Plan event streams / SSE resume for plans (plans keep pub/sub + WebSocket).
 - Moving the backend producer to `stream:jobs:plan` — spec 13. Draining old
   `plans:requests` items — spec 16. Stale `running` plans — spec 16 reaper.
@@ -411,7 +414,7 @@ test observes the options without Redis. Its type is
 - **Q1** Should the design-doc model also get the 30 s default timeout? —
   default: yes, in a follow-up that owns `design/**` (spec 99 or a later
   feature); a long design doc may need 90 s — blocks: nothing.
-- **Q2** Spec 00 rewires `apps/planGeneration/src/index.ts` to call
+- **Q2** Spec 00 rewires `apps/plan-generation-worker/src/index.ts` to call
   `startPlanJobConsumer()`; if it still imports `./features/plans/worker` for
   its side effect, the legacy loop would start twice while only spec 00 is
   merged. — default: spec 00 imports `plan-job-consumer` directly; this spec
@@ -439,9 +442,9 @@ test observes the options without Redis. Its type is
 ## Verification
 
 ```
-bun test apps/planGeneration
-bunx turbo run check-types --filter=plangeneration
-docker compose up -d postgres && bun test apps/planGeneration/src/features/plans/worker/plan-job-repository.integration.test.ts
+bun test apps/plan-generation-worker
+bunx turbo run check-types --filter=plan-generation-worker
+docker compose up -d postgres && bun test apps/plan-generation-worker/src/features/plans/worker/plan-job-repository.integration.test.ts
 bunx turbo run lint --filter='!mobile' && bun run format:check && bunx turbo run check-types --filter='!mobile' && bun test && bunx turbo run build --filter='!mobile'
 bash .claude/scripts/repo-checks.sh .claude/worktrees/001-architecture-revamp-15 <base-sha>
 ```

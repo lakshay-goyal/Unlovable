@@ -10,8 +10,8 @@ import {
   WORKING_ON_CHANGE_MESSAGE,
 } from 'web/features/playground/utils/project-turn-chat.ts';
 
-import type { ProjectStreamEvent } from '@repo/types';
-import type { PlaygroundChatMessage } from '@repo/types/web/features/playground/utils/project-turn-chat';
+import type { ProjectStreamEvent } from '@repo/shared-types';
+import type { PlaygroundChatMessage } from '@repo/shared-types/web/features/playground/utils/project-turn-chat';
 
 const PROJECT_ID = 'project-1';
 const TURN_ID = 'turn-1';

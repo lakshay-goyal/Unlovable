@@ -4,8 +4,9 @@ Feature: 001-architecture-revamp · Task: T17 · Tier: light · P: P3,P4,P11 ·
 Depends: T00
 
 > **Optional.** Skip this spec if you want zero frontend change; every backend
-> feature still works through the HTTP API and `@repo/api-client`. It is kept
-> deliberately small (two hooks, two pure utility files, two call-site swaps).
+> feature still works through the HTTP API and `@repo/backend-api-client`. It is
+> kept deliberately small (two hooks, two pure utility files, two call-site
+> swaps).
 
 ## Problem
 
@@ -82,7 +83,7 @@ today's behaviour exactly.
   / `sandboxPreviewUrl` setters.
 - Types (`ProjectStreamEvent`, `CreateTurnResponseData`,
   `RevisionFilesResponseData`, `PreviewHeartbeatResponseData`,
-  `EnsurePreviewResponseData`) come from `@repo/types` (spec 00 § B).
+  `EnsurePreviewResponseData`) come from `@repo/shared-types` (spec 00 § B).
 
 ## Contracts
 

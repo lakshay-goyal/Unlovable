@@ -10,8 +10,8 @@ Today the only way for a client to ask for a preview is
 (`apps/backend/src/modules/plans/routes/plans.routes.ts:56-60` →
 `plans.controller.ts:594-646`), which pushes a new restore job on every call and
 therefore creates a new sandbox every time
-(`apps/codeGeneration/src/features/codegen/jobs.ts:114-137`). Presence is
-reported to a different service (the codeGeneration control server,
+(`apps/code-generation-worker/src/features/code-generation/jobs.ts:114-137`).
+Presence is reported to a different service (the codeGeneration control server,
 `sandbox-control-server.ts:144-198`) with a 24-hour bearer token minted in
 `apps/backend/src/modules/plans/services/code-generation-response.service.ts:34-39`,
 and that heartbeat does an E2B call on every request. Nothing reconciles a
@@ -129,7 +129,7 @@ export class PostgresProjectPreviewRepository implements ProjectPreviewRepositor
 export const projectPreviewRepository: ProjectPreviewRepository;
 
 // apps/backend/src/modules/projects/services/project-preview.service.ts
-// StopPreviewResponseData comes from @repo/types (spec 00 § B).
+// StopPreviewResponseData comes from @repo/shared-types (spec 00 § B).
 export type EnsurePreviewResult = {
   httpStatus: 200 | 202;
   data: EnsurePreviewResponseData;
@@ -227,7 +227,7 @@ HTTP responses (body is the `ResponseWriter` envelope
 | `POST /api/projects/:projectId/preview/stop`                   | 202                   | `StopPreviewResponseData`                     | `Preview stop requested.`    |
 | errors                                                         | 401 / 404 / 409 / 503 | —                                             | messages from R1, R3, R6     |
 
-Log stages (via `logPlanProcess`, ids only):
+Log stages (via `logGenerationPipelineEvent`, ids only):
 `backend.preview.ensure.already_ready`, `backend.preview.ensure.enqueued`
 (`{ projectId, revisionId, status: 'enqueued' | 'duplicate' }`),
 `backend.preview.ensure.enqueue_failed`,
@@ -246,7 +246,7 @@ Build order. (new) = new file.
    and
    `db.update(previewSession).set({ lastHeartbeatAt: now, updatedAt: now }).where(...).returning({...})`),
    modelled on the repository style of
-   `apps/planGeneration/src/features/plans/worker/repository.ts`.
+   `apps/plan-generation-worker/src/features/plans/worker/repository.ts`.
 2. `apps/backend/src/modules/projects/services/project-preview.service.ts`
    (new) + `project-preview.service.test.ts` (new) — the class, the two exported
    pure helpers, and the production instance. Methods, each with numbered step
@@ -400,7 +400,7 @@ TDD order: pure helpers → service with fakes → controllers → Postgres.
 ## Open questions
 
 - **Q1** (resolved) `StopPreviewResponseData = { queued: boolean }` is now in
-  `@repo/types` (spec 00 § B) — blocks: nothing.
+  `@repo/shared-types` (spec 00 § B) — blocks: nothing.
 - **Q2** Should ensure also answer `queued: false` when a session is `creating`
   (already being built)? — default: no, enqueue anyway; the job id deduplicates
   and the Preview Manager's lock serialises the work — blocks: nothing.

@@ -10,7 +10,7 @@ import {
 
 import { cn } from '@repo/ui-web/lib/utils';
 
-import type { FileTone } from '@repo/types/web/features/playground/components/file-type-icon';
+import type { FileTone } from '@repo/shared-types/web/features/playground/components/file-type-icon';
 
 const neutralTone: FileTone = { icon: FileIcon, text: 'text-ink-faint', tile: 'bg-cream-deep' };
 

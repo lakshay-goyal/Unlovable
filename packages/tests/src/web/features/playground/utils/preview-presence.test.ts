@@ -5,7 +5,7 @@ import {
   readNextHeartbeatDelay,
 } from 'web/features/playground/utils/preview-presence.ts';
 
-import type { PreviewHeartbeatResponseData } from '@repo/types';
+import type { PreviewHeartbeatResponseData } from '@repo/shared-types';
 
 const NOW_MS = 1_800_000_000_000;
 

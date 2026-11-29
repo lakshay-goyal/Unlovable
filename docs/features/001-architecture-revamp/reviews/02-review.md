@@ -6,10 +6,10 @@ standard
 ## Findings
 
 - **F1 · blocker · spec coverage (R8, Q6)**
-  `packages/artifact-xml/src/incremental-bolt-parser.ts:105-112, 182-188` —
-  intent: R8 requires the incremental parser to "scan each character only once".
-  The spec's Q6 default says the parser remembers where its `]]>` search inside
-  the open action stopped. · failure: the parser does not remember that
+  `packages/generated-artifact-xml/src/incremental-bolt-parser.ts:105-112, 182-188`
+  — intent: R8 requires the incremental parser to "scan each character only
+  once". The spec's Q6 default says the parser remembers where its `]]>` search
+  inside the open action stopped. · failure: the parser does not remember that
   position. While an action is open, every chunk that contains `>` restarts
   `readCdataContentUntilClosingTag` and `findOpeningTagEndIndex` from the
   action's start. The skip for chunks with no `>` does not help with JSX/TS,
@@ -31,15 +31,15 @@ standard
   resumes at the last undecided `]]>`, not at the action start. Add a test that
   counts scanner work, or one that checks a resumed parse gives the same result
   as a fresh one. Then correct the learning-note table. → fixed in
-  packages/artifact-xml/src/incremental-bolt-parser.ts:258 (+
-  packages/artifact-xml/src/xml-scanner.ts:100, :186) (test:
-  packages/artifact-xml/src/review-fixes.test.ts::F1 (R8, Q6) the open action is
-  not rescanned from its start > one ~1 MB JSX file pushed in 8-character chunks
-  parses in linear time and matches one-shot parsing)
+  packages/generated-artifact-xml/src/incremental-bolt-parser.ts:258 (+
+  packages/generated-artifact-xml/src/xml-scanner.ts:100, :186) (test:
+  packages/generated-artifact-xml/src/review-fixes.test.ts::F1 (R8, Q6) the open
+  action is not rescanned from its start > one ~1 MB JSX file pushed in
+  8-character chunks parses in linear time and matches one-shot parsing)
 
 - **F2 · blocker · correctness (R12)**
-  `packages/artifact-xml/src/edits-xml-parser.ts:186` — intent: ignore prose
-  before `<edits` and read `base` from the element. · failure:
+  `packages/generated-artifact-xml/src/edits-xml-parser.ts:186` — intent: ignore
+  prose before `<edits` and read `base` from the element. · failure:
   `findElementStartIndex(reply, 'edits', 0)` takes the first `<edits` followed
   by whitespace, `>` or `/`, and that includes prose that mentions the tag.
   Input
@@ -51,28 +51,28 @@ standard
   fix: when more than one `<edits` candidate exists, pick the first opening tag
   that has a `base` attribute, falling back to the last candidate. Add a fixture
   or test with prose naming `<edits>` before the real element. → fixed in
-  packages/artifact-xml/src/edits-xml-parser.ts:202 (test:
-  packages/artifact-xml/src/review-fixes.test.ts::F2 (R12) prose that names
-  <edits> before the real element > reads base from the real <edits> element,
-  not from a prose mention)
+  packages/generated-artifact-xml/src/edits-xml-parser.ts:202 (test:
+  packages/generated-artifact-xml/src/review-fixes.test.ts::F2 (R12) prose that
+  names <edits> before the real element > reads base from the real <edits>
+  element, not from a prose mention)
 
 - **F3 · major · correctness (R7)**
-  `packages/artifact-xml/src/incremental-bolt-parser.ts:143` — intent: read
-  `artifactId` and `title` from the `<boltArtifact>` tag and ignore prose before
-  it (E6). · failure: the same first-match problem as F2. Input
+  `packages/generated-artifact-xml/src/incremental-bolt-parser.ts:143` — intent:
+  read `artifactId` and `title` from the `<boltArtifact>` tag and ignore prose
+  before it (E6). · failure: the same first-match problem as F2. Input
   `'I will write a <boltArtifact> for you.\n<boltArtifact id="x" title="T">…</boltArtifact>'`
   returns `artifactId: null, title: null`. The prose tag is announced through
   `onArtifactMetadata` and the real tag is skipped. Files still parse. · fix:
   accept an artifact start only when its opening tag carries an `id` attribute,
   or else keep searching. Add the case to TP09. → fixed in
-  packages/artifact-xml/src/incremental-bolt-parser.ts:181 (test:
-  packages/artifact-xml/src/review-fixes.test.ts::F3 (R7, E6) prose that names
-  <boltArtifact> before the real element > one-shot parsing reads id and title
-  from the real <boltArtifact> tag)
+  packages/generated-artifact-xml/src/incremental-bolt-parser.ts:181 (test:
+  packages/generated-artifact-xml/src/review-fixes.test.ts::F3 (R7, E6) prose
+  that names <boltArtifact> before the real element > one-shot parsing reads id
+  and title from the real <boltArtifact> tag)
 
 - **F4 · major · correctness (R12, R13)**
-  `packages/artifact-xml/src/edits-xml-parser.ts:203, 208` — intent: the
-  `<summary>` is free text, and edits are the `<edit>` elements after it. ·
+  `packages/generated-artifact-xml/src/edits-xml-parser.ts:203, 208` — intent:
+  the `<summary>` is free text, and edits are the `<edit>` elements after it. ·
   failure: `readSummary` reads the summary, but the edit loop starts again at
   `editsTagEndIndex + 1`, which is before the summary. Any `<edit …>` text
   inside the summary's CDATA is then parsed as a real edit. Input
@@ -81,15 +81,15 @@ standard
   summary that only mentions `<edit>` adds a false "has no path" problem. · fix:
   have `readSummary` return its `endIndex`, and start `scanPosition` there when
   a summary was read. Add a test with a summary that contains `<edit` text. →
-  fixed in packages/artifact-xml/src/edits-xml-parser.ts:253 (test:
-  packages/artifact-xml/src/review-fixes.test.ts::F4 (R12, R13) <edit> text
-  inside the summary > an <edit> written inside the summary CDATA is not parsed
-  as an edit)
+  fixed in packages/generated-artifact-xml/src/edits-xml-parser.ts:253 (test:
+  packages/generated-artifact-xml/src/review-fixes.test.ts::F4 (R12, R13) <edit>
+  text inside the summary > an <edit> written inside the summary CDATA is not
+  parsed as an edit)
 
 - **F5 · major · errors and validation (R13)**
-  `packages/artifact-xml/src/edits-xml-parser.ts:104-113, 146-147` — intent:
-  Changes step 8.3 allows a self-closing or empty `<edit>` for `delete` only.
-  Edits parsing should skip malformed edits with a problem. · failure:
+  `packages/generated-artifact-xml/src/edits-xml-parser.ts:104-113, 146-147` —
+  intent: Changes step 8.3 allows a self-closing or empty `<edit>` for `delete`
+  only. Edits parsing should skip malformed edits with a problem. · failure:
   `<edit path="a.ts" op="rewrite"/>` (or `op="rewrite"></edit>`) is accepted as
   `{ operation: 'rewrite', content: '\n' }` with no problem. The probe
   `'<edits base="r"><edit path="a.ts" op="create"/></edits>'` returns a create
@@ -98,10 +98,10 @@ standard
   when op is `create` or `rewrite` and `rawEdit.content.trim() === ''`, skip the
   edit with a problem such as
   `'Edit for <path> has op="rewrite" but no content.'`. Add a test. → fixed in
-  packages/artifact-xml/src/edits-xml-parser.ts:112 (test:
-  packages/artifact-xml/src/review-fixes.test.ts::F5 (R13) create or rewrite
-  without content > a self-closing rewrite is skipped with a problem, and the
-  next edit is kept)
+  packages/generated-artifact-xml/src/edits-xml-parser.ts:112 (test:
+  packages/generated-artifact-xml/src/review-fixes.test.ts::F5 (R13) create or
+  rewrite without content > a self-closing rewrite is skipped with a problem,
+  and the next edit is kept)
 
 ## Checked and fine
 
@@ -125,10 +125,10 @@ standard
 - Blast radius: the public types and signatures are unchanged from spec 00. The
   index adds `SNAPSHOT_SCHEMA_NAME` and `SnapshotXmlFormatError`, which is
   additive. Importers are
-  `packages/revisions/src/search-replace/apply-file-edits.ts` (types only) and
-  the declared-dependency tests.
-  `bunx turbo run check-types --filter=@repo/artifact-xml` passes. The full
-  monorepo check-types, lint, build and format were not run.
+  `packages/project-revisions/src/search-replace/apply-file-edits.ts` (types
+  only) and the declared-dependency tests.
+  `bunx turbo run check-types --filter=@repo/generated-artifact-xml` passes. The
+  full monorepo check-types, lint, build and format were not run.
 - Repo checks: `bash .claude/scripts/repo-checks.sh <wt> 347f6ea` prints `OK`.
 
 ## Lead verification
@@ -154,12 +154,12 @@ standard
 All paths below are in the worktree
 `../Unlovable-worktrees/001-architecture-revamp-02`. No spec, existing test or
 fixture was edited: `shasum -c tests/02-tests.sha` still prints OK for all 21
-files. The new tests are in `packages/artifact-xml/src/review-fixes.test.ts` (14
-tests). Red run before any production change: 12 fail, 2 pass. The 2 that passed
-are guards that must stay green: "a read resumed from the returned state gives
-the same result as a fresh read" and "a self-closing or empty delete is still
-accepted without a problem". Green run after the fixes: 113 pass, 0 fail (99
-existing + 14 new).
+files. The new tests are in
+`packages/generated-artifact-xml/src/review-fixes.test.ts` (14 tests). Red run
+before any production change: 12 fail, 2 pass. The 2 that passed are guards that
+must stay green: "a read resumed from the returned state gives the same result
+as a fresh read" and "a self-closing or empty delete is still accepted without a
+problem". Green run after the fixes: 113 pass, 0 fail (99 existing + 14 new).
 
 - **F1** — files: `xml-scanner.ts`, `incremental-bolt-parser.ts`,
   `docs/learn/02-artifact-xml-package.md`.
@@ -230,8 +230,8 @@ existing + 14 new).
   - Not recorded in `decisions.md`, because this agent may only edit the
     worktree and the review file. The lead should add it there.
 - Verify:
-  - `bun test packages/artifact-xml`: pass (113/0).
-  - `bunx turbo run check-types --filter=@repo/artifact-xml`: pass.
+  - `bun test packages/generated-artifact-xml`: pass (113/0).
+  - `bunx turbo run check-types --filter=@repo/generated-artifact-xml`: pass.
   - `bash .claude/scripts/repo-checks.sh <wt> 347f6ea`: OK.
   - Prettier was run on the changed files.
   - Lint does not cover this package (it has no lint script).
@@ -242,8 +242,8 @@ existing + 14 new).
 
 Findings: 2 blockers (F1, F2), 3 majors (F3, F4, F5), 0 minors. All 5 confirmed
 by lead, all 5 fixed by review-fixer with red-then-green tests in
-`packages/artifact-xml/src/review-fixes.test.ts` (14 tests). Open: 0 blockers, 0
-majors.
+`packages/generated-artifact-xml/src/review-fixes.test.ts` (14 tests). Open: 0
+blockers, 0 majors.
 
 Known limit (pre-existing, not a finding): prose that names `<boltAction>` or
 `<edit>` before the real element can still be misread.
@@ -254,14 +254,14 @@ Verify (in `../Unlovable-worktrees/001-architecture-revamp-02`, after fixes):
   script, so lint does not cover it)
 - `bun run format:check` → fail (`Code style issues found in 45 files`, all
   base-commit files;
-  `prettier --check packages/artifact-xml docs/learn/02-artifact-xml-package.md`
+  `prettier --check packages/generated-artifact-xml docs/learn/02-artifact-xml-package.md`
   → pass)
 - `bunx turbo run check-types --filter='!mobile'` → pass
 - `bun test` (root) → fail: 261 pass, 3 fail, 1 error, all outside spec 02
   (`codeGeneration dependencies > TP20`, `migrations against Postgres > TP05`,
   `TP38`). Those suites pass when run from their own workspace (codeGeneration
   41/0, db 10/0); spec 02 touches no file there.
-- `bun test packages/artifact-xml` → pass (113 pass, 0 fail)
+- `bun test packages/generated-artifact-xml` → pass (113 pass, 0 fail)
 - `bunx turbo run build --filter='!mobile'` → pass
 - `bash .claude/scripts/repo-checks.sh <wt> 347f6ea` → OK
 - `guard-paths.sh frozen <wt> tests/02-tests.sha` → OK

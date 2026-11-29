@@ -1,5 +1,5 @@
-import { getLanguageFromFilePath } from '@repo/artifact-xml';
-import { createRevisionStoreFromEnvironment } from '@repo/revisions';
+import { getLanguageFromFilePath } from '@repo/generated-artifact-xml';
+import { createRevisionStoreFromEnvironment } from '@repo/project-revisions';
 import {
   isTechStack,
   type PreviewSessionSummary,
@@ -12,7 +12,7 @@ import {
   type RevisionSummary,
   type TurnsListResponseData,
   type TurnSummary,
-} from '@repo/types';
+} from '@repo/shared-types';
 
 import { InternalServerError, NotFoundError } from '../../../errors/api-error';
 import {
@@ -25,9 +25,9 @@ import type {
   PreviewSessionRow,
   ProjectListRow,
   RevisionRow,
-} from '@repo/types/backend/modules/projects/repositories/project-read.repository';
-import type { ProjectReadServiceDependencies } from '@repo/types/backend/modules/projects/services/project-read.service';
-import type { RevisionStore } from '@repo/types/revisions/revision-types';
+} from '@repo/shared-types/backend/modules/projects/repositories/project-read.repository';
+import type { ProjectReadServiceDependencies } from '@repo/shared-types/backend/modules/projects/services/project-read.service';
+import type { RevisionStore } from '@repo/shared-types/project-revisions/revision-types';
 
 const DEFAULT_LIST_LIMIT = 50;
 const MAX_LIST_LIMIT = 100;

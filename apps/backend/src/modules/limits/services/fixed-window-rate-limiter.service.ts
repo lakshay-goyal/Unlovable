@@ -1,15 +1,18 @@
-import { buildRateLimitKey } from '@repo/config/constants';
-import { createRedisCommandClient } from '@repo/pipeline-runtime';
+import { createRedisCommandClient } from '@repo/durable-job-runtime';
+import { buildRateLimitKey } from '@repo/service-integrations/constants';
 
 import { RATE_LIMIT_RULES } from '../rate-limit-rules';
 
-import type { RateLimitRuleName } from '@repo/types/backend/modules/limits/middleware/rate-limit.middleware';
+import type { RateLimitRuleName } from '@repo/shared-types/backend/modules/limits/middleware/rate-limit.middleware';
 import type {
   IncrementWindowCounter,
   RateLimitDecision,
-} from '@repo/types/backend/modules/limits/services/fixed-window-rate-limiter.service';
-import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
-import type { Clock, RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
+} from '@repo/shared-types/backend/modules/limits/services/fixed-window-rate-limiter.service';
+import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
+import type {
+  Clock,
+  RedisCommandClient,
+} from '@repo/shared-types/durable-job-runtime/job-queue-types';
 
 export class FixedWindowRateLimiter {
   private readonly incrementWindowCounter: IncrementWindowCounter;

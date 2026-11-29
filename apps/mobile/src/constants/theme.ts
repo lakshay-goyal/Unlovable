@@ -5,7 +5,7 @@ import {
   MAX_CONTENT_WIDTH,
   MobileColors,
   MobileSpacing,
-} from '@repo/config';
+} from '@repo/service-integrations';
 
 /**
  * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
@@ -13,7 +13,7 @@ import {
  */
 
 // Re-export from config for centralized management
-export type { ThemeColor } from '@repo/types/mobile/constants/theme';
+export type { ThemeColor } from '@repo/shared-types/mobile/constants/theme';
 export { MobileColors as Colors, MobileSpacing as Spacing };
 
 // Platform-specific fonts (cannot be moved to config due to Platform API)

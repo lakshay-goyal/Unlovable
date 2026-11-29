@@ -12,8 +12,8 @@ import type {
   EnsurePreviewResponseData,
   PreviewHeartbeatResponseData,
   PreviewSessionSummary,
-} from '@repo/types';
-import type { UseProjectPreviewPresenceResult } from '@repo/types/web/features/playground/hooks/use-project-preview-presence';
+} from '@repo/shared-types';
+import type { UseProjectPreviewPresenceResult } from '@repo/shared-types/web/features/playground/hooks/use-project-preview-presence';
 
 import { fetchBackend } from '@/shared/api/backend-api';
 

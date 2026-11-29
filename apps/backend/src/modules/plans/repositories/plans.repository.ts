@@ -2,20 +2,20 @@ import { randomUUID } from 'node:crypto';
 
 import { and, desc, eq } from 'drizzle-orm';
 
-import { promptPlan } from '@repo/db/schema';
+import { promptPlan } from '@repo/database/schema';
 
-import type { CreatePlanPayload } from '@repo/types';
+import type { CreatePlanPayload } from '@repo/shared-types';
 import type {
   CreatePlanOptions,
   Database,
   PlanRepository,
   PlanRow,
-} from '@repo/types/backend/modules/plans/repositories/plans.repository';
+} from '@repo/shared-types/backend/modules/plans/repositories/plans.repository';
 
 export type {
   PlanRepository,
   PlanRow,
-} from '@repo/types/backend/modules/plans/repositories/plans.repository';
+} from '@repo/shared-types/backend/modules/plans/repositories/plans.repository';
 
 /** Every column of prompt_plan, named once so no query uses select(). */
 const planColumns = {
@@ -39,7 +39,7 @@ const planColumns = {
 
 /** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
 async function defaultDatabase(): Promise<Database> {
-  return (await import('@repo/db')).db;
+  return (await import('@repo/database')).db;
 }
 
 export class PostgresPlanRepository implements PlanRepository {

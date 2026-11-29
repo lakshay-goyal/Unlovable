@@ -3,9 +3,9 @@ import { createRateLimitMiddlewareFactory } from 'backend/src/modules/limits/mid
 import { FixedWindowRateLimiter } from 'backend/src/modules/limits/services/fixed-window-rate-limiter.service.ts';
 import { describe, expect, test } from 'bun:test';
 
-import { FakeClock } from '../../../../pipeline-runtime/testing';
+import { FakeClock } from '../../../../durable-job-runtime/testing';
 
-import type { IncrementWindowCounter } from '@repo/types/backend/modules/limits/services/fixed-window-rate-limiter.service';
+import type { IncrementWindowCounter } from '@repo/shared-types/backend/modules/limits/services/fixed-window-rate-limiter.service';
 import type { Request, Response } from 'express';
 
 // In-memory stand-in for Redis INCR/EXPIRE: one count per counter key.

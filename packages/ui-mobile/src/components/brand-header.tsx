@@ -4,7 +4,7 @@ import { cn } from '../lib/cn';
 
 import { Text } from './text';
 
-import type { BrandHeaderProps } from '@repo/types/ui-mobile/components/brand-header';
+import type { BrandHeaderProps } from '@repo/shared-types/ui-mobile/components/brand-header';
 
 export const BrandHeader = ({
   className,

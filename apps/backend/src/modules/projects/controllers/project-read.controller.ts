@@ -2,13 +2,13 @@ import ResponseWriter from '../../../http/response-writer';
 import { requireSessionUserId } from '../../../utils/require-session-user';
 import { projectReadService, type ProjectReadService } from '../services/project-read.service';
 
-import type { ReadSessionUserId } from '@repo/types/backend/modules/projects/controllers/project-read.controller';
+import type { ReadSessionUserId } from '@repo/shared-types/backend/modules/projects/controllers/project-read.controller';
 import type {
   ListRevisionsQuery,
   ListTurnsQuery,
   ProjectIdParams,
   ProjectRevisionParams,
-} from '@repo/validation/backend/projects';
+} from '@repo/validation-schemas/backend/projects';
 import type { RequestHandler } from 'express';
 
 /** One controller per read route: who is the user, call one service method, write the response. */

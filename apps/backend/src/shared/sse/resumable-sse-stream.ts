@@ -1,5 +1,5 @@
-import { logPlanProcess } from '@repo/config/plans';
-import { createJobEventStreamReader } from '@repo/pipeline-runtime';
+import { createJobEventStreamReader } from '@repo/durable-job-runtime';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 
 import { env } from '../../config/env';
 
@@ -11,7 +11,7 @@ import type {
   ResumableSseStreamOptions,
   StreamerDependencies,
   StreamState,
-} from '@repo/types/backend/shared/sse/resumable-sse-stream';
+} from '@repo/shared-types/backend/shared/sse/resumable-sse-stream';
 
 // Subscribe first, catch up from the Redis stream, then go live (spec 10 of feature
 // 001-architecture-revamp). Closes the gap between "read history" and "subscribe".
@@ -267,7 +267,7 @@ export function createResumableSseStreamer(dependencies: StreamerDependencies) {
 const productionStreamer = createResumableSseStreamer({
   reader: createJobEventStreamReader(env.redisUrl),
   fanout: redisChannelFanout,
-  log: logPlanProcess,
+  log: logGenerationPipelineEvent,
 });
 
 /** Production instance: shared fan-out, Redis stream reader, plan-process logger. */

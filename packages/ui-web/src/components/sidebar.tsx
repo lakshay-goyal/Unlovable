@@ -20,7 +20,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@repo/ui-web/components
 import { useIsMobile } from '@repo/ui-web/hooks/use-mobile';
 import { cn } from '@repo/ui-web/lib/utils';
 
-import type { SidebarContextProps } from '@repo/types/ui-web/components/sidebar';
+import type { SidebarContextProps } from '@repo/shared-types/ui-web/components/sidebar';
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;

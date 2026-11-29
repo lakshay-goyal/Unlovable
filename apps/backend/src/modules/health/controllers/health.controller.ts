@@ -1,7 +1,7 @@
 import ResponseWriter from '../../../http/response-writer';
 import { checkBackendReadiness } from '../services/readiness.service';
 
-import type { ReadinessReport } from '@repo/types/backend/modules/health/services/readiness.service';
+import type { ReadinessReport } from '@repo/shared-types/backend/modules/health/services/readiness.service';
 import type { RequestHandler } from 'express';
 
 /** Liveness: answers without touching Postgres or Redis. */

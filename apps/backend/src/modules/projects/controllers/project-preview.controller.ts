@@ -5,7 +5,7 @@ import {
   projectPreviewService,
 } from '../services/project-preview.service';
 
-import type { ProjectIdParams } from '@repo/validation/backend/projects';
+import type { ProjectIdParams } from '@repo/validation-schemas/backend/projects';
 import type { Request, RequestHandler } from 'express';
 
 // HTTP handlers for a project's preview (spec 12): read the request, call one service

@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
-import { codeGeneration, project, thread, turn } from '@repo/db/schema';
-import { BackfillLostRaceError } from '@repo/types/backend/modules/plans/repositories/generation-start.repository';
+import { codeGeneration, project, thread, turn } from '@repo/database/schema';
+import { BackfillLostRaceError } from '@repo/shared-types/backend/modules/plans/repositories/generation-start.repository';
 
 import { ConflictError } from '../../../errors/api-error';
 
@@ -14,12 +14,12 @@ import type {
   GenerationStartRepository,
   ProjectHead,
   Transaction,
-} from '@repo/types/backend/modules/plans/repositories/generation-start.repository';
+} from '@repo/shared-types/backend/modules/plans/repositories/generation-start.repository';
 
 export type {
   CreatedGenerationRecords,
   GenerationStartRepository,
-} from '@repo/types/backend/modules/plans/repositories/generation-start.repository';
+} from '@repo/shared-types/backend/modules/plans/repositories/generation-start.repository';
 
 const IN_PROGRESS_MESSAGE = 'A generation for this project is already in progress.';
 const UNFINISHED_TURN_STATUSES: Array<'queued' | 'running'> = ['queued', 'running'];
@@ -38,7 +38,7 @@ function isUniqueViolation(error: unknown): boolean {
 
 /** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
 async function defaultDatabase(): Promise<Database> {
-  return (await import('@repo/db')).db;
+  return (await import('@repo/database')).db;
 }
 
 export class PostgresGenerationStartRepository implements GenerationStartRepository {

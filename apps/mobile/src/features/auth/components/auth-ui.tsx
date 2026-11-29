@@ -6,7 +6,7 @@ import { Text } from '@repo/ui-mobile';
 import type {
   AuthIconInputProps,
   AuthSocialButtonsProps,
-} from '@repo/types/mobile/features/auth/components/auth-ui';
+} from '@repo/shared-types/mobile/features/auth/components/auth-ui';
 
 export const authColors = {
   background: '#FFF9F6',

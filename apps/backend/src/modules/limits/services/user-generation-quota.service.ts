@@ -1,21 +1,21 @@
-import { logPlanProcess } from '@repo/config/plans';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 
 import { env } from '../../../config/env';
 import { ServiceUnavailableError, TooManyRequestsError } from '../../../errors/api-error';
 import { PostgresActiveGenerationsRepository } from '../repositories/active-generations.repository';
 
-import type { ActiveGenerationsRepository } from '@repo/types/backend/modules/limits/repositories/active-generations.repository';
-import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { ActiveGenerationsRepository } from '@repo/shared-types/backend/modules/limits/repositories/active-generations.repository';
+import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
 
 const QUOTA_RETRY_AFTER_SECONDS = 30;
 
 export function createUserGenerationQuotaChecker(dependencies: {
   activeGenerationsRepository: ActiveGenerationsRepository;
   maximumActiveGenerationsPerUser: number;
-  /** Tests pass a recording logger; production leaves it out (logPlanProcess). */
+  /** Tests pass a recording logger; production leaves it out (logGenerationPipelineEvent). */
   log?: PipelineLogger;
 }): (userId: string) => Promise<void> {
-  const log = dependencies.log ?? logPlanProcess;
+  const log = dependencies.log ?? logGenerationPipelineEvent;
   return async (userId) => {
     let activeGenerations: number;
     try {

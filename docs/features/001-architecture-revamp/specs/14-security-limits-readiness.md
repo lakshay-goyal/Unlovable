@@ -10,13 +10,14 @@ after spec 00:
 
 1. **Public fallback secrets.** If `CODEGEN_STREAM_TOKEN_SECRET`,
    `PLAN_STREAM_TOKEN_SECRET` and `BETTER_AUTH_SECRET` are all missing, tokens
-   are signed with the strings in `packages/config/src/constants/auth.ts:23-24`,
-   which are public in the repo. Spec 00 moved the lookup into
-   `packages/config/src/plans/stream-token-secrets.ts` (copied from
-   `packages/config/src/plans/index.ts:66-83`) and wired a no-op
-   `assertRequiredSecretsArePresent` into every entrypoint, but nothing fails
-   yet. Anyone could mint a stream token (read another user's code) or a sandbox
-   control token.
+   are signed with the strings in
+   `packages/service-integrations/src/constants/auth.ts:23-24`, which are public
+   in the repo. Spec 00 moved the lookup into
+   `packages/service-integrations/src/plans/stream-token-secrets.ts` (copied
+   from `packages/service-integrations/src/plans/index.ts:66-83`) and wired a
+   no-op `assertRequiredSecretsArePresent` into every entrypoint, but nothing
+   fails yet. Anyone could mint a stream token (read another user's code) or a
+   sandbox control token.
 2. **No rate limits or quotas.** `apps/backend/src/server.ts:75-86` has no
    limiter; one user can queue unlimited plans, generations, edits and
    sandboxes. Spec 00 registered `rateLimitRequests(ruleName)` and
@@ -99,7 +100,7 @@ answers 503 when the database or Redis is unreachable.
 - **Unknown service name always throws**, even in development, because it is a
   programming mistake in an entrypoint, not a configuration problem.
 - **Readiness uses `Promise.race` with a timer**, the same pattern as
-  `packages/config/src/redis/index.ts:32-53` (`withTimeout`).
+  `packages/service-integrations/src/redis/index.ts:32-53` (`withTimeout`).
 - **Readiness lives in the health module** (owned); Docker/compose switching
   their healthcheck to `/health/ready` is spec 99.
 
@@ -112,7 +113,7 @@ Shapes this spec introduces. Shared signatures
 § I, § L.
 
 ```ts
-// packages/config/src/env/required-secrets.ts
+// packages/service-integrations/src/env/required-secrets.ts
 export type RequiredSecretsServiceName =
   | 'backend'
   | 'codegeneration'
@@ -180,7 +181,7 @@ used a different spelling for an orchestrator, accept it as an alias in
 `normalizeServiceName` (see Open questions Q1).
 
 ```ts
-// packages/config/src/plans/stream-token-secrets.ts (signatures from spec 00 § L, behaviour changed in production)
+// packages/service-integrations/src/plans/stream-token-secrets.ts (signatures from spec 00 § L, behaviour changed in production)
 export function getPlanStreamTokenSecret(
   override?: string,
   environment = process.env
@@ -283,8 +284,8 @@ export function createReadinessChecker(dependencies: {
 
 Build order. (new) = new file.
 
-1. `packages/config/src/env/required-secrets.ts` — replace the stub with the
-   table, `findProblemSecretNames`, both error classes and
+1. `packages/service-integrations/src/env/required-secrets.ts` — replace the
+   stub with the table, `findProblemSecretNames`, both error classes and
    `assertRequiredSecretsArePresent` (Contracts). Algorithm of
    `findProblemSecretNames`:
    - Step 1: read the list for the service.
@@ -300,21 +301,21 @@ Build order. (new) = new file.
      production → throw `MissingRequiredSecretsError`; otherwise call `warn`
      once with `config.secrets.missing_in_development: <names>` and return.
      Never log a value.
-2. `packages/config/src/env/required-secrets.test.ts` (new).
-3. `packages/config/src/plans/stream-token-secrets.ts` — add an `environment`
-   parameter (default `process.env`) to both getters. Keep the existing order.
-   Before returning a `DEFAULT_*` constant, check
+2. `packages/service-integrations/src/env/required-secrets.test.ts` (new).
+3. `packages/service-integrations/src/plans/stream-token-secrets.ts` — add an
+   `environment` parameter (default `process.env`) to both getters. Keep the
+   existing order. Before returning a `DEFAULT_*` constant, check
    `environment.NODE_ENV === 'production'` → throw
    `new MissingRequiredSecretsError('stream-token', ['PLAN_STREAM_TOKEN_SECRET'])`
    (plan getter) or `['CODEGEN_STREAM_TOKEN_SECRET']` (codegen getter). One
    small named function per getter, e.g.
    `throwIfProductionWouldUseDevelopmentDefault`. Import the error from
    `../env/required-secrets`.
-4. `packages/config/src/plans/stream-token-secrets.test.ts` — spec 00 created
-   this file; this spec adds production cases (the file is owned by spec 14 per
-   `workflow.md`; if spec 00 placed the test elsewhere, add
+4. `packages/service-integrations/src/plans/stream-token-secrets.test.ts` — spec
+   00 created this file; this spec adds production cases (the file is owned by
+   spec 14 per `workflow.md`; if spec 00 placed the test elsewhere, add
    `stream-token-secrets.production.test.ts` (new) instead).
-5. `packages/config/src/constants/auth.ts` — add the comment
+5. `packages/service-integrations/src/constants/auth.ts` — add the comment
    `// Development only. assertRequiredSecretsArePresent rejects these values in production (spec 14).`
    above `DEFAULT_STREAM_TOKEN_SECRET` / `DEFAULT_CODEGEN_STREAM_SECRET`. No
    value change (development keeps working).
@@ -346,7 +347,7 @@ Build order. (new) = new file.
    `next(new TooManyRequestsError('Too many requests. Please wait <n> seconds and try again.', n))`;
    otherwise `next()`. Any unexpected error in the middleware → `next()` with a
    warn log (never blocks traffic by accident). Production instance:
-   `rateLimitRequests = createRateLimitMiddlewareFactory({ rateLimiter: new FixedWindowRateLimiter({ incrementWindowCounter: createRedisIncrementWindowCounter(env.redisUrl), clock: systemClock, log: logPlanProcess }), readSessionUserId: readSessionUserIdOrNull })`
+   `rateLimitRequests = createRateLimitMiddlewareFactory({ rateLimiter: new FixedWindowRateLimiter({ incrementWindowCounter: createRedisIncrementWindowCounter(env.redisUrl), clock: systemClock, log: logGenerationPipelineEvent }), readSessionUserId: readSessionUserIdOrNull })`
    where `readSessionUserIdOrNull` calls `getAuthSession` and returns
    `session?.user?.id ?? null`, catching errors → `null`. Express 5 accepts
    async middleware; still wrap the body in `try/catch` so the flow is explicit.
@@ -428,23 +429,23 @@ TDD order: pure secret rules → limiter → middleware → quota → readiness.
 - **TP01** (R1, E1, E2, E4) Production backend with one missing secret, one
   default-valued secret and one 31-character secret →
   `MissingRequiredSecretsError` listing exactly those three names and no value
-  substring · `packages/config/src/env/required-secrets.test.ts`
+  substring · `packages/service-integrations/src/env/required-secrets.test.ts`
 - **TP02** (R1, E3) Production codegeneration service with every variable set
   (token secret ≥ 32 chars, short API keys) → no error ·
-  `packages/config/src/env/required-secrets.test.ts`
+  `packages/service-integrations/src/env/required-secrets.test.ts`
 - **TP03** (R2, E5) Unknown service name `codegen` in development →
   `UnknownServiceNameError` naming it ·
-  `packages/config/src/env/required-secrets.test.ts`
+  `packages/service-integrations/src/env/required-secrets.test.ts`
 - **TP04** (R3, E6) Development with no secrets → returns, injected `warn`
   received one message listing names ·
-  `packages/config/src/env/required-secrets.test.ts`
+  `packages/service-integrations/src/env/required-secrets.test.ts`
 - **TP05** (R4, E7) Production codegen getter with only
   `PLAN_STREAM_TOKEN_SECRET` set returns that value; with nothing set throws
   `MissingRequiredSecretsError` naming `CODEGEN_STREAM_TOKEN_SECRET` ·
-  `packages/config/src/plans/stream-token-secrets.test.ts`
+  `packages/service-integrations/src/plans/stream-token-secrets.test.ts`
 - **TP06** (R5, E6) Development getters with nothing set return the dev
   defaults; with `BETTER_AUTH_SECRET` only, both return it ·
-  `packages/config/src/plans/stream-token-secrets.test.ts`
+  `packages/service-integrations/src/plans/stream-token-secrets.test.ts`
 - **TP07** (R6, E8) Six `turns.create` checks for one user in one window are
   allowed and the seventh is blocked → decisions in order ·
   `apps/backend/src/modules/limits/services/fixed-window-rate-limiter.service.test.ts`
@@ -485,10 +486,10 @@ TDD order: pure secret rules → limiter → middleware → quota → readiness.
   `apps/backend/src/modules/health/controllers/health.controller.test.ts`
 - **TP19** (R4) Production getters with blank or whitespace-only secrets (as
   docker compose passes an unset `${VAR}`) → `MissingRequiredSecretsError` ·
-  `packages/config/src/plans/stream-token-secrets.test.ts`
+  `packages/service-integrations/src/plans/stream-token-secrets.test.ts`
 - **TP20** (R4) Production getters where a variable holds the public development
   default string → `MissingRequiredSecretsError` ·
-  `packages/config/src/plans/stream-token-secrets.test.ts`
+  `packages/service-integrations/src/plans/stream-token-secrets.test.ts`
 - **TP21** (R8) Counter returns a non-finite number → decision
   `skipped_because_redis_is_unavailable` ·
   `apps/backend/src/modules/limits/services/fixed-window-rate-limiter.service.test.ts`
@@ -527,9 +528,9 @@ TDD order: pure secret rules → limiter → middleware → quota → readiness.
   spec's owned file. — default: this spec extends that file; if a merge conflict
   appears, add a sibling `*.production.test.ts` instead — blocks: nothing.
 - **Q4** Once R4 makes the getters throw, `verify*StreamToken`
-  (`packages/config/src/plans/index.ts`) throws instead of returning `null` in a
-  misconfigured production. — default: accept the throw; the boot assertion (R1)
-  prevents reaching it — blocks: nothing.
+  (`packages/service-integrations/src/plans/index.ts`) throws instead of
+  returning `null` in a misconfigured production. — default: accept the throw;
+  the boot assertion (R1) prevents reaching it — blocks: nothing.
 - **Q5** If `EXPIRE` fails after `INCR` returned 1, the key never gets a TTL.
   `createRedisIncrementWindowCounter` takes a URL, so no test seam exists. —
   default: send `EXPIRE` whenever `count === 1` or `TTL` is `-1`; cover in spec
@@ -554,14 +555,15 @@ TDD order: pure secret rules → limiter → middleware → quota → readiness.
 ## Verification
 
 ```
-bun test packages/config/src/env packages/config/src/plans apps/backend/src/modules/limits apps/backend/src/modules/health
-bunx turbo run check-types --filter=@repo/config --filter=backend
+bun test packages/service-integrations/src/env packages/service-integrations/src/plans apps/backend/src/modules/limits apps/backend/src/modules/health
+bunx turbo run check-types --filter=@repo/service-integrations --filter=backend
 docker compose up -d postgres redis && bun test apps/backend/src/modules/limits
 bunx turbo run lint --filter='!mobile' && bun run format:check && bunx turbo run check-types --filter='!mobile' && bun test && bunx turbo run build --filter='!mobile'
 bash .claude/scripts/repo-checks.sh .claude/worktrees/001-architecture-revamp-14 <base-sha>
 ```
 
-Bun services have no lint script; lint does not cover `packages/config`. Manual:
+Bun services have no lint script; lint does not cover
+`packages/service-integrations`. Manual:
 `NODE_ENV=production bun run --cwd apps/backend start` with no secrets → process
 exits with the names listed.
 

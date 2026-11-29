@@ -11,15 +11,15 @@ import { describe, expect, test } from 'bun:test';
 import {
   InMemoryJobEventStream,
   InMemoryJobQueueProducer,
-} from '../../../../pipeline-runtime/testing';
+} from '../../../../durable-job-runtime/testing';
 import { createInMemoryPlansModuleRepositories } from '../repositories/__tests__/in-memory-plans-module-repositories';
 
-import type { CodegenJobPayload } from '@repo/types';
+import type { CodegenJobPayload } from '@repo/shared-types';
 import type {
   EnqueueJobInput,
   EnqueueJobResult,
   JobQueueProducer,
-} from '@repo/types/pipeline-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/job-queue-types';
 
 const ownerId = 'user-owner';
 const strangerId = 'user-stranger';

@@ -1,7 +1,7 @@
 # 04 — The SEARCH/REPLACE edit engine and the unified diff
 
-Code: `packages/revisions/src/search-replace/` and
-`packages/revisions/src/unified-diff.ts`. Spec:
+Code: `packages/project-revisions/src/search-replace/` and
+`packages/project-revisions/src/unified-diff.ts`. Spec:
 `docs/features/001-architecture-revamp/specs/04-search-replace-edit-engine.md`.
 
 ## Why not let the model write line-number diffs?
@@ -91,7 +91,7 @@ diff --git a/modify.ts b/modify.ts
 ## Try it
 
 ```
-cd packages/revisions
+cd packages/project-revisions
 bun repl
 > const { applyFileEditsToFiles, createUnifiedPatchBetweenFileSets } = await import('./src/index.ts')
 > const base = [{ path: 'a.ts', content: 'const a = 1;\n' }]

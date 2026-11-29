@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
-import { project, revision, thread, turn } from '@repo/db/schema';
-import { ActiveTurnAlreadyExistsError } from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
+import { project, revision, thread, turn } from '@repo/database/schema';
+import { ActiveTurnAlreadyExistsError } from '@repo/shared-types/backend/modules/projects/repositories/project-turns.repository';
 
 import { InternalServerError } from '../../../errors/api-error';
 
@@ -13,7 +13,7 @@ import type {
   TurnKind,
   TurnStatus,
   TurnSummary,
-} from '@repo/types';
+} from '@repo/shared-types';
 import type {
   Database,
   InsertTurnInput,
@@ -22,15 +22,15 @@ import type {
   RevisionInProjectRow,
   ThreadRow,
   TurnRow,
-} from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
+} from '@repo/shared-types/backend/modules/projects/repositories/project-turns.repository';
 
-export { ActiveTurnAlreadyExistsError } from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
+export { ActiveTurnAlreadyExistsError } from '@repo/shared-types/backend/modules/projects/repositories/project-turns.repository';
 // Built by spec 11 of feature 001-architecture-revamp: the turn and revision rows the
 // edit and revert flows read and write.
 
 /** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
 async function defaultDatabase(): Promise<Database> {
-  return (await import('@repo/db')).db;
+  return (await import('@repo/database')).db;
 }
 
 const POSTGRES_UNIQUE_VIOLATION = '23505';

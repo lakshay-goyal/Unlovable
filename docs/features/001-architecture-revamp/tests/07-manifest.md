@@ -2,7 +2,7 @@
 
 Worktree `../Unlovable-worktrees/001-architecture-revamp-07` · base `347f6ea` ·
 snapshot `tests/07-tests.sha` (22 files). Paths are relative to
-`apps/codeGeneration/src/features/edits/`.
+`apps/code-generation-worker/src/features/edits/`.
 
 TP01 · R5 · context/relevance-scoring.test.ts::TP01 a request naming "hero"
 ranks src/components/hero.tsx first because it is mentioned · green · module

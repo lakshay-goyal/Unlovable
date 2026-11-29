@@ -18,5 +18,5 @@ paths:
   id answers 404, not 403.
 - Services take what the flow already holds (the plan row) instead of
   re-fetching by id; lists in one query, never in a loop.
-- Env values come from `config/env.ts`; logs via `logPlanProcess` with ids,
-  never tokens, cookies or full prompts.
+- Env values come from `config/env.ts`; logs via `logGenerationPipelineEvent`
+  with ids, never tokens, cookies or full prompts.

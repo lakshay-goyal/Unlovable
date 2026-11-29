@@ -14,12 +14,12 @@
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "@repo/auth": "*",
-    "@repo/config": "*",
-    "@repo/product-formatters": "*",
-    "@repo/state-management": "*",
-    "@repo/types": "*",
+    "@repo/service-integrations": "*",
+    "@repo/generation-display-formatters": "*",
+    "@repo/client-state": "*",
+    "@repo/shared-types": "*",
     "@repo/ui-web": "*",
-    "@repo/validation": "*",
+    "@repo/validation-schemas": "*",
     "dotenv": "^17.4.2",
     "geist": "^1.7.1",
     "lucide-react": "^1.17.0",
@@ -41,5 +41,6 @@
     "eslint": "^9.39.1",
     "postcss": "^8.5.3",
     "typescript": "5.9.2"
-  }
+  },
+  "description": "Next.js client for entering prompts, reviewing plans, editing generated projects, and viewing live previews."
 }

@@ -3,7 +3,7 @@ import { ArrowUpRightIcon, FlameIcon } from 'lucide-react';
 import { unlovableLandingConfig } from '../config/unlovable-landing-config';
 import { cn } from '../lib/utils';
 
-import type { FooterLink } from '@repo/types/config/constants/ui';
+import type { FooterLink } from '@repo/shared-types/service-integrations/constants/ui';
 
 const { brand, footer } = unlovableLandingConfig;
 

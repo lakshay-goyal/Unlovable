@@ -45,10 +45,10 @@ sitting in the old lists at deploy time would be stranded.
 
 ## 3. Files in reading order
 
-- `apps/codegenOrchestrator/src/config.ts` — thresholds, intervals, messages
-  (with the "why 45 minutes" comment).
-- `apps/codegenOrchestrator/src/maintenance/run-every.ts` — interval loop that
-  never overlaps passes and survives errors.
+- `apps/code-generation-events-gateway/src/generation-events-gateway-config.ts`
+  — thresholds, intervals, messages (with the "why 45 minutes" comment).
+- `apps/code-generation-events-gateway/src/maintenance/schedule-maintenance-task.ts`
+  — interval loop that never overlaps passes and survives errors.
 - `.../maintenance/stale-codegen-rows.repository.ts` — the four conditional
   `UPDATE … RETURNING` statements.
 - `.../maintenance/codegen-maintenance-events.ts` — "safe" publishing: log a
@@ -60,9 +60,9 @@ sitting in the old lists at deploy time would be stranded.
   stream.
 - `.../maintenance/start-maintenance.ts` — wires the three together; `index.ts`
   calls it.
-- `apps/planOrchestrator/src/{config,socket-registry,event-subscriber,server,index}.ts`
+- `apps/plan-events-gateway/src/{config,socket-registry,event-subscriber,server,index}.ts`
   — the old 199-line `index.ts`, split (same log stages).
-- `apps/planOrchestrator/src/maintenance/*` — the plan versions of the same
+- `apps/plan-events-gateway/src/maintenance/*` — the plan versions of the same
   pieces.
 
 ## 4. Why a conditional UPDATE makes the reaper safe
@@ -129,11 +129,11 @@ Inspect one by hand: `redis-cli XRANGE stream:jobs:codegen:dead - +`.
 
 ```bash
 docker compose up -d postgres redis
-bun test apps/codegenOrchestrator apps/planOrchestrator
+bun test apps/code-generation-events-gateway apps/plan-events-gateway
 
 # Legacy drain: push an old plan job, start the plan orchestrator, look for the log line.
 redis-cli RPUSH plans:requests '{"jobId":"j1","planId":"<plan id>","userId":"<user id>","prompt":"todo app","techStack":"reactjs","mode":"plan","createdAt":"2026-01-01T00:00:00.000Z"}'
-bun run --cwd apps/planOrchestrator dev   # → orchestrator.legacy_drain.plan_requeued
+bun run --cwd apps/plan-events-gateway dev   # → orchestrator.legacy_drain.plan_requeued
 redis-cli XLEN stream:jobs:plan            # → 1
 
 # Reaper: make a turn look stuck, wait a minute, watch turn_failed on the project SSE.

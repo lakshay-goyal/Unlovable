@@ -20,45 +20,34 @@ A pre-commit hook checks staged files after `bun install`. See the
 1. **Prompt submission** — the user enters a natural-language idea on web or
    mobile; the Backend API validates auth and persists the request to
    PostgreSQL.
-2. **Plan generation** — the Backend enqueues a job on Redis; the Plan
-   Orchestrator routes it to Plan Generation workers, which call an LLM
-   (OpenRouter) to produce a structured plan.
-3. **Live plan streaming** — the client opens a WebSocket to the Plan
-   Orchestrator (`:3003`) and receives progress events in real time.
+2. **Plan generation** — the Backend enqueues a durable job on Redis. The Plan
+   Generation worker claims it and calls an LLM (OpenRouter) to produce a
+   structured plan.
+3. **Live plan streaming** — the client opens a WebSocket to the Plan Events
+   Gateway (`:3003`) and receives worker progress events in real time.
 4. **Plan approval** — once the user approves, the Backend triggers the
-   code-generation pipeline through the same queue → orchestrator → worker
+   code-generation pipeline through the same queue → worker → event gateway
    pattern.
 5. **Code generation** — the Code Generation worker parses Bolt XML, assembles
    files, uploads artifacts to S3, and spins up an E2B sandbox for a live
    preview (Vite or Next.js).
-6. **Live codegen streaming** — the client connects to the Codegen Orchestrator
-   (`:3004`) for XML chunks, queue status, and sandbox heartbeat updates.
+6. **Live codegen streaming** — the client connects to the Code Generation
+   Events Gateway (`:3004`) for XML chunks, queue status, and sandbox heartbeat
+   updates.
 
 ```text
-┌─────────────┐     ┌─────────────┐
-│  Web :3001  │     │ Mobile Expo │
-└──────┬──────┘     └──────┬──────┘
-       │                   │
-       └─────────┬─────────┘
-                 ▼
-         ┌───────────────┐
-         │ Backend :3002 │  Auth · Plans · Code generations
-         └───────┬───────┘
-                 │
-    ┌────────────┼────────────┐
-    ▼            ▼            ▼
- Postgres    Redis         S3 (artifacts)
- :5434       :6379
-    │            │
-    │    ┌───────┴───────┐
-    │    ▼               ▼
-    │ Plan Orchestrator  Codegen Orchestrator
-    │    :3003               :3004
-    │    │ WS /ws/plans      │ WS /ws/codegen
-    │    ▼                   ▼
-    │ Plan Generation        Code Generation :3005
-    │ (AI worker)            (AI worker + E2B sandbox)
-    └────────────────────────┘
+Web / mobile → Backend API :3002 → Redis durable job streams
+                                         ↓
+                     Plan worker / Code generation worker :3005
+                                         ↓
+                            Redis event history + pub/sub
+                                         ↓
+                  Plan events :3003 / Code generation events :3004
+                                         ↓
+                              Web / mobile subscribers
+
+PostgreSQL stores jobs, projects, and revisions.
+S3 stores generated files; E2B runs sandbox previews.
 ```
 
 ## Web UI
@@ -129,15 +118,15 @@ bun run dev:local
 bun run dev:mobile
 ```
 
-| Service                       | Port |
-| ----------------------------- | ---- |
-| Web (Next.js)                 | 3001 |
-| Backend API                   | 3002 |
-| Plan Orchestrator             | 3003 |
-| Codegen Orchestrator          | 3004 |
-| Code Generation (E2B control) | 3005 |
-| PostgreSQL                    | 5434 |
-| Redis                         | 6379 |
+| Service                        | Port |
+| ------------------------------ | ---- |
+| Web (Next.js)                  | 3001 |
+| Backend API                    | 3002 |
+| Plan Events Gateway            | 3003 |
+| Code Generation Events Gateway | 3004 |
+| Code Generation (E2B control)  | 3005 |
+| PostgreSQL                     | 5434 |
+| Redis                          | 6379 |
 
 Open [http://localhost:3001](http://localhost:3001) for the web app.
 
@@ -163,35 +152,55 @@ bun run e2b:build:dev    # dev templates (Vite + Next.js)
 bun run e2b:build:prod   # production templates
 ```
 
-See [`unlovable/README.md`](unlovable/README.md) for template details.
+See [`sandbox-templates/README.md`](sandbox-templates/README.md) for template
+details.
 
-## Monorepo Layout
+## Project navigation and naming
 
-### Apps
+See [Naming conventions](docs/naming-conventions.md) for folder, file, function,
+class, and documentation rules, with examples and the migration reference. Each
+workspace README explains its responsibility and important modules.
 
-| App                                                    | Description                                              |
-| ------------------------------------------------------ | -------------------------------------------------------- |
-| [`apps/web`](apps/web)                                 | Next.js 16 frontend — landing, auth, plan/code workflows |
-| [`apps/mobile`](apps/mobile)                           | Expo SDK 56 mobile client                                |
-| [`apps/backend`](apps/backend)                         | Express 5 API — auth, plans, code generations            |
-| [`apps/planOrchestrator`](apps/planOrchestrator)       | Plan pipeline WebSocket + Redis queue router             |
-| [`apps/planGeneration`](apps/planGeneration)           | Plan AI worker (LangChain + OpenRouter)                  |
-| [`apps/codegenOrchestrator`](apps/codegenOrchestrator) | Codegen pipeline WebSocket + Redis queue router          |
-| [`apps/codeGeneration`](apps/codeGeneration)           | Codegen AI worker + E2B sandbox control                  |
-| [`apps/docker`](apps/docker)                           | Dockerfiles and env templates                            |
+### Applications
 
-### Packages
+| Workspace                                                                            | Responsibility                                                                                               |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| [apps/backend](apps/backend/README.md)                                               | Express API for authentication, plans, project revisions, generation requests, and preview control.          |
+| [apps/web](apps/web/README.md)                                                       | Next.js client for entering prompts, reviewing plans, editing generated projects, and viewing live previews. |
+| [apps/mobile](apps/mobile/README.md)                                                 | Expo client for authentication, generation prompts, streamed plans, and sandbox previews.                    |
+| [apps/plan-generation-worker](apps/plan-generation-worker/README.md)                 | Consumes durable plan jobs, analyzes prompts, retrieves component examples, and generates design plans.      |
+| [apps/code-generation-worker](apps/code-generation-worker/README.md)                 | Consumes code creation, edit, repair, and preview jobs, stores project revisions, and manages E2B previews.  |
+| [apps/plan-events-gateway](apps/plan-events-gateway/README.md)                       | Streams plan-worker Redis events to authenticated WebSocket clients and recovers stale or legacy jobs.       |
+| [apps/code-generation-events-gateway](apps/code-generation-events-gateway/README.md) | Streams code-worker Redis events to authenticated WebSocket clients and recovers stale or legacy jobs.       |
 
-| Package                                                                           | Description                                     |
-| --------------------------------------------------------------------------------- | ----------------------------------------------- |
-| [`packages/auth`](packages/auth)                                                  | Better Auth server + web/Expo clients           |
-| [`packages/db`](packages/db)                                                      | Drizzle ORM schema and migrations               |
-| [`packages/config`](packages/config)                                              | Queues, env constants, tech stack config        |
-| [`packages/pipeline-runtime`](packages/pipeline-runtime)                          | Queue router, WebSocket registry                |
-| [`packages/api-client`](packages/api-client)                                      | Typed Axios API client                          |
-| [`packages/state-management`](packages/state-management)                          | Zustand stores                                  |
-| [`packages/ui-web`](packages/ui-web) / [`packages/ui-mobile`](packages/ui-mobile) | Shared UI component libraries                   |
-| [`packages/assets`](packages/assets)                                              | Architecture diagrams, screenshots, demo videos |
+### Shared packages
+
+| Workspace                                                                                  | Responsibility                                                                                                        |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| [packages/auth](packages/auth/README.md)                                                   | Better Auth server configuration and browser, Next.js, and Expo session clients.                                      |
+| [packages/backend-api-client](packages/backend-api-client/README.md)                       | Typed HTTP client for plans, generations, projects, revisions, turns, and preview control.                            |
+| [packages/generated-artifact-xml](packages/generated-artifact-xml/README.md)               | Parses and serializes generated Bolt artifacts, complete revision snapshots, and search/replace edit XML.             |
+| [packages/service-integrations](packages/service-integrations/README.md)                   | Shared service constants, Redis JSON access, stream-token signing, generation logging, and S3 artifact access.        |
+| [packages/database](packages/database/README.md)                                           | PostgreSQL connection, Drizzle schemas, and migration tooling for users, plans, projects, revisions, and previews.    |
+| [packages/component-library-indexer](packages/component-library-indexer/README.md)         | Loads component markdown, chunks it, creates text embeddings, and indexes it in Qdrant for plan retrieval.            |
+| [packages/durable-job-runtime](packages/durable-job-runtime/README.md)                     | Reusable Redis Streams job queues, leases, retries, event streams, locks, and client event delivery.                  |
+| [packages/generation-display-formatters](packages/generation-display-formatters/README.md) | Shared client presentation helpers for plan, generation, sandbox, and streamed file-progress states.                  |
+| [packages/project-revisions](packages/project-revisions/README.md)                         | Stores generated project file history, commits revisions, computes diffs, and applies search/replace edits.           |
+| [packages/client-state](packages/client-state/README.md)                                   | Zustand authentication and prompt-draft stores plus the shared plan-event reducer for web and mobile.                 |
+| [packages/shared-types](packages/shared-types/README.md)                                   | Shared application contracts, dependency interfaces, component props, and error classes mirrored by owning workspace. |
+| [packages/validation-schemas](packages/validation-schemas/README.md)                       | Zod schemas and parsers for HTTP inputs, environment settings, jobs, events, tokens, and external model responses.    |
+| [packages/ui-web](packages/ui-web/README.md)                                               | Shared React web components, styling helpers, and product landing-page components.                                    |
+| [packages/ui-mobile](packages/ui-mobile/README.md)                                         | Shared React Native and NativeWind components and theme values for the mobile client.                                 |
+| [packages/tests](packages/tests/README.md)                                                 | Central unit, integration, regression, property, and review tests with fixtures and in-memory collaborators.          |
+| [packages/eslint-config](packages/eslint-config/README.md)                                 | Reusable ESLint rules for TypeScript, React, Next.js, and backend workspaces.                                         |
+| [packages/typescript-config](packages/typescript-config/README.md)                         | Reusable TypeScript compiler settings for Bun services, Next.js applications, and shared React libraries.             |
+| [packages/tailwind-config](packages/tailwind-config/README.md)                             | Shared Tailwind CSS styles and PostCSS configuration for web workspaces.                                              |
+
+Other directories: `sandbox-templates/` builds E2B preview environments;
+`apps/docker/` contains Dockerfiles and environment templates;
+`infra/terraform/` contains AWS infrastructure; `packages/assets/` contains
+screenshots, diagrams, and demo recordings; `docs/learn/` explains individual
+features.
 
 ## Technology Stack
 

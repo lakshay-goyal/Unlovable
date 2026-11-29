@@ -1,23 +1,26 @@
 import { randomUUID } from 'node:crypto';
 
-import { parseBoltArtifactXml } from '@repo/artifact-xml';
-import { logPlanProcess } from '@repo/config/plans';
-import { downloadArtifactXml, isS3ArtifactStorageConfigured } from '@repo/config/storage';
-import { createRevisionStoreFromEnvironment } from '@repo/revisions';
-import { LegacyArtifactUnavailableError } from '@repo/types/backend/modules/plans/services/legacy-project-backfill.service';
+import { parseBoltArtifactXml } from '@repo/generated-artifact-xml';
+import { createRevisionStoreFromEnvironment } from '@repo/project-revisions';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import {
+  downloadArtifactXml,
+  isS3ArtifactStorageConfigured,
+} from '@repo/service-integrations/storage';
+import { LegacyArtifactUnavailableError } from '@repo/shared-types/backend/modules/plans/services/legacy-project-backfill.service';
 
 import { generationStartRepository } from '../repositories/generation-start.repository';
 
 import type { CodeGenerationDetailRow } from '../repositories/code-generations.repository';
-import type { TechStack } from '@repo/types';
+import type { TechStack } from '@repo/shared-types';
 import type {
   LegacyProjectBackfillDependencies,
   LegacyProjectBackfillServiceContract,
   PlanForBackfill,
-} from '@repo/types/backend/modules/plans/services/legacy-project-backfill.service';
-import type { RevisionFile } from '@repo/types/revisions/revision-types';
+} from '@repo/shared-types/backend/modules/plans/services/legacy-project-backfill.service';
+import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
 
-export { LegacyArtifactUnavailableError } from '@repo/types/backend/modules/plans/services/legacy-project-backfill.service';
+export { LegacyArtifactUnavailableError } from '@repo/shared-types/backend/modules/plans/services/legacy-project-backfill.service';
 
 function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -54,7 +57,10 @@ export class LegacyProjectBackfillService implements LegacyProjectBackfillServic
   }): Promise<{ projectId: string; headRevisionId: string }> {
     const { userId, record, plan } = input;
     const repository = this.dependencies.generationStartRepository;
-    logPlanProcess('info', 'backend.backfill.started', { userId, codeGenerationId: record.id });
+    logGenerationPipelineEvent('info', 'backend.backfill.started', {
+      userId,
+      codeGenerationId: record.id,
+    });
 
     // Step 1: the legacy files (S3, else stored XML, else the files jsonb).
     const files = await this.loadLegacyArtifactFiles(record);
@@ -74,7 +80,7 @@ export class LegacyProjectBackfillService implements LegacyProjectBackfillServic
 
     if (claim.status === 'already_linked') {
       // Another restore won the claim; reuse its project once its revision 1 is committed.
-      logPlanProcess('info', 'backend.backfill.already_linked', {
+      logGenerationPipelineEvent('info', 'backend.backfill.already_linked', {
         userId,
         codeGenerationId: record.id,
         projectId: claim.projectId,
@@ -86,7 +92,7 @@ export class LegacyProjectBackfillService implements LegacyProjectBackfillServic
       return { projectId: winner.id, headRevisionId: winner.headRevisionId };
     }
 
-    logPlanProcess('info', 'backend.backfill.claimed', {
+    logGenerationPipelineEvent('info', 'backend.backfill.claimed', {
       userId,
       codeGenerationId: record.id,
       projectId: claim.projectId,
@@ -108,7 +114,7 @@ export class LegacyProjectBackfillService implements LegacyProjectBackfillServic
         turnId: claim.turnId,
         resultRevisionId: committed.revisionId,
       });
-      logPlanProcess('info', 'backend.backfill.committed', {
+      logGenerationPipelineEvent('info', 'backend.backfill.committed', {
         userId,
         projectId: claim.projectId,
         turnId: claim.turnId,
@@ -117,7 +123,7 @@ export class LegacyProjectBackfillService implements LegacyProjectBackfillServic
       return { projectId: claim.projectId, headRevisionId: committed.revisionId };
     } catch (error) {
       const message = errorMessageOf(error);
-      logPlanProcess('error', 'backend.backfill.failed', {
+      logGenerationPipelineEvent('error', 'backend.backfill.failed', {
         userId,
         projectId: claim.projectId,
         turnId: claim.turnId,
@@ -151,7 +157,7 @@ export class LegacyProjectBackfillService implements LegacyProjectBackfillServic
       if (files.length > 0) return files;
     }
 
-    logPlanProcess('error', 'backend.backfill.failed', {
+    logGenerationPipelineEvent('error', 'backend.backfill.failed', {
       codeGenerationId: record.id,
       error: 'no readable legacy code',
     });
@@ -167,7 +173,7 @@ export class LegacyProjectBackfillService implements LegacyProjectBackfillServic
       const parsed = this.dependencies.parseBoltArtifactXml(await readXml());
       return parsed.files.map((file) => ({ path: file.path, content: file.content }));
     } catch (error) {
-      logPlanProcess('warn', 'backend.backfill.failed', {
+      logGenerationPipelineEvent('warn', 'backend.backfill.failed', {
         codeGenerationId,
         error: errorMessageOf(error),
       });

@@ -1,0 +1,25 @@
+{
+  "name": "@repo/generated-artifact-xml",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./src/*": "./src/*"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix --max-warnings 0"
+  },
+  "dependencies": {
+    "@repo/shared-types": "*"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "*",
+    "@types/bun": "latest",
+    "typescript": "5.9.2",
+    "@repo/eslint-config": "workspace:*"
+  },
+  "description": "Parses and serializes generated Bolt artifacts, complete revision snapshots, and search/replace edit XML."
+}

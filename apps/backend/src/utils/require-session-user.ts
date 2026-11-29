@@ -1,6 +1,6 @@
 import { UnauthorizedError } from '../errors/api-error';
 
-import type { SessionReader } from '@repo/types/backend/utils/require-session-user';
+import type { SessionReader } from '@repo/shared-types/backend/utils/require-session-user';
 import type { Request } from 'express';
 
 /** Loaded on first use so importing this helper does not open a database connection. */

@@ -5,7 +5,7 @@ import { cn } from '../lib/cn';
 
 import { Text } from './text';
 
-import type { NativePickerMenuProps } from '@repo/types/ui-mobile/components/native-picker-menu';
+import type { NativePickerMenuProps } from '@repo/shared-types/ui-mobile/components/native-picker-menu';
 
 export const NativePickerMenu = <TValue extends string>({
   className,

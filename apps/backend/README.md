@@ -1,4 +1,21 @@
-# Backend
+# Backend API
+
+`backend` — Express API for authentication, plans, project revisions, generation
+requests, and preview control.
+
+## Where to start
+
+| Path                    | Responsibility                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `src/server.ts`         | Registers HTTP routes, middleware, and error handling.                             |
+| `src/modules/plans/`    | Submits plans, starts generation, and exposes legacy generation endpoints.         |
+| `src/modules/projects/` | Reads projects and revisions, submits edits, reverts files, and controls previews. |
+| `src/shared/`           | Publishes durable jobs and serves resumable server-sent events.                    |
+
+Use the [project naming guide](../../docs/naming-conventions.md) when adding
+folders, files, functions, or classes.
+
+## Setup and further details
 
 Express API service for backend-owned authentication, persistence, and product
 endpoints.
@@ -46,4 +63,5 @@ src/
 - `GET /api/plans/:id`
 
 The web and mobile apps should call this service through the clients in
-`@repo/auth` and `@repo/api-client`; they should not import `@repo/db` directly.
+`@repo/auth` and `@repo/backend-api-client`; they should not import
+`@repo/database` directly.

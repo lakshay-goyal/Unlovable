@@ -6,10 +6,10 @@ import { describe, expect, test } from 'bun:test';
 import {
   InMemoryJobEventStream,
   InMemoryJobQueueProducer,
-} from '../../../../pipeline-runtime/testing';
+} from '../../../../durable-job-runtime/testing';
 import { createInMemoryPlansModuleRepositories } from '../repositories/__tests__/in-memory-plans-module-repositories';
 
-import type { CodegenJobPayload } from '@repo/types';
+import type { CodegenJobPayload } from '@repo/shared-types';
 
 const ownerId = 'user-owner';
 

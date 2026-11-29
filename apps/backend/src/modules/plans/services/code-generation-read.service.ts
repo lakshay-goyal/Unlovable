@@ -1,6 +1,9 @@
-import { getLanguageFromFilePath, serializeFilesAsBoltArtifactXml } from '@repo/artifact-xml';
-import { logPlanProcess } from '@repo/config/plans';
-import { createRevisionStoreFromEnvironment } from '@repo/revisions';
+import {
+  getLanguageFromFilePath,
+  serializeFilesAsBoltArtifactXml,
+} from '@repo/generated-artifact-xml';
+import { createRevisionStoreFromEnvironment } from '@repo/project-revisions';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 
 import {
   codeGenerationsRepository,
@@ -15,7 +18,7 @@ import { codeGenerationResponseService } from './code-generation-response.servic
 import type {
   CodeGenerationReadDependencies,
   CodeGenerationReadServiceContract,
-} from '@repo/types/backend/modules/plans/services/code-generation-read.service';
+} from '@repo/shared-types/backend/modules/plans/services/code-generation-read.service';
 
 function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -50,7 +53,9 @@ export class CodeGenerationReadService implements CodeGenerationReadServiceContr
       }
     }
 
-    logPlanProcess('info', 'backend.codegen.read.legacy_hydrate', { codeGenerationId: record.id });
+    logGenerationPipelineEvent('info', 'backend.codegen.read.legacy_hydrate', {
+      codeGenerationId: record.id,
+    });
     return this.dependencies.hydrateCodeGenerationArtifact(record);
   }
 
@@ -79,14 +84,14 @@ export class CodeGenerationReadService implements CodeGenerationReadServiceContr
         files,
       });
 
-      logPlanProcess('info', 'backend.codegen.read.from_head', {
+      logGenerationPipelineEvent('info', 'backend.codegen.read.from_head', {
         codeGenerationId: record.id,
         projectId,
         revisionId: project.headRevisionId,
       });
       return { ...record, files, artifactXml };
     } catch (error) {
-      logPlanProcess('warn', 'backend.codegen.read.legacy_hydrate', {
+      logGenerationPipelineEvent('warn', 'backend.codegen.read.legacy_hydrate', {
         codeGenerationId: record.id,
         projectId,
         error: errorMessageOf(error),

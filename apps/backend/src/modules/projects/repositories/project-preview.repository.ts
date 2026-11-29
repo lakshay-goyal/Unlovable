@@ -1,13 +1,13 @@
 import { and, eq, inArray } from 'drizzle-orm';
 
-import { previewSession } from '@repo/db/schema';
+import { previewSession } from '@repo/database/schema';
 
-import type { PreviewSessionStatus } from '@repo/types';
+import type { PreviewSessionStatus } from '@repo/shared-types';
 import type {
   Database,
   PreviewSessionRow,
   ProjectPreviewRepository,
-} from '@repo/types/backend/modules/projects/repositories/project-preview.repository';
+} from '@repo/shared-types/backend/modules/projects/repositories/project-preview.repository';
 
 // Reads and writes preview_session rows for the project preview API (spec 12).
 // The preview service calls it; the Preview Manager worker (spec 08) owns every other write.
@@ -30,7 +30,7 @@ const previewSessionColumns = {
 
 /** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
 async function defaultDatabase(): Promise<Database> {
-  return (await import('@repo/db')).db;
+  return (await import('@repo/database')).db;
 }
 
 export class PostgresProjectPreviewRepository implements ProjectPreviewRepository {

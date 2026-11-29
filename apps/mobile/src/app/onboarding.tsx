@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAuthStatus } from '@repo/state-management';
+import { useAuthStatus } from '@repo/client-state';
 import { mobileTheme } from '@repo/ui-mobile';
 
 import { routes } from '@/shared/navigation/routes';

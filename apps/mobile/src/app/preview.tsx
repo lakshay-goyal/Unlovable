@@ -5,7 +5,7 @@ import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
 
 import { Screen, Text } from '@repo/ui-mobile';
 
-import type { CodeGeneration, CodeGenerationSandboxControl } from '@repo/api-client';
+import type { CodeGeneration, CodeGenerationSandboxControl } from '@repo/backend-api-client';
 import type * as WebViewModule from 'react-native-webview';
 
 import { mobileApiClient } from '@/shared/api/mobile-api';

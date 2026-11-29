@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { cn } from '../lib/cn';
 
-import type { SegmentedControlProps } from '@repo/types/ui-mobile/components/segmented-control';
+import type { SegmentedControlProps } from '@repo/shared-types/ui-mobile/components/segmented-control';
 
 export const SegmentedControl = <TValue extends string>({
   className,
