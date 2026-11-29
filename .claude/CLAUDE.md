@@ -132,9 +132,8 @@ helpers (`@repo/service-integrations/plans`), S3 artifact storage
   mobile through `@repo/backend-api-client`. Keep each app on its own path.
 - All tables sit in `schema/auth.ts`; new domains add `schema/<domain>.ts`
   re-exported from `schema.ts`.
-- Known open risks (from `docs/architecture-revamp.html`), being fixed by
-  feature 001: BLPOP loses jobs on worker crash, no LLM timeout/`finish_reason`
-  check, non-idempotent restore. New queue/LLM code must not repeat them.
+- Queue jobs must survive worker crashes, LLM calls must enforce timeouts and
+  check `finish_reason`, and preview restores must be idempotent.
 
 ## Generated files (never hand-edit)
 

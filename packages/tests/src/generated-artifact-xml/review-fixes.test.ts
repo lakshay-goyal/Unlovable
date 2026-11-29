@@ -1,5 +1,4 @@
-// Regression tests for review 02 findings F1–F5
-// (docs/features/001-architecture-revamp/reviews/02-review.md).
+// Regression tests for XML parsing review findings F1–F5.
 
 import { describe, expect, test } from 'bun:test';
 

@@ -202,8 +202,7 @@ workspace README explains its responsibility and important modules.
 Other directories: `sandbox-templates/` builds E2B preview environments;
 `apps/docker/` contains Dockerfiles and environment templates;
 `infra/terraform/` contains AWS infrastructure; `packages/assets/` contains
-screenshots, diagrams, and demo recordings; `docs/learn/` explains individual
-features.
+screenshots, diagrams, and demo recordings.
 
 ## Technology Stack
 
