@@ -7,6 +7,8 @@ process.env.OPENROUTER_API_KEY ??= 'test-openrouter-key';
 
 const { ChatOpenRouterWithDefaultTimeout, createQueryModel } =
   await import('plangeneration/src/features/plans/query-intelligence/model.ts');
+const { LlmFinishReasonError } =
+  await import('plangeneration/src/features/plans/query-intelligence/finish-reason.ts');
 const { QUERY_MODEL_TIMEOUT_MS } = await import('plangeneration/src/features/plans/config.ts');
 
 type LocalServer = ReturnType<typeof Bun.serve>;
@@ -29,7 +31,11 @@ function startServerThatNeverAnswers(): string {
 }
 
 /** A fake OpenRouter that answers every chat completion with `content` after `delayMs`. */
-function startServerAnswering(content: string, delayMs = 0): string {
+function startServerAnswering(
+  content: string,
+  delayMs = 0,
+  finishReason: string | null = 'stop'
+): string {
   const server = Bun.serve({
     port: 0,
     fetch: async () => {
@@ -43,7 +49,7 @@ function startServerAnswering(content: string, delayMs = 0): string {
           {
             index: 0,
             message: { role: 'assistant', content },
-            finish_reason: 'stop',
+            finish_reason: finishReason,
           },
         ],
         usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
@@ -75,6 +81,32 @@ function startServerThatStallsAfterOneChunk(): string {
         },
       });
       return new Response(body, { headers: { 'Content-Type': 'text/event-stream' } });
+    },
+  });
+  openServers.push(server);
+  return `http://localhost:${server.port}`;
+}
+
+/** A fake OpenRouter that streams `deltas` and ends the stream with `finishReason`. */
+function startServerStreaming(deltas: string[], finishReason: string | null): string {
+  const chunk = (delta: Record<string, string>, reason: string | null) => ({
+    id: 'chatcmpl-test',
+    object: 'chat.completion.chunk',
+    created: 0,
+    model: 'test/model',
+    choices: [{ index: 0, delta, finish_reason: reason }],
+  });
+  const server = Bun.serve({
+    port: 0,
+    fetch: () => {
+      const events = [
+        ...deltas.map((content) => chunk({ role: 'assistant', content }, null)),
+        chunk({}, finishReason),
+      ];
+      const body = events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join('');
+      return new Response(`${body}data: [DONE]\n\n`, {
+        headers: { 'Content-Type': 'text/event-stream' },
+      });
     },
   });
   openServers.push(server);
@@ -178,5 +210,79 @@ describe('ChatOpenRouterWithDefaultTimeout streaming', () => {
     await expect(consumeStream()).rejects.toThrow(/timeout|abort/i);
     expect(receivedText.join('')).toBe('Build ');
     expect(Date.now() - startedAt).toBeLessThan(2_000);
+  });
+});
+
+describe('ChatOpenRouterWithDefaultTimeout finish reasons', () => {
+  test('a reply cut off by the token limit is rejected, not returned', async () => {
+    const model = buildModel(startServerAnswering('{"answer":"ye', 0, 'length'), 5_000);
+
+    const call = model.invoke('Build a todo app');
+
+    await expect(call).rejects.toBeInstanceOf(LlmFinishReasonError);
+    await expect(model.invoke('Build a todo app')).rejects.toThrow(/finish reason "length"/);
+  });
+
+  test('a reply blocked by the provider content filter is rejected', async () => {
+    const model = buildModel(startServerAnswering('', 0, 'content_filter'), 5_000);
+
+    await expect(model.invoke('Build a todo app')).rejects.toThrow(/content_filter/);
+  });
+
+  test('a reply with no finish reason is rejected', async () => {
+    const model = buildModel(startServerAnswering('Sure.', 0, null), 5_000);
+
+    await expect(model.invoke('Build a todo app')).rejects.toThrow(/without a finish reason/);
+  });
+
+  test('withStructuredOutput surfaces a truncated reply as a finish reason failure, not a parse failure', async () => {
+    const model = buildModel(startServerAnswering('{"answer":"ye', 0, 'length'), 5_000);
+    const structured = model.withStructuredOutput(z.object({ answer: z.string() }), {
+      method: 'jsonMode',
+    });
+
+    await expect(structured.invoke('Is this a web app?')).rejects.toBeInstanceOf(
+      LlmFinishReasonError
+    );
+  });
+
+  test('a stream that ends with stop yields every chunk and completes', async () => {
+    const model = buildModel(startServerStreaming(['Build ', 'a todo app'], 'stop'), 5_000);
+    const receivedText: string[] = [];
+
+    const stream = await model.stream('Build a todo app');
+    for await (const chunk of stream) {
+      receivedText.push(String(chunk.content));
+    }
+
+    expect(receivedText.join('')).toBe('Build a todo app');
+  });
+
+  test('a stream cut off by the token limit fails after its chunks are delivered', async () => {
+    const model = buildModel(startServerStreaming(['Build ', 'a to'], 'length'), 5_000);
+    const receivedText: string[] = [];
+
+    const consumeStream = async () => {
+      const stream = await model.stream('Build a todo app');
+      for await (const chunk of stream) {
+        receivedText.push(String(chunk.content));
+      }
+    };
+
+    await expect(consumeStream()).rejects.toBeInstanceOf(LlmFinishReasonError);
+    expect(receivedText.join('')).toBe('Build a to');
+  });
+
+  test('a stream that ends without any finish reason fails', async () => {
+    const model = buildModel(startServerStreaming(['Build '], null), 5_000);
+
+    const consumeStream = async () => {
+      const stream = await model.stream('Build a todo app');
+      for await (const chunk of stream) {
+        void chunk;
+      }
+    };
+
+    await expect(consumeStream()).rejects.toThrow(/without a finish reason/);
   });
 });
