@@ -4,8 +4,6 @@ import { SparklesIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useCallback } from 'react';
 
-import type { ShowcaseProject } from '@repo/types/web/features/landing/components/showcase-gallery-section';
-
 import { focusHeroPrompt } from './hero-prompt-focus';
 import {
   BrowserDots,
@@ -14,6 +12,8 @@ import {
   SectionIntro,
   toneChipClassNames,
 } from './landing-decor';
+
+import type { ShowcaseProject } from '@repo/types/web/features/landing/components/showcase-gallery-section';
 
 const showcaseProjects: readonly ShowcaseProject[] = [
   {

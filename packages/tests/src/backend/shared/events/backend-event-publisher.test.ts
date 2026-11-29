@@ -1,9 +1,9 @@
+import { createBackendEventPublisher } from 'backend/src/shared/events/backend-event-publisher.ts';
 import { describe, expect, test } from 'bun:test';
 
 import { InMemoryJobEventStream } from '../../../pipeline-runtime/testing';
-import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/types';
 
-import { createBackendEventPublisher } from 'backend/src/shared/events/backend-event-publisher.ts';
+import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/types';
 
 const projectEvent: ProjectStreamEvent = {
   type: 'turn_queued',

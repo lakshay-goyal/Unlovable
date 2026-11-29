@@ -28,8 +28,8 @@ beforeAll(() => {
   });
 });
 
-afterAll(() => {
-  server.stop(true);
+afterAll(async () => {
+  await server.stop(true);
 });
 
 const projectId = 'project 1/x';
@@ -118,7 +118,7 @@ describe('BackendApiClient project methods', () => {
   for (const testCase of cases) {
     test(`TP37 ${testCase.name} sends ${testCase.method} to its path with encoded ids and the auth cookie`, async () => {
       recorded.length = 0;
-      const result = (await testCase.call()) as unknown;
+      const result = await testCase.call();
 
       expect(recorded).toEqual([
         { method: testCase.method, path: testCase.path, cookie: 'session=abc' },

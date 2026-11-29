@@ -1,4 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { LEGACY_QUEUED_REQUEST_MESSAGE } from 'codegen-orchestrator/src/config.ts';
+import { drainLegacyCodegenLists } from 'codegen-orchestrator/src/maintenance/legacy-list-drain.ts';
+
 import {
   CODEGEN_REQUEST_QUEUE,
   CODEGEN_RESTORE_QUEUE,
@@ -8,10 +11,9 @@ import {
 
 import { InMemoryJobEventStream } from '../../pipeline-runtime/testing';
 
-import { LEGACY_QUEUED_REQUEST_MESSAGE } from 'codegen-orchestrator/src/config.ts';
 import { FakeLegacyListReader } from './__test-helpers__/fake-legacy-list-reader';
 import { InMemoryStaleCodegenRowsRepository } from './__test-helpers__/in-memory-stale-codegen-rows.repository';
-import { drainLegacyCodegenLists } from 'codegen-orchestrator/src/maintenance/legacy-list-drain.ts';
+
 import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 
 type LogLine = { level: string; stage: string; fields: Record<string, unknown> };

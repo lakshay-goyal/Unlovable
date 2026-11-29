@@ -1,9 +1,8 @@
 /** Payload, turn and job-context builders shared by the spec 06 tests. Imports no code under test. */
 
 import type { CodegenCreateJobPayload, RetrievedComponent, TurnStatus } from '@repo/types';
-
-import type { TurnRecord } from 'codegeneration/src/features/turns/turn-repository.ts';
 import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { TurnRecord } from 'codegeneration/src/features/turns/turn-repository.ts';
 
 export const TEST_CODEGEN_MODEL = 'test/codegen-model';
 export const TEST_FALLBACK_MODEL = 'test/fallback-model';

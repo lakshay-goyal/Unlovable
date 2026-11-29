@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { createCodegenJobRouter } from 'codegeneration/src/features/jobs/codegen-job-router.ts';
 
 import { PermanentJobFailure } from '@repo/pipeline-runtime';
-import type { CodegenJobPayload } from '@repo/types';
 
-import { createCodegenJobRouter } from 'codegeneration/src/features/jobs/codegen-job-router.ts';
+import type { CodegenJobPayload } from '@repo/types';
 import type { JobEnvelope, JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
 
 const context: JobHandlerContext = {

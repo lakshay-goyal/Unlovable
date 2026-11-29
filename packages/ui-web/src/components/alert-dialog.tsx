@@ -1,9 +1,10 @@
 'use client';
 
-import { Button } from '@repo/ui-web/components/button';
-import { cn } from '@repo/ui-web/lib/utils';
 import { AlertDialog as AlertDialogPrimitive } from 'radix-ui';
 import * as React from 'react';
+
+import { Button } from '@repo/ui-web/components/button';
+import { cn } from '@repo/ui-web/lib/utils';
 
 const AlertDialog = ({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) => (
   <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />

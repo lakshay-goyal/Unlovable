@@ -1,11 +1,11 @@
+import { ServiceUnavailableError } from 'backend/src/errors/api-error.ts';
+import { PlanSubmissionService } from 'backend/src/modules/plans/services/plan-submission.service.ts';
 import { describe, expect, test } from 'bun:test';
 
 import { InMemoryJobQueueProducer } from '../../../../pipeline-runtime/testing';
-import type { PlanGenerateJobPayload, PlanStreamEvent } from '@repo/types';
-
-import { ServiceUnavailableError } from 'backend/src/errors/api-error.ts';
 import { createInMemoryPlansModuleRepositories } from '../repositories/__tests__/in-memory-plans-module-repositories';
-import { PlanSubmissionService } from 'backend/src/modules/plans/services/plan-submission.service.ts';
+
+import type { PlanGenerateJobPayload, PlanStreamEvent } from '@repo/types';
 import type {
   EnqueueJobInput,
   EnqueueJobResult,

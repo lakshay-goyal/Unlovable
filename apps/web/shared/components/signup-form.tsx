@@ -1,11 +1,12 @@
 'use client';
 
-import { authClient } from '@repo/auth/client';
-import { cn } from '@repo/ui-web/lib/utils';
 import { ArrowRightIcon, CircleAlertIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
+
+import { authClient } from '@repo/auth/client';
+import { cn } from '@repo/ui-web/lib/utils';
 
 import type { SocialProvider } from '@repo/types/web/shared/components/signup-form';
 

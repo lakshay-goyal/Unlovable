@@ -11,7 +11,8 @@
   },
   "scripts": {
     "check-types": "tsc --noEmit",
-    "lint": "eslint src --max-warnings 0"
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix --max-warnings 0"
   },
   "peerDependencies": {
     "@expo/ui": "~56.0.15",
@@ -23,7 +24,7 @@
   "devDependencies": {
     "@expo/ui": "~56.0.15",
     "@repo/config": "*",
-    "@repo/eslint-config": "*",
+    "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "*",
     "@types/react": "~19.2.2",
     "eslint": "^9.39.1",

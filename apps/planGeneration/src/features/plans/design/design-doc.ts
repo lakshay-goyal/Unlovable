@@ -1,10 +1,12 @@
 import { ChatOpenRouter } from '@langchain/openrouter';
-import type { RetrievedComponent, TechStack } from '@repo/types';
 
 import { OPENROUTER_API_KEY, OPENROUTER_SITE_NAME, OPENROUTER_SITE_URL } from '../config';
 import { assertNormalFinishReason, readFinishReason } from '../query-intelligence/finish-reason';
 import { getMessageText } from '../query-intelligence/model';
+
 import { DESIGN_MAX_TOKENS, DESIGN_MODEL, DESIGN_TEMPERATURE } from './config';
+
+import type { RetrievedComponent, TechStack } from '@repo/types';
 import type { DesignInput } from '@repo/types/planGeneration/features/plans/design/design-doc';
 
 /**

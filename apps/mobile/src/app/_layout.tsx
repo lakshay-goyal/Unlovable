@@ -1,5 +1,6 @@
 import '@/global.css';
 
+import { BottomSheetModalProvider } from '@expo/ui/community/bottom-sheet';
 import {
   Orbitron_400Regular,
   Orbitron_500Medium,
@@ -18,14 +19,13 @@ import {
   SpaceGrotesk_600SemiBold,
   SpaceGrotesk_700Bold,
 } from '@expo-google-fonts/space-grotesk';
-import { BottomSheetModalProvider } from '@expo/ui/community/bottom-sheet';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useFonts } from 'expo-font';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { StatusBar } from 'expo-status-bar';
 
 import { AuthStateSync } from '@/features/auth/auth-state-sync';
 

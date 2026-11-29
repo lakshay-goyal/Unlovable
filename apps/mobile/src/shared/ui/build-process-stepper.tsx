@@ -1,7 +1,12 @@
-import { Text } from '@repo/ui-mobile';
 import { SymbolView } from 'expo-symbols';
 import { ActivityIndicator, View } from 'react-native';
-import type { BuildStepIndex, StepVisualState } from '@repo/types/mobile/shared/ui/build-process-stepper';
+
+import { Text } from '@repo/ui-mobile';
+
+import type {
+  BuildStepIndex,
+  StepVisualState,
+} from '@repo/types/mobile/shared/ui/build-process-stepper';
 
 export const BUILD_PROCESS_STEPS = [
   { id: 'understand', label: 'Understanding your idea' },

@@ -1,7 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  EditApplyPipeline,
+  MAXIMUM_FILES_WITH_FALLBACK_CALLS,
+} from 'codegeneration/src/features/edits/edit-apply-pipeline.ts';
+import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
 
 import { FakeLlmStreamClient } from '../../testing/fake-llm-stream-client';
-import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
+
 import {
   TEST_EDIT_MODEL,
   TEST_FALLBACK_MODEL,
@@ -10,10 +15,7 @@ import {
 } from './__test-helpers__/edit-test-setup';
 import { applyEditsWithExactMatchOnly } from './__test-helpers__/exact-match-edit-applier';
 import { parseFixtureEditsXml } from './__test-helpers__/fixture-edits-parser';
-import {
-  EditApplyPipeline,
-  MAXIMUM_FILES_WITH_FALLBACK_CALLS,
-} from 'codegeneration/src/features/edits/edit-apply-pipeline.ts';
+
 import type { FileEdit } from '@repo/types/artifact-xml/artifact-xml-types';
 import type { RevisionFile } from '@repo/types/revisions/revision-types';
 

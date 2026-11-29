@@ -1,5 +1,9 @@
 import { buildPreviewLockKey } from '@repo/config/constants';
 import { logPlanProcess } from '@repo/config/plans';
+
+import { PREVIEW_JOB_KEEPALIVE_INTERVAL_MS } from './preview-constants';
+import { PreviewLockBusyError, PreviewLockLostError } from './preview-errors';
+
 import type { RepeatingTimer } from '@repo/types/codeGeneration/features/preview/job-keepalive-ticker';
 import type {
   PreviewJobLockContract,
@@ -9,8 +13,6 @@ import type {
   JobHandlerContext,
   RedisLockHandle,
 } from '@repo/types/pipeline-runtime/job-queue-types';
-import { PREVIEW_JOB_KEEPALIVE_INTERVAL_MS } from './preview-constants';
-import { PreviewLockBusyError, PreviewLockLostError } from './preview-errors';
 
 /**
  * The project preview lock a preview job holds while it runs, plus the keep-alive that every

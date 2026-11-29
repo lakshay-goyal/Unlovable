@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-
 import { clearComposerIfUnchanged } from 'web/features/playground/utils/composer.ts';
 
 describe('composer after a project change is started', () => {

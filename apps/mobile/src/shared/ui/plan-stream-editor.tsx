@@ -1,8 +1,10 @@
-import type { GeneratedPlan, GeneratedPlanSection } from '@repo/api-client';
-import { Text } from '@repo/ui-mobile';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
+
+import { Text } from '@repo/ui-mobile';
+
+import type { GeneratedPlan, GeneratedPlanSection } from '@repo/api-client';
 
 export function formatPlanDocument(
   generatedPlan: GeneratedPlan | null,

@@ -21,6 +21,7 @@ import {
   readCdataContentWithResumeState,
   readXmlAttributes,
 } from './xml-scanner';
+
 import type {
   IncrementalBoltParserHandlers,
   ParsedBoltArtifact,

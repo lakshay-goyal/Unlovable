@@ -4,7 +4,6 @@
  * `stop()` ends it. Uses real timers with short intervals.
  */
 import { describe, expect, test } from 'bun:test';
-
 import { createIntervalRepeatingTimer } from 'codegeneration/src/features/preview/job-keepalive-ticker.ts';
 
 describe('createIntervalRepeatingTimer', () => {

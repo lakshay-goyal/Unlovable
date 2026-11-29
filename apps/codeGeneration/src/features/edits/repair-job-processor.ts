@@ -6,9 +6,8 @@
 import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
 import { logPlanProcess } from '@repo/config/plans';
 
-import type { CodegenRepairJobPayload } from '@repo/types';
-
 import { AUTOMATIC_REPAIR_USER_MESSAGE } from '../turns/repair-turn-message';
+
 import { extractKnownFilePathsFromErrorText } from './context/error-path-extraction';
 import { buildProductionEditDependencies } from './edit-job-processor';
 import {
@@ -21,7 +20,6 @@ import {
   applyReplyAndCommitTurn,
   finishTurnFromItsEarlierCommitIfAny,
 } from './edit-turn-commit-steps';
-import type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
 import {
   assertProjectHeadIsStillTheBaseRevision,
   loadProjectOrFailPermanently,
@@ -31,8 +29,11 @@ import {
   runTurnAndFailItOnKnownErrors,
   streamEditReplyFromModel,
 } from './edit-turn-shared-steps';
-import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
+
+import type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
+import type { CodegenRepairJobPayload } from '@repo/types';
 import type { EditTurnDescription } from '@repo/types/codeGeneration/features/edits/edit-turn-shared-steps';
+import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
 
 const DEFAULT_REPAIR_SUMMARY = 'Fixed the preview error.';
 

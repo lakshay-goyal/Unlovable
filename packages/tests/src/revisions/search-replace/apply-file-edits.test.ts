@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 
-import { loadSearchReplaceFixture } from './__fixtures__/load-search-replace-fixture';
 import { applyFileEditsToFiles } from '@repo/revisions/src/search-replace/apply-file-edits.ts';
+
+import { loadSearchReplaceFixture } from './__fixtures__/load-search-replace-fixture';
+
 import type { FileEdit } from '@repo/types/artifact-xml/artifact-xml-types';
 import type { RevisionFile } from '@repo/types/revisions/revision-types';
 

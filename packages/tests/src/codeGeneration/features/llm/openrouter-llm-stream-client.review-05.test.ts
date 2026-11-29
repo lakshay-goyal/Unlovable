@@ -1,4 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
+import { OpenRouterLlmStreamClient } from 'codegeneration/src/features/llm/openrouter-llm-stream-client.ts';
+
 import { FakeClock } from '../../../pipeline-runtime/testing';
 
 import { ManualTimerScheduler } from './__test-helpers__/manual-timer-scheduler';
@@ -8,8 +11,6 @@ import {
 } from './__test-helpers__/recording-llm-call-ledger';
 import { ScriptedFetch } from './__test-helpers__/scripted-fetch';
 
-import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
-import { OpenRouterLlmStreamClient } from 'codegeneration/src/features/llm/openrouter-llm-stream-client.ts';
 import type {
   LlmCallLedger,
   LlmCallLedgerEntry,

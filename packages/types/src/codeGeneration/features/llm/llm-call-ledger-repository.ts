@@ -1,5 +1,5 @@
-import type { db as defaultDatabase } from '@repo/db';
 import type { LlmCallPurpose } from './llm-types';
+import type { db as defaultDatabase } from '@repo/db';
 
 /** One row per streamChatCompletion call: what was asked, which model answered, what it cost. */
 export type LlmCallLedgerEntry = {

@@ -4,9 +4,14 @@
  * Real processors run against the spec 00 fakes, so routing is checked by its effect.
  */
 import { describe, expect, test } from 'bun:test';
+import { PreviewEnsureJobProcessor } from 'codegeneration/src/features/preview/preview-ensure-job-processor.ts';
+import {
+  createPreviewDeadLetterHandler,
+  createPreviewJobRouter,
+} from 'codegeneration/src/features/preview/preview-job-consumer.ts';
+import { PreviewStopJobProcessor } from 'codegeneration/src/features/preview/preview-stop-job-processor.ts';
 
 import { PermanentJobFailure } from '@repo/pipeline-runtime';
-import type { PreviewJobPayload } from '@repo/types';
 
 import {
   BASE_FILES,
@@ -20,12 +25,8 @@ import {
   stopPayload,
   type PreviewTestWorld,
 } from './__fixtures__/preview-test-world';
-import { PreviewEnsureJobProcessor } from 'codegeneration/src/features/preview/preview-ensure-job-processor.ts';
-import {
-  createPreviewDeadLetterHandler,
-  createPreviewJobRouter,
-} from 'codegeneration/src/features/preview/preview-job-consumer.ts';
-import { PreviewStopJobProcessor } from 'codegeneration/src/features/preview/preview-stop-job-processor.ts';
+
+import type { PreviewJobPayload } from '@repo/types';
 import type { JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
 
 function envelope(payload: PreviewJobPayload): JobEnvelope<PreviewJobPayload> {

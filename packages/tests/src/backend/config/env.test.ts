@@ -1,10 +1,10 @@
-import { repositoryRoot, workspaceDirectory } from '../../support/paths';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { parseBackendEnv } from 'backend/src/config/env.ts';
 import { describe, expect, test } from 'bun:test';
 
-import { parseBackendEnv } from 'backend/src/config/env.ts';
+import { repositoryRoot, workspaceDirectory } from '../../support/paths';
 
 // env.ts reads process.env once at import, so each case loads it in a fresh Bun process.
 const backendRoot = workspaceDirectory('apps/backend');

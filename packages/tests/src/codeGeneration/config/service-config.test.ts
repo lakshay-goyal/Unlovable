@@ -1,10 +1,10 @@
-import { repositoryRoot } from '../../support/paths';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, test } from 'bun:test';
-
 import { readServiceConfiguration } from 'codegeneration/src/config/service-config.ts';
+
+import { repositoryRoot } from '../../support/paths';
 
 const configurationVariableNames = [
   'REDIS_URL',

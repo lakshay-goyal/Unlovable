@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "test": "bun test",
-    "check-types": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.web.json"
+    "check-types": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.web.json",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix --max-warnings 0"
   },
   "dependencies": {
     "@repo/api-client": "*",
@@ -28,6 +30,7 @@
     "@repo/typescript-config": "*",
     "@types/bun": "latest",
     "typescript": "5.9.2",
-    "zod": "4.4.3"
+    "zod": "4.4.3",
+    "@repo/eslint-config": "workspace:*"
   }
 }

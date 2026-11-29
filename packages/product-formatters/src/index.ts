@@ -1,4 +1,5 @@
 import { buildModeLabels, techStackLabels } from '@repo/config';
+
 import type { BuildMode, CodeGenerationSandboxStatus, PlanMode, TechStack } from '@repo/types';
 import type { CodegenFileProgress } from '@repo/types/product-formatters/index';
 
@@ -28,6 +29,8 @@ export function getPlanStatusLabel(status?: string | null) {
       return 'Plan ready';
     case 'failed':
       return 'Plan failed';
+    case undefined:
+    case null:
     default:
       return 'Preparing';
   }
@@ -45,6 +48,8 @@ export function getPlanStatusShortLabel(status?: string | null) {
       return 'Completed';
     case 'failed':
       return 'Failed';
+    case undefined:
+    case null:
     default:
       return 'Saved';
   }
@@ -62,6 +67,8 @@ export function getCodeGenerationStatusLabel(status?: string | null) {
       return 'Completed';
     case 'failed':
       return 'Failed';
+    case undefined:
+    case null:
     default:
       return 'Saved';
   }
@@ -90,6 +97,8 @@ export function getSandboxStatusLabel(
       return 'Preview stopped';
     case 'failed':
       return 'Preview failed';
+    case undefined:
+    case null:
     default:
       return fallback;
   }
@@ -133,7 +142,7 @@ export function stageToTitle(stage: string) {
 
 function parseBoltActionAttributes(value: string) {
   const attrs: Record<string, string> = {};
-  // eslint-disable-next-line prefer-named-capture-group
+
   const regex = /([A-Za-z_:][-A-Za-z0-9_:.]*)="([^"]*)"/g;
   let match: RegExpExecArray | null;
 
@@ -152,7 +161,7 @@ function parseBoltActionAttributes(value: string) {
 export function parseCodegenFileProgress(xml: string): CodegenFileProgress {
   const completedFilePaths: string[] = [];
   const seenPaths = new Set<string>();
-  // eslint-disable-next-line prefer-named-capture-group
+
   const actionRegex = /<boltAction\b([^>]*)>\s*<!\[CDATA\[[\s\S]*?\]\]>\s*<\/boltAction>/g;
   let lastCompleteActionEnd = 0;
   let match: RegExpExecArray | null;
@@ -169,7 +178,7 @@ export function parseCodegenFileProgress(xml: string): CodegenFileProgress {
   }
 
   const tail = xml.slice(lastCompleteActionEnd);
-  // eslint-disable-next-line prefer-named-capture-group
+
   const activeMatch = /<boltAction\b([^>]*)>/.exec(tail);
 
   if (activeMatch) {

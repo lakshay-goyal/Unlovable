@@ -6,15 +6,16 @@ import {
 } from '@repo/config/constants';
 import { logPlanProcess } from '@repo/config/plans';
 import { createJobEventStreamWriter } from '@repo/pipeline-runtime';
-import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/types';
 
 import { serviceConfiguration } from '../../config/service-config';
+
+import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/types';
 import type { JobEventStreamWriter } from '@repo/types/pipeline-runtime/job-queue-types';
 
 /** Publishes worker events to their durable stream + live channel; a failure is logged, never thrown. */
 export function createWorkerEventPublisher(writer: JobEventStreamWriter) {
   return {
-    async publishProjectEventSafely(event: ProjectStreamEvent): Promise<void> {
+    async publishProjectEventSafely(this: void, event: ProjectStreamEvent): Promise<void> {
       try {
         await writer.appendEvent({
           streamKey: buildProjectEventStreamKey(event.projectId),
@@ -30,7 +31,10 @@ export function createWorkerEventPublisher(writer: JobEventStreamWriter) {
       }
     },
 
-    async publishLegacyCodegenEventSafely(event: CodeGenerationStreamEvent): Promise<void> {
+    async publishLegacyCodegenEventSafely(
+      this: void,
+      event: CodeGenerationStreamEvent
+    ): Promise<void> {
       try {
         await writer.appendEvent({
           streamKey: buildCodegenEventStreamKey(event.codeGenerationId),

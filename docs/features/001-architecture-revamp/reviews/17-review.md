@@ -4,7 +4,9 @@ Base 347f6ea · files 8 (2 modified, 6 untracked) · tier light
 
 ## Findings
 
-- **F1 · blocker · correctness · confirmed** (lead: R5 + § Decisions require preview state through `sandboxStatus`/`sandboxPreviewUrl`; nothing in project mode sets them)
+- **F1 · blocker · correctness · confirmed** (lead: R5 + § Decisions require
+  preview state through `sandboxStatus`/`sandboxPreviewUrl`; nothing in project
+  mode sets them)
   `apps/web/features/playground/components/code-playground.tsx:572` (with
   `hooks/use-project-edit-turns.ts:136-150`,
   `hooks/use-project-preview-presence.ts:40-50`) — intent: in project mode,
@@ -31,24 +33,27 @@ Base 347f6ea · files 8 (2 modified, 6 untracked) · tier light
   same state from the ensure and heartbeat `preview` summaries. Then the
   codegen-stream condition at `:643` settles once the project preview is ready.
 
-- **F2 · blocker · correctness · confirmed** (lead: spec 10 E7 replays from `0-0` with no `Last-Event-ID`; `replaceFilesWithRevision` has no ordering or abort)
-  `apps/web/features/playground/hooks/use-project-edit-turns.ts:147-148` (fetch
-  at `:103-128`) — intent: when a revision is committed, show that revision's
-  files (R4). · failure: a new `EventSource` has no `Last-Event-ID`, so spec 10
-  R9 replays the project stream from the beginning. A project with revisions
-  r1…r5 sends five `revision_committed` events in a burst. Each one starts an
-  independent `fetchBackend`, and whichever response resolves last calls
-  `onFilesReplaced`. If r3's response arrives after r5's, the file tree shows r3
-  instead of HEAD. The same race happens live when two commits land close
-  together. Also, cleanup (`:152-154`) only closes the source. A fetch still in
-  flight after unmount or a `projectId` change still calls
+- **F2 · blocker · correctness · confirmed** (lead: spec 10 E7 replays from
+  `0-0` with no `Last-Event-ID`; `replaceFilesWithRevision` has no ordering or
+  abort) `apps/web/features/playground/hooks/use-project-edit-turns.ts:147-148`
+  (fetch at `:103-128`) — intent: when a revision is committed, show that
+  revision's files (R4). · failure: a new `EventSource` has no `Last-Event-ID`,
+  so spec 10 R9 replays the project stream from the beginning. A project with
+  revisions r1…r5 sends five `revision_committed` events in a burst. Each one
+  starts an independent `fetchBackend`, and whichever response resolves last
+  calls `onFilesReplaced`. If r3's response arrives after r5's, the file tree
+  shows r3 instead of HEAD. The same race happens live when two commits land
+  close together. Also, cleanup (`:152-154`) only closes the source. A fetch
+  still in flight after unmount or a `projectId` change still calls
   `onFilesReplacedRef.current`, which writes another project's files into the
   current view. · fix: track the highest `revisionNumber` you have applied or
   requested in a ref. Ignore events at or below it, and check it again before
   applying a response. Add a `cancelled` flag or an `AbortController` that the
   effect cleanup sets or aborts.
 
-- **F3 · blocker · correctness · confirmed** (lead: replay interval at `code-playground.tsx:544` calls `setFiles` per chunk after revision fetch resolves)
+- **F3 · blocker · correctness · confirmed** (lead: replay interval at
+  `code-playground.tsx:544` calls `setFiles` per chunk after revision fetch
+  resolves)
   `apps/web/features/playground/components/code-playground.tsx:544-558` —
   intent: after an edit, the file tree shows the project's latest revision (R4).
   · failure: reopen a project that has had edits, in replay mode. The replay
@@ -110,10 +115,47 @@ Base 347f6ea · files 8 (2 modified, 6 untracked) · tier light
 
 ## Fixes
 
-- **F1** → fixed in `apps/web/features/playground/utils/project-preview-state.ts` (`previewPatchFromProjectEvent`, `previewPatchFromSummary`). The pane state is wired at `components/code-playground.tsx:444` (`applyPreviewPatch` feeds `sandboxStatus`/`sandboxPreviewUrl`/`sandboxError`). Stream events come from `hooks/use-project-edit-turns.ts:187`; the ensure and heartbeat `preview` summaries come from `hooks/use-project-preview-presence.ts:63,90`. The legacy codegen SSE no longer opens for a reopened project generation (`utils/codegen-stream.ts` `shouldConnectCodegenStream`, used at `code-playground.tsx:688`). (tests: `utils/project-preview-state.test.ts` — "project stream preview events update the preview pane", "ensure and heartbeat preview summaries seed the preview pane"; `utils/codegen-stream.test.ts::a reopened project generation does not open the legacy stream at all`)
-- **F2** → fixed in `utils/revision-load-tracker.ts` (`createRevisionLoadTracker`), used at `hooks/use-project-edit-turns.ts:112-152,192`. A revision is fetched only if its number is above the highest one already requested. The previous fetch is aborted through an `AbortController`. A response is applied only if it is still the newest. Cleanup cancels the tracker and aborts the in-flight fetch. (tests: `utils/revision-load-tracker.test.ts::a replayed burst r1..r5 whose r3 response lands last still shows r5`, `::after cleanup an in-flight response is not applied to the view`, `::an older revision_committed after a newer one is not fetched`)
-- **F3** → fixed in `utils/codegen-stream.ts` (`shouldApplyGenerationXmlFiles`). `code-playground.tsx:417-442` records the applied revision number in `appliedRevisionNumberRef`. All writes of generation-XML files (replay interval, the replay reset, legacy `xml_chunk`, legacy `completed`) go through `applyGenerationXmlFiles`, which skips the write once a revision is shown. (test: `utils/codegen-stream.test.ts::replay chunks after HEAD revision files loaded leave the file tree alone`)
-- **F4** → fixed in `utils/composer.ts` (`clearComposerIfUnchanged`), used at `code-playground.tsx:956`. (test: `utils/composer.test.ts::keeps text the user typed while the request was in flight`)
-- **F5** → fixed: reverted `apps/web/next-env.d.ts` to 347f6ea. Note: `check-types --filter=web` runs `next typegen`, which rewrites the file again, so it was reverted after the checks as well. Re-check it before committing.
-- Docs: `docs/learn/17-web-edit-and-presence-wiring.md` now covers preview events/summaries, revision ordering, the replay guard and the composer rule.
-- Verify: `bun test apps/web/features/playground` 57 pass / 0 fail (33 existing + 24 new; new files were red first with missing modules). `bunx turbo run check-types lint --filter=web` pass. `prettier --check` on touched files pass. `repo-checks.sh <wt> 347f6ea` OK. The hooks have no tests (no React test setup), so the hook and component wiring was checked by types and lint only, not in a browser.
+- **F1** → fixed in
+  `apps/web/features/playground/utils/project-preview-state.ts`
+  (`previewPatchFromProjectEvent`, `previewPatchFromSummary`). The pane state is
+  wired at `components/code-playground.tsx:444` (`applyPreviewPatch` feeds
+  `sandboxStatus`/`sandboxPreviewUrl`/`sandboxError`). Stream events come from
+  `hooks/use-project-edit-turns.ts:187`; the ensure and heartbeat `preview`
+  summaries come from `hooks/use-project-preview-presence.ts:63,90`. The legacy
+  codegen SSE no longer opens for a reopened project generation
+  (`utils/codegen-stream.ts` `shouldConnectCodegenStream`, used at
+  `code-playground.tsx:688`). (tests: `utils/project-preview-state.test.ts` —
+  "project stream preview events update the preview pane", "ensure and heartbeat
+  preview summaries seed the preview pane";
+  `utils/codegen-stream.test.ts::a reopened project generation does not open the legacy stream at all`)
+- **F2** → fixed in `utils/revision-load-tracker.ts`
+  (`createRevisionLoadTracker`), used at
+  `hooks/use-project-edit-turns.ts:112-152,192`. A revision is fetched only if
+  its number is above the highest one already requested. The previous fetch is
+  aborted through an `AbortController`. A response is applied only if it is
+  still the newest. Cleanup cancels the tracker and aborts the in-flight fetch.
+  (tests:
+  `utils/revision-load-tracker.test.ts::a replayed burst r1..r5 whose r3 response lands last still shows r5`,
+  `::after cleanup an in-flight response is not applied to the view`,
+  `::an older revision_committed after a newer one is not fetched`)
+- **F3** → fixed in `utils/codegen-stream.ts` (`shouldApplyGenerationXmlFiles`).
+  `code-playground.tsx:417-442` records the applied revision number in
+  `appliedRevisionNumberRef`. All writes of generation-XML files (replay
+  interval, the replay reset, legacy `xml_chunk`, legacy `completed`) go through
+  `applyGenerationXmlFiles`, which skips the write once a revision is shown.
+  (test:
+  `utils/codegen-stream.test.ts::replay chunks after HEAD revision files loaded leave the file tree alone`)
+- **F4** → fixed in `utils/composer.ts` (`clearComposerIfUnchanged`), used at
+  `code-playground.tsx:956`. (test:
+  `utils/composer.test.ts::keeps text the user typed while the request was in flight`)
+- **F5** → fixed: reverted `apps/web/next-env.d.ts` to 347f6ea. Note:
+  `check-types --filter=web` runs `next typegen`, which rewrites the file again,
+  so it was reverted after the checks as well. Re-check it before committing.
+- Docs: `docs/learn/17-web-edit-and-presence-wiring.md` now covers preview
+  events/summaries, revision ordering, the replay guard and the composer rule.
+- Verify: `bun test apps/web/features/playground` 57 pass / 0 fail (33
+  existing + 24 new; new files were red first with missing modules).
+  `bunx turbo run check-types lint --filter=web` pass. `prettier --check` on
+  touched files pass. `repo-checks.sh <wt> 347f6ea` OK. The hooks have no tests
+  (no React test setup), so the hook and component wiring was checked by types
+  and lint only, not in a browser.

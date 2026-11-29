@@ -1,11 +1,12 @@
 'use client';
 
+import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react';
+
 import { Button } from '@repo/ui-web/components/button';
 import { Input } from '@repo/ui-web/components/input';
 import { Textarea } from '@repo/ui-web/components/textarea';
 import { cn } from '@repo/ui-web/lib/utils';
-import { cva, type VariantProps } from 'class-variance-authority';
-import * as React from 'react';
 
 const InputGroup = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div
@@ -20,7 +21,7 @@ const InputGroup = ({ className, ...props }: React.ComponentProps<'div'>) => (
 );
 
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4",
+  "text-muted-foreground flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4",
   {
     variants: {
       align: {

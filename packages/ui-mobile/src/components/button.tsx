@@ -1,11 +1,11 @@
 import { ActivityIndicator, Pressable } from 'react-native';
 
-import type { ButtonProps } from '@repo/types/ui-mobile/components/button';
-
 import { cn } from '../lib/cn';
 import { mobileTheme } from '../theme';
 
 import { Text } from './text';
+
+import type { ButtonProps } from '@repo/types/ui-mobile/components/button';
 
 export type {
   ButtonProps,

@@ -2,16 +2,15 @@
 // 001-architecture-revamp). It follows the documented SQL: owner + not archived, newest
 // updatedAt first, turns/revisions newest first with LIMIT, active preview = creating|ready|paused.
 import type { PreviewSessionStatus } from '@repo/types';
-
-import type {
-  ProjectReadRepository,
-  TurnRow,
-} from 'backend/src/modules/projects/repositories/project-read.repository.ts';
 import type {
   PreviewSessionRow,
   ProjectListRow,
   RevisionRow,
 } from '@repo/types/backend/modules/projects/repositories/project-read.repository';
+import type {
+  ProjectReadRepository,
+  TurnRow,
+} from 'backend/src/modules/projects/repositories/project-read.repository.ts';
 
 export type StoredProject = Omit<ProjectListRow, 'headRevisionNumber' | 'activePreviewStatus'> & {
   userId: string;

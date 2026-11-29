@@ -1,5 +1,6 @@
-import type { JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
 import { z } from 'zod';
+
+import type { JobEnvelope } from '@repo/types/pipeline-runtime/job-queue-types';
 
 /**
  * The envelope `RedisStreamJobQueue` writes around every job. The payload is only required to be

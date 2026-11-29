@@ -1,9 +1,10 @@
-import type { StreamMetadata } from '@repo/api-client';
 import * as SecureStore from 'expo-secure-store';
+
+import type { StreamMetadata } from '@repo/api-client';
+import type { StreamKind } from '@repo/types/mobile/shared/storage/stream-storage';
 
 import { getHostFromExpo } from '@/shared/network/backend-url';
 import { parseStoredStreamMetadata } from '@/shared/stream/parse-stream-message';
-import type { StreamKind } from '@repo/types/mobile/shared/storage/stream-storage';
 
 function getStreamKey(kind: StreamKind, jobId: string) {
   return `unlovable.${kind}.stream.${jobId}`;

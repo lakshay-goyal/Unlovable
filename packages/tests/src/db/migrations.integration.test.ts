@@ -1,4 +1,3 @@
-import { workspaceDirectory } from '../support/paths';
 import { randomUUID } from 'node:crypto';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,6 +9,8 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 
 import { resolveDatabaseUrl } from '@repo/db/src/migration-utils.ts';
+
+import { workspaceDirectory } from '../support/paths';
 
 // Integration test: needs `docker compose up -d postgres`. Skips when Postgres is unreachable.
 const migrationsFolder = path.join(workspaceDirectory('packages/db'), 'drizzle');
@@ -24,7 +25,9 @@ type JournalEntry = {
 };
 
 function readJournal(): { entries: JournalEntry[] } & Record<string, unknown> {
-  return JSON.parse(readFileSync(path.join(migrationsFolder, 'meta/_journal.json'), 'utf8'));
+  return JSON.parse(readFileSync(path.join(migrationsFolder, 'meta/_journal.json'), 'utf8')) as {
+    entries: JournalEntry[];
+  } & Record<string, unknown>;
 }
 
 async function postgresIsReachable(): Promise<boolean> {

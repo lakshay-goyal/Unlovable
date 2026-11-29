@@ -1,11 +1,13 @@
-import type { PlanStreamEvent } from '@repo/api-client';
-import { createPlanStreamState, planStreamReducer } from '@repo/state-management';
-import { Button, Screen, Text } from '@repo/ui-mobile';
-import { isActiveStatus, isTerminalStatus } from '@repo/product-formatters';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
+
+import { isActiveStatus, isTerminalStatus } from '@repo/product-formatters';
+import { createPlanStreamState, planStreamReducer } from '@repo/state-management';
+import { Button, Screen, Text } from '@repo/ui-mobile';
+
+import type { PlanStreamEvent } from '@repo/api-client';
 
 import { mobileApiClient } from '@/shared/api/mobile-api';
 import { getParam } from '@/shared/navigation/params';
@@ -297,7 +299,9 @@ export default function ExecutionScreen() {
           <View className="gap-3 pb-4">
             <Button
               disabled={isApproving}
-              onPress={handleApprovePlan}
+              onPress={() => {
+                void handleApprovePlan();
+              }}
               rightIcon={
                 isApproving ? undefined : (
                   <SymbolView

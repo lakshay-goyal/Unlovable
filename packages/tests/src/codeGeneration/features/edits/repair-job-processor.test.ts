@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { REPAIR_SYSTEM_PROMPT } from 'codegeneration/src/features/edits/edit-prompts.ts';
+import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
 
 import { buildPreviewEnsureJobId } from '@repo/config/constants';
-import type { ProjectStreamEvent } from '@repo/types';
 
-import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
 import {
   BASE_REVISION_ID,
   EDIT_USER_MESSAGE,
@@ -13,7 +13,8 @@ import {
   createEditJobTestSetup,
   readEditFixture,
 } from './__test-helpers__/edit-test-setup';
-import { REPAIR_SYSTEM_PROMPT } from 'codegeneration/src/features/edits/edit-prompts.ts';
+
+import type { ProjectStreamEvent } from '@repo/types';
 
 const HERO_PATH = 'src/components/hero.tsx';
 const REPAIR_SUMMARY = 'Removed the stray closing brace in the hero.';

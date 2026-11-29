@@ -6,9 +6,10 @@ import {
   PREVIEW_JOBS_STREAM,
 } from '@repo/config';
 import { RedisStreamJobQueue } from '@repo/pipeline-runtime';
-import type { CodegenJobPayload, PlanGenerateJobPayload, PreviewJobPayload } from '@repo/types';
 
 import { env } from '../../config/env';
+
+import type { CodegenJobPayload, PlanGenerateJobPayload, PreviewJobPayload } from '@repo/types';
 import type { JobQueueProducer } from '@repo/types/pipeline-runtime/job-queue-types';
 
 export const planJobQueue: JobQueueProducer<PlanGenerateJobPayload> = new RedisStreamJobQueue({

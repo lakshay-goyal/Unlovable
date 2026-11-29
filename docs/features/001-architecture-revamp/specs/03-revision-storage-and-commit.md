@@ -363,8 +363,8 @@ TDD order: keys → manifest → blob storages → store with fakes → integrat
   rethrown, and a `NoSuchKey` get raises `BlobNotFoundError` → results, sent
   input, errors · `packages/revisions/src/storage/s3-blob-storage.test.ts`
 - **TP20** (R2, E2) A turn redelivered after HEAD moved on returns its first
-  revision marked already committed, with no conflict, HEAD unchanged and no
-  new blobs → result, head, blob count ·
+  revision marked already committed, with no conflict, HEAD unchanged and no new
+  blobs → result, head, blob count ·
   `packages/revisions/src/storage-backed-revision-store.test.ts`
 - **TP21** (R2) Replaying a child turn returns the same `revisionId`,
   `revisionNumber`, `sha256`, `patchKey` and `changedPaths` as the first call →
@@ -385,9 +385,9 @@ TDD order: keys → manifest → blob storages → store with fakes → integrat
   stored → errors, results, file content ·
   `packages/revisions/src/storage/local-disk-blob-storage.test.ts`
 - **TP26** (R1, E1) `.\\src\\a.ts` and `src/a.ts` collapse to one `src/a.ts`
-  keeping the last content; `\\etc\\passwd`, `.\\..\\x` and `./` are
-  rejected; files sort by code unit (`B.ts`, `a.ts`, `b.ts`) → stored files /
-  errors · `packages/revisions/src/storage-backed-revision-store.test.ts`
+  keeping the last content; `\\etc\\passwd`, `.\\..\\x` and `./` are rejected;
+  files sort by code unit (`B.ts`, `a.ts`, `b.ts`) → stored files / errors ·
+  `packages/revisions/src/storage-backed-revision-store.test.ts`
 - **TP27** (R5, E6) When the manifest write fails after the snapshot was
   written, retrying the same turn commits revision 1 under a new `revisionId`
   and the first snapshot stays as an orphan → result, blob keys ·
@@ -411,10 +411,10 @@ TDD order: keys → manifest → blob storages → store with fakes → integrat
   supports them (all AWS regions since 2024). Use a different check for
   S3-compatible stores (MinIO)? — default: no; MinIO also supports it — blocks:
   R12 only for non-AWS stores.
-- **Q3** When a revision row exists but its snapshot object is missing,
-  should loading raise `RevisionIntegrityError` or let `BlobNotFoundError`
-  through? — default: `RevisionIntegrityError` (the row promises an object that
-  is gone) — blocks: nothing; no test asserts it until answered.
+- **Q3** When a revision row exists but its snapshot object is missing, should
+  loading raise `RevisionIntegrityError` or let `BlobNotFoundError` through? —
+  default: `RevisionIntegrityError` (the row promises an object that is gone) —
+  blocks: nothing; no test asserts it until answered.
 - **Q4** Does the R1 `..` check reject any path containing `..` (so
   `foo..bar.ts` fails) or only a `..` path segment? — default: segment only —
   blocks: nothing; no test asserts `foo..bar.ts` until answered.

@@ -4,8 +4,9 @@
 import { describe, expect, test } from 'bun:test';
 import { applyPatch } from 'diff';
 
-import { createUnifiedPatchBetweenFileSets } from '@repo/revisions/src/unified-diff.ts';
 import { applyFileEditsToFiles } from '@repo/revisions/src/search-replace/apply-file-edits.ts';
+import { createUnifiedPatchBetweenFileSets } from '@repo/revisions/src/unified-diff.ts';
+
 import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 // mulberry32: a tiny random number generator. Same seed, same numbers, so a
@@ -76,7 +77,7 @@ describe('applyFileEditsToFiles property', () => {
       });
       expect({ caseNumber, files: result.files }).toEqual({
         caseNumber,
-        files: [{ path, content: nextLines.join('\n') + '\n' }],
+        files: [{ path, content: `${nextLines.join('\n')}\n` }],
       });
       expect(result.changedPaths).toEqual([path]);
     }

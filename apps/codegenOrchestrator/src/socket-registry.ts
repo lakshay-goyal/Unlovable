@@ -9,6 +9,7 @@
 
 import { logPlanProcess, type CodeGenerationStreamEvent } from '@repo/config/plans';
 import { SocketRegistry } from '@repo/pipeline-runtime';
+
 import type { WebSocketData } from '@repo/types/codegenOrchestrator/config';
 
 export const socketRegistry = new SocketRegistry<WebSocketData, CodeGenerationStreamEvent>({

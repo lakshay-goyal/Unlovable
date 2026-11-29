@@ -1,4 +1,7 @@
+import { and, eq, inArray, isNull, lt, or } from 'drizzle-orm';
+
 import { codeGeneration, previewSession, turn } from '@repo/db/schema';
+
 import type {
   Database,
   FailedCodeGenerationRow,
@@ -6,7 +9,6 @@ import type {
   StaleCodegenRowsRepository,
   StaleTurnRow,
 } from '@repo/types/codegenOrchestrator/maintenance/stale-codegen-rows.repository';
-import { and, eq, inArray, isNull, lt, or } from 'drizzle-orm';
 
 /**
  * Database writes for the codegen reaper and the legacy list drain.

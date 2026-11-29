@@ -24,5 +24,7 @@
         "tabWidth": 2
       }
     }
-  ]
+  ],
+  "$schema": "https://json.schemastore.org/prettierrc",
+  "tailwindFunctions": ["cn", "clsx", "cva"]
 }

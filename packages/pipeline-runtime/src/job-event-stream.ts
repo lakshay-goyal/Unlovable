@@ -4,8 +4,9 @@
 // Workers write events (`createJobEventStreamWriter`). The backend's SSE code reads the stream
 // to catch up (`readEventsAfter`) and listens on pub/sub for live events (`subscribeToChannel`);
 // the stream ids on live messages let it skip events it already sent. Built by spec 01.
-import { parsePublishedStreamEventMeta } from '@repo/validation';
 import { RedisClient } from 'bun';
+
+import { parsePublishedStreamEventMeta } from '@repo/validation';
 
 import { logPipelineRuntime, readErrorMessage } from './pipeline-runtime-logger';
 import {
@@ -13,6 +14,8 @@ import {
   createRedisCommandClient,
 } from './redis-command-client';
 import { readStreamEntriesFromReply } from './redis-stream-entry-parsers';
+
+import type { RedisSubscriberClient } from '@repo/types/pipeline-runtime/job-event-stream';
 import type {
   JobEventStreamReader,
   JobEventStreamWriter,
@@ -21,7 +24,6 @@ import type {
   StoredStreamEvent,
   StreamEventParser,
 } from '@repo/types/pipeline-runtime/job-queue-types';
-import type { RedisSubscriberClient } from '@repo/types/pipeline-runtime/job-event-stream';
 
 /** Every event stream entry has exactly one field, holding the event as JSON. */
 export const EVENT_FIELD_NAME = 'event';
@@ -138,7 +140,7 @@ function createBunSubscriberClient(redisUrl: string): RedisSubscriberClient {
   // A connection in subscribe mode cannot send normal commands, so it gets its own.
   return new RedisClient(redisUrl, {
     connectionTimeout: REDIS_COMMAND_CONNECTION_TIMEOUT_MS,
-  }) as unknown as RedisSubscriberClient;
+  });
 }
 
 async function subscribeOnDedicatedConnection<TEvent>(
@@ -151,7 +153,9 @@ async function subscribeOnDedicatedConnection<TEvent>(
 ): Promise<() => Promise<void>> {
   // Step 1: the caller built a dedicated connection for this one subscription.
   const handleMessage = (rawMessage: string): void => {
-    deliverPublishedMessage(input.channel, rawMessage, input.parseEvent, input.onMessage);
+    deliverPublishedMessage(input.channel, rawMessage, input.parseEvent, (message) =>
+      input.onMessage(message)
+    );
   };
   let isSubscribed = false;
 

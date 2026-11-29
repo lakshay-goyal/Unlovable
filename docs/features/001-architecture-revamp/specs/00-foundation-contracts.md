@@ -758,9 +758,9 @@ export type { CodeGenerationStreamEvent };
 ```
 
 Additive change in `packages/types/src/index.ts`: `CodeGeneration` gains
-`projectId?: string | null; turnId?: string | null;`; `PlanCodeGenerationSummary`
-gains `projectId?: string | null;` (so the plans list can link to a project); append
-`export * from './projects';` and
+`projectId?: string | null; turnId?: string | null;`;
+`PlanCodeGenerationSummary` gains `projectId?: string | null;` (so the plans
+list can link to a project); append `export * from './projects';` and
 `export { NotImplementedYetError } from './not-implemented-yet-error';`.
 
 ```ts
@@ -1782,10 +1782,9 @@ Then `bun install` once; commit the updated `bun.lock`.
   with a header comment naming spec 14.
 - Called first thing in each entrypoint with these exact service names:
   `apps/backend/src/index.ts` → `'backend'`, `apps/codeGeneration/src/index.ts`
-  → `'codegeneration'`, `apps/planGeneration/src/index.ts` →
-  `'plangeneration'`, `apps/codegenOrchestrator/src/index.ts` →
-  `'codegen-orchestrator'`, `apps/planOrchestrator/src/index.ts` →
-  `'plan-orchestrator'`.
+  → `'codegeneration'`, `apps/planGeneration/src/index.ts` → `'plangeneration'`,
+  `apps/codegenOrchestrator/src/index.ts` → `'codegen-orchestrator'`,
+  `apps/planOrchestrator/src/index.ts` → `'plan-orchestrator'`.
 
 ## Changes
 

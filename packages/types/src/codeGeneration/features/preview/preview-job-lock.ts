@@ -1,6 +1,6 @@
-import type { RedisLockProvider } from '../../../pipeline-runtime/job-queue-types';
 import type { RepeatingTimer } from './job-keepalive-ticker';
 import type { SandboxGateway } from './sandbox-gateway';
+import type { RedisLockProvider } from '../../../pipeline-runtime/job-queue-types';
 
 export type PreviewJobLockDependencies = {
   lockProvider: RedisLockProvider;

@@ -1,5 +1,6 @@
-import { cn } from '@repo/ui-web/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
+
+import { cn } from '@repo/ui-web/lib/utils';
 
 const Empty = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div
@@ -26,7 +27,7 @@ const emptyMediaVariants = cva(
     variants: {
       variant: {
         default: 'bg-transparent',
-        icon: "flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground [&_svg:not([class*='size-'])]:size-4",
+        icon: "bg-muted text-foreground flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg:not([class*='size-'])]:size-4",
       },
     },
     defaultVariants: {

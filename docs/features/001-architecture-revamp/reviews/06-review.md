@@ -49,7 +49,18 @@ Checks run in worktree `../Unlovable-worktrees/001-architecture-revamp-06`:
     dedupe. Amend spec 06 § Decisions "Ordering" and the algorithm in the same
     PR, and add a processor test where `markCodeGenerationAsCompleted` throws
     once and the retry still leaves the row `completed`.
-  - → fixed in `apps/codeGeneration/src/features/codegen/create-job-processor.ts:404` (success: row before turn) and `apps/codeGeneration/src/features/codegen/create-job-processor.ts:453` (failure: row before turn), header comment `apps/codeGeneration/src/features/codegen/create-job-processor.ts:7-10` (test: `apps/codeGeneration/src/features/codegen/create-job-processor.review.test.ts::review 06 F1: the turn is the last durable write > a row-completed write that throws once is finished by the retry…` and `…> a row-failed write that throws once is finished by the retry…`). Dead-letter handler order unchanged per lead verification. Spec 06 § Decisions "Ordering" not amended (fixer may not edit the spec) — lead to amend.
+  - → fixed in
+    `apps/codeGeneration/src/features/codegen/create-job-processor.ts:404`
+    (success: row before turn) and
+    `apps/codeGeneration/src/features/codegen/create-job-processor.ts:453`
+    (failure: row before turn), header comment
+    `apps/codeGeneration/src/features/codegen/create-job-processor.ts:7-10`
+    (test:
+    `apps/codeGeneration/src/features/codegen/create-job-processor.review.test.ts::review 06 F1: the turn is the last durable write > a row-completed write that throws once is finished by the retry…`
+    and `…> a row-failed write that throws once is finished by the retry…`).
+    Dead-letter handler order unchanged per lead verification. Spec 06 §
+    Decisions "Ordering" not amended (fixer may not edit the spec) — lead to
+    amend.
 
 - **F2 · major · correctness**
   `apps/codeGeneration/src/features/codegen/create-job-processor.ts:449-477`
@@ -74,7 +85,14 @@ Checks run in worktree `../Unlovable-worktrees/001-architecture-revamp-06`:
     `codegen.create.turn_no_longer_running` and return without publishing. Add a
     processor test with a `completed` turn whose model call fails, asserting no
     `turn_failed`/`error`. Amend the spec's `failTurn` algorithm.
-  - → fixed in `apps/codeGeneration/src/features/codegen/create-job-processor.ts:457-470` (test: `apps/codeGeneration/src/features/codegen/create-job-processor.review.test.ts::review 06 F2: a turn that is no longer running is not announced as failed > a turn completed by another attempt whose model call then fails publishes no turn_failed and no error`, plus `…> a turn the reaper already failed whose model call then fails publishes no second turn_failed`). Spec `failTurn` algorithm not amended (fixer may not edit the spec) — lead to amend.
+  - → fixed in
+    `apps/codeGeneration/src/features/codegen/create-job-processor.ts:457-470`
+    (test:
+    `apps/codeGeneration/src/features/codegen/create-job-processor.review.test.ts::review 06 F2: a turn that is no longer running is not announced as failed > a turn completed by another attempt whose model call then fails publishes no turn_failed and no error`,
+    plus
+    `…> a turn the reaper already failed whose model call then fails publishes no second turn_failed`).
+    Spec `failTurn` algorithm not amended (fixer may not edit the spec) — lead
+    to amend.
 
 - **F3 · major · errors**
   `apps/codeGeneration/src/features/codegen/codegen-job-consumer.ts:79-82`
@@ -94,7 +112,8 @@ Checks run in worktree `../Unlovable-worktrees/001-architecture-revamp-06`:
     algorithm line `message = \`This job failed too many times:
     ${errorMessage}\`` and with frozen TP21 (`DEAD_LETTER_MESSAGE`), so amend
     both together.
-  - → not fixed: downgraded to minor and deferred to a spec amendment (Q10) by lead verification; frozen TP21 requires current behaviour.
+  - → not fixed: downgraded to minor and deferred to a spec amendment (Q10) by
+    lead verification; frozen TP21 requires current behaviour.
 
 - **F4 · major · tests**
   `apps/codeGeneration/src/features/codegen/create-job-processor.ts:340-349`
@@ -110,7 +129,13 @@ Checks run in worktree `../Unlovable-worktrees/001-architecture-revamp-06`:
     `{ starterFileCount: 0, … }` for `reactjs` and assert one warn `stage_log`
     with stage `starter.merge.starter_missing`. Also assert none for
     `react-native`. Record the message text in the spec.
-  - → fixed in `apps/codeGeneration/src/features/codegen/create-job-processor.review.test.ts:180` and `:201` (test: `apps/codeGeneration/src/features/codegen/create-job-processor.review.test.ts::review 06 F4: a missing starter is announced > a reactjs job whose starter is missing publishes one warn starter_missing stage_log`, `…> a react-native job with no starter files publishes no starter_missing stage_log`). Test-only; red proven by disabling the `create-job-processor.ts:343` block. Message text not recorded in the spec (fixer may not edit the spec).
+  - → fixed in
+    `apps/codeGeneration/src/features/codegen/create-job-processor.review.test.ts:180`
+    and `:201` (test:
+    `apps/codeGeneration/src/features/codegen/create-job-processor.review.test.ts::review 06 F4: a missing starter is announced > a reactjs job whose starter is missing publishes one warn starter_missing stage_log`,
+    `…> a react-native job with no starter files publishes no starter_missing stage_log`).
+    Test-only; red proven by disabling the `create-job-processor.ts:343` block.
+    Message text not recorded in the spec (fixer may not edit the spec).
 
 - **F5 · minor · layers/logging**
   `apps/codeGeneration/src/features/codegen/create-job-processor.ts:164`,
@@ -200,19 +225,20 @@ unhandled boot rejection, which matters now because on this base
 
 ## Lead verification
 
-- **F1 · confirmed (success path), confirmed-lower-impact (failure path, dead letter).**
-  Read `create-job-processor.ts:111-147, 396-418`. `markTurnAsRunningIfStillQueued`
-  returning `already_finished` is the only replay gate, so a throw between
-  `markTurnAsCompleted` and `markCodeGenerationAsCompleted` strands a
-  successful generation: row `running`, no completion events, no apply
-  `preview.ensure`. Fix scope for the fixer: processor success and failure
-  paths write the `code_generation` row before the turn (row updates are
-  conditional on `queued|assigned|running`, so re-running is harmless). The
-  dead-letter handler keeps its turn-first guard (TP24 depends on it); a throw
-  there leaves the row `running` until the spec 16 reaper fails it, which is
-  the correct final status, so it is not changed here. Residual: a process
-  crash after the turn write but before publish/enqueue still loses events —
-  recorded in decisions.md as accepted until a replay-finish step exists.
+- **F1 · confirmed (success path), confirmed-lower-impact (failure path, dead
+  letter).** Read `create-job-processor.ts:111-147, 396-418`.
+  `markTurnAsRunningIfStillQueued` returning `already_finished` is the only
+  replay gate, so a throw between `markTurnAsCompleted` and
+  `markCodeGenerationAsCompleted` strands a successful generation: row
+  `running`, no completion events, no apply `preview.ensure`. Fix scope for the
+  fixer: processor success and failure paths write the `code_generation` row
+  before the turn (row updates are conditional on `queued|assigned|running`, so
+  re-running is harmless). The dead-letter handler keeps its turn-first guard
+  (TP24 depends on it); a throw there leaves the row `running` until the spec 16
+  reaper fails it, which is the correct final status, so it is not changed here.
+  Residual: a process crash after the turn write but before publish/enqueue
+  still loses events — recorded in decisions.md as accepted until a
+  replay-finish step exists.
 - **F2 · confirmed.** `failCreateTurnWithReason` (`:444-477`) ignores the
   boolean from `markTurnAsFailed`; the dead-letter handler guards the same case
   (`codegen-job-consumer.ts:88-94`). A late failing attempt publishes
@@ -230,21 +256,38 @@ unhandled boot rejection, which matters now because on this base
 ## Result
 
 Findings:
-- Blocker: F1 confirmed, fixed (row written before turn on success and failure; red-then-green tests in `create-job-processor.review.test.ts`). Dead-letter order unchanged by decision; crash-after-turn residual accepted in decisions.md § Spec 06 · review.
-- Major: F2 confirmed, fixed (no `turn_failed`/`error` when turn no longer running; 2 red-then-green tests). F4 confirmed, fixed (2 tests; mutation-checked). F3 downgraded to minor, deferred to spec 06 Q10 (spec-mandated, frozen TP21).
+
+- Blocker: F1 confirmed, fixed (row written before turn on success and failure;
+  red-then-green tests in `create-job-processor.review.test.ts`). Dead-letter
+  order unchanged by decision; crash-after-turn residual accepted in
+  decisions.md § Spec 06 · review.
+- Major: F2 confirmed, fixed (no `turn_failed`/`error` when turn no longer
+  running; 2 red-then-green tests). F4 confirmed, fixed (2 tests;
+  mutation-checked). F3 downgraded to minor, deferred to spec 06 Q10
+  (spec-mandated, frozen TP21).
 - Minor: F3, F5, F6, F7 open.
 
 Verify (worktree 06, after fixes):
-- `bunx turbo run lint --filter='!mobile'` → pass (Bun services have no lint script; codeGeneration not covered)
-- `bun run format:check` → fail (45 files, same pre-existing set as execute; no `apps/codeGeneration/src/features/codegen/` file flagged)
+
+- `bunx turbo run lint --filter='!mobile'` → pass (Bun services have no lint
+  script; codeGeneration not covered)
+- `bun run format:check` → fail (45 files, same pre-existing set as execute; no
+  `apps/codeGeneration/src/features/codegen/` file flagged)
 - `bunx turbo run check-types --filter='!mobile'` → pass
-- `bun test` → fail (202 pass, 2 fail: `migrations against Postgres > TP05` and `revisions package dependencies > TP19` timed out at 5000ms under load average ~55; reruns time out other dependency/migration tests, e.g. codeGeneration TP20, which timed out at base 347f6ea too. No spec 06 test failed.)
-- `bun test apps/codeGeneration` → 92 pass, 1 fail (TP20 dependency-resolution timeout, load-related; passed in fixer's reruns)
+- `bun test` → fail (202 pass, 2 fail: `migrations against Postgres > TP05` and
+  `revisions package dependencies > TP19` timed out at 5000ms under load average
+  ~55; reruns time out other dependency/migration tests, e.g. codeGeneration
+  TP20, which timed out at base 347f6ea too. No spec 06 test failed.)
+- `bun test apps/codeGeneration` → 92 pass, 1 fail (TP20 dependency-resolution
+  timeout, load-related; passed in fixer's reruns)
 - `bunx turbo run build --filter='!mobile'` → pass
 - `repo-checks.sh <wt> 347f6ea` → OK
 - `guard-paths.sh frozen` → OK
-- Mobile checks → not run (no mobile change); `bunx knip` → not run (report-only)
+- Mobile checks → not run (no mobile change); `bunx knip` → not run
+  (report-only)
 
-Follow-ups: rerun `bun test` on an idle machine before merge; amend spec 06 § Decisions "Ordering"/`failTurn` algorithm text to match decisions.md (spec 06 review entry); resolve Q10.
+Follow-ups: rerun `bun test` on an idle machine before merge; amend spec 06 §
+Decisions "Ordering"/`failTurn` algorithm text to match decisions.md (spec 06
+review entry); resolve Q10.
 
 Ready: yes

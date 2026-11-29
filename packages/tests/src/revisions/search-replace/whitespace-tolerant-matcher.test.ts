@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 
+import { applyFileEditsToFiles } from '@repo/revisions/src/search-replace/apply-file-edits.ts';
+import { findWhitespaceTolerantMatch } from '@repo/revisions/src/search-replace/whitespace-tolerant-matcher.ts';
+
 import {
   applyFoundMatchToContent,
   loadSearchReplaceFixture,
   type SearchReplaceFixtureName,
 } from './__fixtures__/load-search-replace-fixture';
-import { applyFileEditsToFiles } from '@repo/revisions/src/search-replace/apply-file-edits.ts';
-import { findWhitespaceTolerantMatch } from '@repo/revisions/src/search-replace/whitespace-tolerant-matcher.ts';
 
 function applyWhitespaceMatch(input: { fileContent: string; search: string; replace: string }): {
   strategy: string | null;

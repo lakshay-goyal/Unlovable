@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-
 import { findRelativeImportsInFile } from 'codegeneration/src/features/edits/context/import-graph.ts';
 
 describe('relative import resolution', () => {

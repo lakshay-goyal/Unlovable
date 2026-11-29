@@ -172,20 +172,37 @@ services have no lint script).
 
 ## Result
 
-Findings: blocker 0 · major 1 (F1 confirmed → fixed, tests only) · minor 8 (F2–F9 open, as written).
+Findings: blocker 0 · major 1 (F1 confirmed → fixed, tests only) · minor 8
+(F2–F9 open, as written).
 
-F1 fix: new `apps/codeGeneration/src/features/codegen/sandbox-control-server.legacy-errors.test.ts` (2 tests: legacy heartbeat / legacy stop with non-not-found E2B error → row `failed` + message, handler rejects). Green on first run (behaviour already correct); fixer proved guard by breaking each branch → red, then restored (production sha unchanged). HTTP 500 mapping itself not asserted: it lives in unexported `startSandboxControlServer`.
+F1 fix: new
+`apps/codeGeneration/src/features/codegen/sandbox-control-server.legacy-errors.test.ts`
+(2 tests: legacy heartbeat / legacy stop with non-not-found E2B error → row
+`failed` + message, handler rejects). Green on first run (behaviour already
+correct); fixer proved guard by breaking each branch → red, then restored
+(production sha unchanged). HTTP 500 mapping itself not asserted: it lives in
+unexported `startSandboxControlServer`.
 
 Verify (worktree 09):
-- `bunx turbo run lint --filter='!mobile'` → pass (Bun services have no lint script; codeGeneration not linted)
-- `bun run format:check` → fail (45 files, all pre-existing on base 347f6ea; `prettier --check` on every spec 09 file → pass)
+
+- `bunx turbo run lint --filter='!mobile'` → pass (Bun services have no lint
+  script; codeGeneration not linted)
+- `bun run format:check` → fail (45 files, all pre-existing on base 347f6ea;
+  `prettier --check` on every spec 09 file → pass)
 - `bunx turbo run check-types --filter='!mobile'` → pass
-- `bun test --timeout 60000` → pass (203 tests, 0 fail, 21 skip — Postgres-backed tests incl. TP23 skipped, Postgres not up this run; TP23 passed against local Postgres during execute)
+- `bun test --timeout 60000` → pass (203 tests, 0 fail, 21 skip —
+  Postgres-backed tests incl. TP23 skipped, Postgres not up this run; TP23
+  passed against local Postgres during execute)
 - `bunx turbo run build --filter='!mobile'` → pass
 - `repo-checks.sh <wt> 347f6ea` → OK
 - `guard-paths.sh frozen` → OK
-- mobile checks → not run (no mobile changes); `bunx knip` → not run (report only)
+- mobile checks → not run (no mobile changes); `bunx knip` → not run (report
+  only)
 
-PR body should list: F2 (24 h kill uses sweep-start snapshot; resume race), F3/F4 (stop event to latest codegen / empty jobId → no WS delivery), F5/F6 (heartbeat + request timeouts hard-coded, `E2B_SANDBOX_HEARTBEAT_TIMEOUT_MS` ignored), F7 (`apps/web/.../openapi.ts` heartbeat docs stale), F8 (lazy db in repository), F9 (unlisted log stage).
+PR body should list: F2 (24 h kill uses sweep-start snapshot; resume race),
+F3/F4 (stop event to latest codegen / empty jobId → no WS delivery), F5/F6
+(heartbeat + request timeouts hard-coded, `E2B_SANDBOX_HEARTBEAT_TIMEOUT_MS`
+ignored), F7 (`apps/web/.../openapi.ts` heartbeat docs stale), F8 (lazy db in
+repository), F9 (unlisted log stage).
 
 Ready: yes

@@ -1,6 +1,11 @@
+import { RedisChannelFanout } from 'backend/src/shared/sse/redis-channel-fanout.ts';
+import {
+  SSE_CATCH_UP_PAGE_SIZE,
+  SSE_CLIENT_RETRY_MS,
+  SSE_PING_INTERVAL_MS,
+  createResumableSseStreamer,
+} from 'backend/src/shared/sse/resumable-sse-stream.ts';
 import { describe, expect, test } from 'bun:test';
-
-import { InMemoryJobEventStream } from '../../../pipeline-runtime/testing';
 
 import {
   ControllableJobEventStream,
@@ -9,13 +14,8 @@ import {
   ManualIntervalTimers,
   waitUntil,
 } from './__tests__/fake-sse-response';
-import { RedisChannelFanout } from 'backend/src/shared/sse/redis-channel-fanout.ts';
-import {
-  SSE_CATCH_UP_PAGE_SIZE,
-  SSE_CLIENT_RETRY_MS,
-  SSE_PING_INTERVAL_MS,
-  createResumableSseStreamer,
-} from 'backend/src/shared/sse/resumable-sse-stream.ts';
+
+import type { InMemoryJobEventStream } from '../../../pipeline-runtime/testing';
 import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 
 const channel = 'project:events';

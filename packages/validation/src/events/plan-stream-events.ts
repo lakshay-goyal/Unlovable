@@ -1,11 +1,12 @@
+import { z } from 'zod';
+
+import { parseWithStreamEventSchema } from './stream-event-parsing';
+
 import type { PlanStreamEvent } from '@repo/types';
 import type {
   AssertTrue,
   SameStreamEventShape,
 } from '@repo/types/validation/events/stream-event-schema';
-import { z } from 'zod';
-
-import { parseWithStreamEventSchema } from './stream-event-parsing';
 
 export const queryValidationResultSchema = z.object({
   status: z.enum(['valid', 'invalid']),

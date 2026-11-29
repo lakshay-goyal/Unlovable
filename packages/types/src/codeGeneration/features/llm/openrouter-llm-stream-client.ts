@@ -1,8 +1,8 @@
-import type { PlanProcessLogger } from '../../../config/plans/logger';
-import type { Clock } from '../../../pipeline-runtime/job-queue-types';
 import type { LlmCallLedger } from './llm-call-ledger-repository';
 import type { LlmFinishReason } from './llm-types';
 import type { TimerScheduler } from './timer-scheduler';
+import type { PlanProcessLogger } from '../../../config/plans/logger';
+import type { Clock } from '../../../pipeline-runtime/job-queue-types';
 
 /** Running text and counters of one streamChatCompletion call (all attempts and continuations). */
 export type CallProgress = {
@@ -34,9 +34,9 @@ export type StreamState = {
   malformedLineCount: number;
 };
 
-export type ResponseBodyStream = NonNullable<Response['body']>;
+export type ResponseBodyStream = ReadableStream<Uint8Array>;
 
-export type ResponseBodyIterator = ReturnType<ResponseBodyStream[typeof Symbol.asyncIterator]>;
+export type ResponseBodyIterator = AsyncIterator<Uint8Array, unknown>;
 
 export type OpenRouterLlmStreamClientDependencies = {
   /** null, undefined and '' all count as missing (spec 05 Q4). */

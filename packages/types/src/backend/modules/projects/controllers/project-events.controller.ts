@@ -1,5 +1,5 @@
-import type { Request } from 'express';
 import type { ResumableSseStreamOptions } from '../../../shared/sse/resumable-sse-stream';
+import type { Request } from 'express';
 
 export type ProjectEventsControllerDependencies = {
   readUserId?: (request: Request) => Promise<string>;

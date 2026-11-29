@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { PlanStreamEvent } from '@repo/types';
-import { InvalidStreamEventError } from '@repo/validation/src/events/stream-event-parsing.ts';
 import { parsePlanStreamEvent } from '@repo/validation/src/events/plan-stream-events.ts';
+import { InvalidStreamEventError } from '@repo/validation/src/events/stream-event-parsing.ts';
+
+import type { PlanStreamEvent } from '@repo/types';
 
 const ids = { jobId: 'job-1', planId: 'plan-1', createdAt: '2026-11-28T10:00:00.000Z' };
 const component = {

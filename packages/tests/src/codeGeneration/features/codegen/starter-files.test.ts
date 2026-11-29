@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-
-import type { GeneratedCodeFile } from '@repo/config/plans';
 import { mergePackageJsonDependencies } from 'codegeneration/src/features/codegen/starter-files.ts';
 
+import type { GeneratedCodeFile } from '@repo/config/plans';
+
 function packageFile(content: string): GeneratedCodeFile {
-  return { path: 'package.json', content, language: 'json' } as GeneratedCodeFile;
+  return { path: 'package.json', content, language: 'json' };
 }
 
 const starter = packageFile(

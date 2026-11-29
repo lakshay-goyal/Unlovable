@@ -945,9 +945,17 @@ BASE: main
 
 ## Spec 02 · Review
 
-- Empty or whitespace-only `create`/`rewrite` edits are skipped with problem `Edit for <path> has op="<op>" but no content, so it was skipped.` Only `delete` may be self-closing or empty (spec Changes step, line 266). An intentionally empty file is not expressible via edits; revisit if a starter needs one.
-- `parseEditsXml` and `IncrementalBoltArtifactParser` take the last `<edits`/`<boltArtifact` opening tag before the first child element, so prose that names the tag earlier no longer hides the real base/id/title.
-- `xml-scanner.ts` gained additive `readCdataContentWithResumeState` and `dropDecidedText`; the frozen `readCdataContentUntilClosingTag` keeps its signature and delegates.
+- Empty or whitespace-only `create`/`rewrite` edits are skipped with problem
+  `Edit for <path> has op="<op>" but no content, so it was skipped.` Only
+  `delete` may be self-closing or empty (spec Changes step, line 266). An
+  intentionally empty file is not expressible via edits; revisit if a starter
+  needs one.
+- `parseEditsXml` and `IncrementalBoltArtifactParser` take the last
+  `<edits`/`<boltArtifact` opening tag before the first child element, so prose
+  that names the tag earlier no longer hides the real base/id/title.
+- `xml-scanner.ts` gained additive `readCdataContentWithResumeState` and
+  `dropDecidedText`; the frozen `readCdataContentUntilClosingTag` keeps its
+  signature and delegates.
 
 ## Spec 07 · review (2026-11-28)
 
@@ -958,13 +966,13 @@ BASE: main
   interface changed. By spec 03 R2 (step 2) it returns this turn's revision and
   writes nothing. With no earlier commit, base files on the base revision change
   nothing, so step 4 throws `EmptyRevisionError` before any blob write (the
-  in-memory store throws `RevisionConflictError` when HEAD moved). Both mean "not
-  committed". When a revision exists, the turn completes with it: the summary is
-  the processor's default text and `turnXmlKey` is null, because the first
-  reply is gone. It also publishes `revision_committed` + `turn_completed`
-  (no `edit_applied`, no `llm_delta`) and enqueues the preview again (deduped
-  by job id). Log stage `codegen.<kind>.recovered_commit`. If spec 03 later
-  adds `findRevisionByTurnId` to `RevisionStore`, swap the lookup in
+  in-memory store throws `RevisionConflictError` when HEAD moved). Both mean
+  "not committed". When a revision exists, the turn completes with it: the
+  summary is the processor's default text and `turnXmlKey` is null, because the
+  first reply is gone. It also publishes `revision_committed` + `turn_completed`
+  (no `edit_applied`, no `llm_delta`) and enqueues the preview again (deduped by
+  job id). Log stage `codegen.<kind>.recovered_commit`. If spec 03 later adds
+  `findRevisionByTurnId` to `RevisionStore`, swap the lookup in
   `finishTurnFromItsEarlierCommitIfAny` (`edit-turn-commit-steps.ts`). A
   re-delivered turn with no commit now runs the HEAD check like a fresh one,
   because nothing of its own can have moved HEAD.
@@ -982,20 +990,21 @@ BASE: main
   `__test-helpers__/per-edit-exact-match-edit-applier.ts` checks the spec 04
   contract.
 - **F5.** `provider_failed`, `transcript.save_failed` and
-  `preview_enqueue_failed` log `errorName` (`error.name`) instead of the
-  message ("ids and counts only"). The test runs the job in a child process,
-  because `logPlanProcess` keeps the original `console.warn` reference.
-- **F6 (record of Execute choices).** `EditApplyPipelineDependencies.temperature`
-  stays optional with `DEFAULT_FALLBACK_CALL_TEMPERATURE = 0`. It cannot become
-  required, because the frozen `edit-test-setup.ts` and
-  `edit-apply-pipeline.test.ts` build the pipeline without it. Production
-  passes `codegenTemperature`. `ApplyEditsWithFallbacksInput.publishStageLog`
-  (optional) carries the `edits.fallback.*` / `edits.delete.already_missing`
-  `stage_log` events, now asserted in `edit-job-processor-review.test.ts`. The
-  shared steps are split across `edit-turn-shared-steps.ts` (spec Changes 10),
+  `preview_enqueue_failed` log `errorName` (`error.name`) instead of the message
+  ("ids and counts only"). The test runs the job in a child process, because
+  `logPlanProcess` keeps the original `console.warn` reference.
+- **F6 (record of Execute choices).**
+  `EditApplyPipelineDependencies.temperature` stays optional with
+  `DEFAULT_FALLBACK_CALL_TEMPERATURE = 0`. It cannot become required, because
+  the frozen `edit-test-setup.ts` and `edit-apply-pipeline.test.ts` build the
+  pipeline without it. Production passes `codegenTemperature`.
+  `ApplyEditsWithFallbacksInput.publishStageLog` (optional) carries the
+  `edits.fallback.*` / `edits.delete.already_missing` `stage_log` events, now
+  asserted in `edit-job-processor-review.test.ts`. The shared steps are split
+  across `edit-turn-shared-steps.ts` (spec Changes 10),
   `edit-turn-commit-steps.ts` (parse → apply → commit → transcript → complete →
-  preview, plus the F1 recovery) and `edit-turn-dependencies.ts` (the
-  dependency type), which keeps each file short.
+  preview, plus the F1 recovery) and `edit-turn-dependencies.ts` (the dependency
+  type), which keeps each file short.
 - **F7** left as reviewed (minor): no budget clamp yet for a repository map
   longer than `editContextMaxCharacters`.
 
@@ -1007,14 +1016,15 @@ BASE: main
   in favour of reading B (the entry point must not take the service down);
   `entry-point-stubs.test.ts` is green unchanged. It takes an optional
   `createConsumer` so the start path is testable without Redis.
-- F3 (spec gap): `PreviewLockBusyError` consumes queue attempts (pipeline-runtime
-  has no "retry without counting" signal), so a second ensure for a busy project
-  dead-letters after about 12 s. The dead-letter handler therefore does nothing
-  when the final error is lock contention (`PreviewLockBusyError` /
-  `PreviewLockLostError`, matched on the message, which is all the queue keeps)
-  or when the project lock is held; otherwise it takes the lock for its write.
-  Cost: a lost ensure for a newer HEAD is not shown until the next ensure or
-  heartbeat. R4 now reads "closes the preview unless another job owns it".
+- F3 (spec gap): `PreviewLockBusyError` consumes queue attempts
+  (pipeline-runtime has no "retry without counting" signal), so a second ensure
+  for a busy project dead-letters after about 12 s. The dead-letter handler
+  therefore does nothing when the final error is lock contention
+  (`PreviewLockBusyError` / `PreviewLockLostError`, matched on the message,
+  which is all the queue keeps) or when the project lock is held; otherwise it
+  takes the lock for its write. Cost: a lost ensure for a newer HEAD is not
+  shown until the next ensure or heartbeat. R4 now reads "closes the preview
+  unless another job owns it".
 - F4: the `down` path and the dead-letter handler kill the session's sandbox
   (best effort, failure logged) before marking it `failed`.
 - F5: each keep-alive step runs in its own try/catch; a throwing lock `extend`
@@ -1038,36 +1048,97 @@ BASE: main
 
 ## 2026-11-28 · review 01 · test helpers unfrozen
 
-User approved editing frozen spec 01 helpers `packages/pipeline-runtime/src/__tests__/redis-availability.ts`
-and `__tests__/fake-redis-command-client.ts` to fix review findings F5 (reachability check never
-connects, so real-Redis tests always skip), F6 (`env-via-config` repo-check failure) and F7
-(wall-clock sleeps). The `*.test.ts` files stay frozen. `tests/01-tests.sha` is re-snapshotted for
-the two helpers after the fix.
+User approved editing frozen spec 01 helpers
+`packages/pipeline-runtime/src/__tests__/redis-availability.ts` and
+`__tests__/fake-redis-command-client.ts` to fix review findings F5 (reachability
+check never connects, so real-Redis tests always skip), F6 (`env-via-config`
+repo-check failure) and F7 (wall-clock sleeps). The `*.test.ts` files stay
+frozen. `tests/01-tests.sha` is re-snapshotted for the two helpers after the
+fix.
 
 ## 2026-11-28 · spec 16 red phase
 
-- **Edge cases added to spec 16** (edge-case-finder): E13–E17 / TP13–TP17. TP13 changes Changes #16: the plan drain validates with `parsePlanJobPayload` instead of plain `typeof` checks, so a requeued job can never be dead-lettered by the consumer for a bad `techStack`/`mode`/empty id. TP15 makes a non-`SyntaxError` pop failure stop that list (one `item_failed` per list) so a Redis outage at boot cannot hold the drain for the 10 000-item cap. Three findings became open questions Q3 (drained plan reaped then flipped back by the worker), Q4 (unconditional legacy codegen worker writes), Q5 (shutdown during drain / hung pass).
-- **Names the spec left implicit, chosen by the tests**: `PostgresStalePlanRowsRepository` (mirrors the codegen class, constructor takes a drizzle db); `runEvery({ scheduler })` takes `{ setInterval, clearInterval }`; plan `startServer(...)`'s return value is optional for the test (it calls `.stop?.(true)` when present); `DeadLetterMonitor.checkDeadLetterCounts` may reject or resolve on a Redis error, the test only pins that `getLatestCounts()` keeps the last good values.
-- **TP12 port**: `server.test.ts` sets `PLAN_ORCHESTRATOR_PORT` to a free port before dynamically importing `./server`, so `config.ts` must read the env at module load (as `index.ts:23` does today).
+- **Edge cases added to spec 16** (edge-case-finder): E13–E17 / TP13–TP17. TP13
+  changes Changes #16: the plan drain validates with `parsePlanJobPayload`
+  instead of plain `typeof` checks, so a requeued job can never be dead-lettered
+  by the consumer for a bad `techStack`/`mode`/empty id. TP15 makes a
+  non-`SyntaxError` pop failure stop that list (one `item_failed` per list) so a
+  Redis outage at boot cannot hold the drain for the 10 000-item cap. Three
+  findings became open questions Q3 (drained plan reaped then flipped back by
+  the worker), Q4 (unconditional legacy codegen worker writes), Q5 (shutdown
+  during drain / hung pass).
+- **Names the spec left implicit, chosen by the tests**:
+  `PostgresStalePlanRowsRepository` (mirrors the codegen class, constructor
+  takes a drizzle db); `runEvery({ scheduler })` takes
+  `{ setInterval, clearInterval }`; plan `startServer(...)`'s return value is
+  optional for the test (it calls `.stop?.(true)` when present);
+  `DeadLetterMonitor.checkDeadLetterCounts` may reject or resolve on a Redis
+  error, the test only pins that `getLatestCounts()` keeps the last good values.
+- **TP12 port**: `server.test.ts` sets `PLAN_ORCHESTRATOR_PORT` to a free port
+  before dynamically importing `./server`, so `config.ts` must read the env at
+  module load (as `index.ts:23` does today).
 
 ## 2026-11-28 · spec 17 execute
 
-- **Contract shapes adapted to web lint, not semantics.** `PlaygroundChatMessage` is an `interface` (rule `consistent-type-definitions`), and the hook inputs/results use function properties (`onFilesReplaced: (files) => void`) in named interfaces `UseProjectEditTurnsInput` / `UseProjectEditTurnsResult` / `UseProjectPreviewPresenceResult` (rules `method-signature-style`, `unbound-method`). Same fields and call shapes as spec 17 § Contracts.
-- **`projectId` in the component comes from `selectPlaygroundBackendMode`**, not `codeGeneration?.projectId ?? null`, so an empty-string `projectId` stays on the legacy path (TP13, R7).
-- **Revision and heartbeat bodies are read from the `ResponseWriter` envelope** `{ data: RevisionFilesResponseData | PreviewHeartbeatResponseData }`; a missing `data` is a logged warning (revision) or the default delay (heartbeat).
-- **Rejected-turn messages get id `assistant-turn-rejected-<ms>`**; the optimistic user/working messages stay in the chat after a rejection, followed by the failure message (R2: text kept in the composer).
-- **Ensure-on-open failures also set `heartbeatError`**, so they show in the debug list as `warn` like heartbeat failures.
+- **Contract shapes adapted to web lint, not semantics.**
+  `PlaygroundChatMessage` is an `interface` (rule
+  `consistent-type-definitions`), and the hook inputs/results use function
+  properties (`onFilesReplaced: (files) => void`) in named interfaces
+  `UseProjectEditTurnsInput` / `UseProjectEditTurnsResult` /
+  `UseProjectPreviewPresenceResult` (rules `method-signature-style`,
+  `unbound-method`). Same fields and call shapes as spec 17 § Contracts.
+- **`projectId` in the component comes from `selectPlaygroundBackendMode`**, not
+  `codeGeneration?.projectId ?? null`, so an empty-string `projectId` stays on
+  the legacy path (TP13, R7).
+- **Revision and heartbeat bodies are read from the `ResponseWriter` envelope**
+  `{ data: RevisionFilesResponseData | PreviewHeartbeatResponseData }`; a
+  missing `data` is a logged warning (revision) or the default delay
+  (heartbeat).
+- **Rejected-turn messages get id `assistant-turn-rejected-<ms>`**; the
+  optimistic user/working messages stay in the chat after a rejection, followed
+  by the failure message (R2: text kept in the composer).
+- **Ensure-on-open failures also set `heartbeatError`**, so they show in the
+  debug list as `warn` like heartbeat failures.
 
 ## 2026-11-28 · spec 16 execute
 
-- **Repositories load `@repo/db` lazily.** `PostgresStaleCodegenRowsRepository` / `PostgresStalePlanRowsRepository` take `constructor(database?: Database)` instead of the contract's `constructor(database = db)`: the frozen integration tests import the module before their skip check, and `@repo/db` throws at import without `DATABASE_URL` (same reading as specs 10, 14, 15).
-- **`@repo/types` added as a dependency of both orchestrators** (`bun.lock` regenerated by `bun install`). `ProjectStreamEvent` (turn_failed / preview_failed) and `PlanGenerateJobPayload` are not re-exported by `@repo/config/plans`; the frozen plan drain test already imports `@repo/types`.
-- **One shared publishing module per orchestrator**: `codegenOrchestrator/src/maintenance/codegen-maintenance-events.ts` holds `publishProjectEventSafely` / `publishLegacyCodegenErrorSafely`, used by both the reaper and the codegen drain (one way to publish a legacy `error`). The plan reaper keeps its safe publish as a private method.
-- **Boot order**: `index.ts` starts the event subscriber and the server first, then awaits `start*Maintenance()` (drain ≈ 1 s per empty list). `/health` answers `deadLetterCounts: {}` until maintenance is up; a signal during the drain exits without a `stop()` (Q5 default).
-- **Counting rules the tests left open**: a corrupt (`SyntaxError`) codegen item counts `unreadable`, a corrupt plan item counts `failed`; a broken reader (non-`SyntaxError`) stops that list with one `item_failed` and is not counted. A restore item without a `codeGenerationId` is still dropped and counted. Log prefix for the plan orchestrator is `orchestrator.` (its existing stages), for codegen `codegen.orchestrator.`.
-- **Untested wiring**: `maintenance/start-maintenance.ts` (both) and both `index.ts` have no TP row; behaviour is covered through the units they wire. Production collaborators (`createJobEventStreamWriter`, `createRedisCommandClient`, `RedisStreamJobQueue`) are still spec 00 placeholders until spec 01 merges, so a running orchestrator from this branch alone logs `.reaper.pass_failed` / `.dead_letters.pass_failed` on schedule.
-- **Merge order**: on this branch alone the backend still RPUSHes `plans:requests` and nothing routes it (only the boot drain moves it). Merge spec 16 together with or after specs 11 and 13.
-- **Docs**: `.claude/CLAUDE.md` map and reference example no longer point at the deleted `queue-router.ts`; README app table updated; learning note `docs/learn/16-orchestrators-reaper-and-drain.md`.
+- **Repositories load `@repo/db` lazily.** `PostgresStaleCodegenRowsRepository`
+  / `PostgresStalePlanRowsRepository` take `constructor(database?: Database)`
+  instead of the contract's `constructor(database = db)`: the frozen integration
+  tests import the module before their skip check, and `@repo/db` throws at
+  import without `DATABASE_URL` (same reading as specs 10, 14, 15).
+- **`@repo/types` added as a dependency of both orchestrators** (`bun.lock`
+  regenerated by `bun install`). `ProjectStreamEvent` (turn_failed /
+  preview_failed) and `PlanGenerateJobPayload` are not re-exported by
+  `@repo/config/plans`; the frozen plan drain test already imports
+  `@repo/types`.
+- **One shared publishing module per orchestrator**:
+  `codegenOrchestrator/src/maintenance/codegen-maintenance-events.ts` holds
+  `publishProjectEventSafely` / `publishLegacyCodegenErrorSafely`, used by both
+  the reaper and the codegen drain (one way to publish a legacy `error`). The
+  plan reaper keeps its safe publish as a private method.
+- **Boot order**: `index.ts` starts the event subscriber and the server first,
+  then awaits `start*Maintenance()` (drain ≈ 1 s per empty list). `/health`
+  answers `deadLetterCounts: {}` until maintenance is up; a signal during the
+  drain exits without a `stop()` (Q5 default).
+- **Counting rules the tests left open**: a corrupt (`SyntaxError`) codegen item
+  counts `unreadable`, a corrupt plan item counts `failed`; a broken reader
+  (non-`SyntaxError`) stops that list with one `item_failed` and is not counted.
+  A restore item without a `codeGenerationId` is still dropped and counted. Log
+  prefix for the plan orchestrator is `orchestrator.` (its existing stages), for
+  codegen `codegen.orchestrator.`.
+- **Untested wiring**: `maintenance/start-maintenance.ts` (both) and both
+  `index.ts` have no TP row; behaviour is covered through the units they wire.
+  Production collaborators (`createJobEventStreamWriter`,
+  `createRedisCommandClient`, `RedisStreamJobQueue`) are still spec 00
+  placeholders until spec 01 merges, so a running orchestrator from this branch
+  alone logs `.reaper.pass_failed` / `.dead_letters.pass_failed` on schedule.
+- **Merge order**: on this branch alone the backend still RPUSHes
+  `plans:requests` and nothing routes it (only the boot drain moves it). Merge
+  spec 16 together with or after specs 11 and 13.
+- **Docs**: `.claude/CLAUDE.md` map and reference example no longer point at the
+  deleted `queue-router.ts`; README app table updated; learning note
+  `docs/learn/16-orchestrators-reaper-and-drain.md`.
 
 ## 2026-11-28 · review 16 fixes
 

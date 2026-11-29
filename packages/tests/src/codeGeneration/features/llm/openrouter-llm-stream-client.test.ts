@@ -2,6 +2,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, test } from 'bun:test';
+import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
+import {
+  CONTINUATION_PROMPT,
+  OPENROUTER_CHAT_COMPLETIONS_URL,
+  OpenRouterLlmStreamClient,
+} from 'codegeneration/src/features/llm/openrouter-llm-stream-client.ts';
+
 import { FakeClock } from '../../../pipeline-runtime/testing';
 
 import { ManualTimerScheduler } from './__test-helpers__/manual-timer-scheduler';
@@ -18,12 +25,6 @@ import {
   splitTranscriptIntoEvents,
 } from './__test-helpers__/scripted-fetch';
 
-import { LlmCallFailedError } from 'codegeneration/src/features/llm/llm-types.ts';
-import {
-  CONTINUATION_PROMPT,
-  OPENROUTER_CHAT_COMPLETIONS_URL,
-  OpenRouterLlmStreamClient,
-} from 'codegeneration/src/features/llm/openrouter-llm-stream-client.ts';
 import type { LlmCallLedger } from '@repo/types/codeGeneration/features/llm/llm-call-ledger-repository';
 import type {
   LlmChatRequest,

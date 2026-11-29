@@ -5,11 +5,11 @@ import type {
   ProjectStreamEvent,
 } from '../../../index';
 import type { Clock, JobQueueProducer } from '../../../pipeline-runtime/job-queue-types';
+import type { SandboxGateway } from '../preview/sandbox-gateway';
 import type {
   ControlledCodeGenerationRow,
   PresenceSessionRepository,
 } from '../preview-presence/presence-session-repository';
-import type { SandboxGateway } from '../preview/sandbox-gateway';
 
 export type LegacySandboxClient = {
   setTimeout(

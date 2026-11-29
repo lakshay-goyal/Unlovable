@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-
 import { buildRepositoryMapText } from 'codegeneration/src/features/edits/context/repo-map.ts';
 
 describe('repository map', () => {

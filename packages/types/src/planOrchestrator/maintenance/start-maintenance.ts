@@ -1,3 +1,6 @@
+import type { LegacyListReader } from './legacy-list-drain';
+import type { IntervalScheduler } from './run-every';
+import type { StalePlanRowsRepository } from './stale-plan-rows.repository';
 import type { PlanStreamEvent } from '../../index';
 import type { PipelineLogger } from '../../pipeline-runtime/index';
 import type {
@@ -6,9 +9,6 @@ import type {
   Clock,
 } from '../../pipeline-runtime/job-queue-types';
 import type { PlanGenerateJobPayload } from '../../projects';
-import type { LegacyListReader } from './legacy-list-drain';
-import type { IntervalScheduler } from './run-every';
-import type { StalePlanRowsRepository } from './stale-plan-rows.repository';
 
 export type PlanMaintenanceDependencies = {
   repository: StalePlanRowsRepository;

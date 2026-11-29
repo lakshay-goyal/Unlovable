@@ -1,8 +1,8 @@
-import { describe, expect, test } from 'bun:test';
-import type { Request } from 'express';
-
 import { UnauthorizedError } from 'backend/src/errors/api-error.ts';
 import { requireSessionUserId } from 'backend/src/utils/require-session-user.ts';
+import { describe, expect, test } from 'bun:test';
+
+import type { Request } from 'express';
 
 const request = {} as Request;
 
@@ -15,14 +15,14 @@ describe('requireSessionUserId', () => {
   });
 
   test('TP32 a session without a user id is rejected as unauthorized', async () => {
-    await expect(
-      requireSessionUserId(request, async () => ({ user: {} }) as never)
-    ).rejects.toBeInstanceOf(UnauthorizedError);
+    await expect(requireSessionUserId(request, async () => ({ user: {} }))).rejects.toBeInstanceOf(
+      UnauthorizedError
+    );
   });
 
   test('TP32 a signed-in request returns the user id', async () => {
     await expect(
-      requireSessionUserId(request, async () => ({ user: { id: 'user-1' } }) as never)
+      requireSessionUserId(request, async () => ({ user: { id: 'user-1' } }))
     ).resolves.toBe('user-1');
   });
 });

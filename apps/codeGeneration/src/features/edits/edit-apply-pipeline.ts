@@ -1,3 +1,10 @@
+import {
+  FILE_REWRITE_PROMPT_VERSION,
+  SELF_CORRECT_PROMPT_VERSION,
+  buildFileRewriteUserMessage,
+  buildSelfCorrectUserMessage,
+} from './edit-prompts';
+
 import type { EditApplyStrategy } from '@repo/types';
 import type { FileEdit } from '@repo/types/artifact-xml/artifact-xml-types';
 import type {
@@ -16,12 +23,6 @@ import type {
   FileEditOutcome,
   RevisionFile,
 } from '@repo/types/revisions/revision-types';
-import {
-  FILE_REWRITE_PROMPT_VERSION,
-  SELF_CORRECT_PROMPT_VERSION,
-  buildFileRewriteUserMessage,
-  buildSelfCorrectUserMessage,
-} from './edit-prompts';
 
 /**
  * Applies the model's SEARCH/REPLACE edits with a bounded fallback ladder per failed file:

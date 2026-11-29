@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto';
 
 import { logPlanProcess } from '@repo/config/plans';
 import { systemClock } from '@repo/pipeline-runtime';
-import type { CodegenEditJobPayload, CreateTurnResponseData } from '@repo/types';
 
 import { ConflictError, NotFoundError, ServiceUnavailableError } from '../../../errors/api-error';
 import { backendEventPublisher } from '../../../shared/events/backend-event-publisher';
@@ -14,11 +13,14 @@ import {
   mapTurnRowToSummary,
   projectTurnsRepository,
 } from '../repositories/project-turns.repository';
+
 import {
   ACTIVE_TURN_CONFLICT_MESSAGE,
   assertProjectHasHeadRevision,
   requireOwnedProjectForTurns,
 } from './project-turn-guards';
+
+import type { CodegenEditJobPayload, CreateTurnResponseData } from '@repo/types';
 import type {
   ThreadRow,
   TurnRow,

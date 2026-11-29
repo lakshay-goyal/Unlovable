@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { createWorkerEventPublisher } from 'codegeneration/src/features/events/worker-event-publisher.ts';
 
 import { InMemoryJobEventStream } from '../../../pipeline-runtime/testing';
-import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/types';
 
-import { createWorkerEventPublisher } from 'codegeneration/src/features/events/worker-event-publisher.ts';
+import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/types';
 
 const projectEvent: ProjectStreamEvent = {
   type: 'turn_started',

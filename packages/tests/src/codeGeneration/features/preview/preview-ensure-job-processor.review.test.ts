@@ -6,6 +6,8 @@
 import { createHash } from 'node:crypto';
 
 import { describe, expect, test } from 'bun:test';
+import { PreviewEnsureJobProcessor } from 'codegeneration/src/features/preview/preview-ensure-job-processor.ts';
+import { PreviewLockLostError } from 'codegeneration/src/features/preview/preview-errors.ts';
 
 import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/config/codegen-templates';
 
@@ -24,8 +26,6 @@ import {
   seedTurn,
   type PreviewTestWorld,
 } from './__fixtures__/preview-test-world';
-import { PreviewEnsureJobProcessor } from 'codegeneration/src/features/preview/preview-ensure-job-processor.ts';
-import { PreviewLockLostError } from 'codegeneration/src/features/preview/preview-errors.ts';
 
 const viteTemplate = CODEGEN_PREVIEW_TEMPLATES.reactjs;
 

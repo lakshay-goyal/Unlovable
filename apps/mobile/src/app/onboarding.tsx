@@ -1,8 +1,6 @@
-import { useAuthStatus } from '@repo/state-management';
-import { mobileTheme } from '@repo/ui-mobile';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Image } from 'expo-image';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text as NativeText, View, useWindowDimensions } from 'react-native';
 import Animated, {
@@ -12,6 +10,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useAuthStatus } from '@repo/state-management';
+import { mobileTheme } from '@repo/ui-mobile';
 
 import { routes } from '@/shared/navigation/routes';
 
@@ -123,7 +124,7 @@ function ConnectorLogoCluster() {
       <View style={[styles.logoTile, styles.centerTile]}>
         <Image
           contentFit="contain"
-          source={require('@/assets/images/unlovable-mark.png')}
+          source={require('@/assets/images/unlovable-mark.png') as number}
           style={styles.logo}
         />
       </View>

@@ -1,6 +1,6 @@
+import type { CodeGenerationSandboxStatus } from '../../../index';
 import type { db as defaultDatabase } from '@repo/db';
 import type { previewSession } from '@repo/db/schema';
-import type { CodeGenerationSandboxStatus } from '../../../index';
 
 export type PreviewSessionRecord = typeof previewSession.$inferSelect;
 

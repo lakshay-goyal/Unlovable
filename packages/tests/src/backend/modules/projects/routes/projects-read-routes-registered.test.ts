@@ -2,9 +2,8 @@
 // validators. Read from the router itself, so a dropped `projectsRouter.get(...)` line fails here
 // (the TP21/TP28 controller tests build their own Router). Spec 11/12 routes are covered by
 // projects.routes.test.ts and are not repeated here.
-import { describe, expect, test } from 'bun:test';
-
 import { projectsRouter } from 'backend/src/modules/projects/routes/projects.routes.ts';
+import { describe, expect, test } from 'bun:test';
 
 type RouteLayer = {
   route?: { path: string; methods: Record<string, boolean>; stack: unknown[] };

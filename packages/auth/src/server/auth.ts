@@ -1,10 +1,11 @@
 import { expo } from '@better-auth/expo';
-import { db } from '@repo/db';
-import * as schema from '@repo/db/schema';
 import bcrypt from 'bcryptjs';
 import { betterAuth, type Auth, type BetterAuthOptions } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { bearer, jwt } from 'better-auth/plugins';
+
+import { db } from '@repo/db';
+import * as schema from '@repo/db/schema';
 
 import { getTrustedOrigins } from './origins';
 

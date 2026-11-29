@@ -6,12 +6,12 @@
  */
 
 import type { TurnFailureReason } from '@repo/types';
-import type { CommittedRevision } from '@repo/types/revisions/revision-types';
 import type {
   CreateJobEventContext,
   LegacyEventOf,
   ProjectEventOf,
 } from '@repo/types/codeGeneration/features/codegen/create-job-events';
+import type { CommittedRevision } from '@repo/types/revisions/revision-types';
 
 function legacyEventIds(context: CreateJobEventContext) {
   return {

@@ -6,7 +6,9 @@
 
 import { EditContextBuilder } from 'codegeneration/src/features/edits/context/edit-context-builder.ts';
 import { RepositoryFilesContextProvider } from 'codegeneration/src/features/edits/context/repository-files-context-provider.ts';
+
 import { createEditJobTestSetup, readEditFixture } from './edit-test-setup';
+
 import type {
   ContextSnippet,
   ContextSourceProvider,

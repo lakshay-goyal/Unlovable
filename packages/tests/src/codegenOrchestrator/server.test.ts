@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 // A free port is chosen before config.ts is loaded, so the test never collides with a running orchestrator.
 const probe = Bun.serve({ port: 0, fetch: () => new Response('') });
 const testPort = probe.port;
-probe.stop(true);
+await probe.stop(true);
 process.env.CODEGEN_ORCHESTRATOR_PORT = String(testPort);
 
 const baseUrl = `http://localhost:${testPort}`;

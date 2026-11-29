@@ -1,5 +1,5 @@
-import type { db as defaultDatabase } from '@repo/db';
 import type { CodeGenerationSandboxStatus } from '../../../index';
+import type { db as defaultDatabase } from '@repo/db';
 
 export type ActivePreviewSessionStatus = 'creating' | 'ready' | 'paused';
 

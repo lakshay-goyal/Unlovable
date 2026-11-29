@@ -1,7 +1,8 @@
 'use client';
 
-import { cn } from '@repo/ui-web/lib/utils';
 import * as React from 'react';
+
+import { cn } from '@repo/ui-web/lib/utils';
 
 const Table = ({ className, ...props }: React.ComponentProps<'table'>) => (
   <div data-slot="table-container" className="relative w-full overflow-x-auto">

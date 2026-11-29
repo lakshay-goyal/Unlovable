@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import * as pipelineRuntime from '@repo/pipeline-runtime/src/index.ts';
+
 import type { JsonQueueClient } from '@repo/types/pipeline-runtime/index';
 
 describe('@repo/pipeline-runtime exports', () => {
@@ -80,7 +81,7 @@ describe('EventSubscriber', () => {
 
     expect(() => fake.deliver({ type: 'queued' })).not.toThrow();
     expect(() => fake.deliver('not an object')).not.toThrow();
-    fake.deliver({ type: 'queued', jobId: 'job-2' });
+    await fake.deliver({ type: 'queued', jobId: 'job-2' });
 
     expect(relayed).toEqual(['job-2']);
     expect(logs.filter((entry) => entry.stage === 'test.event.invalid')).toHaveLength(2);
@@ -100,7 +101,7 @@ describe('EventSubscriber', () => {
     await started;
 
     expect(() => fake.deliver({ type: 'queued', jobId: 'job-1' })).not.toThrow();
-    fake.deliver({ type: 'queued', jobId: 'job-2' });
+    await fake.deliver({ type: 'queued', jobId: 'job-2' });
 
     expect(relayed).toEqual(['job-2']);
     expect(

@@ -1,9 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-
-import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
-
 import { buildFullAppFilesFromStarterAndGeneratedFiles } from 'codegeneration/src/features/codegen/starter-app-files.ts';
 import { getStarterFiles } from 'codegeneration/src/features/codegen/starter-files.ts';
+
+import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
 
 async function readStarterFilesFor(techStack: 'reactjs' | 'nextjs') {
   const template = getCodegenPreviewTemplate(techStack);

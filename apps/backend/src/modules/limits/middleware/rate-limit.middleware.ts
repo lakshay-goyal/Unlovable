@@ -1,6 +1,5 @@
 import { logPlanProcess } from '@repo/config/plans';
 import { systemClock } from '@repo/pipeline-runtime';
-import type { Request, RequestHandler } from 'express';
 
 import { env } from '../../../config/env';
 import { TooManyRequestsError } from '../../../errors/api-error';
@@ -8,11 +7,13 @@ import {
   createRedisIncrementWindowCounter,
   FixedWindowRateLimiter,
 } from '../services/fixed-window-rate-limiter.service';
-import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+
 import type {
   GetAuthSession,
   RateLimitRuleName,
 } from '@repo/types/backend/modules/limits/middleware/rate-limit.middleware';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { Request, RequestHandler } from 'express';
 
 // A slow session lookup must not hold the request; past this the request is counted by IP.
 export const SESSION_LOOKUP_TIMEOUT_MS = 1_000;

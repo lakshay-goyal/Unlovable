@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import type { PlanStreamEvent } from '@repo/config/plans';
+import { STALE_PLAN_MESSAGE } from 'plan-orchestrator/src/config.ts';
+import { StalePlanReaper } from 'plan-orchestrator/src/maintenance/stale-plan-reaper.ts';
 
 import { FakeClock } from '../../pipeline-runtime/testing';
 
-import { STALE_PLAN_MESSAGE } from 'plan-orchestrator/src/config.ts';
 import { InMemoryStalePlanRowsRepository } from './__test-helpers__/in-memory-stale-plan-rows.repository';
-import { StalePlanReaper } from 'plan-orchestrator/src/maintenance/stale-plan-reaper.ts';
+
+import type { PlanStreamEvent } from '@repo/config/plans';
 import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 
 const NOW = new Date('2026-06-01T12:00:00.000Z');

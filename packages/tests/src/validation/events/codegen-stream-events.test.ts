@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { CodeGenerationStreamEvent } from '@repo/types';
 import { parseCodeGenerationStreamEvent } from '@repo/validation/src/events/codegen-stream-events.ts';
+
+import type { CodeGenerationStreamEvent } from '@repo/types';
 
 const ids = {
   jobId: 'job-1',

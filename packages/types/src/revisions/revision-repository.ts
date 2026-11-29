@@ -1,6 +1,6 @@
+import type { RevisionSource } from '../projects';
 import type { db as defaultDatabase } from '@repo/db';
 import type { revision } from '@repo/db/schema';
-import type { RevisionSource } from '../projects';
 
 export type NewRevisionValues = {
   id: string;

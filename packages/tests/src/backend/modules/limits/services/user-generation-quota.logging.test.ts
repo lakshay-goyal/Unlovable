@@ -1,7 +1,6 @@
-import { describe, expect, test } from 'bun:test';
-
 import { ServiceUnavailableError } from 'backend/src/errors/api-error.ts';
 import { createUserGenerationQuotaChecker } from 'backend/src/modules/limits/services/user-generation-quota.service.ts';
+import { describe, expect, test } from 'bun:test';
 
 type LogEntry = { level: string; stage: string; fields?: Record<string, unknown> };
 

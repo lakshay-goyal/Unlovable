@@ -3,9 +3,11 @@ import { systemClock } from '@repo/pipeline-runtime';
 
 import { buildDesignPlan } from '../design';
 import { extractPlanQueryMeaning, validatePlanQuery } from '../query-intelligence';
+
 import { publishSafely } from './events';
-import type { PlanJobDependencies } from './plan-job-processor';
 import { PostgresPlanJobRepository } from './plan-job-repository';
+
+import type { PlanJobDependencies } from './plan-job-processor';
 
 /**
  * The real collaborators of a plan job: Postgres, Redis pub/sub, the LLM stages and the system

@@ -1,9 +1,8 @@
-import type { Server } from 'node:http';
-
+import { errorHandler, notFoundHandler } from 'backend/src/http/error-handler.ts';
 import { afterAll, beforeAll, beforeEach, describe, expect, mock, test } from 'bun:test';
 import express, { type RequestHandler } from 'express';
 
-import { errorHandler, notFoundHandler } from 'backend/src/http/error-handler.ts';
+import type { Server } from 'node:http';
 
 // Seams named by spec 13: the spec-14 rate limiter and the session reader.
 // The recording limiter lets every request through unless its rule is blocked, then answers 429.
@@ -14,7 +13,7 @@ const blockedRules = new Set<string>();
 const actualRateLimitModule = {
   ...(await import('backend/src/modules/limits/middleware/rate-limit.middleware.ts')),
 };
-mock.module('backend/src/modules/limits/middleware/rate-limit.middleware.ts', () => ({
+await mock.module('backend/src/modules/limits/middleware/rate-limit.middleware.ts', () => ({
   ...actualRateLimitModule,
   rateLimitRequests:
     (ruleName: string): RequestHandler =>
@@ -26,7 +25,7 @@ mock.module('backend/src/modules/limits/middleware/rate-limit.middleware.ts', ()
       next();
     },
 }));
-mock.module('backend/src/utils/auth-session.ts', () => ({
+await mock.module('backend/src/utils/auth-session.ts', () => ({
   getAuthSession: async () => null,
 }));
 

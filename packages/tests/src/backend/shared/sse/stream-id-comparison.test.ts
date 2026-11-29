@@ -1,9 +1,8 @@
-import { describe, expect, test } from 'bun:test';
-
 import {
   STREAM_START_ID,
   isStreamIdGreaterThan,
 } from 'backend/src/shared/sse/stream-id-comparison.ts';
+import { describe, expect, test } from 'bun:test';
 
 describe('stream id comparison', () => {
   // TP01 (R10, E4)

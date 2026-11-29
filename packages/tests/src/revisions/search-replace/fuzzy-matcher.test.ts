@@ -1,14 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 
-import {
-  applyFoundMatchToContent,
-  loadSearchReplaceFixture,
-} from './__fixtures__/load-search-replace-fixture';
 import { findFuzzyMatch } from '@repo/revisions/src/search-replace/fuzzy-matcher.ts';
 import {
   FUZZY_MATCH_MAXIMUM_FILE_LINES,
   FUZZY_MATCH_MAXIMUM_SEARCH_LINES,
 } from '@repo/revisions/src/search-replace/search-replace-constants.ts';
+
+import {
+  applyFoundMatchToContent,
+  loadSearchReplaceFixture,
+} from './__fixtures__/load-search-replace-fixture';
 
 describe('findFuzzyMatch', () => {
   // TP06 (R4, E3)

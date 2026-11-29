@@ -6,12 +6,13 @@
 import { CommandExitError, NotFoundError, Sandbox } from 'e2b';
 
 import { serviceConfiguration } from '../../config/service-config';
+
+import type { SandboxSdk } from '@repo/types/codeGeneration/features/preview/e2b-sandbox-gateway';
 import type {
   SandboxCommandResult,
   SandboxGateway,
   SandboxRuntimeState,
 } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
-import type { SandboxSdk } from '@repo/types/codeGeneration/features/preview/e2b-sandbox-gateway';
 
 /** Same default as `features/codegen/config.ts` `sandboxRequestTimeoutMs`. */
 export const E2B_REQUEST_TIMEOUT_MS = 120_000;

@@ -17,7 +17,9 @@ Checks run in the worktree:
 
 ## Findings
 
-- **F1 · major · errors · confirmed** (lead verified: ledger awaited at `:544`/`:598` after `clearTimer` at `:102`; `PostgresLlmCallLedger` has no bound)
+- **F1 · major · errors · confirmed** (lead verified: ledger awaited at
+  `:544`/`:598` after `clearTimer` at `:102`; `PostgresLlmCallLedger` has no
+  bound)
   `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.ts:544`
   (also `:584`, `:598`, and the timer cleared at `:102`;
   `llm-call-ledger-repository.ts:38`) — intent: R13 says a ledger problem must
@@ -37,10 +39,20 @@ Checks run in the worktree:
   `LLM_LEDGER_TIMEOUT_MS` value in `service-config.ts` (2000 ms is a reasonable
   default). On timeout, log `codegen.llm.ledger.insert_failed` with
   `error: 'timeout'`. Add a test with a ledger whose promise never settles: once
-  the manual timer fires, the call must still return its result.
-  → fixed in apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.ts:637 (race at :637, timer cleared :646, wiring :720; config apps/codeGeneration/src/config/service-config.ts:88) (test: apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.review-05.test.ts::a ledger insert that never settles does not hold back a successful result; also ::…the original failure, ::a fast ledger insert leaves no ledger timer behind and logs no failure; apps/codeGeneration/src/config/service-config.llm-client.test.ts::a zero or non-numeric ledger timeout is rejected naming the variable)
+  the manual timer fires, the call must still return its result. → fixed in
+  apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.ts:637 (race
+  at :637, timer cleared :646, wiring :720; config
+  apps/codeGeneration/src/config/service-config.ts:88) (test:
+  apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.review-05.test.ts::a
+  ledger insert that never settles does not hold back a successful result; also
+  ::…the original failure, ::a fast ledger insert leaves no ledger timer behind
+  and logs no failure;
+  apps/codeGeneration/src/config/service-config.llm-client.test.ts::a zero or
+  non-numeric ledger timeout is rejected naming the variable)
 
-- **F2 · major · tests · confirmed** (lead verified: no test names `OPENROUTER_SITE_*`; list at `service-config.test.ts:10-37` lacks both). Fixer: prefer a new test file over editing frozen `service-config.test.ts`
+- **F2 · major · tests · confirmed** (lead verified: no test names
+  `OPENROUTER_SITE_*`; list at `service-config.test.ts:10-37` lacks both).
+  Fixer: prefer a new test file over editing frozen `service-config.test.ts`
   `apps/codeGeneration/src/config/service-config.ts:79-80`, `:136-137` — intent:
   adding `OPENROUTER_SITE_URL` and `OPENROUTER_SITE_NAME` to the config is new
   behaviour (decisions.md § Spec 05 records this gap and asks the review to
@@ -56,8 +68,14 @@ Checks run in the worktree:
   fix: add a service-config test row for the two defaults, the blank-to-default
   case and an override, and add both names to `configurationVariableNames`. This
   changes a frozen test file outside spec 05's snapshot, so record it in
-  decisions.md, or add a new test file beside the existing one.
-  → fixed in apps/codeGeneration/src/config/service-config.llm-client.test.ts:27 (new file; frozen service-config.test.ts untouched) (test: apps/codeGeneration/src/config/service-config.llm-client.test.ts::an empty environment gives the attribution and ledger-timeout defaults, ::blank values fall back to the defaults, ::overrides are kept as given, each in its own field, ::every LLM client variable is listed in .env.CodeGeneration.example and turbo.json). Red shown by mutating defaults/turbo/env entries.
+  decisions.md, or add a new test file beside the existing one. → fixed in
+  apps/codeGeneration/src/config/service-config.llm-client.test.ts:27 (new file;
+  frozen service-config.test.ts untouched) (test:
+  apps/codeGeneration/src/config/service-config.llm-client.test.ts::an empty
+  environment gives the attribution and ledger-timeout defaults, ::blank values
+  fall back to the defaults, ::overrides are kept as given, each in its own
+  field, ::every LLM client variable is listed in .env.CodeGeneration.example
+  and turbo.json). Red shown by mutating defaults/turbo/env entries.
 
 - **F3 · minor · correctness**
   `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.ts:460`,
@@ -72,16 +90,20 @@ Checks run in the worktree:
   ledger `error_message` of `provider_error: ... "unknown"`. The raw label is
   lost, which makes a misconfigured model hard to diagnose. · fix: also store
   the raw finish-reason string in `streamState`/`StreamOutcome`, use it in the
-  message, and keep the mapped value for the control flow.
-  → fixed in apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.ts:267 (raw stored :481) (test: apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.review-05.test.ts::finish_reason "tool_calls" is named in the error and the ledger row)
+  message, and keep the mapped value for the control flow. → fixed in
+  apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.ts:267 (raw
+  stored :481) (test:
+  apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.review-05.test.ts::finish_reason
+  "tool_calls" is named in the error and the ledger row)
 
 - **F4 · minor · blast radius** `apps/web/next-env.d.ts:3` — intent: this is a
   generated file (CLAUDE.md § Generated files) and has nothing to do with
   spec 05. · failure: a local `next build` switched
   `./.next/dev/types/routes.d.ts` to `./.next/types/routes.d.ts`. Committing it
   adds noise to an LLM-client PR and flips back on the next `next dev`. · fix:
-  `git -C <wt> checkout 347f6ea -- apps/web/next-env.d.ts` before committing.
-  → fixed in apps/web/next-env.d.ts:3 (restored from 347f6ea; no longer in git status) (test: none, generated file)
+  `git -C <wt> checkout 347f6ea -- apps/web/next-env.d.ts` before committing. →
+  fixed in apps/web/next-env.d.ts:3 (restored from 347f6ea; no longer in git
+  status) (test: none, generated file)
 
 - **F5 · minor · tests**
   `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts:576`,
@@ -92,8 +114,8 @@ Checks run in the worktree:
   (already checked at `:577`) is the observable signal. · fix: drop the
   `insertAttempts` assertions, keep the log-stage assertion, and add the same
   log-stage assertion to the failure-path test at `:581`. This is a frozen file,
-  so record the change in decisions.md.
-  → not fixed: skipped by lead instruction (would edit the frozen openrouter-llm-stream-client.test.ts).
+  so record the change in decisions.md. → not fixed: skipped by lead instruction
+  (would edit the frozen openrouter-llm-stream-client.test.ts).
 
 ## Checked and fine
 
@@ -141,12 +163,12 @@ Checks run in the worktree:
 
 ## Result
 
-Findings: blocker 0 · major 2 (F1 fixed, F2 fixed) · minor 3 (F3 fixed, F4 fixed,
-F5 open — needs a frozen-test edit; not a merge blocker).
-Fixer added `service-config.llm-client.test.ts` and
-`openrouter-llm-stream-client.review-05.test.ts` (8 red before fix, 9 green after).
-Lead re-read the fixer hunks: ledger race + `finally` clearTimer, raw finish reason,
-config/env/turbo wiring — sound.
+Findings: blocker 0 · major 2 (F1 fixed, F2 fixed) · minor 3 (F3 fixed, F4
+fixed, F5 open — needs a frozen-test edit; not a merge blocker). Fixer added
+`service-config.llm-client.test.ts` and
+`openrouter-llm-stream-client.review-05.test.ts` (8 red before fix, 9 green
+after). Lead re-read the fixer hunks: ledger race + `finally` clearTimer, raw
+finish reason, config/env/turbo wiring — sound.
 
 Verify (inside worktree, after fixes):
 

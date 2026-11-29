@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
+import { PostgresProjectPreviewRepository } from 'backend/src/modules/projects/repositories/project-preview.repository.ts';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
-import * as schema from '@repo/db/schema';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 
-import { PostgresProjectPreviewRepository } from 'backend/src/modules/projects/repositories/project-preview.repository.ts';
+import * as schema from '@repo/db/schema';
 
 // Integration test: needs `docker compose up -d postgres` and `db:migrate`. Skips when Postgres is unreachable.
 const databaseUrl =
@@ -29,7 +29,7 @@ const reachable = await postgresIsReachable();
 describe.skipIf(!reachable)('PostgresProjectPreviewRepository', () => {
   const pool = new pg.Pool({ connectionString: databaseUrl });
   const database = drizzle(pool, { schema });
-  const repository = new PostgresProjectPreviewRepository(database as never);
+  const repository = new PostgresProjectPreviewRepository(database);
   const userId = randomUUID();
   const projectId = randomUUID();
   const heartbeatAt = new Date('2026-11-28T10:00:00.000Z');

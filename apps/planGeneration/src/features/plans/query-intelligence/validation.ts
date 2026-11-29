@@ -1,9 +1,11 @@
-import type { QueryValidationResult } from '@repo/types';
+import { validationSchema, type RawValidation } from '@repo/validation';
 
 import { INVALID_QUERY_MESSAGE } from '../config';
+
 import { assertOpenRouterConfigured, assertQuerySize, createQueryModel } from './model';
-import { validationSchema, type RawValidation } from '@repo/validation';
+
 import type { QueryState, QueryStateUpdate } from './state';
+import type { QueryValidationResult } from '@repo/types';
 
 const VALIDATION_SYSTEM_PROMPT =
   'You validate user prompts for a website, web app, and UI generation service. Return strict JSON only. Use status "valid" or "invalid"; never use "rejected". A valid query asks to create, plan, design, build, clone, improve, or implement a website, landing page, web app, frontend UI, screen, page, component, dashboard, form, layout, design system, or user-facing web workflow. Accept short prompts when they clearly imply a website or UI, for example "portfolio website", "SaaS dashboard", or "login page". Reject empty, nonsensical, purely conversational, abusive, unsafe, illegal, credential-seeking, backend-only, infrastructure-only, mobile-only, or unrelated prompts. Include isValid, confidence, reason, normalizedQuery, and rejectedCategories.';

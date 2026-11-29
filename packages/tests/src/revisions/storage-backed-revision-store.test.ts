@@ -16,8 +16,9 @@ import {
 import { InMemoryBlobStorage } from '@repo/revisions/src/storage/in-memory-blob-storage.ts';
 import { InMemoryRevisionRepository } from '@repo/revisions/src/storage/in-memory-revision-repository.ts';
 import { StorageBackedRevisionStore } from '@repo/revisions/src/storage-backed-revision-store.ts';
-import type { CommitRevisionInput, RevisionFile } from '@repo/types/revisions/revision-types';
+
 import type { RevisionSnapshotCodec } from '@repo/types/revisions/revision-commit-parts';
+import type { CommitRevisionInput, RevisionFile } from '@repo/types/revisions/revision-types';
 
 // Cross-spec seams (spec 02 codec and language, spec 04 patch) are replaced by simple fakes.
 const fakeSnapshotCodec: RevisionSnapshotCodec = {

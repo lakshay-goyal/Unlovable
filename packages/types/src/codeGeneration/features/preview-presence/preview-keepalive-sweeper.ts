@@ -1,8 +1,8 @@
+import type { PresenceSessionRepository } from './presence-session-repository';
 import type { ProjectStreamEvent } from '../../../index';
 import type { Clock } from '../../../pipeline-runtime/job-queue-types';
 import type { ServiceConfiguration } from '../../config/service-config';
 import type { SandboxGateway } from '../preview/sandbox-gateway';
-import type { PresenceSessionRepository } from './presence-session-repository';
 
 export type KeepAliveSweepResult = {
   sessionsChecked: number;

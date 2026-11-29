@@ -5,6 +5,7 @@
 // worker and by tests.
 
 import { IncrementalBoltArtifactParser } from './incremental-bolt-parser';
+
 import type { ParsedBoltArtifact } from '@repo/types/artifact-xml/artifact-xml-types';
 
 /** Parses a whole Bolt XML document; prose around it is ignored. */

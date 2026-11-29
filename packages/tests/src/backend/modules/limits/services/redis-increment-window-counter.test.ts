@@ -1,6 +1,6 @@
+import { createRedisIncrementWindowCounter } from 'backend/src/modules/limits/services/fixed-window-rate-limiter.service.ts';
 import { describe, expect, test } from 'bun:test';
 
-import { createRedisIncrementWindowCounter } from 'backend/src/modules/limits/services/fixed-window-rate-limiter.service.ts';
 import type { RedisCommandClient } from '@repo/types/pipeline-runtime/job-queue-types';
 
 // In-memory stand-in for the Redis commands the counter sends: INCR, EXPIRE and TTL.

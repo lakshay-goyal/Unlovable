@@ -1,9 +1,9 @@
 import { SegmentedControl as NativeSegmentedControl } from '@expo/ui/community/segmented-control';
 import { View } from 'react-native';
 
-import type { SegmentedControlProps } from '@repo/types/ui-mobile/components/segmented-control';
-
 import { cn } from '../lib/cn';
+
+import type { SegmentedControlProps } from '@repo/types/ui-mobile/components/segmented-control';
 
 export const SegmentedControl = <TValue extends string>({
   className,

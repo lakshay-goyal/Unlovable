@@ -5,7 +5,10 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
 
 ## Findings
 
-- **F1 · major · errors** — **confirmed** (lead): `onJobDeadLettered` awaits `loadProductionPlanJobDependencies()` before `createPlanDeadLetterHandler`'s own `try`, so an import/env failure escapes the handler spec R6 says never throws.
+- **F1 · major · errors** — **confirmed** (lead): `onJobDeadLettered` awaits
+  `loadProductionPlanJobDependencies()` before `createPlanDeadLetterHandler`'s
+  own `try`, so an import/env failure escapes the handler spec R6 says never
+  throws.
   `apps/planGeneration/src/features/plans/worker/plan-job-consumer.ts:143-146` —
   intent: production dependencies load lazily so importing the consumer in a
   test opens no Postgres or Redis, and the dead-letter handler "never throws"
@@ -24,10 +27,23 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   the resolved object to `createPlanJobHandler` / `createPlanDeadLetterHandler`,
   so a missing config fails `start()`. TP10/TP17 then pass the harness
   dependencies. If lazy loading is kept, at least move the load inside the
-  dead-letter handler's `try/catch` so it cannot throw.
-  → fixed in apps/planGeneration/src/features/plans/worker/plan-job-consumer.ts:128 (`createLazyPlanDeadLetterHandler`; loader injected as `startPlanJobConsumer`'s optional 2nd param at :149; a load failure logs `worker.job.dead_letter_record_failed` and resolves; lazy load kept; `handleJob` still rejects so the queue retries) (test: apps/planGeneration/src/features/plans/worker/plan-job-consumer.review.test.ts::a dead-lettered job is only logged, not thrown, when the worker dependencies cannot load, ::a dead-lettered job fails its plan through the dependencies the consumer was started with, ::starting the consumer does not load the worker dependencies). Red before fix (2 fail), green after.
+  dead-letter handler's `try/catch` so it cannot throw. → fixed in
+  apps/planGeneration/src/features/plans/worker/plan-job-consumer.ts:128
+  (`createLazyPlanDeadLetterHandler`; loader injected as
+  `startPlanJobConsumer`'s optional 2nd param at :149; a load failure logs
+  `worker.job.dead_letter_record_failed` and resolves; lazy load kept;
+  `handleJob` still rejects so the queue retries) (test:
+  apps/planGeneration/src/features/plans/worker/plan-job-consumer.review.test.ts::a
+  dead-lettered job is only logged, not thrown, when the worker dependencies
+  cannot load, ::a dead-lettered job fails its plan through the dependencies the
+  consumer was started with, ::starting the consumer does not load the worker
+  dependencies). Red before fix (2 fail), green after.
 
-- **F2 · major · security** — **dropped — spec decision, not a code defect** (lead): spec 15 Q4 defaults to "keep raw text (today's behaviour)" and frozen TP14 asserts the raw text reaches the client. Changing it means amending the spec. Carried to the PR body as an open risk for spec 14 (security) / spec 99 to map DB and timeout errors to a generic message.
+- **F2 · major · security** — **dropped — spec decision, not a code defect**
+  (lead): spec 15 Q4 defaults to "keep raw text (today's behaviour)" and frozen
+  TP14 asserts the raw text reaches the client. Changing it means amending the
+  spec. Carried to the PR body as an open risk for spec 14 (security) / spec 99
+  to map DB and timeout errors to a generic message.
   `apps/planGeneration/src/features/plans/worker/plan-job-processor.ts:163-168`
   (with `plan-job-failure.ts:39-46`) — intent: a stage error fails the plan and
   tells the client with one `error` event. · failure: the `catch` also catches
@@ -44,10 +60,16 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   `…WhileRunning` calls so their errors become
   `new Error('Plan generation failed.')` with the raw text logged under
   `worker.db.*.failed`. Change TP14 to assert the generic message and add a
-  log-side check.
-  → not fixed: dropped by lead (spec 15 Q4 + frozen TP14); open risk carried to PR body.
+  log-side check. → not fixed: dropped by lead (spec 15 Q4 + frozen TP14); open
+  risk carried to PR body.
 
-- **F3 · major · blast radius** — **confirmed** (lead): `RedisStreamJobConsumer.start()` is spec 01's `NotImplementedYetError` stub in this branch and the base `startPlanJobConsumer` ran the legacy BLPOP loop. With 15 merged alone, `void startPlanJobConsumer()` in `index.ts` rejects unhandled and no plan is consumed. Fix is merge-order documentation (15 lands after 01; legacy feed retired by 13), not a code change: TP17 requires the start rejection to propagate.
+- **F3 · major · blast radius** — **confirmed** (lead):
+  `RedisStreamJobConsumer.start()` is spec 01's `NotImplementedYetError` stub in
+  this branch and the base `startPlanJobConsumer` ran the legacy BLPOP loop.
+  With 15 merged alone, `void startPlanJobConsumer()` in `index.ts` rejects
+  unhandled and no plan is consumed. Fix is merge-order documentation (15 lands
+  after 01; legacy feed retired by 13), not a code change: TP17 requires the
+  start rejection to propagate.
   `apps/planGeneration/src/features/plans/worker/plan-job-consumer.ts:124,153`
   (+ deleted `worker/runtime.ts`) — intent: replace the spec 00 stub with the
   durable consumer and retire the BLPOP loop. · failure: in this branch
@@ -64,8 +86,10 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   dependency (T15 after T01 and T13) in the PR body and `progress.md`. Or, if
   T15 must be mergeable alone, keep `startPlanJobConsumer` from rejecting on
   `NotImplementedYetError` (log `worker.not_implemented_yet` and return, per D3)
-  and test that path.
-  → not fixed (by design): TP17 requires start rejection to propagate. Merge order recorded in docs/features/001-architecture-revamp/decisions.md "## Spec 15 · review (2026-11-28)" (after 01, with/after 13).
+  and test that path. → not fixed (by design): TP17 requires start rejection to
+  propagate. Merge order recorded in
+  docs/features/001-architecture-revamp/decisions.md "## Spec 15 · review
+  (2026-11-28)" (after 01, with/after 13).
 
 - **F4 · minor · spec** `apps/planGeneration/src/features/plans/config.ts:10`
   (removed lines) — intent: tidy up a constant only `runtime.ts` used. ·
@@ -74,8 +98,11 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   `REDIS_RETRY_MS` for this service, and wave-1 rules forbid editing
   `.env*.example`, so the example now lists a variable the service ignores. ·
   fix: keep `REDIS_RETRY_MS` until T99, or add the `.env.PlanGeneration.example`
-  cleanup to T99's list in `progress.md`.
-  → fixed in apps/planGeneration/src/features/plans/config.ts:14: `REDIS_RETRY_MS` restored (spec Changes 1 "keep existing ones"); the example file was not edited because workflow.md forbids wave-1 `.env*.example` edits. No test: constant restore, no behaviour change.
+  cleanup to T99's list in `progress.md`. → fixed in
+  apps/planGeneration/src/features/plans/config.ts:14: `REDIS_RETRY_MS` restored
+  (spec Changes 1 "keep existing ones"); the example file was not edited because
+  workflow.md forbids wave-1 `.env*.example` edits. No test: constant restore,
+  no behaviour change.
 
 - **F5 · minor · tests**
   `apps/planGeneration/src/features/plans/worker/__tests__/in-memory-plan-job-repository.ts:72`
@@ -88,8 +115,8 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   production dead-letters the job. · fix: in the fake, return
   `'already_finished'` only for `completed`/`failed` and throw
   `PermanentJobFailure` for any other non-claimable status, the same as the SQL
-  path.
-  → not fixed: the fake in `__tests__/` belongs to the TDD-frozen test files; left per lead.
+  path. → not fixed: the fake in `__tests__/` belongs to the TDD-frozen test
+  files; left per lead.
 
 - **F6 · minor · tests**
   `apps/planGeneration/src/features/plans/worker/plan-job-consumer.test.ts:72-84`
@@ -99,8 +126,8 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   observable state is the row's `workerId` and the `claimed` event. · fix:
   assert `row('plan-1').workerId === 'plan-host-a-1'` and the `claimed` event's
   `jobId`/`workerId`. Keep the call-log check only for `assignedAt`, which
-  nothing else observes, and say so in a comment.
-  → not fixed: frozen test file; left per lead.
+  nothing else observes, and say so in a comment. → not fixed: frozen test file;
+  left per lead.
 
 - **F7 · minor · style**
   `apps/planGeneration/src/features/plans/query-intelligence/model.ts:49-51` —
@@ -108,7 +135,9 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   uses a `.catch(...)` promise chain. `coding-style.md` §3 says "`async`/`await`
   with `try`/`catch`. No `.then()` chains." · fix:
   `let chunks; try { chunks = await super.stream(…) } catch (error) { throw describeTimeout(error, timeout); }`.
-  → fixed in apps/planGeneration/src/features/plans/query-intelligence/model.ts:58 (style only; existing model.test.ts still passes).
+  → fixed in
+  apps/planGeneration/src/features/plans/query-intelligence/model.ts:58 (style
+  only; existing model.test.ts still passes).
 
 - **F8 · minor · style**
   `apps/planGeneration/src/features/plans/query-intelligence/model.ts:38,47,64`
@@ -118,8 +147,9 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   `coding-style.md` §3 requires explicit return types on exported functions. ·
   fix: add `: ChatOpenRouterWithDefaultTimeout` to `createQueryModel`, and the
   base return types (`Promise<AIMessageChunk>`,
-  `Promise<IterableReadableStream<AIMessageChunk>>`) to the overrides.
-  → fixed in apps/planGeneration/src/features/plans/query-intelligence/model.ts:39,51,74 (types only; check-types pass).
+  `Promise<IterableReadableStream<AIMessageChunk>>`) to the overrides. → fixed
+  in apps/planGeneration/src/features/plans/query-intelligence/model.ts:39,51,74
+  (types only; check-types pass).
 
 - **F9 · minor · style**
   `apps/planGeneration/src/features/plans/worker/plan-job-processor.ts:1` —
@@ -127,8 +157,10 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   with imports and has no header comment saying what the file does and who calls
   it (`coding-style.md` §2). The same applies to `plan-job-failure.ts:1`, whose
   only comment is the function doc. · fix: add a 2–3 line header at the top of
-  each new file.
-  → fixed in apps/planGeneration/src/features/plans/worker/plan-job-processor.ts:1 and apps/planGeneration/src/features/plans/worker/plan-job-failure.ts:1 (comments only).
+  each new file. → fixed in
+  apps/planGeneration/src/features/plans/worker/plan-job-processor.ts:1 and
+  apps/planGeneration/src/features/plans/worker/plan-job-failure.ts:1 (comments
+  only).
 
 - **F10 · minor · tests**
   `apps/planGeneration/src/features/plans/worker/plan-job-processor.test.ts:20`
@@ -137,8 +169,9 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   that read like stories. · failure: no test body has the `// Arrange` /
   `// Act` / `// Assert` sections that `coding-style.md` §8 requires. · fix: add
   the three section comments. The files are TDD-frozen, so note this as deferred
-  in the PR body if they cannot be edited.
-  → not fixed: test files are TDD-frozen; defer to PR body (the new plan-job-consumer.review.test.ts uses Arrange/Act/Assert).
+  in the PR body if they cannot be edited. → not fixed: test files are
+  TDD-frozen; defer to PR body (the new plan-job-consumer.review.test.ts uses
+  Arrange/Act/Assert).
 
 - **F11 · minor · docs**
   `docs/learn/15-plan-worker-on-a-durable-queue.md:95-106` — intent: beginner
@@ -146,8 +179,9 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
   words (consumer group, pending entry, ack, lease, dead letter, idempotent) and
   a step-by-step walk-through of one job. The note has neither; §3 explains
   idempotent inline only. · fix: add a short "Walk-through of one job" section
-  (envelope → claim → stages → ack) and a glossary.
-  → fixed in docs/learn/15-plan-worker-on-a-durable-queue.md:84 (§6 walk-through) and :106 (§7 glossary).
+  (envelope → claim → stages → ack) and a glossary. → fixed in
+  docs/learn/15-plan-worker-on-a-durable-queue.md:84 (§6 walk-through) and :106
+  (§7 glossary).
 
 ## Checked and fine
 
@@ -180,16 +214,32 @@ Base 347f6eaeafcb4a2025043034216c9428aeb47269 · files 18 (4 modified, 3 deleted
 
 ## Result
 
-Findings: 0 blockers · 3 majors (F1 confirmed → fixed; F2 dropped — spec Q4 default keeps raw error text and frozen TP14 asserts it, carried as an open risk for spec 14/99; F3 confirmed → resolved by merge-order note in `decisions.md` § Spec 15 · review) · 8 minors (F4, F7, F8, F9, F11 fixed; F5, F6, F10 left — frozen test files).
+Findings: 0 blockers · 3 majors (F1 confirmed → fixed; F2 dropped — spec Q4
+default keeps raw error text and frozen TP14 asserts it, carried as an open risk
+for spec 14/99; F3 confirmed → resolved by merge-order note in `decisions.md` §
+Spec 15 · review) · 8 minors (F4, F7, F8, F9, F11 fixed; F5, F6, F10 left —
+frozen test files).
 
-Fixer added `worker/plan-job-consumer.review.test.ts` (3 tests; 2 red before the F1 fix, all green after). Lead re-read the `startPlanJobConsumer` / `createLazyPlanDeadLetterHandler` hunk: loader injectable, lazy load kept, dead-letter path catches load failure.
+Fixer added `worker/plan-job-consumer.review.test.ts` (3 tests; 2 red before the
+F1 fix, all green after). Lead re-read the `startPlanJobConsumer` /
+`createLazyPlanDeadLetterHandler` hunk: loader injectable, lazy load kept,
+dead-letter path catches load failure.
 
 Verify (in worktree, 2026-11-28):
-- lint `bunx turbo run lint --filter='!mobile'` — pass (Bun services have no lint script; not covered)
-- format `bun run format:check` — fail: 45 files, all pre-existing (`.claude/**`, spec 00 tests, feature docs); none from spec 15. `prettier --check apps/planGeneration docs/learn/15-*.md` — pass
+
+- lint `bunx turbo run lint --filter='!mobile'` — pass (Bun services have no
+  lint script; not covered)
+- format `bun run format:check` — fail: 45 files, all pre-existing
+  (`.claude/**`, spec 00 tests, feature docs); none from spec 15.
+  `prettier --check apps/planGeneration docs/learn/15-*.md` — pass
 - types `bunx turbo run check-types --filter='!mobile'` — pass
-- owned tests `bun test apps/planGeneration` — pass (52 pass, 0 fail, Postgres reachable so TP11/TP15 ran)
-- root `bun test` — fail/hung: timeouts in `packages/db/src/migrations.integration.test.ts` (TP38, TP06), `packages/revisions/src/declared-dependencies.test.ts` (TP19), then hung in `apps/codeGeneration/src/features/entry-point-stubs.test.ts`; stopped after ~10 min. None in spec 15 paths; not compared against base.
+- owned tests `bun test apps/planGeneration` — pass (52 pass, 0 fail, Postgres
+  reachable so TP11/TP15 ran)
+- root `bun test` — fail/hung: timeouts in
+  `packages/db/src/migrations.integration.test.ts` (TP38, TP06),
+  `packages/revisions/src/declared-dependencies.test.ts` (TP19), then hung in
+  `apps/codeGeneration/src/features/entry-point-stubs.test.ts`; stopped after
+  ~10 min. None in spec 15 paths; not compared against base.
 - build `bunx turbo run build --filter='!mobile'` — pass (6/6)
 - repo checks `repo-checks.sh <wt> 347f6ea` — OK
 - frozen guard `guard-paths.sh frozen <wt> tests/15-tests.sha` — OK

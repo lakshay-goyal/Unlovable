@@ -7,7 +7,9 @@
     "dev": "bun --env-file=../../.env --watch src/index.ts",
     "build": "bun build src/index.ts --outdir dist --target bun --packages external",
     "start": "bun --env-file=../../.env dist/index.js",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix --max-warnings 0"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1065.0",
@@ -24,7 +26,8 @@
   "devDependencies": {
     "@repo/typescript-config": "*",
     "@types/bun": "latest",
-    "typescript": "5.9.2"
+    "typescript": "5.9.2",
+    "@repo/eslint-config": "workspace:*"
   },
   "peerDependencies": {
     "typescript": "^5"

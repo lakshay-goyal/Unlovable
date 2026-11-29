@@ -1,5 +1,9 @@
 'use client';
 
+import { Command as CommandPrimitive } from 'cmdk';
+import { CheckIcon, SearchIcon } from 'lucide-react';
+import * as React from 'react';
+
 import {
   Dialog,
   DialogContent,
@@ -9,9 +13,6 @@ import {
 } from '@repo/ui-web/components/dialog';
 import { InputGroup, InputGroupAddon } from '@repo/ui-web/components/input-group';
 import { cn } from '@repo/ui-web/lib/utils';
-import { Command as CommandPrimitive } from 'cmdk';
-import { CheckIcon, SearchIcon } from 'lucide-react';
-import * as React from 'react';
 
 const Command = ({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) => (
   <CommandPrimitive

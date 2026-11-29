@@ -1,9 +1,11 @@
+import { and, eq, inArray } from 'drizzle-orm';
+
 import { codeGeneration } from '@repo/db/schema';
+
 import type {
   CreateJobRepository,
   Database,
 } from '@repo/types/codeGeneration/features/codegen/create-job-repository';
-import { and, eq, inArray } from 'drizzle-orm';
 
 /**
  * Status writes on the legacy `code_generation` row for create jobs (spec 06 of feature

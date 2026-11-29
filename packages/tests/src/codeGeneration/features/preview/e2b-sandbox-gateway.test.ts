@@ -3,10 +3,8 @@
  * SandboxGateway contract. A fake SDK class with the same static methods stands in for `e2b`.
  */
 import { describe, expect, test } from 'bun:test';
-
-import { CommandExitError, SandboxNotFoundError } from 'e2b';
-
 import { E2bSandboxGateway } from 'codegeneration/src/features/preview/e2b-sandbox-gateway.ts';
+import { CommandExitError, SandboxNotFoundError } from 'e2b';
 
 type SdkCall = { method: string; args: unknown[] };
 type GatewayOptions = ConstructorParameters<typeof E2bSandboxGateway>[0];

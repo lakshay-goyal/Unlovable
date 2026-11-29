@@ -1,5 +1,6 @@
 import { config } from 'dotenv';
 import { Template, defaultBuildLogger } from 'e2b';
+
 import { templates } from './template';
 
 config({ path: '../.env', quiet: true });

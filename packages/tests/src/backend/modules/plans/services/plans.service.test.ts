@@ -1,9 +1,8 @@
+import { toClientPlanRow } from 'backend/src/modules/plans/services/plans.service.ts';
 import { describe, expect, test } from 'bun:test';
 
 import type { RetrievedComponent } from '@repo/types';
-
 import type { PlanRow } from 'backend/src/modules/plans/repositories/plans.repository.ts';
-import { toClientPlanRow } from 'backend/src/modules/plans/services/plans.service.ts';
 
 const COMPONENT: RetrievedComponent = {
   componentType: 'HeroSection',
@@ -44,7 +43,7 @@ function buildPlanRow(overrides: Partial<PlanRow> = {}): PlanRow {
     createdAt,
     updatedAt: createdAt,
     ...overrides,
-  } as PlanRow;
+  };
 }
 
 describe('toClientPlanRow', () => {

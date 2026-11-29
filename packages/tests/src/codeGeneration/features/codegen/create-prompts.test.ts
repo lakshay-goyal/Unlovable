@@ -1,9 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-
-import {
-  buildCreateJobPayload,
-  buildLibraryComponent,
-} from './__test-helpers__/create-job-payload';
 import {
   COMPONENT_LIBRARY_INSTRUCTIONS,
   CREATE_CONTINUATION_BOUNDARY_TAG,
@@ -12,6 +7,11 @@ import {
   buildCreateGenerationSystemPrompt,
   selectComponentLibraryForPrompt,
 } from 'codegeneration/src/features/codegen/create-prompts.ts';
+
+import {
+  buildCreateJobPayload,
+  buildLibraryComponent,
+} from './__test-helpers__/create-job-payload';
 
 const NO_LIBRARY = { included: [], omittedComponentTypes: [], usedCharacters: 0 };
 

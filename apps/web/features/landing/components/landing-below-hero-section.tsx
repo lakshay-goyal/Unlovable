@@ -1,7 +1,8 @@
 'use client';
 
-import { useAuthStatus } from '@repo/state-management';
 import { useEffect, useState } from 'react';
+
+import { useAuthStatus } from '@repo/state-management';
 
 import { ArchitectureApiSection } from './architecture-api-section';
 import { ArchitectureLockedTeaser } from './architecture-locked-teaser';

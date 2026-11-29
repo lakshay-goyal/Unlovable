@@ -815,9 +815,10 @@ wiring → Postgres.
   sandbox? — default: steps 3–4 as written, no extra stop — blocks: nothing.
 - **Q6** Shape of `InMemoryPreviewSessionRepository` (Changes step 8) — tests
   assume a no-argument constructor, a mutable `sessions: PreviewSessionRecord[]`
-  used for seeding, and `revisionBuildStatuses: Map<string, 'passing' |
-  'failing'>`; legacy row seeding is done by a test subclass — default: build it
-  that way — blocks: nothing.
+  used for seeding, and
+  `revisionBuildStatuses: Map<string, 'passing' | 'failing'>`; legacy row
+  seeding is done by a test subclass — default: build it that way — blocks:
+  nothing.
 
 ## Verification
 

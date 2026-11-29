@@ -1,11 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+import { drainLegacyCodegenLists } from 'codegen-orchestrator/src/maintenance/legacy-list-drain.ts';
+
 import { CODEGEN_REQUEST_QUEUE, CODEGEN_WORKER_QUEUE } from '@repo/config/constants';
 
 import { InMemoryJobEventStream } from '../../pipeline-runtime/testing';
 
 import { FakeLegacyListReader } from './__test-helpers__/fake-legacy-list-reader';
 import { InMemoryStaleCodegenRowsRepository } from './__test-helpers__/in-memory-stale-codegen-rows.repository';
-import { drainLegacyCodegenLists } from 'codegen-orchestrator/src/maintenance/legacy-list-drain.ts';
+
 import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 
 // R5, E8: a legacy item the drain could not handle is already off the list, so its

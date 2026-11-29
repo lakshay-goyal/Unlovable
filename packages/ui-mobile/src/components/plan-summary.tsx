@@ -1,11 +1,11 @@
 import { View } from 'react-native';
 
-import type { PlanSummaryProps } from '@repo/types/ui-mobile/components/plan-summary';
-
 import { cn } from '../lib/cn';
 
 import { Card } from './card';
 import { Text } from './text';
+
+import type { PlanSummaryProps } from '@repo/types/ui-mobile/components/plan-summary';
 
 export const PlanSummary = ({
   className,

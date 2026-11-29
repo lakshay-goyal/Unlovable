@@ -1,11 +1,11 @@
-import type { Request, Response } from 'express';
+import type { RedisChannelFanoutContract as RedisChannelFanout } from './redis-channel-fanout';
 import type { PipelineLogger } from '../../../pipeline-runtime/index';
 import type {
   JobEventStreamReader,
   PublishedStreamEvent,
   StreamEventParser,
 } from '../../../pipeline-runtime/job-queue-types';
-import type { RedisChannelFanoutContract as RedisChannelFanout } from './redis-channel-fanout';
+import type { Request, Response } from 'express';
 
 export type ResumableSseStreamOptions<TEvent> = {
   request: Request;

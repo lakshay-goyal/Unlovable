@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import type { TCPSocketListener } from 'bun';
 
 import { isRedisReachable } from './redis-availability';
+
+import type { TCPSocketListener } from 'bun';
 
 // A tiny in-process stand-in for a Redis server on 127.0.0.1. It answers Bun's `HELLO 3`
 // handshake and `PING`, or stays silent, so the helper can be tested without a real Redis.

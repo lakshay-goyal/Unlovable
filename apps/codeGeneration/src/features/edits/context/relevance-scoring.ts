@@ -5,8 +5,9 @@
  */
 
 import { findRelativeImportsInFile } from './import-graph';
-import type { RevisionFile } from '@repo/types/revisions/revision-types';
+
 import type { ScoredFile } from '@repo/types/codeGeneration/features/edits/context/relevance-scoring';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 export const MINIMUM_MESSAGE_WORD_LENGTH = 3;
 export const MINIMUM_BASENAME_MENTION_LENGTH = 4;

@@ -1,10 +1,9 @@
-import type { Server } from 'node:http';
-
+import { errorHandler, notFoundHandler } from 'backend/src/http/error-handler.ts';
+import { projectsRouter } from 'backend/src/modules/projects/routes/projects.routes.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import express from 'express';
 
-import { errorHandler, notFoundHandler } from 'backend/src/http/error-handler.ts';
-import { projectsRouter } from 'backend/src/modules/projects/routes/projects.routes.ts';
+import type { Server } from 'node:http';
 
 const projectId = '6f1c1c1e-1d2b-4a4e-9a51-3c7d1a2b3c4d';
 const revisionId = '0b7e8f9a-2c3d-4e5f-8a9b-1c2d3e4f5a6b';

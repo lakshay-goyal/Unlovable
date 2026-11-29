@@ -1,8 +1,9 @@
-import { Separator } from '@repo/ui-web/components/separator';
-import { cn } from '@repo/ui-web/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Slot } from 'radix-ui';
 import * as React from 'react';
+
+import { Separator } from '@repo/ui-web/components/separator';
+import { cn } from '@repo/ui-web/lib/utils';
 
 const ItemGroup = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div
@@ -26,13 +27,13 @@ const ItemSeparator = ({ className, ...props }: React.ComponentProps<typeof Sepa
 );
 
 const itemVariants = cva(
-  'group/item flex w-full flex-wrap items-center rounded-lg border text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-muted',
+  'group/item focus-visible:border-ring focus-visible:ring-ring/50 [a]:hover:bg-muted flex w-full flex-wrap items-center rounded-lg border text-sm transition-colors duration-100 outline-none focus-visible:ring-[3px] [a]:transition-colors',
   {
     variants: {
       variant: {
         default: 'border-transparent',
         outline: 'border-border',
-        muted: 'border-transparent bg-muted/50',
+        muted: 'bg-muted/50 border-transparent',
       },
       size: {
         default: 'gap-2.5 px-3 py-2.5',

@@ -1,6 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-
-import { loadBaseAppFiles } from '../__test-helpers__/edit-test-setup';
 import {
   ENTRY_FILE_SCORE,
   FOCUS_PATH_SCORE,
@@ -9,6 +7,9 @@ import {
   extractMeaningfulWordsFromMessage,
   scoreFilesByRelevanceToMessage,
 } from 'codegeneration/src/features/edits/context/relevance-scoring.ts';
+
+import { loadBaseAppFiles } from '../__test-helpers__/edit-test-setup';
+
 import type { RevisionFile } from '@repo/types/revisions/revision-types';
 
 function scoreOf(scored: { path: string; score: number }[], path: string): number | undefined {

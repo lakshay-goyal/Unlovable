@@ -4,6 +4,13 @@ An AI-powered app-building platform built as a Turborepo monorepo — web and
 mobile clients, dual Redis-backed AI pipelines (plan + code generation), E2B
 sandbox previews, and a Docker Compose stack for local development.
 
+## Code quality
+
+Run `bun run check` for linting, formatting, and type checks across the
+workspace. Use `bun run lint:fix` and `bun run format` to apply automatic fixes.
+A pre-commit hook checks staged files after `bun install`. See the
+[shared quality rules](packages/eslint-config/README.md) for the full workflow.
+
 ## System Architecture
 
 ![Unlovable V2 Architecture](packages/assets/architecture/UnlovableV2Architecture.png)

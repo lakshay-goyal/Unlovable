@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-
 import { runEvery } from 'codegen-orchestrator/src/maintenance/run-every.ts';
 
 /** A manual timer: `tick()` fires the registered interval callback once; no wall-clock waits. */
@@ -134,9 +133,9 @@ describe('runEvery', () => {
     const loop = runEvery({
       intervalMs: 60_000,
       scheduler: manual.scheduler,
-      runOnce: (() => {
+      runOnce: () => {
         throw new Error('sync boom');
-      }) as () => Promise<void>,
+      },
       onError: (error) => errors.push(error),
     });
 

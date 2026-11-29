@@ -2,8 +2,9 @@
  * Review 07 F5: spec 07 § Log stages allows ids and counts only, so a failing provider, transcript
  * save or preview enqueue logs the error's name, never its message (which can carry URLs or bodies).
  */
-import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
+
+import { describe, expect, test } from 'bun:test';
 
 import { LEAKY_SECRET_URL } from './__test-helpers__/run-edit-job-with-leaky-errors';
 

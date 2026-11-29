@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 
-import type { AuthSessionData } from '@repo/types/state-management/auth-store';
-
 import { useAuthStore } from '@repo/state-management/src/auth-store.ts';
+
+import type { AuthSessionData } from '@repo/types/state-management/auth-store';
 
 const signedIn: AuthSessionData = {
   user: { id: 'u1', name: 'Ada', email: 'ada@example.com', emailVerified: true },

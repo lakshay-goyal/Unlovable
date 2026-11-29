@@ -4,7 +4,10 @@
  * in-memory session repository and a recording sandbox. Tests read the observable outcome from
  * here: sessions, build statuses, sandboxes, project events, legacy events, enqueued jobs.
  */
-import type { CodeGenerationSandboxStatus, CodeGenerationStreamEvent } from '@repo/config/plans';
+
+import { DevServerController } from 'codegeneration/src/features/preview/dev-server-controller.ts';
+import { LegacyCodegenPreviewMirror } from 'codegeneration/src/features/preview/legacy-codegen-preview-mirror.ts';
+
 import { buildPreviewLockKey } from '@repo/config/constants';
 
 import {
@@ -12,8 +15,13 @@ import {
   InMemoryJobQueueProducer,
   InMemoryRedisLockProvider,
 } from '../../../../pipeline-runtime/testing';
-
 import { InMemoryRevisionStore } from '../../../../revisions/testing';
+import { InMemoryTurnRepository } from '../../../testing/in-memory-turn-repository';
+import { InMemoryPreviewSessionRepository } from '../__test-helpers__/in-memory-preview-session-repository';
+
+import { RecordingSandboxGateway } from './recording-sandbox-gateway';
+
+import type { CodeGenerationSandboxStatus, CodeGenerationStreamEvent } from '@repo/config/plans';
 import type {
   CodegenJobPayload,
   PreviewEnsureJobPayload,
@@ -21,22 +29,15 @@ import type {
   ProjectStreamEvent,
   TechStack,
 } from '@repo/types';
-
-import { InMemoryTurnRepository } from '../../../testing/in-memory-turn-repository';
+import type { RepeatingTimer } from '@repo/types/codeGeneration/features/preview/job-keepalive-ticker';
+import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
+import type { PreviewProcessorDependencies } from 'codegeneration/src/features/preview/preview-ensure-job-processor.ts';
+import type { PreviewSessionRecord } from 'codegeneration/src/features/preview/preview-session-repository.ts';
 import type {
   ProjectRecord,
   TurnRecord,
 } from 'codegeneration/src/features/turns/turn-repository.ts';
-import { InMemoryPreviewSessionRepository } from '../__test-helpers__/in-memory-preview-session-repository';
-import { DevServerController } from 'codegeneration/src/features/preview/dev-server-controller.ts';
-
-import { LegacyCodegenPreviewMirror } from 'codegeneration/src/features/preview/legacy-codegen-preview-mirror.ts';
-import type { PreviewProcessorDependencies } from 'codegeneration/src/features/preview/preview-ensure-job-processor.ts';
-import type { PreviewSessionRecord } from 'codegeneration/src/features/preview/preview-session-repository.ts';
-import { RecordingSandboxGateway } from './recording-sandbox-gateway';
-import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
-import type { RevisionFile } from '@repo/types/revisions/revision-types';
-import type { RepeatingTimer } from '@repo/types/codeGeneration/features/preview/job-keepalive-ticker';
 
 export const PROJECT_ID = 'project-1';
 export const USER_ID = 'user-1';
@@ -295,7 +296,7 @@ export function ensurePayload(
     triggeredByTurnId: null,
     reason: 'revision_committed',
     ...overrides,
-  } as PreviewEnsureJobPayload;
+  };
 }
 
 export function stopPayload(overrides: Partial<PreviewStopJobPayload> = {}): PreviewStopJobPayload {

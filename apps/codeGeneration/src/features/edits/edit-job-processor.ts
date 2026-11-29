@@ -8,12 +8,12 @@ import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, PREVIEW_JOBS_STREAM } from '@repo/c
 import { logPlanProcess } from '@repo/config/plans';
 import { RedisStreamJobQueue, systemClock } from '@repo/pipeline-runtime';
 import { applyFileEditsToFiles, createRevisionStoreFromEnvironment } from '@repo/revisions';
-import type { CodegenEditJobPayload, PreviewJobPayload } from '@repo/types';
 
 import { serviceConfiguration } from '../../config/service-config';
 import { workerEventPublisher } from '../events/worker-event-publisher';
 import { createOpenRouterLlmStreamClient } from '../llm/openrouter-llm-stream-client';
 import { turnRepository } from '../turns/turn-repository';
+
 import { EditContextBuilder } from './context/edit-context-builder';
 import { RepositoryFilesContextProvider } from './context/repository-files-context-provider';
 import { EditApplyPipeline } from './edit-apply-pipeline';
@@ -27,7 +27,6 @@ import {
   applyReplyAndCommitTurn,
   finishTurnFromItsEarlierCommitIfAny,
 } from './edit-turn-commit-steps';
-import type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
 import {
   assertProjectHeadIsStillTheBaseRevision,
   loadProjectOrFailPermanently,
@@ -38,8 +37,11 @@ import {
   runTurnAndFailItOnKnownErrors,
   streamEditReplyFromModel,
 } from './edit-turn-shared-steps';
-import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
+
+import type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
+import type { CodegenEditJobPayload, PreviewJobPayload } from '@repo/types';
 import type { EditTurnDescription } from '@repo/types/codeGeneration/features/edits/edit-turn-shared-steps';
+import type { JobHandlerContext } from '@repo/types/pipeline-runtime/job-queue-types';
 
 export type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
 

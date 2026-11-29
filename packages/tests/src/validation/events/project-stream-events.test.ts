@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { ProjectStreamEvent } from '@repo/types';
 import { parseProjectStreamEvent } from '@repo/validation/src/events/project-stream-events.ts';
+
+import type { ProjectStreamEvent } from '@repo/types';
 
 const ids = { projectId: 'project-1', createdAt: '2026-11-28T10:00:00.000Z' };
 

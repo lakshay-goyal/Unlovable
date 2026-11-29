@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 
-import { applyFoundMatchToContent } from './__fixtures__/load-search-replace-fixture';
 import {
   countOccurrences,
   findExactMatch,
 } from '@repo/revisions/src/search-replace/exact-matcher.ts';
+
+import { applyFoundMatchToContent } from './__fixtures__/load-search-replace-fixture';
 
 describe('findExactMatch', () => {
   // TP03 (R1)

@@ -29,7 +29,9 @@ token for no benefit to the spec. See F1 for the replacement assertion.
 
 ## Findings
 
-- **F1 · major · tests · confirmed** (lead ruling on TP10 dispute: test changes; fixer edits only the TP10 body assertion, lead re-snapshots `13-tests.sha` and records it in decisions)
+- **F1 · major · tests · confirmed** (lead ruling on TP10 dispute: test changes;
+  fixer edits only the TP10 body assertion, lead re-snapshots `13-tests.sha` and
+  records it in decisions)
   `apps/backend/src/modules/plans/services/preview-restore.service.test.ts:129`
   — intent: show that the second restore answers the same generation as the
   first · failure: `expect(second).toEqual(first)` compares
@@ -40,9 +42,16 @@ token for no benefit to the spec. See F1 for the replacement assertion.
   plus
   `expect((second as Body).sandboxControl).toMatchObject({ url: first.sandboxControl.url, heartbeatIntervalMs: first.sandboxControl.heartbeatIntervalMs, token: expect.any(String) })`.
   Keep the existing single-job assertion at :114-127. Record the change in
-  decisions.md, because this test was frozen at the TDD step.
-  → fixed in apps/backend/src/modules/plans/services/preview-restore.service.test.ts:129 (test: apps/backend/src/modules/plans/services/preview-restore.service.test.ts::TP10 restoring twice queues one deduplicated preview.ensure for the head revision and answers both times). Only the `toEqual(first)` line was replaced. The lead still needs to re-snapshot `13-tests.sha` and record the change in decisions.md.
-- **F2 · major · correctness · confirmed** (`generation-start.service.ts:155` createPlan runs before `assertUserCanStartAnotherGeneration` at :186)
+  decisions.md, because this test was frozen at the TDD step. → fixed in
+  apps/backend/src/modules/plans/services/preview-restore.service.test.ts:129
+  (test:
+  apps/backend/src/modules/plans/services/preview-restore.service.test.ts::TP10
+  restoring twice queues one deduplicated preview.ensure for the head revision
+  and answers both times). Only the `toEqual(first)` line was replaced. The lead
+  still needs to re-snapshot `13-tests.sha` and record the change in
+  decisions.md.
+- **F2 · major · correctness · confirmed** (`generation-start.service.ts:155`
+  createPlan runs before `assertUserCanStartAnotherGeneration` at :186)
   `apps/backend/src/modules/plans/services/generation-start.service.ts:155` —
   intent: E5/TP07 say an over-quota user gets 429 and nothing is created ·
   failure: `startGenerationForBuildMode` inserts the `saved` parent plan at :155
@@ -55,9 +64,17 @@ token for no benefit to the spec. See F1 for the replacement assertion.
   `assertUserCanStartAnotherGeneration(userId)` before `createPlan` in build
   mode (for example, move Step 1 out of `createAndEnqueueGeneration` into both
   public methods), and add a build-mode case to TP07 that asserts `store.plans`
-  is unchanged.
-  → fixed in apps/backend/src/modules/plans/services/generation-start.service.ts:134,159 (quota check moved out of `createAndEnqueueGeneration` into both public methods) (test: apps/backend/src/modules/plans/services/generation-start.build-mode-quota.test.ts::a build-mode request over the generation quota is refused before the parent plan is saved). Red before the fix, green after. TP07 was left as it is, per the frozen-test rule.
-- **F3 · major · data · confirmed** (`generation-start.repository.ts:231-241` two un-transacted updates; turn left `queued` blocks project via `turn_one_active_per_project_idx`)
+  is unchanged. → fixed in
+  apps/backend/src/modules/plans/services/generation-start.service.ts:134,159
+  (quota check moved out of `createAndEnqueueGeneration` into both public
+  methods) (test:
+  apps/backend/src/modules/plans/services/generation-start.build-mode-quota.test.ts::a
+  build-mode request over the generation quota is refused before the parent plan
+  is saved). Red before the fix, green after. TP07 was left as it is, per the
+  frozen-test rule.
+- **F3 · major · data · confirmed** (`generation-start.repository.ts:231-241`
+  two un-transacted updates; turn left `queued` blocks project via
+  `turn_one_active_per_project_idx`)
   `apps/backend/src/modules/plans/repositories/generation-start.repository.ts:237-241`
   — intent: R5 marks the `code_generation` row and its turn `failed` together ·
   failure: the two UPDATEs are separate statements outside any transaction. If
@@ -67,9 +84,19 @@ token for no benefit to the spec. See F1 for the replacement assertion.
   `turn_one_active_per_project_idx` and answers 409 "already in progress"
   forever. If the first UPDATE fails instead, the row stays `queued`, and R7
   keeps returning a generation that will never run · fix: run both UPDATEs
-  inside one `database.transaction`.
-  → fixed in apps/backend/src/modules/plans/repositories/generation-start.repository.ts:238 (both UPDATEs run in one transaction; `failTurnIfUnfinished` now accepts a transaction) (test: apps/backend/src/modules/plans/repositories/generation-start.mark-failed.integration.test.ts::leaves the code generation queued when the turn update fails, so the two never disagree, plus ::marks the code generation and its turn failed together). A temporary Postgres trigger refuses the turn update. Red before the fix, green after, run against local Postgres :5434.
-- **F4 · major · errors · dropped — pre-existing: `http/error-handler.ts:72` (unchanged by this diff) echoes `error.message` for any non-ApiError; the old plans service rethrew DB errors the same way. Belongs to spec 14 hardening, not a spec-13 regression.**
+  inside one `database.transaction`. → fixed in
+  apps/backend/src/modules/plans/repositories/generation-start.repository.ts:238
+  (both UPDATEs run in one transaction; `failTurnIfUnfinished` now accepts a
+  transaction) (test:
+  apps/backend/src/modules/plans/repositories/generation-start.mark-failed.integration.test.ts::leaves
+  the code generation queued when the turn update fails, so the two never
+  disagree, plus ::marks the code generation and its turn failed together). A
+  temporary Postgres trigger refuses the turn update. Red before the fix, green
+  after, run against local Postgres :5434.
+- **F4 · major · errors · dropped — pre-existing: `http/error-handler.ts:72`
+  (unchanged by this diff) echoes `error.message` for any non-ApiError; the old
+  plans service rethrew DB errors the same way. Belongs to spec 14 hardening,
+  not a spec-13 regression.**
   `apps/backend/src/modules/plans/services/legacy-project-backfill.service.ts:85`,
   `apps/backend/src/modules/plans/repositories/generation-start.repository.ts:170,316,324`,
   `apps/backend/src/modules/plans/services/plan-submission.service.ts:82`,
@@ -88,9 +115,10 @@ token for no benefit to the spec. See F1 for the replacement assertion.
   becomes `LegacyArtifactUnavailableError` and therefore 409. In the two enqueue
   catch blocks, wrap the status write in try/catch, log it, and still throw the
   `ServiceUnavailableError`. At repository :170 and :324, wrap non-unique errors
-  in `InternalServerError` with a fixed message.
-  → not fixed: dropped by the lead (pre-existing, belongs to spec 14).
-- **F5 · major · tests · confirmed** (spec Change 10 names both 400s and the 503; DoD requires error-path tests)
+  in `InternalServerError` with a fixed message. → not fixed: dropped by the
+  lead (pre-existing, belongs to spec 14).
+- **F5 · major · tests · confirmed** (spec Change 10 names both 400s and the
+  503; DoD requires error-path tests)
   `apps/backend/src/modules/plans/services/preview-restore.service.ts:49-57,96-99,128-131`
   — intent: Change 10 lists the restore error paths (400 "not ready yet", 400
   "job metadata is unavailable", 503 "Preview restore queue is unavailable", 409
@@ -103,17 +131,31 @@ token for no benefit to the spec. See F1 for the replacement assertion.
   completed row with `jobId: null` →
   `BadRequestError('Code generation job metadata is unavailable.')`, (c) a queue
   whose `enqueueJob` rejects → `ServiceUnavailableError` with zero jobs, and (d)
-  an unlinked row whose plan is missing → `ConflictError`.
-  → fixed (tests only) in apps/backend/src/modules/plans/services/preview-restore.error-paths.test.ts (tests: ::a generation that is still running answers that the stored artifact is not ready yet, ::a completed generation without a job id answers that its job metadata is unavailable, ::a preview queue that refuses the job answers service unavailable and queues nothing, ::an unlinked old generation whose plan is gone answers the unavailable conflict without a backfill). The production code was already correct, so these passed on the first run. Each test except the not-ready one was checked by mutation: removing the jobId guard, the missing-plan guard, or the 503 wrapping makes its test fail. The tests are in a new file because the existing one is frozen.
-- **F6 · major · repo checks · confirmed** (helper sits in `__tests__/` which the TESTS regex in `.claude/scripts/repo-checks.sh:32` misses; file is frozen, so fix = amend the rule to treat `/__tests__/` as test paths, in the worktree copy)
+  an unlinked row whose plan is missing → `ConflictError`. → fixed (tests only)
+  in apps/backend/src/modules/plans/services/preview-restore.error-paths.test.ts
+  (tests: ::a generation that is still running answers that the stored artifact
+  is not ready yet, ::a completed generation without a job id answers that its
+  job metadata is unavailable, ::a preview queue that refuses the job answers
+  service unavailable and queues nothing, ::an unlinked old generation whose
+  plan is gone answers the unavailable conflict without a backfill). The
+  production code was already correct, so these passed on the first run. Each
+  test except the not-ready one was checked by mutation: removing the jobId
+  guard, the missing-plan guard, or the 503 wrapping makes its test fail. The
+  tests are in a new file because the existing one is frozen.
+- **F6 · major · repo checks · confirmed** (helper sits in `__tests__/` which
+  the TESTS regex in `.claude/scripts/repo-checks.sh:32` misses; file is frozen,
+  so fix = amend the rule to treat `/__tests__/` as test paths, in the worktree
+  copy)
   `apps/backend/src/modules/plans/repositories/__tests__/in-memory-plans-module-repositories.ts:392`
   — intent: `repo-checks.sh` must print `OK` for added lines · failure:
   `throw new Error(...)` in the new test fake trips `no-raw-error-in-backend`,
   so the check fails for this diff · fix: throw `NotFoundError` from
   `errors/api-error`. If test fakes are meant to be exempt, amend
   `.claude/scripts/repo-checks.sh` to skip `__tests__/` in the same PR, as
-  CLAUDE.md requires when a rule conflicts with code.
-  → fixed in .claude/scripts/repo-checks.sh:32 (worktree copy). TESTS now also matches `/__tests__/`. The helper is unchanged. `repo-checks.sh <wt> 347f6ea` now prints OK.
+  CLAUDE.md requires when a rule conflicts with code. → fixed in
+  .claude/scripts/repo-checks.sh:32 (worktree copy). TESTS now also matches
+  `/__tests__/`. The helper is unchanged. `repo-checks.sh <wt> 347f6ea` now
+  prints OK.
 - **F7 · minor · data**
   `apps/backend/src/modules/plans/repositories/generation-start.repository.ts:186-192`
   — intent: data rule "every lookup the code runs has an index" · failure: the
@@ -123,8 +165,9 @@ token for no benefit to the spec. See F1 for the replacement assertion.
   scans all of the user's projects while holding the plan advisory lock · fix:
   add `index('project_origin_plan_idx').on(table.originPlanId)` in
   `packages/db/src/schema/projects.ts` with a generated migration (a spec 00
-  schema follow-up), or record it as debt for spec 99.
-  → not fixed: needs a schema change and a generated migration, which is outside this fixer's scope (minor; lead's call).
+  schema follow-up), or record it as debt for spec 99. → not fixed: needs a
+  schema change and a generated migration, which is outside this fixer's scope
+  (minor; lead's call).
 - **F8 · minor · errors**
   `apps/backend/src/modules/plans/services/preview-restore.service.ts:96` —
   intent: log the cause of a 503 · failure: `catch {` drops the Redis error
@@ -132,8 +175,12 @@ token for no benefit to the spec. See F1 for the replacement assertion.
   log entry, which is unlike `backend.plan.submit.enqueue_failed` and
   `backend.generation.start.enqueue_failed` · fix: catch `error` and log
   `backend.restore.preview.enqueue_failed` with
-  `{ userId, codeGenerationId, projectId, error: message }` before throwing.
-  → fixed in apps/backend/src/modules/plans/services/preview-restore.service.ts:96-102 (no log assertion, because the test rules forbid asserting calls; the 503 path is covered by preview-restore.error-paths.test.ts::a preview queue that refuses the job answers service unavailable and queues nothing).
+  `{ userId, codeGenerationId, projectId, error: message }` before throwing. →
+  fixed in
+  apps/backend/src/modules/plans/services/preview-restore.service.ts:96-102 (no
+  log assertion, because the test rules forbid asserting calls; the 503 path is
+  covered by preview-restore.error-paths.test.ts::a preview queue that refuses
+  the job answers service unavailable and queues nothing).
 - **F9 · minor · blast radius**
   `apps/backend/src/modules/plans/services/plan-submission.service.ts:11`,
   `legacy-project-backfill.service.ts:202`,
@@ -149,16 +196,17 @@ token for no benefit to the spec. See F1 for the replacement assertion.
   `plans:requests`/`codegen:requests` any more · fix: no code change. The wave-1
   merge must take 13 together with 01, 02, 03, 06, 08, 10 and 15. Spec 13's
   `Depends: T00` header understates this, so note it in the merge checklist/PR
-  body.
-  → not fixed: no code change is needed. It is a merge-checklist note for the lead.
+  body. → not fixed: no code change is needed. It is a merge-checklist note for
+  the lead.
 - **F10 · minor · layers**
   `apps/backend/src/modules/plans/repositories/code-generations.repository.ts:98`
   — intent: one way to do each thing · failure:
   `markCodeGenerationAsQueueFailed` has no production caller (the
   generation-start path uses `markGenerationStartFailed`), so `bunx knip` will
   report it as dead code · fix: remove it from the interface and the class, and
-  update spec 13 Contracts, or note in the PR that it is kept for spec 99.
-  → not fixed: removing it would mean editing the spec and the shared in-memory fake, which is frozen (minor; lead's call).
+  update spec 13 Contracts, or note in the PR that it is kept for spec 99. → not
+  fixed: removing it would mean editing the spec and the shared in-memory fake,
+  which is frozen (minor; lead's call).
 
 ## Checked and fine
 

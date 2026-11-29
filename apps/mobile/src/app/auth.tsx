@@ -1,23 +1,24 @@
-import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useEffect, useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+
 import { useAuthStatus } from '@repo/state-management';
 import { Button, Screen, Text } from '@repo/ui-mobile';
 
+import type { AuthMode, SocialProvider } from '@repo/types/mobile/app/auth';
+
+import { authClient, authScheme } from '@/features/auth/auth-client';
+import { refreshAuthSnapshot } from '@/features/auth/auth-state-sync';
 import {
   AuthDivider,
   AuthIconInput,
-  AuthLegalFooter,
   AuthSocialButtons,
   AuthDecorBackground,
 } from '@/features/auth/components/auth-ui';
-import { authClient, authScheme } from '@/features/auth/auth-client';
-import { refreshAuthSnapshot } from '@/features/auth/auth-state-sync';
 import { MobileLogo } from '@/shared/brand/mobile-logo';
 import { routes } from '@/shared/navigation/routes';
-import type { AuthMode, SocialProvider } from '@repo/types/mobile/app/auth';
 
 const socialCallbackPath = '/home';
 
@@ -229,7 +230,9 @@ export default function AuthScreen() {
                 <Button
                   className="min-h-[56px] rounded-[18px] bg-[#FF5C1A]"
                   loading={isPending}
-                  onPress={onEmailSubmit}
+                  onPress={() => {
+                    void onEmailSubmit();
+                  }}
                   rightIcon={
                     <SymbolView
                       name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }}
@@ -268,7 +271,9 @@ export default function AuthScreen() {
               <AuthDivider />
               <AuthSocialButtons
                 disabled={isPending || pendingProvider !== null}
-                onPress={onSocialSignIn}
+                onPress={(provider) => {
+                  void onSocialSignIn(provider);
+                }}
                 pendingProvider={pendingProvider}
               />
             </View>
