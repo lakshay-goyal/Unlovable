@@ -1,15 +1,10 @@
-import type {
-  GeneratedPlan,
-  GeneratedPlanSection,
-  PlanStreamEvent,
-  PromptPlan,
-  QueryValidationResult,
-} from '@repo/api-client';
+import type { PlanStreamEvent } from '@repo/api-client';
+import { createPlanStreamState, planStreamReducer } from '@repo/state-management';
 import { Button, Screen, Text } from '@repo/ui-mobile';
 import { isActiveStatus, isTerminalStatus } from '@repo/product-formatters';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { mobileApiClient } from '@/shared/api/mobile-api';
@@ -34,12 +29,17 @@ export default function ExecutionScreen() {
   }>();
   const planId = getParam(params.id);
   const routeJobId = getParam(params.jobId);
-  const [plan, setPlan] = useState<PromptPlan | null>(null);
-  const [planStatus, setPlanStatus] = useState<string>('saved');
-  const [generatedPlan, setGeneratedPlan] = useState<GeneratedPlan | null>(null);
-  const [planSections, setPlanSections] = useState<GeneratedPlanSection[]>([]);
-  const [queryValidation, setQueryValidation] = useState<QueryValidationResult | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [planState, dispatch] = useReducer(planStreamReducer, null, createPlanStreamState);
+  const {
+    plan,
+    status: planStatus,
+    generatedPlan,
+    sections: planSections,
+    queryValidation,
+  } = planState;
+  // Load and approval failures belong to this screen; the plan's own failure comes from the stream.
+  const [screenError, setScreenError] = useState<string | null>(null);
+  const errorMessage = screenError ?? planState.errorMessage;
   const [approvalError, setApprovalError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isApproving, setIsApproving] = useState(false);
@@ -48,19 +48,6 @@ export default function ExecutionScreen() {
   const effectivePlanJobId = routeJobId ?? plan?.jobId ?? null;
   const currentPlanId = plan?.id ?? null;
 
-  const hydratePlan = useCallback((nextPlan: PromptPlan | null) => {
-    if (!nextPlan) {
-      return;
-    }
-
-    setPlan(nextPlan);
-    setPlanStatus(nextPlan.status ?? 'saved');
-    setGeneratedPlan(nextPlan.generatedPlan ?? null);
-    setPlanSections(nextPlan.generatedPlan?.sections ?? []);
-    setQueryValidation(nextPlan.queryValidation ?? null);
-    setErrorMessage(nextPlan.errorMessage ?? null);
-  }, []);
-
   const refreshPlan = useCallback(async () => {
     if (!planId) {
       return null;
@@ -68,9 +55,13 @@ export default function ExecutionScreen() {
 
     const response = await mobileApiClient.getPlanById(planId);
     const nextPlan = response.data.plan;
-    hydratePlan(nextPlan);
+
+    if (nextPlan) {
+      dispatch({ type: 'plan_loaded', plan: nextPlan });
+    }
+
     return nextPlan;
-  }, [hydratePlan, planId]);
+  }, [planId]);
 
   const planIsReady = planStatus === 'completed' && Boolean(generatedPlan ?? plan?.generatedPlan);
   const isStreaming = isActiveStatus(planStatus) && !planIsReady;
@@ -84,7 +75,7 @@ export default function ExecutionScreen() {
 
     setIsApproving(true);
     setApprovalError(null);
-    setErrorMessage(null);
+    setScreenError(null);
 
     try {
       const response = await mobileApiClient.approvePlan(currentPlanId);
@@ -103,7 +94,7 @@ export default function ExecutionScreen() {
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unable to start execution.';
       setApprovalError(message);
-      setErrorMessage(message);
+      setScreenError(message);
     } finally {
       setIsApproving(false);
     }
@@ -114,7 +105,7 @@ export default function ExecutionScreen() {
 
     async function load() {
       if (!planId) {
-        setErrorMessage('Missing plan id.');
+        setScreenError('Missing plan id.');
         setIsLoading(false);
         return;
       }
@@ -127,11 +118,11 @@ export default function ExecutionScreen() {
         }
 
         if (!nextPlan) {
-          setErrorMessage('Plan not found.');
+          setScreenError('Plan not found.');
         }
       } catch (error) {
         if (mounted) {
-          setErrorMessage(error instanceof Error ? error.message : 'Unable to load plan.');
+          setScreenError(error instanceof Error ? error.message : 'Unable to load plan.');
         }
       } finally {
         if (mounted) {
@@ -149,54 +140,16 @@ export default function ExecutionScreen() {
 
   const handlePlanEvent = useCallback(
     (event: PlanStreamEvent) => {
-      if (event.type === 'heartbeat') {
-        return;
-      }
-
-      if (event.type === 'queued') {
-        setPlanStatus('queued');
-        return;
-      }
-
-      if (event.type === 'claimed') {
-        setPlanStatus('running');
-        return;
-      }
-
-      if (event.type === 'query_validation') {
-        setPlanStatus('running');
-        setQueryValidation(event.validation);
-        return;
-      }
-
-      if (event.type === 'query_meaning' || event.type === 'query_meaning_delta') {
-        setPlanStatus('running');
-        return;
-      }
-
-      if (event.type === 'chunk') {
-        setPlanStatus('running');
-        setPlanSections((currentSections) => {
-          const nextSections = [...currentSections];
-          nextSections[event.chunkIndex] = event.content;
-          return nextSections.filter(Boolean);
-        });
-        return;
-      }
+      dispatch({ type: 'stream_event', event });
 
       if (event.type === 'completed') {
-        setPlanStatus('completed');
-        setGeneratedPlan(event.plan);
-        setPlanSections(event.plan.sections);
         void removeStoredStream('plan', event.jobId);
-        void refreshPlan();
+        void refreshPlan().catch(() => null);
         planSocketRef.current?.close();
         return;
       }
 
       if (event.type === 'error') {
-        setPlanStatus('failed');
-        setErrorMessage(event.message);
         void removeStoredStream('plan', event.jobId);
         planSocketRef.current?.close();
       }
@@ -204,8 +157,12 @@ export default function ExecutionScreen() {
     [refreshPlan]
   );
 
+  // Reconnect only when the job changes or the plan finishes; status changes inside a
+  // live run (queued -> running) must not tear down the socket and drop events.
+  const planIsTerminal = isTerminalStatus(planStatus);
+
   useEffect(() => {
-    if (!effectivePlanJobId || !plan?.id || isTerminalStatus(planStatus)) {
+    if (!effectivePlanJobId || !currentPlanId || planIsTerminal) {
       return;
     }
 
@@ -241,7 +198,7 @@ export default function ExecutionScreen() {
         try {
           handlePlanEvent(event);
         } catch {
-          setErrorMessage('Unable to read plan stream event.');
+          setScreenError('Unable to read plan stream event.');
         }
       };
 
@@ -257,7 +214,7 @@ export default function ExecutionScreen() {
       planSocketRef.current?.close();
       planSocketRef.current = null;
     };
-  }, [effectivePlanJobId, handlePlanEvent, plan?.id, planStatus]);
+  }, [currentPlanId, effectivePlanJobId, handlePlanEvent, planIsTerminal]);
 
   useEffect(() => {
     if (!planNeedsPolling || !planId || !isActiveStatus(planStatus)) {

@@ -32,5 +32,7 @@ export type AuthState = {
   session: AuthSession | null;
   errorMessage: string | null;
   setAuthSnapshot: (snapshot: AuthSnapshot) => void;
+  /** Records a failed session check without signing out a user the store already knows. */
+  setAuthError: (errorMessage: string) => void;
   clearAuthState: () => void;
 };

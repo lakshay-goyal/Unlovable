@@ -4,29 +4,27 @@ import { AppState } from 'react-native';
 
 import { authClient } from './auth-client';
 
-export async function refreshAuthSnapshot() {
-  const setAuthSnapshot = useAuthStore.getState().setAuthSnapshot;
+const unreachableAuthMessage = 'Unable to reach auth server.';
 
-  setAuthSnapshot({
-    data: null,
-    errorMessage: null,
-    isPending: true,
-  });
+/**
+ * Revalidates the session in the background. The current snapshot stays in place while
+ * the check runs, so a signed-in user is never flipped to `pending` on app foreground,
+ * and a failed check (network, server error) never signs them out.
+ */
+export async function refreshAuthSnapshot() {
+  const { setAuthSnapshot, setAuthError } = useAuthStore.getState();
 
   try {
     const result = await authClient.getSession();
 
-    setAuthSnapshot({
-      data: result.data ?? null,
-      errorMessage: result.error?.message ?? null,
-      isPending: false,
-    });
+    if (result.error) {
+      setAuthError(result.error.message ?? unreachableAuthMessage);
+      return;
+    }
+
+    setAuthSnapshot({ data: result.data ?? null, isPending: false });
   } catch (error) {
-    setAuthSnapshot({
-      data: null,
-      errorMessage: error instanceof Error ? error.message : 'Unable to reach auth server.',
-      isPending: false,
-    });
+    setAuthError(error instanceof Error ? error.message : unreachableAuthMessage);
   }
 }
 
