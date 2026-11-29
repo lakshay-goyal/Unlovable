@@ -5,11 +5,16 @@
  * `prompts.ts` (which spec 99 deletes) plus one rule about `]]>` inside CDATA. Called by
  * `create-job-processor.ts` when it builds the LLM request.
  */
-import type { CodegenCreateJobPayload, TechStack } from '@repo/types';
+import { withoutComponentSources } from '@repo/config/plans';
+import type { CodegenCreateJobPayload, GeneratedPlan, TechStack } from '@repo/types';
+import type {
+  ComponentLibraryEntry,
+  ComponentLibrarySelection,
+} from '@repo/types/codeGeneration/features/codegen/create-prompts';
 import type { LlmChatMessage } from '@repo/types/codeGeneration/features/llm/llm-types';
 
 /** Stored with every LLM call so a prompt change can be traced in the call ledger. */
-export const CREATE_PROMPT_VERSION = 'create@1';
+export const CREATE_PROMPT_VERSION = 'create@2';
 
 /** When a reply is cut off, the LLM client keeps text up to the last closed action and continues. */
 export const CREATE_CONTINUATION_BOUNDARY_TAG = '</boltAction>';
@@ -49,6 +54,44 @@ Next.js-specific rules:
 const CREATE_REQUIRED_OUTPUT =
   'Generate implementation code that follows the user query and approved plan. Include package files, source files, config files, and install shell commands when needed.';
 
+/** Added to the request only when the plan brought library components with their source. */
+export const COMPONENT_LIBRARY_INSTRUCTIONS =
+  'componentLibrary holds the full source of the library components the approved plan ranked for this app, highest priority first; approvedPlan.designMarkdown says where each one goes. Build those sections from this code instead of writing them from scratch: keep their layout, motion and visual details, replace placeholder copy, images and links with content for this app, and follow the selected stack rules above when they conflict with the integration notes (for example, inline any UI primitive the stack does not provide as a local component). Every package a component imports must be added to package.json. Components listed in omittedComponentTypes were left out for size; build them from the design document.';
+
+/**
+ * Picks the plan's library components to send in full, highest priority first, while their source
+ * fits `maxCharacters`. A component is never cut: one that does not fit is left out and named, and
+ * the next one is tried. Components stored without source (plans made before sources were kept)
+ * are skipped, since the design document already covers them.
+ */
+export function selectComponentLibraryForPrompt(
+  plan: GeneratedPlan,
+  maxCharacters: number
+): ComponentLibrarySelection {
+  const withSource = (plan.components ?? [])
+    .filter((component) => component.content.trim() !== '')
+    .sort((left, right) => left.priority - right.priority);
+  const included: ComponentLibraryEntry[] = [];
+  const omittedComponentTypes: string[] = [];
+  let usedCharacters = 0;
+
+  for (const component of withSource) {
+    if (usedCharacters + component.content.length > maxCharacters) {
+      omittedComponentTypes.push(component.componentType);
+      continue;
+    }
+    usedCharacters += component.content.length;
+    included.push({
+      componentType: component.componentType,
+      title: component.title,
+      source: component.source,
+      priority: component.priority,
+      content: component.content,
+    });
+  }
+  return { included, omittedComponentTypes, usedCharacters };
+}
+
 /** React and Next.js get their own rules; every other stack gets the base prompt only. */
 export function buildCreateGenerationSystemPrompt(techStack: TechStack): string {
   if (techStack === 'nextjs') return NEXT_CREATE_SYSTEM_PROMPT;
@@ -56,15 +99,32 @@ export function buildCreateGenerationSystemPrompt(techStack: TechStack): string 
   return BASE_CREATE_SYSTEM_PROMPT;
 }
 
-/** System prompt for the stack, then one user message holding the query and approved plan as JSON. */
-export function buildCreateGenerationMessages(payload: CodegenCreateJobPayload): LlmChatMessage[] {
+/**
+ * System prompt for the stack, then one user message holding the query, the approved plan and the
+ * library components as JSON. The plan's own component list goes without source, so each source
+ * appears once, under `componentLibrary`.
+ */
+export function buildCreateGenerationMessages(
+  payload: CodegenCreateJobPayload,
+  componentLibrary: ComponentLibrarySelection
+): LlmChatMessage[] {
+  const hasLibrary =
+    componentLibrary.included.length > 0 || componentLibrary.omittedComponentTypes.length > 0;
   const userRequest = {
     userQuery: payload.prompt,
     techStack: payload.techStack,
     mode: payload.mode,
     queryMeaning: payload.queryMeaning,
-    approvedPlan: payload.generatedPlan,
-    requiredOutput: CREATE_REQUIRED_OUTPUT,
+    approvedPlan: withoutComponentSources(payload.generatedPlan),
+    ...(hasLibrary
+      ? {
+          componentLibrary: componentLibrary.included,
+          omittedComponentTypes: componentLibrary.omittedComponentTypes,
+        }
+      : {}),
+    requiredOutput: hasLibrary
+      ? `${CREATE_REQUIRED_OUTPUT} ${COMPONENT_LIBRARY_INSTRUCTIONS}`
+      : CREATE_REQUIRED_OUTPUT,
   };
 
   return [

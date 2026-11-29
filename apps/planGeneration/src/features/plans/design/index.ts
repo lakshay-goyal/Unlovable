@@ -17,9 +17,9 @@ function errorMessage(error: unknown): string {
 }
 
 /**
- * Drop the heavy full-source `content` before components leave the worker. The
- * full markdown is only needed to brief the design model; events, the persisted
- * plan, and the UI carry the lightweight metadata + excerpt.
+ * Drop the heavy full-source `content` for the `components_retrieved` event: clients only need the
+ * metadata and excerpt. The returned plan keeps the full source, because it is stored and handed to
+ * codegen; `runPlanJob` strips it again before publishing the plan.
  */
 function stripComponentContent(components: RetrievedComponent[]): RetrievedComponent[] {
   return components.map((component) => ({ ...component, content: '' }));
@@ -50,8 +50,7 @@ export async function buildDesignPlan(input: {
     logPlanProcess('error', 'design.retrieval.failed', { error: errorMessage(error) });
   }
 
-  // Full `content` only feeds the design model; everything published/persisted
-  // carries the slim view.
+  // Full `content` feeds the design model and is stored for codegen; events carry the slim view.
   const publicComponents = stripComponentContent(components);
 
   if (components.length && callbacks?.onComponentsRetrieved) {
@@ -71,7 +70,7 @@ export async function buildDesignPlan(input: {
     designMarkdown = buildFallbackDesignMarkdown(meaning, publicComponents);
   }
 
-  return buildGeneratedPlan(meaning, publicComponents, designMarkdown);
+  return buildGeneratedPlan(meaning, components, designMarkdown);
 }
 
 export { retrieveRankedComponents } from './retrieval';
