@@ -11,6 +11,7 @@ import {
   QUERY_MODEL,
   QUERY_MODEL_TIMEOUT_MS,
 } from '../config';
+import { assertNormalFinishReason, readFinishReason } from './finish-reason';
 import type { QueryModelCallOptions } from '@repo/types/planGeneration/features/plans/query-intelligence/model';
 
 /** The abort raised by LangChain's `timeout` only says "The operation timed out."; name the cause. */
@@ -40,11 +41,15 @@ export class ChatOpenRouterWithDefaultTimeout extends ChatOpenRouter {
     options?: QueryModelCallOptions
   ): Promise<AIMessageChunk> {
     const timeout = options?.timeout ?? this.defaultTimeoutMs;
+    let message: AIMessageChunk;
     try {
-      return await super.invoke(input, { ...options, timeout });
+      message = await super.invoke(input, { ...options, timeout });
     } catch (error) {
       throw describeTimeout(error, timeout);
     }
+    // A cut-off or filtered reply is a failure, never a partial answer to parse.
+    assertNormalFinishReason(readFinishReason(message));
+    return message;
   }
 
   override async stream(
@@ -58,14 +63,20 @@ export class ChatOpenRouterWithDefaultTimeout extends ChatOpenRouter {
     } catch (error) {
       throw describeTimeout(error, timeout);
     }
-    async function* chunksWithNamedTimeout(): AsyncGenerator<AIMessageChunk> {
+    async function* chunksWithChecks(): AsyncGenerator<AIMessageChunk> {
+      let finishReason: string | null = null;
       try {
-        yield* chunks;
+        for await (const chunk of chunks) {
+          finishReason = readFinishReason(chunk) ?? finishReason;
+          yield chunk;
+        }
       } catch (error) {
         throw describeTimeout(error, timeout);
       }
+      // Only the last chunk carries the finish reason; check it once the stream ends.
+      assertNormalFinishReason(finishReason);
     }
-    return IterableReadableStream.fromAsyncGenerator(chunksWithNamedTimeout());
+    return IterableReadableStream.fromAsyncGenerator(chunksWithChecks());
   }
 }
 

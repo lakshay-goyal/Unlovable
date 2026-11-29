@@ -2,6 +2,7 @@ import { ChatOpenRouter } from '@langchain/openrouter';
 import type { RetrievedComponent, TechStack } from '@repo/types';
 
 import { OPENROUTER_API_KEY, OPENROUTER_SITE_NAME, OPENROUTER_SITE_URL } from '../config';
+import { assertNormalFinishReason, readFinishReason } from '../query-intelligence/finish-reason';
 import { getMessageText } from '../query-intelligence/model';
 import { DESIGN_MAX_TOKENS, DESIGN_MODEL, DESIGN_TEMPERATURE } from './config';
 import type { DesignInput } from '@repo/types/planGeneration/features/plans/design/design-doc';
@@ -152,6 +153,7 @@ export async function streamDesignDocument(
 
   const model = createDesignModel();
   let markdown = '';
+  let finishReason: string | null = null;
 
   const stream = await model.stream([
     { role: 'system', content: buildDesignSystemPrompt(input.techStack) },
@@ -159,6 +161,7 @@ export async function streamDesignDocument(
   ]);
 
   for await (const chunk of stream) {
+    finishReason = readFinishReason(chunk) ?? finishReason;
     const delta = getMessageText(chunk);
 
     if (!delta) {
@@ -171,6 +174,9 @@ export async function streamDesignDocument(
       await onDelta(delta);
     }
   }
+
+  // A design.md cut off at the token limit is incomplete: fail rather than save half a plan.
+  assertNormalFinishReason(finishReason);
 
   const trimmed = markdown.trim();
 
