@@ -1,12 +1,6 @@
-import { z } from 'zod';
+import { storedStreamSchema } from '@repo/validation/streams/stored-stream';
 
 import type { StoredStream } from '@repo/types/web/features/plan/components/plan-stream-details';
-
-const storedStreamSchema = z.object({
-  url: z.string().optional(),
-  token: z.string().optional(),
-  expiresAt: z.string().optional(),
-});
 
 /** Reads the stream metadata saved in sessionStorage; null when missing, not JSON, or the wrong shape. */
 export function parseStoredStream(value: string | null): StoredStream | null {

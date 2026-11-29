@@ -1,3 +1,5 @@
+import type { CodegenPreviewTemplate } from '../../../config/constants/codegen';
+
 export type DevServerProbeVerdict = 'healthy' | 'up' | 'down';
 
 export type PublishPreviewStageLog = (input: {
@@ -5,3 +7,17 @@ export type PublishPreviewStageLog = (input: {
   stage: string;
   message: string;
 }) => Promise<void>;
+
+export interface DevServerControllerContract {
+  restartDevServer(input: {
+    sandboxId: string;
+    template: CodegenPreviewTemplate;
+    previewHost: string;
+  }): Promise<void>;
+  probeDevServer(input: {
+    sandboxId: string;
+    template: CodegenPreviewTemplate;
+    timeoutMs: number;
+  }): Promise<DevServerProbeVerdict>;
+  readStderrTail(): string;
+}

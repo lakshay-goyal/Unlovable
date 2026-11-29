@@ -36,7 +36,6 @@
         "cors": "^2.8.5",
         "drizzle-orm": "^0.45.2",
         "express": "^5.2.1",
-        "zod": "^3.24.1",
       },
       "devDependencies": {
         "@repo/typescript-config": "*",
@@ -62,7 +61,6 @@
         "@repo/validation": "*",
         "drizzle-orm": "^0.45.2",
         "e2b": "^2.28.0",
-        "zod": "4.4.3",
       },
       "devDependencies": {
         "@repo/typescript-config": "*",
@@ -83,7 +81,6 @@
         "@repo/types": "*",
         "@repo/validation": "*",
         "drizzle-orm": "^0.45.2",
-        "zod": "4.4.3",
       },
       "devDependencies": {
         "@repo/typescript-config": "*",
@@ -134,7 +131,6 @@
         "react-native-webview": "13.16.1",
         "react-native-worklets": "0.8.3",
         "tailwindcss": "3.4.19",
-        "zod": "4.4.3",
       },
       "devDependencies": {
         "@types/react": "~19.2.2",
@@ -155,7 +151,6 @@
         "@repo/types": "*",
         "@repo/validation": "*",
         "drizzle-orm": "^0.45.2",
-        "zod": "4.4.3",
       },
       "devDependencies": {
         "@repo/typescript-config": "*",
@@ -176,7 +171,6 @@
         "@repo/types": "*",
         "@repo/validation": "*",
         "drizzle-orm": "^0.45.2",
-        "zod": "4.4.3",
       },
       "devDependencies": {
         "@repo/typescript-config": "*",
@@ -208,7 +202,6 @@
         "react-dom": "^19.1.0",
         "react-markdown": "^9.0.1",
         "remark-gfm": "^4.0.0",
-        "zod": "4.4.3",
       },
       "devDependencies": {
         "@repo/eslint-config": "*",
@@ -276,7 +269,7 @@
         "@aws-sdk/client-s3": "^3.1065.0",
         "@repo/pipeline-runtime": "*",
         "@repo/types": "*",
-        "zod": "4.4.3",
+        "@repo/validation": "*",
       },
       "devDependencies": {
         "@types/bun": "latest",
@@ -372,9 +365,9 @@
         "@repo/config": "*",
         "@repo/db": "*",
         "@repo/types": "*",
+        "@repo/validation": "*",
         "diff": "8.0.4",
         "drizzle-orm": "^0.45.2",
-        "zod": "4.4.3",
       },
       "devDependencies": {
         "@repo/typescript-config": "*",
@@ -429,11 +422,16 @@
         "@repo/typescript-config": "*",
         "@types/bun": "latest",
         "typescript": "5.9.2",
+        "zod": "4.4.3",
       },
     },
     "packages/types": {
       "name": "@repo/types",
       "version": "0.0.0",
+      "dependencies": {
+        "@repo/db": "*",
+        "zod": "4.4.3",
+      },
       "devDependencies": {
         "@repo/typescript-config": "*",
         "typescript": "5.9.2",
@@ -3687,8 +3685,6 @@
     "ansi-escapes/type-fest": ["type-fest@0.21.3", "", {}, "sha512-t0rzBq87m3fVcduHDUFhKmyyX+9eo6WQjZvf51Ea/M0Q7+T374Jp1aUiyUl0GKxp8M/OETVHSDvmkyPgvX+X2w=="],
 
     "anymatch/picomatch": ["picomatch@2.3.2", "", {}, "sha512-V7+vQEJ06Z+c5tSye8S+nHUfI51xoXIXjHQ99cQtKUkQqqO1kO/KCJUfZXuB47h/YBlDhah2H3hdUGXn8ie0oA=="],
-
-    "backend/zod": ["zod@3.25.76", "", {}, "sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ=="],
 
     "chokidar/glob-parent": ["glob-parent@5.1.2", "", { "dependencies": { "is-glob": "^4.0.1" } }, "sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow=="],
 

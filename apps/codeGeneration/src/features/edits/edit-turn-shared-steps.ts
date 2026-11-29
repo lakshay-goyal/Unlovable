@@ -1,41 +1,33 @@
+import { logPlanProcess } from '@repo/config/plans';
+import { PermanentJobFailure } from '@repo/pipeline-runtime';
+import { EmptyRevisionError, RevisionConflictError } from '@repo/revisions';
+import type { ProjectStreamEvent, TurnFailureReason } from '@repo/types';
+import type { EditTurnDescription } from '@repo/types/codeGeneration/features/edits/edit-turn-shared-steps';
+import {
+  EditApplyFailedError,
+  NoChangesProposedError,
+} from '@repo/types/codeGeneration/features/edits/edit-turn-shared-steps';
+import type { LlmCallPurpose } from '@repo/types/codeGeneration/features/llm/llm-types';
+import type { TurnStartResult } from '@repo/types/codeGeneration/features/turns/turn-repository';
+import type { RevisionFile } from '@repo/types/revisions/revision-types';
+import { LlmCallFailedError } from '../llm/llm-types';
+import type { ProjectRecord, TurnRecord } from '../turns/turn-repository';
+import { EDIT_CONTINUATION_BOUNDARY_TAG } from './edit-prompts';
+import type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
+
+export {
+  EditApplyFailedError,
+  NoChangesProposedError,
+} from '@repo/types/codeGeneration/features/edits/edit-turn-shared-steps';
 /**
  * Steps shared by the edit and repair processors (spec 07): typed failures, the error → turn-failure
  * mapping, the replay guard, the HEAD check, thread history, the streamed main model call and the
  * failure path. The commit-side steps live in `edit-turn-commit-steps.ts`.
  */
-import { logPlanProcess } from '@repo/config/plans';
-import { PermanentJobFailure } from '@repo/pipeline-runtime';
-import { EmptyRevisionError, RevisionConflictError } from '@repo/revisions';
-import type { ProjectStreamEvent, TurnFailureReason } from '@repo/types';
-
-import { LlmCallFailedError } from '../llm/llm-types';
-import type { ProjectRecord, TurnRecord } from '../turns/turn-repository';
-import { EDIT_CONTINUATION_BOUNDARY_TAG } from './edit-prompts';
-import type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
-import type { RevisionFile } from '@repo/types/revisions/revision-types';
-import type { LlmCallPurpose } from '@repo/types/codeGeneration/features/llm/llm-types';
-import type { TurnStartResult } from '@repo/types/codeGeneration/features/turns/turn-repository';
-import type { EditTurnDescription } from '@repo/types/codeGeneration/features/edits/edit-turn-shared-steps';
 
 export const PROJECT_CHANGED_MESSAGE = 'The project changed while this request was waiting.';
 export const NO_CHANGE_PROPOSED_MESSAGE = 'The model did not propose any change.';
 export const EDITS_CHANGED_NOTHING_MESSAGE = 'The proposed edits did not change any file.';
-
-/** Some proposed files could not be changed even after their fallbacks; the message lists them. */
-export class EditApplyFailedError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'EditApplyFailedError';
-  }
-}
-
-/** The model proposed nothing, or nothing that changes a file. */
-export class NoChangesProposedError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'NoChangesProposedError';
-  }
-}
 
 export function logStageFor(turn: EditTurnDescription, event: string): string {
   return `codegen.${turn.kind}.${event}`;

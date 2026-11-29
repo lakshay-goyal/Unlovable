@@ -1,43 +1,25 @@
-/**
- * One keep-alive sweep over every preview session that has a sandbox (spec 09).
- * Extends sandboxes that are being built or watched, records the sandboxes E2B paused,
- * pauses abandoned ones and kills the ones paused too long. Called by the keep-alive loop.
- */
 import { logPlanProcess } from '@repo/config/plans';
-
-import type { ProjectStreamEvent } from '@repo/types';
-
-import type { ServiceConfiguration } from '../../config/service-config';
-
+import type { PresenceSessionRow } from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
+import type {
+  KeepAliveSweepResult,
+  PreviewKeepAliveSweeperContract,
+  PreviewKeepAliveSweeperDependencies,
+  StopReason,
+} from '@repo/types/codeGeneration/features/preview-presence/preview-keepalive-sweeper';
 import { decideKeepAliveActionForSession } from './keepalive-decision';
 import {
   PRESENCE_PAUSED_MESSAGE,
   PRESENCE_STOPPED_MESSAGE,
   PRESENCE_SWEEP_BATCH_SIZE,
 } from './presence-constants';
-import type { Clock } from '@repo/types/pipeline-runtime/job-queue-types';
-import type { SandboxGateway } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
-import type {
-  PresenceSessionRepository,
-  PresenceSessionRow,
-} from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
-import type {
-  KeepAliveSweepResult,
-  StopReason,
-} from '@repo/types/codeGeneration/features/preview-presence/preview-keepalive-sweeper';
 
-type PreviewKeepAliveSweeperDependencies = {
-  presenceRepository: PresenceSessionRepository;
-  sandboxGateway: SandboxGateway;
-  publishProjectEventSafely: (event: ProjectStreamEvent) => Promise<void>;
-  clock: Clock;
-  configuration: Pick<
-    ServiceConfiguration,
-    'previewPresenceWindowMs' | 'previewSandboxIdleTimeoutMs' | 'previewPausedKillAfterMs'
-  >;
-};
+/**
+ * One keep-alive sweep over every preview session that has a sandbox (spec 09).
+ * Extends sandboxes that are being built or watched, records the sandboxes E2B paused,
+ * pauses abandoned ones and kills the ones paused too long. Called by the keep-alive loop.
+ */
 
-export class PreviewKeepAliveSweeper {
+export class PreviewKeepAliveSweeper implements PreviewKeepAliveSweeperContract {
   constructor(private readonly dependencies: PreviewKeepAliveSweeperDependencies) {}
 
   async runOneKeepAliveSweep(): Promise<KeepAliveSweepResult> {

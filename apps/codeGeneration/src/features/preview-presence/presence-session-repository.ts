@@ -1,22 +1,21 @@
+import { codeGeneration, previewSession, project } from '@repo/db/schema';
+import type { CodeGenerationSandboxStatus } from '@repo/types';
+import type {
+  ActivePreviewSessionStatus,
+  ActivePreviewSessionSummary,
+  ControlledCodeGenerationRow,
+  Database,
+  PresenceSessionRepository,
+  PresenceSessionRow,
+  TouchedPreviewSession,
+} from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
+import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm';
+
 /**
  * Postgres reads and conditional writes for preview presence (spec 09).
  * Used by the keep-alive sweeper and the sandbox control server. Every status change is one
  * conditional UPDATE, so two replicas sweeping at once never both move a session.
  */
-import type { db as defaultDatabase } from '@repo/db';
-import { codeGeneration, previewSession, project } from '@repo/db/schema';
-import type { CodeGenerationSandboxStatus } from '@repo/types';
-import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm';
-import type {
-  ActivePreviewSessionStatus,
-  ActivePreviewSessionSummary,
-  ControlledCodeGenerationRow,
-  PresenceSessionRepository,
-  PresenceSessionRow,
-  TouchedPreviewSession,
-} from '@repo/types/codeGeneration/features/preview-presence/presence-session-repository';
-
-type Database = typeof defaultDatabase;
 
 const ACTIVE_PREVIEW_SESSION_STATUSES: ActivePreviewSessionStatus[] = [
   'creating',

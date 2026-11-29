@@ -1,11 +1,12 @@
-import type { db } from '@repo/db';
 import { project } from '@repo/db/schema';
+import type {
+  Database,
+  ProjectRecord,
+} from '@repo/types/backend/shared/projects/project-ownership.repository';
 import { and, eq } from 'drizzle-orm';
-
 import { NotFoundError } from '../../errors/api-error';
 
-export type ProjectRecord = typeof project.$inferSelect;
-type Database = Pick<typeof db, 'select'>;
+export type { ProjectRecord } from '@repo/types/backend/shared/projects/project-ownership.repository';
 
 /** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
 async function defaultDatabase(): Promise<Database> {

@@ -4,29 +4,21 @@ import { cn } from '@repo/ui-web/lib/utils';
 import * as React from 'react';
 import * as RechartsPrimitive from 'recharts';
 
-import type { TooltipNameType } from '@repo/types/ui-web/components/chart';
+import type {
+  ChartConfig,
+  ChartContextProps,
+  ChartTheme,
+  TooltipNameType,
+} from '@repo/types/ui-web/components/chart';
 
 import type { TooltipValueType } from 'recharts';
 
+export type { ChartConfig } from '@repo/types/ui-web/components/chart';
+
 // Format: { THEME_NAME: CSS_SELECTOR }
-const THEMES = { light: '', dark: '.dark' } as const;
+const THEMES = { light: '', dark: '.dark' } as const satisfies Record<ChartTheme, string>;
 
 const INITIAL_DIMENSION = { width: 320, height: 200 } as const;
-
-export type ChartConfig = Record<
-  string,
-  {
-    label?: React.ReactNode;
-    icon?: React.ComponentType;
-  } & (
-    | { color?: string; theme?: never }
-    | { color?: never; theme: Record<keyof typeof THEMES, string> }
-  )
->;
-
-interface ChartContextProps {
-  config: ChartConfig;
-}
 
 const ChartContext = React.createContext<ChartContextProps | null>(null);
 
@@ -342,9 +334,9 @@ function getPayloadConfigFromPayload(config: ChartConfig, payload: unknown, key:
 
 export {
   ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
   ChartLegend,
   ChartLegendContent,
   ChartStyle,
+  ChartTooltip,
+  ChartTooltipContent,
 };

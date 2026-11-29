@@ -1,3 +1,11 @@
+import { promptPlan } from '@repo/db/schema';
+import type {
+  Database,
+  FailedPlanRow,
+  StalePlanRowsRepository,
+} from '@repo/types/planOrchestrator/maintenance/stale-plan-rows.repository';
+import { and, inArray, lt } from 'drizzle-orm';
+
 /**
  * Database write for the plan reaper.
  *
@@ -8,18 +16,8 @@
  * Used by `stale-plan-reaper.ts`.
  */
 
-import type { db } from '@repo/db';
-import { promptPlan } from '@repo/db/schema';
-import { and, inArray, lt } from 'drizzle-orm';
-import type {
-  FailedPlanRow,
-  StalePlanRowsRepository,
-} from '@repo/types/planOrchestrator/maintenance/stale-plan-rows.repository';
-
 /** A plan is still in progress while it is in one of these statuses. */
 const ACTIVE_PLAN_STATUSES = ['queued', 'assigned', 'running'];
-
-type Database = Pick<typeof db, 'update'>;
 
 /** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
 async function loadSharedDatabase(): Promise<Database> {

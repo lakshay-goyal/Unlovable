@@ -1,17 +1,14 @@
-// HTTP handlers for a project's preview (spec 12): read the request, call one service
-// method, answer through ResponseWriter. Registered by routes/projects.routes.ts.
+import type { ProjectIdParams } from '@repo/validation/backend/projects';
 import type { Request, RequestHandler } from 'express';
-
 import ResponseWriter from '../../../http/response-writer';
 import { requireSessionUserId } from '../../../utils/require-session-user';
 import {
   type ProjectPreviewService,
   projectPreviewService,
 } from '../services/project-preview.service';
-import type { ProjectIdParamsSchema } from '../validators/projects.schema';
-import type { z } from 'zod';
 
-type ProjectIdParams = z.infer<typeof ProjectIdParamsSchema>;
+// HTTP handlers for a project's preview (spec 12): read the request, call one service
+// method, answer through ResponseWriter. Registered by routes/projects.routes.ts.
 
 export function createProjectPreviewControllers(
   service: ProjectPreviewService,

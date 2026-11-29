@@ -1,3 +1,9 @@
+import type { ProjectStreamEvent } from '../../../index';
+import type { Clock } from '../../../pipeline-runtime/job-queue-types';
+import type { ServiceConfiguration } from '../../config/service-config';
+import type { SandboxGateway } from '../preview/sandbox-gateway';
+import type { PresenceSessionRepository } from './presence-session-repository';
+
 export type KeepAliveSweepResult = {
   sessionsChecked: number;
   extended: number;
@@ -7,3 +13,18 @@ export type KeepAliveSweepResult = {
 };
 
 export type StopReason = 'missing' | 'paused_too_long';
+
+export interface PreviewKeepAliveSweeperContract {
+  runOneKeepAliveSweep(): Promise<KeepAliveSweepResult>;
+}
+
+export type PreviewKeepAliveSweeperDependencies = {
+  presenceRepository: PresenceSessionRepository;
+  sandboxGateway: SandboxGateway;
+  publishProjectEventSafely: (event: ProjectStreamEvent) => Promise<void>;
+  clock: Clock;
+  configuration: Pick<
+    ServiceConfiguration,
+    'previewPresenceWindowMs' | 'previewSandboxIdleTimeoutMs' | 'previewPausedKillAfterMs'
+  >;
+};

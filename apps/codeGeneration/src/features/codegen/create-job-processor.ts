@@ -1,3 +1,35 @@
+import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
+import {
+  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
+  buildPreviewEnsureJobId,
+} from '@repo/config/constants';
+import { logPlanProcess } from '@repo/config/plans';
+import { PermanentJobFailure } from '@repo/pipeline-runtime';
+import { RevisionConflictError } from '@repo/revisions';
+import type { CodegenCreateJobPayload, PreviewJobPayload } from '@repo/types';
+import type { ParsedBoltArtifact } from '@repo/types/artifact-xml/artifact-xml-types';
+import type { CreateJobEventContext } from '@repo/types/codeGeneration/features/codegen/create-job-events';
+import type {
+  CreateGenerationJobProcessorDependencies,
+  TurnFailure,
+} from '@repo/types/codeGeneration/features/codegen/create-job-processor';
+import type { LlmChatResult } from '@repo/types/codeGeneration/features/llm/llm-types';
+import type {
+  EnqueueJobInput,
+  JobHandlerContext,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import type { CommittedRevision } from '@repo/types/revisions/revision-types';
+import { LlmCallFailedError } from '../llm/llm-types';
+import * as createJobEvents from './create-job-events';
+import { buildProductionCreateJobProcessorDependencies } from './create-job-production-wiring';
+import {
+  CREATE_CONTINUATION_BOUNDARY_TAG,
+  CREATE_PROMPT_VERSION,
+  buildCreateGenerationMessages,
+  selectComponentLibraryForPrompt,
+} from './create-prompts';
+
+export type { CreateGenerationJobProcessorDependencies } from '@repo/types/codeGeneration/features/codegen/create-job-processor';
 /**
  * Runs one `codegen.create` job (spec 06 of feature 001-architecture-revamp): stream the model's
  * reply, build the full app (starter + generated files), commit it as revision 1, finish the turn
@@ -9,70 +41,6 @@
  * before it re-delivers the job and the retry redoes the work (the commit is idempotent on the turn,
  * so the first revision wins; row updates are conditional, so re-running them is harmless).
  */
-import {
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-  buildPreviewEnsureJobId,
-} from '@repo/config/constants';
-import { getCodegenPreviewTemplate } from '@repo/config/codegen-templates';
-import { logPlanProcess } from '@repo/config/plans';
-
-import { PermanentJobFailure } from '@repo/pipeline-runtime';
-import { RevisionConflictError } from '@repo/revisions';
-import type { CodegenCreateJobPayload, PreviewJobPayload } from '@repo/types';
-
-import type { ServiceConfiguration } from '../../config/service-config';
-import type { createWorkerEventPublisher } from '../events/worker-event-publisher';
-import { LlmCallFailedError } from '../llm/llm-types';
-import type { TurnRepository } from '../turns/turn-repository';
-import * as createJobEvents from './create-job-events';
-import { buildProductionCreateJobProcessorDependencies } from './create-job-production-wiring';
-
-import {
-  CREATE_CONTINUATION_BOUNDARY_TAG,
-  CREATE_PROMPT_VERSION,
-  buildCreateGenerationMessages,
-  selectComponentLibraryForPrompt,
-} from './create-prompts';
-import type { buildFullAppFilesFromStarterAndGeneratedFiles } from './starter-app-files';
-import type {
-  IncrementalBoltParserHandlers,
-  ParsedBoltArtifact,
-  TurnTranscriptXmlInput,
-} from '@repo/types/artifact-xml/artifact-xml-types';
-import type { CreateJobEventContext } from '@repo/types/codeGeneration/features/codegen/create-job-events';
-import type {
-  Clock,
-  EnqueueJobInput,
-  JobHandlerContext,
-  JobQueueProducer,
-} from '@repo/types/pipeline-runtime/job-queue-types';
-import type { CommittedRevision, RevisionStore } from '@repo/types/revisions/revision-types';
-import type {
-  LlmChatResult,
-  LlmStreamClient,
-} from '@repo/types/codeGeneration/features/llm/llm-types';
-import type { CreateJobRepository } from '@repo/types/codeGeneration/features/codegen/create-job-repository';
-import type { TurnFailure } from '@repo/types/codeGeneration/features/codegen/create-job-processor';
-
-export type CreateGenerationJobProcessorDependencies = {
-  turnRepository: TurnRepository;
-  createJobRepository: CreateJobRepository;
-  llmStreamClient: LlmStreamClient;
-  revisionStore: RevisionStore;
-  previewJobQueue: JobQueueProducer<PreviewJobPayload>;
-  eventPublisher: ReturnType<typeof createWorkerEventPublisher>;
-  parseArtifact: (xml: string) => ParsedBoltArtifact;
-  createIncrementalParser: (handlers: IncrementalBoltParserHandlers) => {
-    pushChunk(text: string): Promise<void>;
-  };
-  serializeTranscript: (input: TurnTranscriptXmlInput) => string;
-  buildFullAppFiles: typeof buildFullAppFilesFromStarterAndGeneratedFiles;
-  configuration: Pick<
-    ServiceConfiguration,
-    'codegenModel' | 'fallbackModel' | 'codegenTemperature' | 'codegenComponentLibraryMaxCharacters'
-  >;
-  clock: Clock;
-};
 
 const PREVIEW_UNSUPPORTED_MESSAGE = 'Preview is only available for React and Next.js projects.';
 const NO_FILES_MESSAGE = 'The model finished without writing any files.';

@@ -1,14 +1,18 @@
-/**
- * UI-related constants (landing page config, breakpoints, themes)
- */
-
-// Breakpoints
 import type {
   ExamplePrompt,
   FooterColumn,
   FooterLink,
   NavItem,
 } from '@repo/types/config/constants/ui';
+import type { ThemeColor } from '@repo/types/mobile/constants/theme';
+import type { ButtonSize, ButtonVariant } from '@repo/types/ui-mobile/components/button';
+import type { TextVariant } from '@repo/types/ui-mobile/components/text';
+
+/**
+ * UI-related constants (landing page config, breakpoints, themes)
+ */
+
+// Breakpoints
 
 export const MOBILE_BREAKPOINT = 768;
 
@@ -207,7 +211,16 @@ export const mobileTheme = {
       ghost: 'font-semibold text-[#15130f] dark:text-zinc-50',
     },
   },
-} as const;
+} as const satisfies {
+  text: Record<TextVariant, string>;
+  button: {
+    size: Record<ButtonSize, string>;
+    variant: Record<ButtonVariant, string>;
+    text: Record<ButtonVariant, string>;
+    [key: string]: unknown;
+  };
+  [key: string]: unknown;
+};
 
 // Legacy mobile theme constants (for backward compatibility)
 export const MobileColors = {
@@ -225,7 +238,7 @@ export const MobileColors = {
     backgroundSelected: '#2E3135',
     textSecondary: '#B0B4BA',
   },
-} as const;
+} as const satisfies Record<'light' | 'dark', Record<ThemeColor, string>>;
 
 export const MobileSpacing = {
   half: 2,

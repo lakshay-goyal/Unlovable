@@ -1,20 +1,15 @@
-// Built by spec 11 of feature 001-architecture-revamp: ask for a change, or go back to a revision.
+import type {
+  CreateTurnBody,
+  ProjectIdParams,
+  ProjectRevisionParams,
+} from '@repo/validation/backend/projects';
 import type { Request, Response } from 'express';
-import type { z } from 'zod';
-
 import ResponseWriter from '../../../http/response-writer';
 import { requireSessionUserId } from '../../../utils/require-session-user';
 import { projectRevertService } from '../services/project-revert.service';
 import { projectTurnsService } from '../services/project-turns.service';
-import type {
-  CreateTurnBodySchema,
-  ProjectIdParamsSchema,
-  ProjectRevisionParamsSchema,
-} from '../validators/projects.schema';
 
-type ProjectIdParams = z.infer<typeof ProjectIdParamsSchema>;
-type ProjectRevisionParams = z.infer<typeof ProjectRevisionParamsSchema>;
-type CreateTurnBody = z.infer<typeof CreateTurnBodySchema>;
+// Built by spec 11 of feature 001-architecture-revamp: ask for a change, or go back to a revision.
 
 export async function createProjectTurnController(
   request: Request,

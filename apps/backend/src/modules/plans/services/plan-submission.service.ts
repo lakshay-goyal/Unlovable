@@ -1,37 +1,20 @@
-import { randomUUID } from 'node:crypto';
-
 import { PLAN_EVENTS_CHANNEL } from '@repo/config';
 import { createPlanStreamToken, logPlanProcess } from '@repo/config/plans';
 import { redisJsonClient, type RedisJsonClient } from '@repo/config/redis';
-
-import type { PlanGenerateJobPayload, PlanStreamEvent, StreamMetadata } from '@repo/types';
-
+import type { PlanStreamEvent } from '@repo/types';
+import type {
+  PlanSubmissionDependencies,
+  PlanSubmissionResult,
+} from '@repo/types/backend/modules/plans/services/plan-submission.service';
+import { randomUUID } from 'node:crypto';
 import { env } from '../../../config/env';
 import { ServiceUnavailableError } from '../../../errors/api-error';
 import { planJobQueue } from '../../../shared/queues/backend-job-queues';
-import {
-  planRepository,
-  type PlanRepository,
-  type PlanRow,
-} from '../repositories/plans.repository';
+import { planRepository } from '../repositories/plans.repository';
 import type { CreatePlanInput } from '../validators/plans.schema';
 import { planStreamUrlService } from './stream-url.service';
-import type { JobQueueProducer } from '@repo/types/pipeline-runtime/job-queue-types';
 
-/** The body of today's 202 for POST /api/plans in plan mode. */
-export type PlanSubmissionResult = {
-  plan: PlanRow;
-  jobId: string;
-  planId: string;
-  stream: StreamMetadata;
-};
-
-type PlanSubmissionDependencies = {
-  planRepository: PlanRepository;
-  planJobQueue: JobQueueProducer<PlanGenerateJobPayload>;
-  /** Publishes on the plans:events pub/sub channel; may throw (the service logs and continues). */
-  publishPlanEvent(event: PlanStreamEvent): Promise<void>;
-};
+export type { PlanSubmissionResult } from '@repo/types/backend/modules/plans/services/plan-submission.service';
 
 function errorMessageOf(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;

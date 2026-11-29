@@ -1,18 +1,17 @@
-// Subscribe first, catch up from the Redis stream, then go live (spec 10 of feature
-// 001-architecture-revamp). Closes the gap between "read history" and "subscribe".
 import { logPlanProcess } from '@repo/config/plans';
 import { createJobEventStreamReader } from '@repo/pipeline-runtime';
-
-import { env } from '../../config/env';
-import { redisChannelFanout, type RedisChannelFanout } from './redis-channel-fanout';
-import { isStreamIdGreaterThan, isValidStreamId, STREAM_START_ID } from './stream-id-comparison';
-import type { JobEventStreamReader } from '@repo/types/pipeline-runtime/job-queue-types';
-import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 import type {
   LiveMessage,
   ResumableSseStreamOptions,
+  StreamerDependencies,
   StreamState,
 } from '@repo/types/backend/shared/sse/resumable-sse-stream';
+import { env } from '../../config/env';
+import { redisChannelFanout } from './redis-channel-fanout';
+import { isStreamIdGreaterThan, isValidStreamId, STREAM_START_ID } from './stream-id-comparison';
+
+// Subscribe first, catch up from the Redis stream, then go live (spec 10 of feature
+// 001-architecture-revamp). Closes the gap between "read history" and "subscribe".
 
 export const SSE_PING_INTERVAL_MS = 25_000;
 export const SSE_CATCH_UP_PAGE_SIZE = 500;
@@ -21,14 +20,6 @@ export const SSE_CLIENT_RETRY_MS = 3_000;
 const STREAM_ERROR_EVENT = {
   type: 'stream_error',
   message: 'Live updates are temporarily unavailable. Reconnecting…',
-};
-
-type StreamerDependencies = {
-  reader: JobEventStreamReader;
-  fanout: RedisChannelFanout;
-  log: PipelineLogger;
-  setIntervalFunction?: typeof setInterval;
-  clearIntervalFunction?: typeof clearInterval;
 };
 
 function errorMessageOf(error: unknown): string {

@@ -1,35 +1,19 @@
-import type { db } from '@repo/db';
 import { previewSession, project, revision, thread, turn } from '@repo/db/schema';
 import type { PreviewSessionStatus } from '@repo/types';
-import { and, asc, desc, eq, inArray, isNull, lt, type SQL } from 'drizzle-orm';
 import type {
+  Database,
   PreviewSessionRow,
   ProjectListRow,
+  ProjectReadRepository,
   RevisionRow,
+  TurnRow,
 } from '@repo/types/backend/modules/projects/repositories/project-read.repository';
-export type TurnRow = typeof turn.$inferSelect;
+import { and, asc, desc, eq, inArray, isNull, lt, type SQL } from 'drizzle-orm';
 
-export interface ProjectReadRepository {
-  listProjectsForUser(userId: string): Promise<ProjectListRow[]>;
-  findProjectForUser(input: { userId: string; projectId: string }): Promise<ProjectListRow | null>;
-  findDefaultThreadIdForProject(projectId: string): Promise<string | null>;
-  findActivePreviewSessionForProject(projectId: string): Promise<PreviewSessionRow | null>;
-  /** Newest first. */
-  listTurnsForProject(input: {
-    projectId: string;
-    threadId: string | null;
-    limit: number;
-    before: Date | null;
-  }): Promise<TurnRow[]>;
-  /** Newest revision number first. */
-  listRevisionsForProject(input: { projectId: string; limit: number }): Promise<RevisionRow[]>;
-  findRevisionInProject(input: {
-    projectId: string;
-    revisionId: string;
-  }): Promise<RevisionRow | null>;
-}
-
-type Database = Pick<typeof db, 'select'>;
+export type {
+  ProjectReadRepository,
+  TurnRow,
+} from '@repo/types/backend/modules/projects/repositories/project-read.repository';
 
 /** A preview in one of these states is the project's active preview. */
 const ACTIVE_PREVIEW_STATUSES: PreviewSessionStatus[] = ['creating', 'ready', 'paused'];

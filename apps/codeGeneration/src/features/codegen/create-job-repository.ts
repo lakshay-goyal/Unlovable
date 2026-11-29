@@ -1,3 +1,10 @@
+import { codeGeneration } from '@repo/db/schema';
+import type {
+  CreateJobRepository,
+  Database,
+} from '@repo/types/codeGeneration/features/codegen/create-job-repository';
+import { and, eq, inArray } from 'drizzle-orm';
+
 /**
  * Status writes on the legacy `code_generation` row for create jobs (spec 06 of feature
  * 001-architecture-revamp). The web playground still reads this row, so the create worker keeps it
@@ -5,12 +12,6 @@
  * (`completed`, `failed`) never moves again, so a late write cannot undo a final status.
  * Code is never written here: `artifact_xml`, `files` and `actions` stay NULL (the revision holds it).
  */
-import type { db as defaultDatabase } from '@repo/db';
-import { codeGeneration } from '@repo/db/schema';
-import { and, eq, inArray } from 'drizzle-orm';
-import type { CreateJobRepository } from '@repo/types/codeGeneration/features/codegen/create-job-repository';
-
-type Database = typeof defaultDatabase;
 
 const STATUSES_THAT_CAN_START_OR_FINISH = ['queued', 'assigned', 'running'] as const;
 

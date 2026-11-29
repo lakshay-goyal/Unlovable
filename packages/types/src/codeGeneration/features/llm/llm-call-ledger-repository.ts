@@ -1,3 +1,4 @@
+import type { db as defaultDatabase } from '@repo/db';
 import type { LlmCallPurpose } from './llm-types';
 
 /** One row per streamChatCompletion call: what was asked, which model answered, what it cost. */
@@ -21,3 +22,4 @@ export type LlmCallLedgerEntry = {
 export interface LlmCallLedger {
   recordLlmCall(entry: LlmCallLedgerEntry): Promise<void>;
 }
+export type Database = Pick<typeof defaultDatabase, 'insert'>;

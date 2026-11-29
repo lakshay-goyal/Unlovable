@@ -21,7 +21,8 @@
     "e2b:build:vite:dev": "cd unlovable && bunx tsx build.one.ts dev vite",
     "e2b:build:vite:prod": "cd unlovable && bunx tsx build.one.ts prod vite",
     "e2b:build:next:dev": "cd unlovable && bunx tsx build.one.ts dev next",
-    "e2b:build:next:prod": "cd unlovable && bunx tsx build.one.ts prod next"
+    "e2b:build:next:prod": "cd unlovable && bunx tsx build.one.ts prod next",
+    "test": "bun run --cwd packages/tests test"
   },
   "devDependencies": {
     "@types/pg": "^8.20.0",

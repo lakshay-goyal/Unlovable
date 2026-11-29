@@ -6,20 +6,16 @@ import type {
   PromptPlanWithCodeGeneration,
   QueryMeaning,
   QueryValidationResult,
-  StreamMetadata,
   TechStack,
 } from '@repo/types';
-
+import type { CodeGenerationHistoryRow } from '@repo/types/backend/modules/plans/repositories/code-generations.repository';
+import type { PlanReadResult } from '@repo/types/backend/modules/plans/services/plans.service';
 import { codeGenerationsRepository } from '../repositories/code-generations.repository';
 import { planRepository, type PlanRow } from '../repositories/plans.repository';
 import { isStoredArtifactReady } from './artifact-storage.service';
 import { planStreamUrlService } from './stream-url.service';
-import type { CodeGenerationHistoryRow } from '@repo/types/backend/modules/plans/repositories/code-generations.repository';
 
-// Plan reads for GET /api/plans, /api/plans/latest and /api/plans/:id. Repositories live in
-// ../repositories; this file only maps their rows to today's response bodies.
-
-export type PlanReadResult = { plan: PlanRow | null; stream: StreamMetadata | undefined };
+export type { PlanReadResult } from '@repo/types/backend/modules/plans/services/plans.service';
 
 function isActivePlanStatus(status?: string | null) {
   return status === 'queued' || status === 'assigned' || status === 'running';

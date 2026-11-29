@@ -78,3 +78,38 @@ export type ApplyFileEditsResult = {
   outcomes: FileEditOutcome[];
   changedPaths: string[];
 };
+
+export class RevisionConflictError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'RevisionConflictError';
+  }
+}
+
+export class EmptyRevisionError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'EmptyRevisionError';
+  }
+}
+
+export class RevisionNotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'RevisionNotFoundError';
+  }
+}
+
+export class RevisionIntegrityError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'RevisionIntegrityError';
+  }
+}
+
+export class InvalidRevisionFilePathError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InvalidRevisionFilePathError';
+  }
+}

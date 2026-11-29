@@ -1,17 +1,22 @@
 # @repo/types
 
-Every `type` and `interface` in the monorepo.
+Shared API contracts, interfaces, dependency types, UI props, and error classes
+for all apps and packages. Paths mirror the source workspace, for example:
 
-- `src/index.ts`, `src/projects.ts`: shared API contracts (re-exported by
-  `@repo/api-client`).
-- `src/<workspace>/<path>.ts`: the types that belong to one source file, at the
-  same path as that file. `apps/backend/src/modules/plans/services/x.service.ts`
-  imports its types with
-  `import type { ... } from '@repo/types/backend/modules/plans/services/x.service'`.
+```ts
+import type { PlanRepository } from '@repo/types/backend/modules/plans/repositories/plans.repository';
+import { NotFoundError } from '@repo/types/backend/errors/api-error';
+```
 
-Logic files hold no type declarations, with one exception: a type built from a
-runtime value (`typeof someConst`, a class, a zod schema, a drizzle table, the
-backend's zod 3 `ValidatedRequest`) stays beside that value, because moving it
-here would make this package import runtime code from the apps.
+Service, repository, worker, and parser classes implement application behavior
+and stay with that logic. Their dependency contracts and public interfaces live
+here. Error classes are defined here and re-exported at their original paths,
+preserving `instanceof` checks and existing imports.
 
-Types inferred from zod schemas live with the schema in `@repo/validation`.
+Database row types derive from `@repo/db` with type-only imports. This package
+never imports app implementations. A few aliases derived from a local runtime
+value (auth's inferred session, component variants, or a Redis factory) stay
+next to that value. Schema-inferred request types live with their schemas in
+`@repo/validation`.
+
+Run `bun run --cwd packages/types check-types` to check the package.

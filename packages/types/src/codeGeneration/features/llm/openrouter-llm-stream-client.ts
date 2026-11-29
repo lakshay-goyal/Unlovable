@@ -1,4 +1,8 @@
+import type { PlanProcessLogger } from '../../../config/plans/logger';
+import type { Clock } from '../../../pipeline-runtime/job-queue-types';
+import type { LlmCallLedger } from './llm-call-ledger-repository';
 import type { LlmFinishReason } from './llm-types';
+import type { TimerScheduler } from './timer-scheduler';
 
 /** Running text and counters of one streamChatCompletion call (all attempts and continuations). */
 export type CallProgress = {
@@ -33,3 +37,21 @@ export type StreamState = {
 export type ResponseBodyStream = NonNullable<Response['body']>;
 
 export type ResponseBodyIterator = ReturnType<ResponseBodyStream[typeof Symbol.asyncIterator]>;
+
+export type OpenRouterLlmStreamClientDependencies = {
+  /** null, undefined and '' all count as missing (spec 05 Q4). */
+  apiKey: string | null | undefined;
+  fetchImplementation: typeof fetch;
+  ledger: LlmCallLedger;
+  timerScheduler: TimerScheduler;
+  clock: Clock;
+  idleTimeoutMs: number;
+  totalTimeoutMs: number;
+  maxContinuations: number;
+  siteUrl: string;
+  siteName: string;
+  /** Longest wait for the ledger insert before giving up on it (review 05 F1). */
+  ledgerTimeoutMs?: number;
+  /** Defaults to logPlanProcess; tests pass a collecting logger. */
+  log?: PlanProcessLogger;
+};

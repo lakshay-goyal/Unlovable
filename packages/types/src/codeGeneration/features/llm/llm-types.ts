@@ -57,3 +57,13 @@ export interface LlmStreamClient {
     handlers?: LlmStreamHandlers
   ): Promise<LlmChatResult>;
 }
+
+export class LlmCallFailedError extends Error {
+  constructor(
+    public readonly reason: LlmFailureReason,
+    message: string
+  ) {
+    super(message);
+    this.name = 'LlmCallFailedError';
+  }
+}

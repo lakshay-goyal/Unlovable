@@ -1,48 +1,25 @@
+import { project, turn } from '@repo/db/schema';
+import type { TurnFailureReason } from '@repo/types';
+import type {
+  Database,
+  ProjectRecord,
+  TurnRecord,
+  TurnRepository,
+  TurnStartResult,
+} from '@repo/types/codeGeneration/features/turns/turn-repository';
+import { and, desc, eq, inArray } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+import { AUTOMATIC_REPAIR_USER_MESSAGE } from './repair-turn-message';
+
+export type {
+  ProjectRecord,
+  TurnRecord,
+  TurnRepository,
+} from '@repo/types/codeGeneration/features/turns/turn-repository';
 /**
  * Turn status writes shared by the create, edit and preview workers (specs 06, 07, 08).
  * Every status change is one conditional UPDATE, so two workers can never both move a turn.
  */
-import { randomUUID } from 'node:crypto';
-
-import type { db as defaultDatabase } from '@repo/db';
-import { project, turn } from '@repo/db/schema';
-import type { TurnFailureReason } from '@repo/types';
-import { and, desc, eq, inArray } from 'drizzle-orm';
-
-import { AUTOMATIC_REPAIR_USER_MESSAGE } from './repair-turn-message';
-import type { TurnStartResult } from '@repo/types/codeGeneration/features/turns/turn-repository';
-
-export type TurnRecord = typeof turn.$inferSelect;
-export type ProjectRecord = typeof project.$inferSelect;
-
-type Database = typeof defaultDatabase;
-
-export interface TurnRepository {
-  findTurnById(turnId: string): Promise<TurnRecord | null>;
-  findProjectById(projectId: string): Promise<ProjectRecord | null>;
-  markTurnAsRunningIfStillQueued(turnId: string): Promise<TurnStartResult>;
-  markTurnAsCompleted(input: {
-    turnId: string;
-    resultRevisionId: string | null;
-    assistantSummary: string | null;
-    turnXmlKey: string | null;
-  }): Promise<boolean>;
-  markTurnAsFailed(input: {
-    turnId: string;
-    reason: TurnFailureReason;
-    message: string;
-  }): Promise<boolean>;
-  listRecentTurnsForThread(input: { threadId: string; limit: number }): Promise<TurnRecord[]>;
-  createRepairTurn(input: {
-    projectId: string;
-    threadId: string;
-    userId: string;
-    parentTurnId: string;
-    baseRevisionId: string;
-    repairAttempt: number;
-    errorText: string;
-  }): Promise<TurnRecord | null>;
-}
 
 /** Postgres reports a unique violation as 23505; drizzle may wrap the driver error in `cause`. */
 function isUniqueViolation(error: unknown): boolean {

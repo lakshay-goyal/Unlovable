@@ -5,14 +5,14 @@ import {
   type QueryMeaning,
   type QueryValidationResult,
 } from '@repo/config/plans';
-import type { db } from '@repo/db';
 import { promptPlan } from '@repo/db/schema';
 import { PermanentJobFailure } from '@repo/pipeline-runtime';
-import { and, eq, inArray } from 'drizzle-orm';
 import type {
+  PlanDatabase,
   PlanJobRepository,
   PlanRunningClaim,
 } from '@repo/types/planGeneration/features/plans/worker/plan-job-repository';
+import { and, eq, inArray } from 'drizzle-orm';
 
 /** Statuses a plan can still be started or failed from. */
 const NOT_FINISHED_STATUSES = ['queued', 'assigned', 'running'];
@@ -21,9 +21,6 @@ const FINISHED_STATUSES = ['completed', 'failed'];
 function jobLogFields(job: PlanWorkerJob) {
   return { jobId: job.jobId, planId: job.planId, workerId: job.workerId };
 }
-
-/** The drizzle database; production passes `db` from `@repo/db`, tests pass their own. */
-type PlanDatabase = typeof db;
 
 export class PostgresPlanJobRepository implements PlanJobRepository {
   // Taken as an argument (not defaulted to `db`) so importing this module needs no DATABASE_URL.

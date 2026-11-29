@@ -1,37 +1,28 @@
+import { project, revision } from '@repo/db/schema';
+import type {
+  Database,
+  InsertRevisionResult,
+  NewRevisionValues,
+  RevisionRecord,
+  RevisionRepository,
+} from '@repo/types/revisions/revision-repository';
+import { and, eq, sql } from 'drizzle-orm';
+import { RevisionConflictError } from './revision-types';
+
+export type {
+  InsertRevisionResult,
+  RevisionRecord,
+  RevisionRepository,
+} from '@repo/types/revisions/revision-repository';
 /**
  * The database half of a commit. One transaction locks the project row, returns
  * the revision already made for the turn if there is one, checks HEAD, inserts
  * the revision with the next number and moves HEAD, so two commits for one
  * project can never both win. Used by StorageBackedRevisionStore.
  */
-import type { db as defaultDatabase } from '@repo/db';
-import { project, revision } from '@repo/db/schema';
-
-import { and, eq, sql } from 'drizzle-orm';
-
-import { RevisionConflictError } from './revision-types';
-import type { NewRevisionValues } from '@repo/types/revisions/revision-repository';
-
-export type RevisionRecord = typeof revision.$inferSelect;
-
-export type InsertRevisionResult =
-  | { status: 'inserted'; revision: RevisionRecord }
-  | { status: 'turn_already_committed'; revision: RevisionRecord };
-
-export interface RevisionRepository {
-  findRevisionByTurnId(turnId: string): Promise<RevisionRecord | null>;
-  findRevisionInProject(input: {
-    projectId: string;
-    revisionId: string;
-  }): Promise<RevisionRecord | null>;
-  /** Throws RevisionConflictError when HEAD moved or the project row is missing. */
-  insertRevisionAndMoveProjectHead(values: NewRevisionValues): Promise<InsertRevisionResult>;
-}
 
 export const PROJECT_CHANGED_DURING_SAVE_MESSAGE =
   'The project changed while this revision was being saved. Please try again.';
-
-type Database = typeof defaultDatabase;
 
 /** Postgres reports a unique violation as 23505; drizzle may wrap the driver error in `cause`. */
 function isUniqueViolation(error: unknown): boolean {

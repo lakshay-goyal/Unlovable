@@ -1,3 +1,5 @@
+import type { db } from '@repo/db';
+
 export type StaleTurnRow = {
   turnId: string;
   projectId: string;
@@ -35,3 +37,4 @@ export interface StaleCodegenRowsRepository {
     message: string;
   }): Promise<FailedPreviewSessionRow[]>;
 }
+export type Database = Pick<typeof db, 'update'>;

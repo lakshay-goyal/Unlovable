@@ -1,56 +1,24 @@
-import { randomUUID } from 'node:crypto';
-
 import { createCodeGenerationStreamToken, logPlanProcess } from '@repo/config/plans';
-
+import type { GeneratedPlan, PlanMode, QueryMeaning, TechStack } from '@repo/types';
 import type {
-  CodegenJobPayload,
-  GeneratedPlan,
-  PlanMode,
-  QueryMeaning,
-  TechStack,
-} from '@repo/types';
-
+  GenerationStartDependencies,
+  GenerationStartResult,
+  PlanForGeneration,
+} from '@repo/types/backend/modules/plans/services/generation-start.service';
+import { randomUUID } from 'node:crypto';
 import { BadRequestError, NotFoundError, ServiceUnavailableError } from '../../../errors/api-error';
-import {
-  backendEventPublisher,
-  type createBackendEventPublisher,
-} from '../../../shared/events/backend-event-publisher';
+import { backendEventPublisher } from '../../../shared/events/backend-event-publisher';
 import { codegenJobQueue } from '../../../shared/queues/backend-job-queues';
 import { assertUserCanStartAnotherGeneration } from '../../limits/services/user-generation-quota.service';
 import {
   codeGenerationsRepository,
   type CodeGenerationDetailRow,
-  type CodeGenerationsRepository,
 } from '../repositories/code-generations.repository';
-import {
-  generationStartRepository,
-  type GenerationStartRepository,
-} from '../repositories/generation-start.repository';
-import {
-  planRepository,
-  type PlanRepository,
-  type PlanRow,
-} from '../repositories/plans.repository';
+import { generationStartRepository } from '../repositories/generation-start.repository';
+import { planRepository, type PlanRow } from '../repositories/plans.repository';
 import type { CreatePlanInput } from '../validators/plans.schema';
 import { codeGenerationResponseService } from './code-generation-response.service';
 import { planStreamUrlService } from './stream-url.service';
-import type { JobQueueProducer } from '@repo/types/pipeline-runtime/job-queue-types';
-import type {
-  GenerationStartResult,
-  PlanForGeneration,
-} from '@repo/types/backend/modules/plans/services/generation-start.service';
-
-type BackendEventPublisher = ReturnType<typeof createBackendEventPublisher>;
-
-type GenerationStartDependencies = {
-  planRepository: PlanRepository;
-  codeGenerationsRepository: CodeGenerationsRepository;
-  generationStartRepository: GenerationStartRepository;
-  codegenJobQueue: JobQueueProducer<CodegenJobPayload>;
-  eventPublisher: BackendEventPublisher;
-  assertUserCanStartAnotherGeneration(userId: string): Promise<void>;
-  createId(): string;
-};
 
 /** Statuses that mean the plan already has a generation worth returning instead of a new one. */
 const EXISTING_GENERATION_STATUSES = ['queued', 'assigned', 'running', 'completed'];

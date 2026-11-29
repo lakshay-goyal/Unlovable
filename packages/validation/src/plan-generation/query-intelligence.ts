@@ -29,3 +29,8 @@ export const meaningSchema = z.object({
   assumptions: z.array(z.string().min(1).max(180)).max(8),
   missingContext: z.array(z.string().min(1).max(180)).max(8),
 });
+
+export const meaningMetadataSchema = meaningSchema.omit({ enhancedPrompt: true });
+export const meaningModelOutputSchema = meaningMetadataSchema.extend({
+  enhancedPrompt: z.string().optional(),
+});

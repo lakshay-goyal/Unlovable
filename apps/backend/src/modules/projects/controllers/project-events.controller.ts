@@ -1,20 +1,12 @@
 import { buildProjectEventStreamKey, PROJECT_EVENTS_CHANNEL } from '@repo/config';
+import type { ProjectEventsControllerDependencies } from '@repo/types/backend/modules/projects/controllers/project-events.controller';
 import { parseProjectStreamEvent } from '@repo/validation';
+import type { ProjectEventsQuery, ProjectIdParams } from '@repo/validation/backend/projects';
 import type { Request, RequestHandler } from 'express';
-import type { z } from 'zod';
-
 import { streamResumableEventsToResponse } from '../../../shared/sse/resumable-sse-stream';
 import { isValidStreamId } from '../../../shared/sse/stream-id-comparison';
 import { requireSessionUserId } from '../../../utils/require-session-user';
 import { projectReadService } from '../services/project-read.service';
-import type {
-  ProjectEventsQuerySchema,
-  ProjectIdParamsSchema,
-} from '../validators/projects.schema';
-import type { ProjectEventsControllerDependencies } from '@repo/types/backend/modules/projects/controllers/project-events.controller';
-
-type ProjectEventsQuery = z.infer<typeof ProjectEventsQuerySchema>;
-type ProjectIdParams = z.infer<typeof ProjectIdParamsSchema>;
 
 /** The Last-Event-ID header when it is a stream id, else ?lastEventId=, else null (replay all). */
 function readLastEventId(request: Request): string | null {

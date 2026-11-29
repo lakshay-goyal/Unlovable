@@ -1,9 +1,29 @@
 # @repo/validation
 
-Runtime validation schemas (zod) shared across services: job payload parsers,
-LLM output schemas, and schemas for external responses. Types inferred from a
-schema (`z.infer`) live beside the schema here; all other types live in
-`@repo/types`.
+Zod schemas and validation parsers for the entire workspace:
 
-Backend request schemas used by one module stay in that module's `validators/`
-folder. Per-service env schemas stay in each service's `config.ts`.
+- `backend/`: plan and project request schemas and inferred request types.
+- `environment/`: side-effect-free environment parsers for every backend
+  service.
+- `events/` and `jobs/`: stream events, queue envelopes, and durable job
+  payloads.
+- `plan-generation/`, `codegen/`, and `ingestion/`: external and model
+  responses.
+- `tokens/`, `revisions/`, and `streams/`: signed token payloads, revision
+  manifests, and persisted stream metadata.
+
+Import individual modules so clients only load the schemas they need:
+
+```ts
+import { CreatePlanSchema } from '@repo/validation/backend/plans';
+import { parsePlanConfig } from '@repo/validation/environment/plan-generation';
+```
+
+Environment modules do not parse `process.env` at import time. Apps apply the
+parsers at startup. The backend schema factory accepts configured defaults to
+avoid a dependency cycle with `@repo/config`. Existing backend request contracts
+use `zod/v3` through the compatibility entry point shipped with the pinned Zod 4
+version, preserving their validation messages and behavior.
+
+Schema-inferred types stay beside their schemas. Other contracts and error
+classes live in `@repo/types`.

@@ -1,10 +1,12 @@
-import type { Request, Response, NextFunction } from 'express';
-import { ZodError, type ZodType, type ZodTypeDef, type infer as zodInfer } from 'zod';
+import type {
+  ValidationIssue,
+  ValidationSource,
+} from '@repo/types/backend/middleware/validation.middleware';
+import { ZodError, type ZodType, type ZodTypeDef } from '@repo/validation/backend/zod';
+import type { NextFunction, Request, Response } from 'express';
 import { ValidationError } from '../errors/api-error';
-import type { ValidationSource } from '@repo/types/backend/middleware/validation.middleware';
 
-// Tied to the backend's zod 3 install, so these stay beside the middleware instead of @repo/types.
-type ValidationIssue = ZodError['issues'][number];
+export type { ValidatedRequest } from '@repo/types/backend/middleware/validation.middleware';
 
 const formatPath = (issue: ValidationIssue): string => {
   const field = issue.path
@@ -84,5 +86,3 @@ export const validateRequest = <
     }
   };
 };
-
-export type ValidatedRequest<T extends ZodType> = Request<zodInfer<T>, unknown, zodInfer<T>>;

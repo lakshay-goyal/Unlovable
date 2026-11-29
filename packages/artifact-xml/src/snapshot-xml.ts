@@ -1,7 +1,8 @@
-// The `unlovable/snapshot@2` document: every file of one project revision in
-// one XML file. Spec 03 gzips and stores it; the preview and edit workers read
-// it back. Parsing is strict because we only ever read our own output.
-
+import type {
+  ParsedRevisionSnapshot,
+  SnapshotXmlInput,
+} from '@repo/types/artifact-xml/artifact-xml-types';
+import { SnapshotXmlFormatError } from '@repo/types/artifact-xml/snapshot-xml';
 import { escapeTextForCdata } from './cdata';
 import { getLanguageFromFilePath } from './file-language';
 import {
@@ -11,20 +12,13 @@ import {
   readCdataContentUntilClosingTag,
   readXmlAttributes,
 } from './xml-scanner';
-import type {
-  ParsedRevisionSnapshot,
-  SnapshotXmlInput,
-} from '@repo/types/artifact-xml/artifact-xml-types';
+
+export { SnapshotXmlFormatError } from '@repo/types/artifact-xml/snapshot-xml';
+// The `unlovable/snapshot@2` document: every file of one project revision in
+// one XML file. Spec 03 gzips and stores it; the preview and edit workers read
+// it back. Parsing is strict because we only ever read our own output.
 
 export const SNAPSHOT_SCHEMA_NAME = 'unlovable/snapshot@2';
-
-/** Thrown when a stored snapshot document is not one we can read. */
-export class SnapshotXmlFormatError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'SnapshotXmlFormatError';
-  }
-}
 
 // Plain code-unit order, so the result never depends on the machine's locale.
 function compareFilesByPath(first: { path: string }, second: { path: string }): number {
