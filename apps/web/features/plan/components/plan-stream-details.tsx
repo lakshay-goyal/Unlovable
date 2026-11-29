@@ -42,6 +42,7 @@ import { DesignDocumentView } from './design-document-view';
 import type { ReactNode } from 'react';
 
 import { fetchBackend } from '@/shared/api/backend-api';
+import { ContentLoadError } from '@/shared/components/content-load-error';
 import {
   AppTopbar,
   getJobStatusTone,
@@ -49,6 +50,7 @@ import {
   StatusPill,
   topbarPillClassName,
 } from '@/shared/components/layout/app-topbar';
+import { PlanSkeleton } from '@/shared/components/loading-skeletons';
 import { parsePlanStreamMessage } from '@/shared/stream/parse-stream-message';
 import {
   readPlanStreamSession,
@@ -183,6 +185,14 @@ export const PlanStreamDetails = ({
   } = planState;
   const [isApproving, setIsApproving] = useState(false);
   const [approvalError, setApprovalError] = useState<string | null>(null);
+  const [isLoadingPlan, setIsLoadingPlan] = useState(!initialPlan);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const handleRetryLoad = useCallback(() => {
+    setLoadError(null);
+    setIsLoadingPlan(true);
+    setLoadAttempt((attempt) => attempt + 1);
+  }, []);
   const socketRef = useRef<WebSocket | null>(null);
   const terminalStatusRef = useRef(status);
 
@@ -239,40 +249,58 @@ export const PlanStreamDetails = ({
 
     const urlId = searchParams.get('id');
     const path = urlId ? `/api/plans/${encodeURIComponent(urlId)}` : '/api/plans/latest';
-    let cancelled = false;
+    const controller = new AbortController();
 
     logPlanClient('web.plan.hydrate.start', { planId: urlId });
 
     void (async () => {
-      const response = await fetchBackend(path);
-      const payload = (await response.json().catch(() => null)) as PlanResponse | null;
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      const planData = payload?.data?.plan;
+      try {
+        const response = await fetchBackend(path, {
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30_000)]),
+        });
+        const payload = (await response.json().catch(() => null)) as PlanResponse | null;
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        const planData = payload?.data?.plan;
 
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- reassigned by cleanup
-      if (cancelled) {
-        return;
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        if (!response.ok && response.status !== 404) {
+          throw new Error('Unable to load your plan. Please try again.');
+        }
+
+        if (planData === null || planData === undefined) {
+          logPlanClient('web.plan.hydrate.empty', { planId: urlId, status: response.status });
+          if (urlId) {
+            throw new Error('This plan could not be found. Check the link or try again.');
+          }
+          return;
+        }
+
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        const stream = payload?.data?.stream;
+        if (stream?.url && planData.jobId) {
+          writePlanStreamSession(planData.jobId, stream);
+        }
+
+        logPlanClient('web.plan.hydrate.success', { planId: planData.id, status: planData.status });
+        dispatch({ type: 'plan_loaded', plan: planData });
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setLoadError(error instanceof Error ? error.message : 'Unable to load your plan.');
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoadingPlan(false);
+        }
       }
-
-      if (planData === null || planData === undefined) {
-        logPlanClient('web.plan.hydrate.empty', { planId: urlId, status: response.status });
-        return;
-      }
-
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      const stream = payload?.data?.stream;
-      if (stream?.url && planData.jobId) {
-        writePlanStreamSession(planData.jobId, stream);
-      }
-
-      logPlanClient('web.plan.hydrate.success', { planId: planData.id, status: planData.status });
-      dispatch({ type: 'plan_loaded', plan: planData });
     })();
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
-  }, [initialPlan, searchParams]);
+  }, [initialPlan, searchParams, loadAttempt]);
 
   useLayoutEffect(() => {
     if (!effectiveJobId || !plan?.id) {
@@ -484,6 +512,14 @@ export const PlanStreamDetails = ({
   const handleApprove = useCallback(() => {
     void approvePlan();
   }, [approvePlan]);
+
+  if (!plan && isLoadingPlan) {
+    return <PlanSkeleton />;
+  }
+
+  if (!plan && loadError) {
+    return <ContentLoadError message={loadError} onRetry={handleRetryLoad} />;
+  }
 
   if (!plan) {
     return (

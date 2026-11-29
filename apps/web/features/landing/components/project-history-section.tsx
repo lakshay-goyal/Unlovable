@@ -6,6 +6,7 @@ import {
   getPlanStatusShortLabel,
   getTechStackLabel,
 } from '@repo/product-formatters';
+import { Skeleton } from '@repo/ui-web/components/skeleton';
 import { ArrowRightIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -88,10 +89,16 @@ export const ProjectHistorySection = () => {
 
         <div className="mt-10">
           {isLoading ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+              aria-busy="true"
+              className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+              role="status"
+            >
+              <span className="sr-only">Loading your projects…</span>
               {Array.from({ length: 3 }).map((_, index) => (
-                <div
-                  className="bg-paper shadow-soft ring-line h-[260px] animate-pulse rounded-[28px] ring-1"
+                <Skeleton
+                  aria-hidden="true"
+                  className="bg-cream-deep shadow-soft ring-line h-[260px] rounded-[28px] ring-1"
                   key={index}
                 />
               ))}
