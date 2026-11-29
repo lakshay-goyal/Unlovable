@@ -1,21 +1,21 @@
-/**
- * Starts, restarts and probes the dev server inside a preview sandbox. Keeps the last part of
- * its stderr for the error text of a failed preview and publishes a capped number of stderr lines.
- */
-
 import { logPlanProcess } from '@repo/config/plans';
-
+import type {
+  DevServerControllerContract,
+  DevServerProbeVerdict,
+  PublishPreviewStageLog,
+} from '@repo/types/codeGeneration/features/preview/dev-server-controller';
+import type { SandboxGateway } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
+import type { CodegenPreviewTemplate } from '@repo/types/config/constants/codegen';
 import {
   PREVIEW_DEV_SERVER_KILL_COMMAND,
   PREVIEW_STDERR_STAGE_LOG_LIMIT,
   PREVIEW_STDERR_TAIL_MAX_CHARACTERS,
 } from './preview-constants';
-import type { CodegenPreviewTemplate } from '@repo/types/config/constants/codegen';
-import type { SandboxGateway } from '@repo/types/codeGeneration/features/preview/sandbox-gateway';
-import type {
-  DevServerProbeVerdict,
-  PublishPreviewStageLog,
-} from '@repo/types/codeGeneration/features/preview/dev-server-controller';
+
+/**
+ * Starts, restarts and probes the dev server inside a preview sandbox. Keeps the last part of
+ * its stderr for the error text of a failed preview and publishes a capped number of stderr lines.
+ */
 
 const KILL_COMMAND_TIMEOUT_MS = 30_000;
 const STDERR_STAGE_LOG_MAX_CHARACTERS = 1_000;
@@ -34,7 +34,7 @@ function buildProbeScript(port: number, timeoutMs: number): string {
   return `deadline=$(( $(date +%s) + ${pollSeconds} )); verdict=DOWN; while :; do code=$(curl -s -o /dev/null -m ${PROBE_REQUEST_MAX_SECONDS} -w "%{http_code}" http://127.0.0.1:${port} 2>/dev/null); case "$code" in 2*|3*) echo HEALTHY; exit 0;; ""|000*) ;; *) verdict=UP;; esac; if [ "$(date +%s)" -ge "$deadline" ]; then break; fi; sleep ${PROBE_SLEEP_SECONDS}; done; echo "$verdict"; exit 0`;
 }
 
-export class DevServerController {
+export class DevServerController implements DevServerControllerContract {
   private readonly sandboxGateway: SandboxGateway;
   private readonly publishStageLog: PublishPreviewStageLog;
   private stderrTail = '';

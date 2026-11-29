@@ -1,73 +1,24 @@
-import { randomUUID } from 'node:crypto';
-
-import type { db } from '@repo/db';
 import { codeGeneration, project, thread, turn } from '@repo/db/schema';
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
-
-import { ConflictError } from '../../../errors/api-error';
-import type { CodeGenerationDetailRow } from './code-generations.repository';
 import type {
   BackfillClaimResult,
+  CreatedGenerationRecords,
+  Database,
+  GenerationStartRepository,
   ProjectHead,
+  Transaction,
 } from '@repo/types/backend/modules/plans/repositories/generation-start.repository';
+import { BackfillLostRaceError } from '@repo/types/backend/modules/plans/repositories/generation-start.repository';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+import { ConflictError } from '../../../errors/api-error';
 
-type Database = typeof db;
-type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
-
-export type CreatedGenerationRecords = {
-  project: {
-    id: string;
-    name: string;
-    techStack: string;
-    headRevisionId: string | null;
-  };
-  threadId: string;
-  turn: { id: string; jobId: string };
-  codeGeneration: CodeGenerationDetailRow;
-};
-
-export interface GenerationStartRepository {
-  /** One transaction; reuses the plan's head-less project. */
-  createProjectThreadTurnAndCodeGeneration(input: {
-    userId: string;
-    planId: string;
-    projectName: string;
-    techStack: string;
-    prompt: string;
-    codeGenerationId: string;
-    turnId: string;
-    jobId: string;
-  }): Promise<CreatedGenerationRecords>;
-  markGenerationStartFailed(input: {
-    codeGenerationId: string;
-    turnId: string;
-    message: string;
-  }): Promise<void>;
-  findProjectHead(projectId: string): Promise<ProjectHead | null>;
-  createBackfillProjectAndClaimCodeGeneration(input: {
-    userId: string;
-    codeGenerationId: string;
-    planId: string;
-    projectName: string;
-    techStack: string;
-    prompt: string;
-    turnId: string;
-    jobId: string;
-  }): Promise<BackfillClaimResult>;
-  completeBackfillTurn(input: { turnId: string; resultRevisionId: string }): Promise<void>;
-  failBackfillTurn(input: { turnId: string; message: string }): Promise<void>;
-}
+export type {
+  CreatedGenerationRecords,
+  GenerationStartRepository,
+} from '@repo/types/backend/modules/plans/repositories/generation-start.repository';
 
 const IN_PROGRESS_MESSAGE = 'A generation for this project is already in progress.';
 const UNFINISHED_TURN_STATUSES: Array<'queued' | 'running'> = ['queued', 'running'];
-
-/** Thrown inside the backfill transaction when another backfill linked the row first, so drizzle rolls back. */
-class BackfillLostRaceError extends Error {
-  constructor() {
-    super('Another backfill linked this code generation first.');
-    this.name = 'BackfillLostRaceError';
-  }
-}
 
 /** True when Postgres refused a row for a unique index (code 23505); drizzle wraps the pg error in `cause`. */
 function isUniqueViolation(error: unknown): boolean {

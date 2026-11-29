@@ -1,26 +1,18 @@
-import { randomUUID } from 'node:crypto';
-
-import type { db } from '@repo/db';
 import { promptPlan } from '@repo/db/schema';
 import type { CreatePlanPayload } from '@repo/types';
+import type {
+  CreatePlanOptions,
+  Database,
+  PlanRepository,
+  PlanRow,
+} from '@repo/types/backend/modules/plans/repositories/plans.repository';
 import { and, desc, eq } from 'drizzle-orm';
-import type { CreatePlanOptions } from '@repo/types/backend/modules/plans/repositories/plans.repository';
+import { randomUUID } from 'node:crypto';
 
-export type PlanRow = typeof promptPlan.$inferSelect;
-type Database = typeof db;
-
-/** The plan reads and writes the plans module needs; every method answers rows as an array, as drizzle does. */
-export interface PlanRepository {
-  createPlan(
-    userId: string,
-    payload: CreatePlanPayload,
-    options?: CreatePlanOptions
-  ): Promise<PlanRow[]>;
-  markPlanQueueFailed(planId: string, message: string): Promise<void>;
-  getLatestPlan(userId: string): Promise<PlanRow[]>;
-  getPlans(userId: string): Promise<PlanRow[]>;
-  getPlanById(userId: string, planId: string): Promise<PlanRow[]>;
-}
+export type {
+  PlanRepository,
+  PlanRow,
+} from '@repo/types/backend/modules/plans/repositories/plans.repository';
 
 /** Every column of prompt_plan, named once so no query uses select(). */
 const planColumns = {

@@ -1,3 +1,4 @@
+import type { db as defaultDatabase } from '@repo/db';
 import type { CodeGenerationSandboxStatus } from '../../../index';
 
 export type ActivePreviewSessionStatus = 'creating' | 'ready' | 'paused';
@@ -65,3 +66,4 @@ export interface PresenceSessionRepository {
     errorMessage?: string | null;
   }): Promise<void>;
 }
+export type Database = typeof defaultDatabase;

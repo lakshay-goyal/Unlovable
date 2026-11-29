@@ -1,41 +1,25 @@
 import { getLanguageFromFilePath, serializeFilesAsBoltArtifactXml } from '@repo/artifact-xml';
 import { logPlanProcess } from '@repo/config/plans';
 import { createRevisionStoreFromEnvironment } from '@repo/revisions';
-
+import type {
+  CodeGenerationReadDependencies,
+  CodeGenerationReadServiceContract,
+} from '@repo/types/backend/modules/plans/services/code-generation-read.service';
 import {
   codeGenerationsRepository,
   type CodeGenerationDetailRow,
-  type CodeGenerationsRepository,
 } from '../repositories/code-generations.repository';
-import {
-  generationStartRepository,
-  type GenerationStartRepository,
-} from '../repositories/generation-start.repository';
-import { planRepository, type PlanRepository } from '../repositories/plans.repository';
+import { generationStartRepository } from '../repositories/generation-start.repository';
+import { planRepository } from '../repositories/plans.repository';
 import { hydrateCodeGenerationArtifact } from './artifact-storage.service';
 import { codeGenerationResponseService } from './code-generation-response.service';
-import type { RevisionStore } from '@repo/types/revisions/revision-types';
-
-type CodeGenerationReadDependencies = {
-  codeGenerationsRepository: CodeGenerationsRepository;
-  planRepository: PlanRepository;
-  generationStartRepository: GenerationStartRepository;
-  revisionStore: Pick<RevisionStore, 'loadRevisionFiles'>;
-  serializeFilesAsBoltArtifactXml(input: {
-    artifactId: string;
-    title: string;
-    files: { path: string; content: string }[];
-  }): string;
-  getLanguageFromFilePath(filePath: string): string;
-  hydrateCodeGenerationArtifact(record: CodeGenerationDetailRow): Promise<CodeGenerationDetailRow>;
-};
 
 function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
 /** GET /api/code-generations/:id: the code view shows what the preview runs (the project's HEAD). */
-export class CodeGenerationReadService {
+export class CodeGenerationReadService implements CodeGenerationReadServiceContract {
   constructor(private readonly dependencies: CodeGenerationReadDependencies) {}
 
   /** Today's enriched body (null codeGeneration for a missing or foreign id), plus projectId/turnId. */

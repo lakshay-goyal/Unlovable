@@ -1,21 +1,24 @@
+import { buildPreviewLockKey } from '@repo/config/constants';
+import { logPlanProcess } from '@repo/config/plans';
+import type { RepeatingTimer } from '@repo/types/codeGeneration/features/preview/job-keepalive-ticker';
+import type {
+  PreviewJobLockContract,
+  PreviewJobLockDependencies,
+} from '@repo/types/codeGeneration/features/preview/preview-job-lock';
+import type {
+  JobHandlerContext,
+  RedisLockHandle,
+} from '@repo/types/pipeline-runtime/job-queue-types';
+import { PREVIEW_JOB_KEEPALIVE_INTERVAL_MS } from './preview-constants';
+import { PreviewLockBusyError, PreviewLockLostError } from './preview-errors';
+
 /**
  * The project preview lock a preview job holds while it runs, plus the keep-alive that every
  * 30 seconds extends the lock, the job lease and the sandbox timeout. Shared by the ensure and
  * stop processors so both follow the same rules (spec 08 R5, R16, R20).
  */
-import { buildPreviewLockKey } from '@repo/config/constants';
-import { logPlanProcess } from '@repo/config/plans';
 
-import { PREVIEW_JOB_KEEPALIVE_INTERVAL_MS } from './preview-constants';
-import { PreviewLockBusyError, PreviewLockLostError } from './preview-errors';
-import type {
-  JobHandlerContext,
-  RedisLockHandle,
-} from '@repo/types/pipeline-runtime/job-queue-types';
-import type { RepeatingTimer } from '@repo/types/codeGeneration/features/preview/job-keepalive-ticker';
-import type { PreviewJobLockDependencies } from '@repo/types/codeGeneration/features/preview/preview-job-lock';
-
-export class PreviewJobLock {
+export class PreviewJobLock implements PreviewJobLockContract {
   private hasLostLock = false;
   private sandboxIdToKeepAlive: string | null = null;
   private readonly timer: RepeatingTimer;

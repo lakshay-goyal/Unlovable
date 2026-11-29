@@ -1,26 +1,8 @@
-/**
- * Applies the model's SEARCH/REPLACE edits with a bounded fallback ladder per failed file:
- * exact/whitespace/fuzzy (the matcher) → one self-correct call → one file-rewrite call → failed
- * (spec 07, R9/R10). Used by the edit and repair processors; it never commits anything itself.
- */
-
 import type { EditApplyStrategy } from '@repo/types';
-
-import {
-  FILE_REWRITE_PROMPT_VERSION,
-  SELF_CORRECT_PROMPT_VERSION,
-  buildFileRewriteUserMessage,
-  buildSelfCorrectUserMessage,
-} from './edit-prompts';
 import type { FileEdit } from '@repo/types/artifact-xml/artifact-xml-types';
 import type {
-  ApplyFileEditsResult,
-  FileEditOutcome,
-  RevisionFile,
-} from '@repo/types/revisions/revision-types';
-import type { LlmCallPurpose } from '@repo/types/codeGeneration/features/llm/llm-types';
-import type {
   ApplyEditsWithFallbacksInput,
+  EditApplyPipelineContract,
   EditApplyPipelineDependencies,
   EditApplyPipelineResult,
   FailedOutcome,
@@ -28,6 +10,24 @@ import type {
   FileApplyResult,
   PipelineRun,
 } from '@repo/types/codeGeneration/features/edits/edit-apply-pipeline';
+import type { LlmCallPurpose } from '@repo/types/codeGeneration/features/llm/llm-types';
+import type {
+  ApplyFileEditsResult,
+  FileEditOutcome,
+  RevisionFile,
+} from '@repo/types/revisions/revision-types';
+import {
+  FILE_REWRITE_PROMPT_VERSION,
+  SELF_CORRECT_PROMPT_VERSION,
+  buildFileRewriteUserMessage,
+  buildSelfCorrectUserMessage,
+} from './edit-prompts';
+
+/**
+ * Applies the model's SEARCH/REPLACE edits with a bounded fallback ladder per failed file:
+ * exact/whitespace/fuzzy (the matcher) → one self-correct call → one file-rewrite call → failed
+ * (spec 07, R9/R10). Used by the edit and repair processors; it never commits anything itself.
+ */
 
 export const MAXIMUM_FILES_WITH_FALLBACK_CALLS = 5;
 /** Used when the caller passes no temperature: a fallback is a copy-exactly task. */
@@ -119,7 +119,7 @@ function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-export class EditApplyPipeline {
+export class EditApplyPipeline implements EditApplyPipelineContract {
   constructor(private readonly dependencies: EditApplyPipelineDependencies) {}
 
   async applyEditsWithFallbacks(

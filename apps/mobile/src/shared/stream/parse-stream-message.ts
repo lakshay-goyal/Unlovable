@@ -1,8 +1,7 @@
+import type { CodeGenerationStreamEvent, PlanStreamEvent, StreamMetadata } from '@repo/types';
 import { parseCodeGenerationStreamEvent } from '@repo/validation/events/codegen-stream-events';
 import { parsePlanStreamEvent } from '@repo/validation/events/plan-stream-events';
-import { z } from 'zod';
-
-import type { CodeGenerationStreamEvent, PlanStreamEvent, StreamMetadata } from '@repo/types';
+import { streamMetadataSchema } from '@repo/validation/streams/stream-metadata';
 
 /**
  * Parses one WebSocket message body with an event contract parser. Returns null when the body
@@ -28,12 +27,6 @@ export function parsePlanStreamMessage(data: unknown): PlanStreamEvent | null {
 export function parseCodeGenerationStreamMessage(data: unknown): CodeGenerationStreamEvent | null {
   return parseStreamMessage(data, parseCodeGenerationStreamEvent);
 }
-
-const streamMetadataSchema = z.object({
-  url: z.string().min(1),
-  token: z.string(),
-  expiresAt: z.string(),
-});
 
 /** Reads stream metadata saved in secure storage; null when not JSON or the wrong shape. */
 export function parseStoredStreamMetadata(value: string): StreamMetadata | null {

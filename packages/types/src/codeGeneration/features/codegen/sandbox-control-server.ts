@@ -1,4 +1,15 @@
-import type { ControlledCodeGenerationRow } from '../preview-presence/presence-session-repository';
+import type { VerifySandboxControlToken } from '../../../config/plans/stream-token-secrets';
+import type {
+  CodeGenerationStreamEvent,
+  PreviewJobPayload,
+  ProjectStreamEvent,
+} from '../../../index';
+import type { Clock, JobQueueProducer } from '../../../pipeline-runtime/job-queue-types';
+import type {
+  ControlledCodeGenerationRow,
+  PresenceSessionRepository,
+} from '../preview-presence/presence-session-repository';
+import type { SandboxGateway } from '../preview/sandbox-gateway';
 
 export type LegacySandboxClient = {
   setTimeout(
@@ -12,3 +23,16 @@ export type LegacySandboxClient = {
 export type ProjectPreviewStatus = 'creating' | 'ready' | 'paused' | 'resuming' | 'none';
 
 export type VerifiedControlRequest = { error: Response } | { record: ControlledCodeGenerationRow };
+
+export type SandboxControlDependencies = {
+  presenceRepository: PresenceSessionRepository;
+  sandboxGateway: SandboxGateway;
+  legacySandboxClient: LegacySandboxClient;
+  previewJobQueue: JobQueueProducer<PreviewJobPayload>;
+  verifyControlToken: VerifySandboxControlToken;
+  publishProjectEventSafely: (event: ProjectStreamEvent) => Promise<void>;
+  publishLegacyCodegenEventSafely: (event: CodeGenerationStreamEvent) => Promise<void>;
+  clock: Clock;
+  previewPresenceWindowMs: number;
+  allowedOrigins: string[];
+};

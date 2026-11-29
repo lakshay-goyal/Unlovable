@@ -1,6 +1,11 @@
 import { Annotation } from '@langchain/langgraph';
 import type { PlanMode, QueryMeaning, QueryValidationResult, TechStack } from '@repo/types';
 
+export type {
+  QueryState,
+  QueryStateUpdate,
+} from '@repo/types/planGeneration/features/plans/query-intelligence/state';
+
 /**
  * Shared LangGraph state for the query-intelligence pipeline. Both the
  * validation and meaning-extraction nodes read/write this single shape.
@@ -14,7 +19,5 @@ export const StateAnnotation = Annotation.Root({
 });
 
 /** Full graph state. */
-export type QueryState = typeof StateAnnotation.State;
 
 /** Partial update a node may return. */
-export type QueryStateUpdate = typeof StateAnnotation.Update;

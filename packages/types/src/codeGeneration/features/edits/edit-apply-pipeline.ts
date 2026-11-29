@@ -1,9 +1,9 @@
 import type { FileEdit, ParsedEditsResponse } from '../../../artifact-xml/artifact-xml-types';
 import type { EditApplyStrategy } from '../../../projects';
 import type {
-  RevisionFile,
   ApplyFileEditsResult,
   FileEditOutcome,
+  RevisionFile,
 } from '../../../revisions/revision-types';
 import type { LlmStreamClient } from '../llm/llm-types';
 
@@ -55,3 +55,7 @@ export type PipelineRun = {
 };
 
 export type FallbackAttempt = { isApplied: true } | { isApplied: false; reason: string };
+
+export interface EditApplyPipelineContract {
+  applyEditsWithFallbacks(input: ApplyEditsWithFallbacksInput): Promise<EditApplyPipelineResult>;
+}

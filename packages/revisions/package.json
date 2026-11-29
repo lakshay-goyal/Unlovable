@@ -16,9 +16,9 @@
     "@repo/config": "*",
     "@repo/db": "*",
     "@repo/types": "*",
+    "@repo/validation": "*",
     "diff": "8.0.4",
-    "drizzle-orm": "^0.45.2",
-    "zod": "4.4.3"
+    "drizzle-orm": "^0.45.2"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",

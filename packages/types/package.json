@@ -14,5 +14,9 @@
   "devDependencies": {
     "@repo/typescript-config": "*",
     "typescript": "5.9.2"
+  },
+  "dependencies": {
+    "@repo/db": "*",
+    "zod": "4.4.3"
   }
 }

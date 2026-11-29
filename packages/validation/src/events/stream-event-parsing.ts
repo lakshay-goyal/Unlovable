@@ -1,15 +1,7 @@
+import { InvalidStreamEventError } from '@repo/types/validation/events/stream-event-parsing';
 import { z } from 'zod';
 
-/** An event read back from Redis (stream entry or pub/sub message) does not match its contract. */
-export class InvalidStreamEventError extends Error {
-  constructor(
-    public readonly path: string,
-    detail: string
-  ) {
-    super(`Stream event is invalid at "${path}": ${detail}`);
-    this.name = 'InvalidStreamEventError';
-  }
-}
+export { InvalidStreamEventError } from '@repo/types/validation/events/stream-event-parsing';
 
 /** Every event on a stream or channel is a JSON object tagged with a non-empty `type`. */
 export const streamEventBaseSchema = z.looseObject({ type: z.string().min(1) });

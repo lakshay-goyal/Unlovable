@@ -1,19 +1,22 @@
-/**
- * Runs every context provider for an edit or repair turn and assembles the prompt context: the
- * repository map, the editable files and any extra snippets (spec 07, R4). A provider that throws is
- * logged and skipped, so one broken source never blocks an edit.
- */
 import { logPlanProcess } from '@repo/config/plans';
-
-import { buildRepositoryMapText } from './repo-map';
 import type {
   ContextSnippet,
   ContextSourceProvider,
   EditContextRequest,
 } from '@repo/types/codeGeneration/features/edits/context/context-source-provider';
-import type { EditContext } from '@repo/types/codeGeneration/features/edits/context/edit-context-builder';
+import type {
+  EditContext,
+  EditContextBuilderContract,
+} from '@repo/types/codeGeneration/features/edits/context/edit-context-builder';
+import { buildRepositoryMapText } from './repo-map';
 
-export class EditContextBuilder {
+/**
+ * Runs every context provider for an edit or repair turn and assembles the prompt context: the
+ * repository map, the editable files and any extra snippets (spec 07, R4). A provider that throws is
+ * logged and skipped, so one broken source never blocks an edit.
+ */
+
+export class EditContextBuilder implements EditContextBuilderContract {
   constructor(private readonly providers: ContextSourceProvider[]) {}
 
   async buildEditContext(request: EditContextRequest): Promise<EditContext> {

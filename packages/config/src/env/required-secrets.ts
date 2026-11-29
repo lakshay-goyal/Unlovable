@@ -1,22 +1,20 @@
+import type { RequiredSecretsServiceName } from '@repo/types/config/env/required-secrets';
+import {
+  MissingRequiredSecretsError,
+  REQUIRED_SECRETS_BY_SERVICE,
+  UnknownServiceNameError,
+} from '@repo/types/config/env/required-secrets';
+import { DEFAULT_CODEGEN_STREAM_SECRET, DEFAULT_STREAM_TOKEN_SECRET } from '../constants/auth';
+
+export {
+  MissingRequiredSecretsError,
+  REQUIRED_SECRETS_BY_SERVICE,
+  UnknownServiceNameError,
+} from '@repo/types/config/env/required-secrets';
 /**
  * Fails fast at boot when a production secret is missing, too short or a public default.
  * Spec 14 of feature 001-architecture-revamp.
  */
-import { DEFAULT_CODEGEN_STREAM_SECRET, DEFAULT_STREAM_TOKEN_SECRET } from '../constants/auth';
-import type { RequiredSecretsServiceName } from '@repo/types/config/env/required-secrets';
-
-export const REQUIRED_SECRETS_BY_SERVICE: Record<RequiredSecretsServiceName, readonly string[]> = {
-  backend: ['BETTER_AUTH_SECRET', 'PLAN_STREAM_TOKEN_SECRET', 'CODEGEN_STREAM_TOKEN_SECRET'],
-  codegeneration: [
-    'CODEGEN_STREAM_TOKEN_SECRET',
-    'E2B_API_KEY',
-    'OPENROUTER_API_KEY',
-    'DATABASE_URL',
-  ],
-  plangeneration: ['OPENROUTER_API_KEY', 'DATABASE_URL'],
-  'codegen-orchestrator': ['CODEGEN_STREAM_TOKEN_SECRET'],
-  'plan-orchestrator': ['PLAN_STREAM_TOKEN_SECRET'],
-};
 
 export const TOKEN_SECRET_NAMES = [
   'BETTER_AUTH_SECRET',
@@ -31,28 +29,6 @@ const SERVICE_NAME_ALIASES: Record<string, RequiredSecretsServiceName> = {
   codegenorchestrator: 'codegen-orchestrator',
   planorchestrator: 'plan-orchestrator',
 };
-
-// Only variable NAMES ever go into this error. Never put a secret value here, not even part of one.
-export class MissingRequiredSecretsError extends Error {
-  constructor(
-    public readonly serviceName: string,
-    public readonly problemVariableNames: string[]
-  ) {
-    super(
-      `The ${serviceName} service cannot start in production. Set these environment variables to strong, private values: ${problemVariableNames.join(', ')}.`
-    );
-    this.name = 'MissingRequiredSecretsError';
-  }
-}
-
-export class UnknownServiceNameError extends Error {
-  constructor(public readonly serviceName: string) {
-    super(
-      `assertRequiredSecretsArePresent was called with an unknown service name "${serviceName}". Known names: ${Object.keys(REQUIRED_SECRETS_BY_SERVICE).join(', ')}.`
-    );
-    this.name = 'UnknownServiceNameError';
-  }
-}
 
 /** True when the value is one of the development secrets committed to this repo. */
 export function isPublicDevelopmentDefault(value: string): boolean {

@@ -1,3 +1,13 @@
+import { codeGeneration, previewSession, turn } from '@repo/db/schema';
+import type {
+  Database,
+  FailedCodeGenerationRow,
+  FailedPreviewSessionRow,
+  StaleCodegenRowsRepository,
+  StaleTurnRow,
+} from '@repo/types/codegenOrchestrator/maintenance/stale-codegen-rows.repository';
+import { and, eq, inArray, isNull, lt, or } from 'drizzle-orm';
+
 /**
  * Database writes for the codegen reaper and the legacy list drain.
  *
@@ -9,16 +19,6 @@
  * `legacy-list-drain.ts`.
  */
 
-import type { db } from '@repo/db';
-import { codeGeneration, previewSession, turn } from '@repo/db/schema';
-import { and, eq, inArray, isNull, lt, or } from 'drizzle-orm';
-import type {
-  FailedCodeGenerationRow,
-  FailedPreviewSessionRow,
-  StaleCodegenRowsRepository,
-  StaleTurnRow,
-} from '@repo/types/codegenOrchestrator/maintenance/stale-codegen-rows.repository';
-
 /** A legacy code_generation row is still in progress while it is in one of these statuses. */
 const ACTIVE_CODE_GENERATION_STATUSES = ['queued', 'assigned', 'running'];
 
@@ -27,8 +27,6 @@ const failedCodeGenerationColumns = {
   jobId: codeGeneration.jobId,
   planId: codeGeneration.planId,
 };
-
-type Database = Pick<typeof db, 'update'>;
 
 /** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
 async function loadSharedDatabase(): Promise<Database> {

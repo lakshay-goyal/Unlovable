@@ -1,29 +1,16 @@
-import type { db } from '@repo/db';
 import { codeGeneration } from '@repo/db/schema';
+import type {
+  CodeGenerationDetailRow,
+  CodeGenerationHistoryRow,
+  CodeGenerationsRepository,
+  Database,
+} from '@repo/types/backend/modules/plans/repositories/code-generations.repository';
 import { and, desc, eq, sql } from 'drizzle-orm';
-import type { CodeGenerationHistoryRow } from '@repo/types/backend/modules/plans/repositories/code-generations.repository';
 
-type Database = typeof db;
-
-/** Single-row reads only: the legacy hydrate needs the XML and files. */
-export type CodeGenerationDetailRow = typeof codeGeneration.$inferSelect;
-
-export interface CodeGenerationsRepository {
-  /** Newest first. */
-  listCodeGenerationHistoryForUser(userId: string): Promise<CodeGenerationHistoryRow[]>;
-  findCodeGenerationForUser(input: {
-    userId: string;
-    codeGenerationId: string;
-  }): Promise<CodeGenerationDetailRow | null>;
-  findLatestCodeGenerationForPlan(input: {
-    userId: string;
-    planId: string;
-  }): Promise<CodeGenerationDetailRow | null>;
-  markCodeGenerationAsQueueFailed(input: {
-    codeGenerationId: string;
-    message: string;
-  }): Promise<void>;
-}
+export type {
+  CodeGenerationDetailRow,
+  CodeGenerationsRepository,
+} from '@repo/types/backend/modules/plans/repositories/code-generations.repository';
 
 /** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
 async function defaultDatabase(): Promise<Database> {

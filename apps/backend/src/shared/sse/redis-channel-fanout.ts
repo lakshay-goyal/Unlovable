@@ -1,17 +1,17 @@
 import { logPlanProcess } from '@repo/config/plans';
 import { createJobEventStreamReader } from '@repo/pipeline-runtime';
-
-import { env } from '../../config/env';
+import type {
+  ChannelEntry,
+  ChannelMessageListener,
+  RedisChannelFanoutContract,
+} from '@repo/types/backend/shared/sse/redis-channel-fanout';
+import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 import type {
   JobEventStreamReader,
   PublishedStreamEvent,
   StreamEventParser,
 } from '@repo/types/pipeline-runtime/job-queue-types';
-import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
-import type {
-  ChannelEntry,
-  ChannelMessageListener,
-} from '@repo/types/backend/shared/sse/redis-channel-fanout';
+import { env } from '../../config/env';
 
 function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -21,7 +21,7 @@ function errorMessageOf(error: unknown): string {
  * Shares one Redis pub/sub subscription per channel across every open SSE stream in this process
  * and hands each message only to the listeners of its stream key.
  */
-export class RedisChannelFanout {
+export class RedisChannelFanout implements RedisChannelFanoutContract {
   private readonly reader: JobEventStreamReader;
   private readonly log: PipelineLogger;
   private readonly channels = new Map<string, ChannelEntry>();

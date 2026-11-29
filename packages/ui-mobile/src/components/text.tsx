@@ -1,17 +1,11 @@
-import { Text as NativeText, type TextProps as NativeTextProps } from 'react-native';
+import { Text as NativeText } from 'react-native';
 
-import type { TextFamily } from '@repo/types/ui-mobile/components/text';
+import type { TextFamily, TextProps, TextVariant } from '@repo/types/ui-mobile/components/text';
 
 import { cn } from '../lib/cn';
 import { mobileTheme } from '../theme';
 
-export type TextVariant = keyof typeof mobileTheme.text;
-
-export type TextProps = NativeTextProps & {
-  className?: string;
-  family?: TextFamily;
-  variant?: TextVariant;
-};
+export type { TextProps, TextVariant } from '@repo/types/ui-mobile/components/text';
 
 function resolveFont(className: string | undefined, variant: TextVariant, family: TextFamily) {
   const weights = mobileTheme.font[family];

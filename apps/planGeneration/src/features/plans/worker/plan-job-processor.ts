@@ -1,35 +1,23 @@
-// One plan job end to end: claim the row, run validate → meaning → design, publish an event after
-// each step. Called by `plan-job-consumer.ts` for each envelope the durable stream delivers;
-// collaborators (repository, publisher, stages, clock) are injected so tests pass fakes.
 import {
   createInvalidQueryPlan,
   logPlanProcess,
   withoutComponentSources,
-  type PlanStreamEvent,
   type PlanWorkerJob,
 } from '@repo/config/plans';
 import { PermanentJobFailure } from '@repo/pipeline-runtime';
-
-import type { buildDesignPlan } from '../design';
-import type { extractPlanQueryMeaning, validatePlanQuery } from '../query-intelligence';
+import type {
+  PlanJobDependencies,
+  PlanJobOutcome,
+} from '@repo/types/planGeneration/features/plans/worker/plan-job-processor';
 import { recordPlanJobFailure } from './plan-job-failure';
-import type { Clock } from '@repo/types/pipeline-runtime/job-queue-types';
-import type { PlanJobRepository } from '@repo/types/planGeneration/features/plans/worker/plan-job-repository';
-import type { PlanJobOutcome } from '@repo/types/planGeneration/features/plans/worker/plan-job-processor';
 
-export type PlanStageFunctions = {
-  validatePlanQuery: typeof validatePlanQuery;
-  extractPlanQueryMeaning: typeof extractPlanQueryMeaning;
-  buildDesignPlan: typeof buildDesignPlan;
-};
-
-export type PlanJobDependencies = {
-  repository: PlanJobRepository;
-  /** Production: `publishSafely` from `events.ts`. */
-  publishEvent(event: PlanStreamEvent): Promise<void>;
-  stages: PlanStageFunctions;
-  clock: Clock;
-};
+export type {
+  PlanJobDependencies,
+  PlanStageFunctions,
+} from '@repo/types/planGeneration/features/plans/worker/plan-job-processor';
+// One plan job end to end: claim the row, run validate → meaning → design, publish an event after
+// each step. Called by `plan-job-consumer.ts` for each envelope the durable stream delivers;
+// collaborators (repository, publisher, stages, clock) are injected so tests pass fakes.
 
 /** Loads the real collaborators on first use so importing this module opens no database or Redis. */
 export async function loadProductionPlanJobDependencies(): Promise<PlanJobDependencies> {

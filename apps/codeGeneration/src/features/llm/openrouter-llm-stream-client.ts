@@ -1,22 +1,5 @@
-/**
- * The one OpenRouter client every code-writing call goes through (spec 05 of feature
- * 001-architecture-revamp). It times out on silence and on total duration, treats every finish
- * reason other than a normal stop as a typed failure, continues a length-cut reply from the last
- * complete boundary tag, survives malformed lines, retries once on a fallback model when nothing
- * was streamed yet, and writes one `llm_call` ledger row per call.
- */
 import { logPlanProcess } from '@repo/config/plans';
 import { systemClock } from '@repo/pipeline-runtime';
-
-import { serviceConfiguration } from '../../config/service-config';
-import { PostgresLlmCallLedger } from './llm-call-ledger-repository';
-import { shouldRetryWithFallbackModel } from './llm-model-fallback';
-import { LlmCallFailedError } from './llm-types';
-import { mapOpenRouterFinishReason, parseOpenRouterStreamLine } from './openrouter-chunk-parser';
-import { ServerSentEventLineReader } from './sse-line-reader';
-import { realTimerScheduler } from './timer-scheduler';
-import type { Clock } from '@repo/types/pipeline-runtime/job-queue-types';
-import type { LlmCallLedger } from '@repo/types/codeGeneration/features/llm/llm-call-ledger-repository';
 import type {
   LlmChatMessage,
   LlmChatRequest,
@@ -25,17 +8,31 @@ import type {
   LlmStreamHandlers,
 } from '@repo/types/codeGeneration/features/llm/llm-types';
 import type {
-  TimerHandle,
-  TimerScheduler,
-} from '@repo/types/codeGeneration/features/llm/timer-scheduler';
-import type {
   AttemptKind,
   CallProgress,
+  OpenRouterLlmStreamClientDependencies,
   ResponseBodyIterator,
   ResponseBodyStream,
   StreamOutcome,
   StreamState,
 } from '@repo/types/codeGeneration/features/llm/openrouter-llm-stream-client';
+import type { TimerHandle } from '@repo/types/codeGeneration/features/llm/timer-scheduler';
+import { serviceConfiguration } from '../../config/service-config';
+import { PostgresLlmCallLedger } from './llm-call-ledger-repository';
+import { shouldRetryWithFallbackModel } from './llm-model-fallback';
+import { LlmCallFailedError } from './llm-types';
+import { mapOpenRouterFinishReason, parseOpenRouterStreamLine } from './openrouter-chunk-parser';
+import { ServerSentEventLineReader } from './sse-line-reader';
+import { realTimerScheduler } from './timer-scheduler';
+
+export type { OpenRouterLlmStreamClientDependencies } from '@repo/types/codeGeneration/features/llm/openrouter-llm-stream-client';
+/**
+ * The one OpenRouter client every code-writing call goes through (spec 05 of feature
+ * 001-architecture-revamp). It times out on silence and on total duration, treats every finish
+ * reason other than a normal stop as a typed failure, continues a length-cut reply from the last
+ * complete boundary tag, survives malformed lines, retries once on a fallback model when nothing
+ * was streamed yet, and writes one `llm_call` ledger row per call.
+ */
 
 export const OPENROUTER_CHAT_COMPLETIONS_URL = 'https://openrouter.ai/api/v1/chat/completions';
 export const MAXIMUM_MALFORMED_LINES_PER_STREAM = 20;
@@ -44,24 +41,6 @@ export const PROVIDER_ERROR_BODY_PREVIEW_CHARACTERS = 500;
 export const DEFAULT_LEDGER_TIMEOUT_MS = 2_000;
 export const CONTINUATION_PROMPT =
   'Continue exactly where you stopped. Do not repeat anything you already wrote. Start with the next action.';
-
-export type OpenRouterLlmStreamClientDependencies = {
-  /** null, undefined and '' all count as missing (spec 05 Q4). */
-  apiKey: string | null | undefined;
-  fetchImplementation: typeof fetch;
-  ledger: LlmCallLedger;
-  timerScheduler: TimerScheduler;
-  clock: Clock;
-  idleTimeoutMs: number;
-  totalTimeoutMs: number;
-  maxContinuations: number;
-  siteUrl: string;
-  siteName: string;
-  /** Longest wait for the ledger insert before giving up on it (review 05 F1). */
-  ledgerTimeoutMs?: number;
-  /** Defaults to logPlanProcess; tests pass a collecting logger. */
-  log?: typeof logPlanProcess;
-};
 
 export class OpenRouterLlmStreamClient implements LlmStreamClient {
   private readonly log: typeof logPlanProcess;

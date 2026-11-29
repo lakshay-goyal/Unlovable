@@ -1,8 +1,3 @@
-// Built by spec 11 of feature 001-architecture-revamp: the turn and revision rows the
-// edit and revert flows read and write.
-import { randomUUID } from 'node:crypto';
-
-import type { db } from '@repo/db';
 import { project, revision, thread, turn } from '@repo/db/schema';
 import type {
   RevisionSummary,
@@ -11,10 +6,8 @@ import type {
   TurnStatus,
   TurnSummary,
 } from '@repo/types';
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
-
-import { InternalServerError } from '../../../errors/api-error';
 import type {
+  Database,
   InsertTurnInput,
   ProjectForTurnRow,
   ProjectTurnsRepository,
@@ -22,16 +15,14 @@ import type {
   ThreadRow,
   TurnRow,
 } from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
+import { ActiveTurnAlreadyExistsError } from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+import { InternalServerError } from '../../../errors/api-error';
 
-/** The project already has a queued or running turn (unique index turn_one_active_per_project_idx). */
-export class ActiveTurnAlreadyExistsError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'ActiveTurnAlreadyExistsError';
-  }
-}
-
-type Database = typeof db;
+export { ActiveTurnAlreadyExistsError } from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
+// Built by spec 11 of feature 001-architecture-revamp: the turn and revision rows the
+// edit and revert flows read and write.
 
 /** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
 async function defaultDatabase(): Promise<Database> {

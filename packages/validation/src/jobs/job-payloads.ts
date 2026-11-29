@@ -1,16 +1,8 @@
 import type { CodegenJobPayload, PlanGenerateJobPayload, PreviewJobPayload } from '@repo/types';
+import { InvalidJobPayloadError } from '@repo/types/validation/jobs/job-payloads';
 import { z } from 'zod';
 
-/** A job payload read from Redis does not match its contract; retrying cannot fix it. */
-export class InvalidJobPayloadError extends Error {
-  constructor(
-    public readonly path: string,
-    detail: string
-  ) {
-    super(`Job payload is invalid at "${path}": ${detail}`);
-    this.name = 'InvalidJobPayloadError';
-  }
-}
+export { InvalidJobPayloadError } from '@repo/types/validation/jobs/job-payloads';
 
 const nonEmptyId = z.string().min(1);
 const nullableId = z.string().min(1).nullable();

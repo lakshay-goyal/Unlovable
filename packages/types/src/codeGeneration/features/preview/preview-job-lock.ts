@@ -8,3 +8,9 @@ export type PreviewJobLockDependencies = {
   createRepeatingTimer: () => RepeatingTimer;
   configuration: { previewLockTtlMs: number; previewSandboxIdleTimeoutMs: number };
 };
+
+export interface PreviewJobLockContract {
+  keepSandboxAlive(sandboxId: string): void;
+  throwIfLockWasLost(): void;
+  release(): Promise<void>;
+}

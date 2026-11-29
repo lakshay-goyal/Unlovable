@@ -1,8 +1,6 @@
 import { buildPreviewEnsureJobId, PREVIEW_ENSURE_DEDUPLICATE_SECONDS } from '@repo/config';
 import { logPlanProcess } from '@repo/config/plans';
-
-import type { PreviewJobPayload } from '@repo/types';
-
+import type { PreviewRestoreDependencies } from '@repo/types/backend/modules/plans/services/preview-restore.service';
 import {
   BadRequestError,
   ConflictError,
@@ -13,36 +11,15 @@ import { previewJobQueue } from '../../../shared/queues/backend-job-queues';
 import {
   codeGenerationsRepository,
   type CodeGenerationDetailRow,
-  type CodeGenerationsRepository,
 } from '../repositories/code-generations.repository';
-import {
-  generationStartRepository,
-  type GenerationStartRepository,
-} from '../repositories/generation-start.repository';
-import { planRepository, type PlanRepository } from '../repositories/plans.repository';
+import { generationStartRepository } from '../repositories/generation-start.repository';
+import { planRepository } from '../repositories/plans.repository';
 import { isStoredArtifactReady } from './artifact-storage.service';
-import {
-  codeGenerationReadService,
-  type CodeGenerationReadService,
-} from './code-generation-read.service';
+import { codeGenerationReadService } from './code-generation-read.service';
 import {
   LegacyArtifactUnavailableError,
   legacyProjectBackfillService,
-  type LegacyProjectBackfillService,
 } from './legacy-project-backfill.service';
-import type { JobQueueProducer } from '@repo/types/pipeline-runtime/job-queue-types';
-
-type PreviewRestoreDependencies = {
-  codeGenerationsRepository: CodeGenerationsRepository;
-  planRepository: PlanRepository;
-  generationStartRepository: GenerationStartRepository;
-  previewJobQueue: JobQueueProducer<PreviewJobPayload>;
-  legacyProjectBackfill: Pick<
-    LegacyProjectBackfillService,
-    'ensureProjectForCompletedCodeGeneration'
-  >;
-  codeGenerationRead: Pick<CodeGenerationReadService, 'getCodeGenerationForUser'>;
-};
 
 const ARTIFACT_UNAVAILABLE_MESSAGE = 'Stored project artifact is unavailable.';
 

@@ -21,8 +21,14 @@ Fakes that used to be published as `@repo/pipeline-runtime/testing`,
 `src/codeGeneration/testing`. `src/support/paths.ts` gives the repository and
 workspace roots for tests that read files on disk.
 
-- Run: `bun test` from the root, or
+- Run the complete suite: `bun run test` from the root, or
   `bun test packages/tests/src/<workspace>/...`.
 - Types: `bunx turbo run check-types --filter=@repo/tests` (two programs:
   `tsconfig.json` for Bun services and packages, `tsconfig.web.json` for the
   Next app with its `@/` alias).
+
+The suite includes unit, integration, property, review, and regression tests.
+`src/architecture/package-boundaries.test.ts` checks test placement, schema
+ownership, and shared-package independence from app implementations. Integration
+tests retain their existing local-service requirements and optional S3
+configuration.

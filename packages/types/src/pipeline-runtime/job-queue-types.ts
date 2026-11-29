@@ -122,3 +122,10 @@ export type RedisCommandClient = {
 };
 
 export type Clock = { now(): Date };
+
+export class PermanentJobFailure extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'PermanentJobFailure';
+  }
+}

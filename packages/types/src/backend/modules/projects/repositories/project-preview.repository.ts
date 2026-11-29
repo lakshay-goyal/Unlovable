@@ -1,3 +1,4 @@
+import type { db } from '@repo/db';
 import type { PreviewSessionStatus } from '../../../../projects';
 
 export type PreviewSessionRow = {
@@ -19,3 +20,4 @@ export interface ProjectPreviewRepository {
     now: Date;
   }): Promise<PreviewSessionRow | null>;
 }
+export type Database = Pick<typeof db, 'select' | 'update'>;

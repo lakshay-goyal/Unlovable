@@ -1,20 +1,14 @@
+import type { ReadSessionUserId } from '@repo/types/backend/modules/projects/controllers/project-read.controller';
+import type {
+  ListRevisionsQuery,
+  ListTurnsQuery,
+  ProjectIdParams,
+  ProjectRevisionParams,
+} from '@repo/validation/backend/projects';
 import type { RequestHandler } from 'express';
-import type { z } from 'zod';
-
 import ResponseWriter from '../../../http/response-writer';
 import { requireSessionUserId } from '../../../utils/require-session-user';
 import { projectReadService, type ProjectReadService } from '../services/project-read.service';
-import type {
-  ListRevisionsQuerySchema,
-  ListTurnsQuerySchema,
-  ProjectIdParamsSchema,
-  ProjectRevisionParamsSchema,
-} from '../validators/projects.schema';
-import type { ReadSessionUserId } from '@repo/types/backend/modules/projects/controllers/project-read.controller';
-type ProjectIdParams = z.infer<typeof ProjectIdParamsSchema>;
-type ProjectRevisionParams = z.infer<typeof ProjectRevisionParamsSchema>;
-type ListTurnsQuery = z.infer<typeof ListTurnsQuerySchema>;
-type ListRevisionsQuery = z.infer<typeof ListRevisionsQuerySchema>;
 
 /** One controller per read route: who is the user, call one service method, write the response. */
 export function createProjectReadControllers(
