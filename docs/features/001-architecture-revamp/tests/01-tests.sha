@@ -1,8 +1,0 @@
-28459414dc8450a8fd446694d2fbf9245e5bbaf7  packages/pipeline-runtime/src/__tests__/fake-redis-command-client.ts
-ef0b308b05708edfa84ae5d67c6875645cd615f4  packages/pipeline-runtime/src/__tests__/redis-availability.ts
-dfb6b8d4d40c1d8f8b7ab516b61268e0d6974036  packages/pipeline-runtime/src/job-event-stream.test.ts
-a7d2b13878b21604b43b12208503af97941ffdb3  packages/pipeline-runtime/src/redis-command-client.test.ts
-fd5e69183b51f04a77f078f30cc64ec9b048c87d  packages/pipeline-runtime/src/redis-lock.test.ts
-25ff89ab5c7b2ae0f08c3e49d4ced15ed32a195a  packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts
-fe2a1e3081c2c07c75a25f22f66dafd110fe7297  packages/pipeline-runtime/src/redis-stream-job-queue.test.ts
-b88a7051f28a469c43bdb0a0522949323f51ec36  packages/pipeline-runtime/src/redis-streams.integration.test.ts

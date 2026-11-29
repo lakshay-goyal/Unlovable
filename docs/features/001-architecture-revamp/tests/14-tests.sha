@@ -1,8 +1,0 @@
-7e46bd60a10bb3cd71198a407996db696b7aab79  apps/backend/src/modules/health/controllers/health.controller.test.ts
-df7fc4e7df256206041d2d3c8756f82a79da7e93  apps/backend/src/modules/health/services/readiness.service.test.ts
-1e4ca321cb4df05ebd912970e33e78068b31e54c  apps/backend/src/modules/limits/middleware/rate-limit.middleware.test.ts
-ce8a3fb79f60f3605cb5fe11ea56ff37b8d131fb  apps/backend/src/modules/limits/repositories/active-generations.repository.integration.test.ts
-f61b4264c4031bddde273d95d40ceb09e242f0bf  apps/backend/src/modules/limits/services/fixed-window-rate-limiter.service.test.ts
-7b35f0eb51baeb985a35682657493d42a47a4593  apps/backend/src/modules/limits/services/user-generation-quota.service.test.ts
-dbf9cdb799cba3425346744cb8032848103753ce  packages/config/src/env/required-secrets.test.ts
-d93388a8049eb7fc144cafdcde9c91f0bc5901ad  packages/config/src/plans/stream-token-secrets.test.ts
