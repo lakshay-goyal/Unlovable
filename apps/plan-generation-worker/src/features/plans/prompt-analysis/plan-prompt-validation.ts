@@ -15,7 +15,7 @@ const VALIDATION_SYSTEM_PROMPT =
   'You validate user prompts for a website, web app, and UI generation service. Return strict JSON only. Use status "valid" or "invalid"; never use "rejected". A valid query asks to create, plan, design, build, clone, improve, or implement a website, landing page, web app, frontend UI, screen, page, component, dashboard, form, layout, design system, or user-facing web workflow. Accept short prompts when they clearly imply a website or UI, for example "portfolio website", "SaaS dashboard", or "login page". Reject empty, nonsensical, purely conversational, abusive, unsafe, illegal, credential-seeking, backend-only, infrastructure-only, mobile-only, or unrelated prompts. Include isValid, confidence, reason, normalizedQuery, and rejectedCategories.';
 
 /** Build the standard "invalid query" result. */
-export function createInvalidValidation(
+function createInvalidValidation(
   query: string,
   reason = INVALID_QUERY_MESSAGE
 ): QueryValidationResult {
@@ -30,7 +30,7 @@ export function createInvalidValidation(
 }
 
 /** Build a "valid query" result used as a heuristic fallback. */
-export function createValidValidation(query: string): QueryValidationResult {
+function createValidValidation(query: string): QueryValidationResult {
   return {
     status: 'valid',
     isValid: true,
@@ -45,7 +45,7 @@ export function createValidValidation(query: string): QueryValidationResult {
  * Heuristic backstop: detect an action verb paired with a web/UI noun, used
  * when the model output is unparseable or omits a status.
  */
-export function isClearlyWebUiGenerationQuery(query: string) {
+function isClearlyWebUiGenerationQuery(query: string) {
   const normalizedQuery = query.toLowerCase();
   const actionPattern =
     /\b(build|create|make|generate|design|implement|develop|clone|improve|redesign|plan)\b/;
@@ -56,10 +56,7 @@ export function isClearlyWebUiGenerationQuery(query: string) {
 }
 
 /** Coerce a loose LLM validation reply into a definitive result. */
-export function normalizeValidationResult(
-  query: string,
-  raw: RawValidation
-): QueryValidationResult {
+function normalizeValidationResult(query: string, raw: RawValidation): QueryValidationResult {
   const isValid =
     raw.isValid === true ||
     raw.status === 'valid' ||

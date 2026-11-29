@@ -1,6 +1,6 @@
 import type { ViewProps } from 'react-native';
 
-export interface PlanSummaryItem {
+interface PlanSummaryItem {
   label: string;
   value: string;
 }

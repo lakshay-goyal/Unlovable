@@ -56,7 +56,7 @@ function readLeadingWhitespace(line: string): string {
  * the file's first matched line and the SEARCH's first line. Extra indentation
  * is copied from the file line, so tabs stay tabs. Blank lines stay blank.
  */
-export function reindentReplacementLines(input: {
+function reindentReplacementLines(input: {
   replaceLines: string[];
   searchFirstLine: string;
   fileFirstMatchedLine: string;

@@ -73,7 +73,7 @@ export type ProjectSummary = {
   createdAt: string;
   updatedAt: string;
 };
-export type ProjectDetail = ProjectSummary & {
+type ProjectDetail = ProjectSummary & {
   defaultThreadId: string;
   originPlanId: string | null;
   headRevision: RevisionSummary | null;

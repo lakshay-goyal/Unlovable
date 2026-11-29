@@ -20,7 +20,7 @@ export type PlanForGeneration = {
   mode: string;
 };
 
-export type BackendEventPublisher = BackendEventPublisherContract;
+type BackendEventPublisher = BackendEventPublisherContract;
 
 export type GenerationStartDependencies = {
   planRepository: PlanRepository;

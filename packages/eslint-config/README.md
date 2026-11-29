@@ -23,7 +23,6 @@ needed.
 - `base`: JavaScript correctness, unused code, ordered imports, TypeScript type
   imports, unsafe type operations, promise handling, exhaustive switches, and
   declared Turborepo environment variables.
-- `backend`: the base rules for server packages.
 - `react-internal`: base rules plus React and Hooks checks.
 - `next-js`: React rules plus Next.js Core Web Vitals checks.
 
@@ -40,7 +39,8 @@ adapters may implement an async contract without an `await`.
 Run from the repository root:
 
 ```sh
-bun run lint          # All workspaces and repository scripts, zero warnings
+bun run lint          # ESLint and Knip across the repository, zero warnings
+bun run lint:dead-code # Unused files, exports, types, and dependencies
 bun run lint:fix      # Apply safe ESLint fixes
 bun run format       # Format all supported files, including mobile and configs
 bun run format:check # Check formatting without changing files
@@ -50,9 +50,10 @@ bun run test         # Run the test suite
 ```
 
 `bun install` installs the Husky pre-commit hook. It runs ESLint and Prettier on
-staged files sequentially through lint-staged. CI runs the complete checks, so
-changes outside the staged file list are also checked. Use `_` prefixes only for
-intentionally unused bindings, and explain any necessary ESLint suppression.
+staged files sequentially through lint-staged, then Knip across the repository.
+CI runs the complete checks, so changes outside the staged file list are also
+checked. Use `_` prefixes only for intentionally unused bindings, and explain
+any necessary ESLint suppression.
 
 Build output, native generated projects, dependency directories, and generated
 declarations are excluded. The sandbox starter apps under
@@ -63,3 +64,24 @@ remain available when deployed independently.
 See [typed linting](https://typescript-eslint.io/getting-started/typed-linting/)
 and [Prettier integration](https://prettier.io/docs/integrating-with-linters)
 for background on the configuration.
+
+## Dead code checks
+
+[Knip](https://knip.dev/) follows imports across every app and package,
+including exports from private package entry points. `knip.json` registers the
+sandbox build scripts and the mobile configuration files. Metro is parsed as
+source rather than executed because its NativeWind setup needs the mobile
+working directory. Expo and Next.js route discovery remains enabled.
+
+Sandbox starter sources are copied into generated applications at runtime; their
+preinstalled components and dependencies are intentional template inputs and are
+excluded from Knip. ESLint still checks those sources. The shared Next.js
+TypeScript config names the consuming app's `next` plugin, so that one
+unresolved reference is allowed. Schema/type equality assertions are marked
+`@public` to retain their compile-time validation.
+
+Use `bun run lint:dead-code` after changing imports or package dependencies.
+Remove dead declarations, or make locally used declarations private by removing
+`export`. Add an entry point only when a framework or script actually loads it;
+do not add blanket ignores to silence findings. Shared TypeScript settings and
+the mobile app also reject unused locals and parameters during type checks.

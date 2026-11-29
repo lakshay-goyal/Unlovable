@@ -79,5 +79,3 @@ export const useAuthStore = create<AuthState>()(
 
 export const useAuthStatus = () => useAuthStore((state) => state.status);
 export const useAuthUser = () => useAuthStore((state) => state.user);
-export const useAuthSession = () => useAuthStore((state) => state.session);
-export const useAuthError = () => useAuthStore((state) => state.errorMessage);

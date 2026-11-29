@@ -8,7 +8,6 @@ landing-page components.
 | Path                     | Responsibility                                       |
 | ------------------------ | ---------------------------------------------------- |
 | `src/components/`        | Reusable UI primitives and named product components. |
-| `src/hooks/`             | Hooks used by shared web components.                 |
 | `src/styles/globals.css` | Shared theme and global component styles.            |
 
 Use the [project naming guide](../../docs/naming-conventions.md) when adding

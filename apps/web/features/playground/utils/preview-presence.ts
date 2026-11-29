@@ -1,7 +1,7 @@
 import type { PreviewHeartbeatResponseData } from '@repo/shared-types';
 
 export const DEFAULT_PREVIEW_HEARTBEAT_INTERVAL_MS = 30_000;
-export const MINIMUM_PREVIEW_HEARTBEAT_INTERVAL_MS = 5_000;
+const MINIMUM_PREVIEW_HEARTBEAT_INTERVAL_MS = 5_000;
 
 export function decideWhetherToSendHeartbeat(input: {
   visibilityState: 'visible' | 'hidden';

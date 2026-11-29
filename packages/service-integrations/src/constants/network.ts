@@ -14,6 +14,3 @@ export const DEFAULT_CODEGENERATION_CONTROL_PUBLIC_URL = 'http://localhost:3005'
 
 // Default allowed origins for backend
 export const DEFAULT_BACKEND_ALLOWED_ORIGINS = ['http://localhost:3001', 'http://127.0.0.1:3001'];
-
-// WebSocket topic prefixes
-export const PLAN_TOPIC_PREFIX = 'plan:';

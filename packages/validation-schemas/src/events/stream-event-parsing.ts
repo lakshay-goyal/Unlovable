@@ -5,10 +5,10 @@ import { InvalidStreamEventError } from '@repo/shared-types/validation-schemas/e
 export { InvalidStreamEventError } from '@repo/shared-types/validation-schemas/events/stream-event-parsing';
 
 /** Every event on a stream or channel is a JSON object tagged with a non-empty `type`. */
-export const streamEventBaseSchema = z.looseObject({ type: z.string().min(1) });
+const streamEventBaseSchema = z.looseObject({ type: z.string().min(1) });
 
 /** The ids the event stream writer adds to a live pub/sub message. */
-export const publishedStreamEventMetaSchema = z.looseObject({
+const publishedStreamEventMetaSchema = z.looseObject({
   streamId: z.string().min(1),
   streamKey: z.string().min(1),
 });

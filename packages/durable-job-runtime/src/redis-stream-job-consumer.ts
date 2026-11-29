@@ -45,13 +45,13 @@ export {
 } from './redis-stream-entry-parsers';
 
 /** A retry never waits longer than this, even if its availableAt is further away. */
-export const MAXIMUM_RETRY_WAIT_MS = 60_000;
+const MAXIMUM_RETRY_WAIT_MS = 60_000;
 /** How long `stop()` waits for running jobs before it gives up on them (they get reclaimed). */
 export const STOP_WAIT_FOR_IN_FLIGHT_JOBS_MS = 30_000;
 /** The reclaim loop never runs more often than this. */
-export const MINIMUM_RECLAIM_INTERVAL_MS = 5_000;
+const MINIMUM_RECLAIM_INTERVAL_MS = 5_000;
 /** How many crashed entries one reclaim round takes over. */
-export const RECLAIM_BATCH_SIZE = 10;
+const RECLAIM_BATCH_SIZE = 10;
 
 const STOP_POLL_INTERVAL_MS = 250;
 const READ_FAILURE_PAUSE_MS = 1_000;
@@ -59,12 +59,12 @@ const INVALID_ENVELOPE_MESSAGE = 'The stream entry does not contain a valid job 
 const CRASHED_WORKER_MESSAGE = 'The worker processing this job stopped before finishing it.';
 
 /** The delay before the next attempt; attempts past the list reuse its last value. */
-export function chooseRetryDelayMs(retryDelaysMs: readonly number[], attempt: number): number {
+function chooseRetryDelayMs(retryDelaysMs: readonly number[], attempt: number): number {
   return retryDelaysMs[attempt - 1] ?? retryDelaysMs[retryDelaysMs.length - 1] ?? 0;
 }
 
 /** A name unique to this process and loop, e.g. `codegen-host-1234-0`. */
-export function buildWorkerName(prefix: string, loopIndex: number | string): string {
+function buildWorkerName(prefix: string, loopIndex: number | string): string {
   return `${prefix}-${hostname()}-${process.pid}-${loopIndex}`;
 }
 

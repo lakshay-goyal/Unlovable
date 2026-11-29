@@ -8,7 +8,7 @@ import type {
   SameStreamEventShape,
 } from '@repo/shared-types/validation-schemas/events/stream-event-schema';
 
-export const queryValidationResultSchema = z.object({
+const queryValidationResultSchema = z.object({
   status: z.enum(['valid', 'invalid']),
   isValid: z.boolean(),
   confidence: z.number(),
@@ -17,7 +17,7 @@ export const queryValidationResultSchema = z.object({
   rejectedCategories: z.array(z.string()),
 });
 
-export const queryMeaningSchema = z.object({
+const queryMeaningSchema = z.object({
   intent: z.string(),
   conciseSummary: z.string(),
   enhancedPrompt: z.string(),
@@ -28,12 +28,12 @@ export const queryMeaningSchema = z.object({
   missingContext: z.array(z.string()),
 });
 
-export const generatedPlanSectionSchema = z.object({
+const generatedPlanSectionSchema = z.object({
   title: z.string(),
   items: z.array(z.string()),
 });
 
-export const retrievedComponentSchema = z.object({
+const retrievedComponentSchema = z.object({
   componentType: z.string(),
   category: z.string(),
   title: z.string(),
@@ -46,12 +46,12 @@ export const retrievedComponentSchema = z.object({
   content: z.string(),
 });
 
-export const designDocumentSchema = z.object({
+const designDocumentSchema = z.object({
   markdown: z.string(),
   components: z.array(retrievedComponentSchema),
 });
 
-export const generatedPlanSchema = z.object({
+const generatedPlanSchema = z.object({
   title: z.string(),
   summary: z.string(),
   sections: z.array(generatedPlanSectionSchema),
@@ -65,7 +65,7 @@ const planIds = {
   createdAt: z.string(),
 };
 
-export const planStreamEventSchema = z.discriminatedUnion('type', [
+const planStreamEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('queued'), ...planIds, message: z.string() }),
   z.object({
     type: z.literal('claimed'),
@@ -131,7 +131,7 @@ export const planStreamEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('heartbeat'), ...planIds }),
 ]);
 
-/** Fails `check-types` when the schema and `PlanStreamEvent` drift apart. */
+/** @public Compile-time assertion. Fails `check-types` when the schema and `PlanStreamEvent` drift apart. */
 export type PlanStreamEventSchemaMatchesType = AssertTrue<
   SameStreamEventShape<z.infer<typeof planStreamEventSchema>, PlanStreamEvent>
 >;

@@ -4,10 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
     "./client": "./src/client/web.ts",
     "./expo": "./src/client/expo.ts",
-    "./next": "./src/server/next.ts",
     "./server": "./src/server/index.ts"
   },
   "scripts": {
@@ -33,5 +31,5 @@
   "peerDependencies": {
     "react": "^19"
   },
-  "description": "Better Auth server configuration and browser, Next.js, and Expo session clients."
+  "description": "Better Auth server configuration and browser and Expo session clients."
 }

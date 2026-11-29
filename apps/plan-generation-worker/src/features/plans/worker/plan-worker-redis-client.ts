@@ -6,5 +6,3 @@ import { REDIS_URL } from '../plan-generation-config';
 export function createRedisClient() {
   return createRedisJsonClient(REDIS_URL);
 }
-
-export type RedisClient = ReturnType<typeof createRedisClient>;

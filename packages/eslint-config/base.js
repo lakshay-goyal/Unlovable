@@ -39,6 +39,7 @@ export const config = tseslint.config(
       'no-implied-eval': 'error',
       'no-extend-native': 'error',
       'no-new-func': 'error',
+      'no-unused-private-class-members': 'error',
       'no-param-reassign': ['error', { props: false }],
       'no-return-assign': ['error', 'always'],
       'no-self-compare': 'error',

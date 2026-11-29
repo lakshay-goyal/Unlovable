@@ -2,7 +2,7 @@ import type { GeneratedCodeFile } from '../../../../index';
 import type { ProjectPreviewPatch } from '../utils/project-preview-state';
 import type { PlaygroundChatMessage } from '../utils/project-turn-chat';
 
-export type ChatMessagesUpdate = (messages: PlaygroundChatMessage[]) => PlaygroundChatMessage[];
+type ChatMessagesUpdate = (messages: PlaygroundChatMessage[]) => PlaygroundChatMessage[];
 
 export interface UseProjectEditTurnsInput {
   projectId: string | null;

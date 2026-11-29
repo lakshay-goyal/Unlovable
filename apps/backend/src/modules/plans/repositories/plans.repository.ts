@@ -42,7 +42,7 @@ async function defaultDatabase(): Promise<Database> {
   return (await import('@repo/database')).db;
 }
 
-export class PostgresPlanRepository implements PlanRepository {
+class PostgresPlanRepository implements PlanRepository {
   constructor(private readonly injectedDatabase?: Database) {}
 
   private async database(): Promise<Database> {

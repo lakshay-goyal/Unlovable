@@ -1,4 +1,4 @@
-export type RevisionStorageDriver = 's3' | 'local';
+type RevisionStorageDriver = 's3' | 'local';
 
 export type RevisionStorageConfiguration = {
   driver: RevisionStorageDriver;

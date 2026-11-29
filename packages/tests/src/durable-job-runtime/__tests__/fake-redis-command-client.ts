@@ -421,7 +421,7 @@ function toReplyEntry(entry: FakeStreamEntry): [string, string[]] {
  * Gives every other pending callback one event-loop turn (`setImmediate`), without waiting on
  * the wall clock. New tests use this, or a consumer-visible condition, instead of a real pause.
  */
-export function letOtherLoopsRun(): Promise<void> {
+function letOtherLoopsRun(): Promise<void> {
   return new Promise((resolve) => setImmediate(resolve));
 }
 

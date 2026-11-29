@@ -20,7 +20,7 @@ export const PREVIEW_JOBS_STREAM = 'stream:jobs:preview';
 export const PLAN_WORKERS_GROUP = 'plan-workers';
 export const CODEGEN_WORKERS_GROUP = 'codegen-workers';
 export const PREVIEW_WORKERS_GROUP = 'preview-workers';
-export const DEAD_LETTER_STREAM_SUFFIX = ':dead';
+const DEAD_LETTER_STREAM_SUFFIX = ':dead';
 export const PROJECT_EVENTS_CHANNEL = 'project:events';
 export const EVENT_STREAM_MAX_LENGTH = 5_000;
 

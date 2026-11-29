@@ -56,7 +56,7 @@ export const TEST_CONFIGURATION = {
 };
 
 /** A keep-alive timer the test fires by hand instead of waiting 30 seconds. */
-export class ManualRepeatingTimer implements RepeatingTimer {
+class ManualRepeatingTimer implements RepeatingTimer {
   task: (() => Promise<void>) | null = null;
   intervalMs: number | null = null;
   isStopped = false;
@@ -76,7 +76,7 @@ export class ManualRepeatingTimer implements RepeatingTimer {
 }
 
 /** Legacy `code_generation` row seeding and column-write recording, which the contract leaves to Postgres. */
-export class SeededPreviewSessionRepository extends InMemoryPreviewSessionRepository {
+class SeededPreviewSessionRepository extends InMemoryPreviewSessionRepository {
   codeGenerationRow: { id: string; jobId: string | null; planId: string } | null = null;
   readonly legacyColumnUpdates: Array<{
     codeGenerationId: string;
@@ -223,7 +223,7 @@ export async function commitRevision(
   return committed.revisionId;
 }
 
-export function toRevisionFiles(files: Record<string, string>): RevisionFile[] {
+function toRevisionFiles(files: Record<string, string>): RevisionFile[] {
   return Object.entries(files).map(([path, content]) => ({ path, content }));
 }
 

@@ -19,12 +19,6 @@ const planConfig = parsePlanConfig(process.env);
 /** Redis connection string shared by the worker queue and event publisher. */
 export const REDIS_URL = planConfig.REDIS_URL;
 
-/**
- * Backoff before reconnecting after a Redis failure, in milliseconds. Kept per spec 15 Changes 1
- * ("keep existing ones") and because `.env.PlanGeneration.example` still documents it; T99 removes both.
- */
-export const REDIS_RETRY_MS = planConfig.REDIS_RETRY_MS;
-
 /** OpenRouter model override, falling back to {@link DEFAULT_QUERY_MODEL}. */
 export const QUERY_MODEL = planConfig.OPENROUTER_QUERY_MODEL;
 

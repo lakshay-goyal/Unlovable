@@ -20,7 +20,7 @@ const turnKindSchema = z.enum(turnKinds);
 const turnFailureReasonSchema = z.enum(turnFailureReasons);
 const revisionSourceSchema = z.enum(revisionSources);
 
-export const editApplyStrategySchema = z.enum([
+const editApplyStrategySchema = z.enum([
   'exact',
   'whitespace',
   'fuzzy',
@@ -30,7 +30,7 @@ export const editApplyStrategySchema = z.enum([
   'delete',
 ]);
 
-export const previewProgressStatusSchema = z.enum([
+const previewProgressStatusSchema = z.enum([
   ...previewSessionStatuses,
   'installing',
   'starting',
@@ -42,7 +42,7 @@ const projectIds = {
   createdAt: z.string(),
 };
 
-export const projectStreamEventSchema = z.discriminatedUnion('type', [
+const projectStreamEventSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('turn_queued'),
     ...projectIds,
@@ -131,7 +131,7 @@ export const projectStreamEventSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
-/** Fails `check-types` when the schema and `ProjectStreamEvent` drift apart. */
+/** @public Compile-time assertion. Fails `check-types` when the schema and `ProjectStreamEvent` drift apart. */
 export type ProjectStreamEventSchemaMatchesType = AssertTrue<
   SameStreamEventShape<z.infer<typeof projectStreamEventSchema>, ProjectStreamEvent>
 >;

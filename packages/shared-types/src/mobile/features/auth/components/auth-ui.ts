@@ -1,6 +1,6 @@
 import type { TextInputProps } from 'react-native';
 
-export type SocialProvider = 'google' | 'github';
+type SocialProvider = 'google' | 'github';
 
 export type AuthSocialButtonsProps = {
   disabled?: boolean;

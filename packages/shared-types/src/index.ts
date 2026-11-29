@@ -1,69 +1,21 @@
 export const techStacks = ['nextjs', 'reactjs', 'react-native'] as const;
 export const buildModes = ['plan', 'build'] as const;
 
-export const techStackLabels = {
-  nextjs: 'Next.js',
-  reactjs: 'React.js',
-  'react-native': 'React Native',
-} as const;
-
-export const buildModeLabels = {
-  plan: 'Plan',
-  build: 'Build',
-} as const;
-
 export type TechStack = (typeof techStacks)[number];
 export type PlanMode = (typeof buildModes)[number];
 export type BuildMode = PlanMode;
-
-export type ValidationResult<TValue> = TValue | { error: string };
 
 export type CreatePlanInput = {
   prompt: string;
   techStack: TechStack;
   mode: PlanMode;
 };
-
-export type CreatePlanBody = CreatePlanInput;
 export type CreatePlanPayload = CreatePlanInput;
 
 export type PromptDraft = CreatePlanInput;
-export type LandingDraft = PromptDraft;
-
-export const defaultPromptDraft: PromptDraft = {
-  prompt: '',
-  techStack: 'reactjs',
-  mode: 'plan',
-};
-
-export const landingDraftStorageKey = 'unlovable:landing-draft';
 
 export function isTechStack(value: unknown): value is TechStack {
   return typeof value === 'string' && techStacks.includes(value as TechStack);
-}
-
-export function isBuildMode(value: unknown): value is BuildMode {
-  return typeof value === 'string' && buildModes.includes(value as BuildMode);
-}
-
-export const defaultLandingDraft: LandingDraft = {
-  prompt: '',
-  techStack: 'reactjs',
-  mode: 'plan',
-};
-
-export function normalizeLandingDraft(value: unknown): LandingDraft {
-  if (!value || typeof value !== 'object') {
-    return defaultLandingDraft;
-  }
-
-  const draft = value as Partial<Record<keyof LandingDraft, unknown>>;
-
-  return {
-    prompt: typeof draft.prompt === 'string' ? draft.prompt : '',
-    techStack: isTechStack(draft.techStack) ? draft.techStack : defaultLandingDraft.techStack,
-    mode: isBuildMode(draft.mode) ? draft.mode : defaultLandingDraft.mode,
-  };
 }
 
 export type ApiResponse<TData> = {
@@ -76,7 +28,7 @@ export type HealthResponse = ApiResponse<{
   ok: boolean;
 }>;
 
-export type QueryValidationStatus = 'valid' | 'invalid';
+type QueryValidationStatus = 'valid' | 'invalid';
 
 export type QueryValidationResult = {
   status: QueryValidationStatus;
@@ -135,7 +87,7 @@ export type RetrievedComponent = {
 };
 
 /** Long-format design brief streamed to the plan page and handed to codegen. */
-export type DesignDocument = {
+type DesignDocument = {
   /** Full `design.md` markdown describing theming, fonts, and components. */
   markdown: string;
   /** Ranked components the design draws on, highest priority first. */
@@ -176,9 +128,7 @@ export type CodeGenerationSandboxStatus =
   | 'stopped'
   | 'failed';
 
-export type PlanStatus = 'saved' | 'queued' | 'assigned' | 'running' | 'completed' | 'failed';
-
-export type CodeGenerationStatus = 'queued' | 'assigned' | 'running' | 'completed' | 'failed';
+type CodeGenerationStatus = 'queued' | 'assigned' | 'running' | 'completed' | 'failed';
 
 export type PromptPlan = {
   id: string;
@@ -261,7 +211,7 @@ export type CodeGenerationResponse = ApiResponse<{
   stream?: StreamMetadata;
 }>;
 
-export type PlanRequestJob = {
+type PlanRequestJob = {
   jobId: string;
   planId: string;
   userId: string;
@@ -397,18 +347,6 @@ export type CodeGenerationWorkerJob = CodeGenerationRequestJob & {
   workerId: string;
   assignedAt: string;
 };
-
-export type CodeGenerationRestoreWorkerJob = {
-  type: 'restore';
-  codeGenerationId: string;
-  planId: string;
-  jobId: string;
-  userId: string;
-  workerId: string;
-  assignedAt: string;
-};
-
-export type CodeGenerationWorkerQueueJob = CodeGenerationWorkerJob | CodeGenerationRestoreWorkerJob;
 
 export type PlanCodeGenerationSummary = {
   id: string;

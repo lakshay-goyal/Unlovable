@@ -16,16 +16,16 @@ import type {
   GenerationStartRepository,
 } from 'backend/src/modules/plans/repositories/generation-start.repository.ts';
 
-export type PlanRow = typeof promptPlan.$inferSelect;
-export type ProjectRow = typeof project.$inferSelect;
-export type ThreadRow = typeof thread.$inferSelect;
-export type TurnRow = typeof turn.$inferSelect;
-export type CodeGenerationRow = typeof codeGeneration.$inferSelect;
+type PlanRow = typeof promptPlan.$inferSelect;
+type ProjectRow = typeof project.$inferSelect;
+type ThreadRow = typeof thread.$inferSelect;
+type TurnRow = typeof turn.$inferSelect;
+type CodeGenerationRow = typeof codeGeneration.$inferSelect;
 
 const fixedDate = new Date('2026-11-28T10:00:00.000Z');
 
 /** The rows every in-memory repository below reads and writes. */
-export class PlansModuleStore {
+class PlansModuleStore {
   readonly plans: PlanRow[] = [];
   readonly codeGenerations: CodeGenerationRow[] = [];
   readonly projects: ProjectRow[] = [];
@@ -175,7 +175,7 @@ export class PlansModuleStore {
 }
 
 /** PlanRepository moved as-is (spec 13 Contracts): same method names and array results. */
-export class InMemoryPlanRepository {
+class InMemoryPlanRepository {
   constructor(private readonly store: PlansModuleStore) {}
 
   async createPlan(
@@ -222,7 +222,7 @@ export class InMemoryPlanRepository {
   }
 }
 
-export class InMemoryCodeGenerationsRepository implements CodeGenerationsRepository {
+class InMemoryCodeGenerationsRepository implements CodeGenerationsRepository {
   constructor(private readonly store: PlansModuleStore) {}
 
   async listCodeGenerationHistoryForUser(userId: string): Promise<CodeGenerationHistoryRow[]> {
@@ -271,7 +271,7 @@ export class InMemoryCodeGenerationsRepository implements CodeGenerationsReposit
   }
 }
 
-export class InMemoryGenerationStartRepository implements GenerationStartRepository {
+class InMemoryGenerationStartRepository implements GenerationStartRepository {
   constructor(private readonly store: PlansModuleStore) {}
 
   async createProjectThreadTurnAndCodeGeneration(input: {

@@ -38,10 +38,10 @@ export type { OpenRouterLlmStreamClientDependencies } from '@repo/shared-types/c
  */
 
 export const OPENROUTER_CHAT_COMPLETIONS_URL = 'https://openrouter.ai/api/v1/chat/completions';
-export const MAXIMUM_MALFORMED_LINES_PER_STREAM = 20;
-export const PROVIDER_ERROR_BODY_PREVIEW_CHARACTERS = 500;
+const MAXIMUM_MALFORMED_LINES_PER_STREAM = 20;
+const PROVIDER_ERROR_BODY_PREVIEW_CHARACTERS = 500;
 /** Used when no ledgerTimeoutMs is injected; production passes LLM_LEDGER_TIMEOUT_MS. */
-export const DEFAULT_LEDGER_TIMEOUT_MS = 2_000;
+const DEFAULT_LEDGER_TIMEOUT_MS = 2_000;
 export const CONTINUATION_PROMPT =
   'Continue exactly where you stopped. Do not repeat anything you already wrote. Start with the next action.';
 
@@ -658,7 +658,7 @@ export class OpenRouterLlmStreamClient implements LlmStreamClient {
 }
 
 /** Keeps text up to the end of the last copy of the tag; '' when the tag never appears. */
-export function cutTextAfterLastBoundaryTag(text: string, boundaryTag: string): string {
+function cutTextAfterLastBoundaryTag(text: string, boundaryTag: string): string {
   const lastIndex = text.lastIndexOf(boundaryTag);
   if (lastIndex === -1) return '';
   return text.slice(0, lastIndex + boundaryTag.length);

@@ -28,7 +28,7 @@ export {
  * failure path. The commit-side steps live in `edit-turn-commit-steps.ts`.
  */
 
-export const PROJECT_CHANGED_MESSAGE = 'The project changed while this request was waiting.';
+const PROJECT_CHANGED_MESSAGE = 'The project changed while this request was waiting.';
 export const NO_CHANGE_PROPOSED_MESSAGE = 'The model did not propose any change.';
 export const EDITS_CHANGED_NOTHING_MESSAGE = 'The proposed edits did not change any file.';
 
@@ -37,7 +37,7 @@ export function logStageFor(turn: EditTurnDescription, event: string): string {
 }
 
 /** Maps a known failure to the turn's failure reason and message; null means "rethrow, let the queue retry". */
-export function mapEditJobErrorToTurnFailure(
+function mapEditJobErrorToTurnFailure(
   error: unknown
 ): { reason: TurnFailureReason; message: string } | null {
   if (error instanceof LlmCallFailedError) {
@@ -191,7 +191,7 @@ export async function streamEditReplyFromModel(
 }
 
 /** R15: marks the turn failed with a typed reason and tells the client. */
-export async function failTurnWithReason(
+async function failTurnWithReason(
   dependencies: EditTurnJobProcessorDependencies,
   turn: EditTurnDescription,
   failure: { reason: TurnFailureReason; message: string }

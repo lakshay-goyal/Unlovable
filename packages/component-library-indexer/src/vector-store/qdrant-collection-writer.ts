@@ -24,7 +24,7 @@ async function collectionExists(client: QdrantClient, name: string): Promise<boo
  * payload indexes. When `recreate` is set the collection is dropped first so a
  * full re-ingest starts clean (also handles vector-size changes).
  */
-export async function ensureQdrantCollectionExists(
+async function ensureQdrantCollectionExists(
   name: string,
   vectorSize: number,
   recreate: boolean

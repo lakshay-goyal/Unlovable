@@ -17,9 +17,9 @@ import type {
 // Redis runs a Lua script in one step: no other client can change the key between the "is this
 // still my token?" check and the delete/extend. Doing GET then DEL from here would leave a gap
 // in which the lock could expire and be taken by someone else, and we would delete their lock.
-export const RELEASE_LOCK_ONLY_IF_OWNER_SCRIPT =
+const RELEASE_LOCK_ONLY_IF_OWNER_SCRIPT =
   "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
-export const EXTEND_LOCK_ONLY_IF_OWNER_SCRIPT =
+const EXTEND_LOCK_ONLY_IF_OWNER_SCRIPT =
   "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('pexpire', KEYS[1], ARGV[2]) else return 0 end";
 
 export class RedisCommandLockProvider implements RedisLockProvider {

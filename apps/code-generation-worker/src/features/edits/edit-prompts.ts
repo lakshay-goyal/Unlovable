@@ -14,9 +14,9 @@ export const SELF_CORRECT_PROMPT_VERSION = 'edit-self-correct@1';
 export const FILE_REWRITE_PROMPT_VERSION = 'edit-file-rewrite@1';
 export const EDIT_CONTINUATION_BOUNDARY_TAG = '</edit>';
 export const REPAIR_ERROR_TEXT_MAX_CHARACTERS = 6_000;
-export const HISTORY_MESSAGE_MAX_CHARACTERS = 300;
-export const NO_EARLIER_CHANGES_TEXT = 'No earlier changes.';
-export const UNKNOWN_CAUSING_CHANGE_TEXT = 'Unknown.';
+const HISTORY_MESSAGE_MAX_CHARACTERS = 300;
+const NO_EARLIER_CHANGES_TEXT = 'No earlier changes.';
+const UNKNOWN_CAUSING_CHANGE_TEXT = 'Unknown.';
 
 const EDIT_RULES_TEXT = `Return ONLY one XML document, with no prose and no markdown fences, in this shape:
 <edits base="BASE_REVISION_ID">
@@ -49,10 +49,10 @@ export const REPAIR_SYSTEM_PROMPT = `You are the repair engine of an app builder
 
 ${EDIT_RULES_TEXT}`;
 
-export const SELF_CORRECT_INSTRUCTIONS =
+const SELF_CORRECT_INSTRUCTIONS =
   'Your previous edit for FILE_PATH could not be applied because REASON. Below is the exact current content of that file and your previous edit. Return an <edits> document with exactly one <edit> for FILE_PATH. Copy every SEARCH section character for character from the current content.';
 
-export const FILE_REWRITE_INSTRUCTIONS =
+const FILE_REWRITE_INSTRUCTIONS =
   'Your edits for FILE_PATH could not be applied. Return an <edits> document with exactly one <edit path="FILE_PATH" op="rewrite"> whose CDATA holds the complete new content of the file, with the intended change applied.';
 
 function shortenForHistory(text: string): string {
