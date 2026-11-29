@@ -14,10 +14,13 @@ import {
 } from '@repo/config/constants';
 
 import { redisJsonClient } from '@repo/config/redis';
+import { parseCodegenOrchestratorConfig } from './environment';
 
-export const port = Number(process.env.CODEGEN_ORCHESTRATOR_PORT ?? 3004);
-export const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';
-export const redisRetryMs = Number(process.env.REDIS_RETRY_MS ?? 2_000);
+const orchestratorConfig = parseCodegenOrchestratorConfig(process.env);
+
+export const port = orchestratorConfig.port;
+export const redisUrl = orchestratorConfig.redisUrl;
+export const redisRetryMs = orchestratorConfig.redisRetryMs;
 export const createRedisClient = () => redisJsonClient(redisUrl);
 
 // ---------------------------------------------------------------------------

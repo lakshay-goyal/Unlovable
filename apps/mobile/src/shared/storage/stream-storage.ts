@@ -2,6 +2,7 @@ import type { StreamMetadata } from '@repo/api-client';
 import * as SecureStore from 'expo-secure-store';
 
 import { getHostFromExpo } from '@/shared/network/backend-url';
+import { parseStoredStreamMetadata } from '@/shared/stream/parse-stream-message';
 import type { StreamKind } from '@repo/types/mobile/shared/storage/stream-storage';
 
 function getStreamKey(kind: StreamKind, jobId: string) {
@@ -48,14 +49,16 @@ export async function readStoredStream(kind: StreamKind, jobId: string) {
     return null;
   }
 
-  try {
-    const stream = normalizeStream(JSON.parse(value) as StreamMetadata);
-    await SecureStore.setItemAsync(getStreamKey(kind, jobId), JSON.stringify(stream));
-    return stream;
-  } catch {
+  const storedStream = parseStoredStreamMetadata(value);
+
+  if (!storedStream) {
     await removeStoredStream(kind, jobId);
     return null;
   }
+
+  const stream = normalizeStream(storedStream);
+  await SecureStore.setItemAsync(getStreamKey(kind, jobId), JSON.stringify(stream));
+  return stream;
 }
 
 export async function removeStoredStream(kind: StreamKind, jobId: string) {

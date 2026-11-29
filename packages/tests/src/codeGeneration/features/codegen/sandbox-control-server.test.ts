@@ -38,6 +38,7 @@ const { handleSandboxHeartbeatRequest, handleSandboxStopRequest } =
 const TEST_TOKEN_SECRET = 'sandbox-control-test-secret-0123456789abcdef';
 const PRESENCE_WINDOW_MS = 90_000;
 const CONTROL_ORIGIN = 'http://localhost:3001';
+const CODE_GENERATION_ID = '00000000-0000-4000-8000-000000000001';
 
 /** Stands in for the e2b `Sandbox` statics; throws e2b's own not-found error like the real API. */
 class FakeLegacySandboxClient implements LegacySandboxClient {
@@ -81,7 +82,10 @@ function buildControlHarness(
     legacySandboxClient: legacyClient,
     previewJobQueue: options.previewJobQueue ?? queue,
     verifyControlToken: (token, expected) =>
-      verifyCodeGenerationSandboxControlToken(token, expected, { secret: TEST_TOKEN_SECRET }),
+      verifyCodeGenerationSandboxControlToken(token, expected, {
+        secret: TEST_TOKEN_SECRET,
+        now: clock.now(),
+      }),
     publishProjectEventSafely: async (event) => {
       projectEvents.push(event);
     },
@@ -177,7 +181,11 @@ async function addProjectPreview(
     userId: 'user-1',
     headRevisionId: 'revision-5',
   });
-  const row = harness.addCodeGeneration({ id: 'cg-1', projectId: 'project-1', sandboxId });
+  const row = harness.addCodeGeneration({
+    id: '00000000-0000-4000-8000-000000000001',
+    projectId: 'project-1',
+    sandboxId,
+  });
   return { row, sandboxId };
 }
 
@@ -185,7 +193,7 @@ describe('sandbox control server — request checks', () => {
   // TP15 (R8, E13)
   test('TP15 a request without token or code generation id is rejected with 400', async () => {
     const harness = buildControlHarness();
-    const row = harness.addCodeGeneration({ id: 'cg-1' });
+    const row = harness.addCodeGeneration({ id: '00000000-0000-4000-8000-000000000001' });
 
     const noToken = await handleSandboxHeartbeatRequest(
       harness.controlRequest('heartbeat', { codeGenerationId: row.id }),
@@ -204,13 +212,13 @@ describe('sandbox control server — request checks', () => {
 
   test('TP15 a token for code generation A used with id B is rejected with 401', async () => {
     const harness = buildControlHarness();
-    const rowA = harness.addCodeGeneration({ id: 'cg-a' });
-    harness.addCodeGeneration({ id: 'cg-b' });
+    const rowA = harness.addCodeGeneration({ id: '00000000-0000-4000-8000-00000000000a' });
+    harness.addCodeGeneration({ id: '00000000-0000-4000-8000-00000000000b' });
 
     const response = await handleSandboxHeartbeatRequest(
       harness.controlRequest('heartbeat', {
         token: harness.tokenFor(rowA),
-        codeGenerationId: 'cg-b',
+        codeGenerationId: '00000000-0000-4000-8000-00000000000b',
       }),
       harness.dependencies
     );
@@ -221,7 +229,10 @@ describe('sandbox control server — request checks', () => {
 
   test('TP15 a valid token whose owner no longer matches the row is rejected with 401', async () => {
     const harness = buildControlHarness();
-    const row = harness.addCodeGeneration({ id: 'cg-1', userId: 'user-1' });
+    const row = harness.addCodeGeneration({
+      id: '00000000-0000-4000-8000-000000000001',
+      userId: 'user-1',
+    });
     const tokenForSomeoneElse = harness.tokenFor({ ...row, userId: 'user-2' });
 
     const response = await handleSandboxStopRequest(
@@ -234,7 +245,7 @@ describe('sandbox control server — request checks', () => {
 
   test('TP15 a valid token for a code generation that does not exist is answered 404', async () => {
     const harness = buildControlHarness();
-    const ghost = buildStoredCodeGeneration({ id: 'cg-ghost' });
+    const ghost = buildStoredCodeGeneration({ id: '00000000-0000-4000-8000-0000000000ff' });
 
     const response = await handleSandboxHeartbeatRequest(
       harness.controlRequest('heartbeat', {
@@ -246,6 +257,89 @@ describe('sandbox control server — request checks', () => {
 
     expect(response.status).toBe(404);
     expect(await response.json()).toMatchObject({ success: false });
+  });
+});
+
+describe('sandbox control server — request body and id validation', () => {
+  /** Checks tokens against the harness clock so a freshly minted token is still valid. */
+  function useHarnessClockForTokens(harness: ReturnType<typeof buildControlHarness>) {
+    harness.dependencies.verifyControlToken = (token, expected) =>
+      verifyCodeGenerationSandboxControlToken(token, expected, {
+        secret: TEST_TOKEN_SECRET,
+        now: harness.clock.now(),
+      });
+  }
+
+  function postControl(route: 'heartbeat' | 'stop', init: { body?: string; query?: string }) {
+    const url = new URL(`http://localhost:3006/sandbox/${route}`);
+    if (init.query !== undefined) url.searchParams.set('codeGenerationId', init.query);
+    return new Request(url.toString(), {
+      method: 'POST',
+      headers: { origin: CONTROL_ORIGIN, 'content-type': 'application/json' },
+      body: init.body,
+    });
+  }
+
+  test('a code generation id that is not a UUID is rejected with 400 before the token is checked', async () => {
+    const harness = buildControlHarness();
+    const row = harness.addCodeGeneration({ id: CODE_GENERATION_ID });
+
+    const response = await handleSandboxHeartbeatRequest(
+      harness.controlRequest('heartbeat', {
+        token: harness.tokenFor(row),
+        codeGenerationId: 'cg-1',
+      }),
+      harness.dependencies
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      success: false,
+      message: 'Code generation ID must be a UUID.',
+    });
+  });
+
+  test('a JSON body carrying the token and code generation id is accepted', async () => {
+    const harness = buildControlHarness();
+    useHarnessClockForTokens(harness);
+    const { row } = await addProjectPreview(harness, { status: 'ready' });
+
+    const response = await handleSandboxHeartbeatRequest(
+      postControl('heartbeat', {
+        body: JSON.stringify({ token: harness.tokenFor(row), codeGenerationId: row.id }),
+      }),
+      harness.dependencies
+    );
+
+    expect(response.status).toBe(200);
+  });
+
+  test('a JSON body whose fields are not strings is rejected with 400', async () => {
+    const harness = buildControlHarness();
+
+    const response = await handleSandboxStopRequest(
+      postControl('stop', { body: JSON.stringify({ token: 42, codeGenerationId: ['x'] }) }),
+      harness.dependencies
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      success: false,
+      message: 'Sandbox control token and code generation ID are required.',
+    });
+  });
+
+  test('a plain-text body is not read as a token and the request is rejected with 400', async () => {
+    const harness = buildControlHarness();
+    useHarnessClockForTokens(harness);
+    const row = harness.addCodeGeneration({ id: CODE_GENERATION_ID });
+
+    const response = await handleSandboxHeartbeatRequest(
+      postControl('heartbeat', { body: harness.tokenFor(row), query: row.id }),
+      harness.dependencies
+    );
+
+    expect(response.status).toBe(400);
   });
 });
 
@@ -310,7 +404,10 @@ describe('sandbox control server — heartbeat for a project', () => {
       userId: 'user-1',
       headRevisionId: 'revision-5',
     });
-    const row = harness.addCodeGeneration({ id: 'cg-1', projectId: 'project-1' });
+    const row = harness.addCodeGeneration({
+      id: '00000000-0000-4000-8000-000000000001',
+      projectId: 'project-1',
+    });
 
     const { status, body } = await harness.heartbeat(row);
 
@@ -334,7 +431,10 @@ describe('sandbox control server — heartbeat for a project', () => {
   test('TP18 a heartbeat while the first generation still runs (no HEAD, no session) enqueues nothing', async () => {
     const harness = buildControlHarness();
     harness.repository.projects.push({ id: 'project-1', userId: 'user-1', headRevisionId: null });
-    const row = harness.addCodeGeneration({ id: 'cg-1', projectId: 'project-1' });
+    const row = harness.addCodeGeneration({
+      id: '00000000-0000-4000-8000-000000000001',
+      projectId: 'project-1',
+    });
 
     const { status, body } = await harness.heartbeat(row);
 
@@ -370,7 +470,10 @@ describe('sandbox control server — heartbeat for a project', () => {
   // TP24 (R9)
   test('TP24 a heartbeat for a code generation whose project was deleted answers 200 none', async () => {
     const harness = buildControlHarness();
-    const row = harness.addCodeGeneration({ id: 'cg-1', projectId: 'project-deleted' });
+    const row = harness.addCodeGeneration({
+      id: '00000000-0000-4000-8000-000000000001',
+      projectId: 'project-deleted',
+    });
 
     const { status, body } = await harness.heartbeat(row);
 
@@ -392,7 +495,10 @@ describe('sandbox control server — heartbeat for a project', () => {
       userId: 'user-1',
       headRevisionId: 'revision-5',
     });
-    const row = harness.addCodeGeneration({ id: 'cg-1', projectId: 'project-1' });
+    const row = harness.addCodeGeneration({
+      id: '00000000-0000-4000-8000-000000000001',
+      projectId: 'project-1',
+    });
 
     const { status, body } = await harness.heartbeat(row);
 
@@ -412,7 +518,7 @@ describe('sandbox control server — legacy rows without a project', () => {
     const harness = buildControlHarness();
     harness.legacyClient.liveSandboxTimeouts.set('legacy-sandbox', null);
     const row = harness.addCodeGeneration({
-      id: 'cg-legacy',
+      id: '00000000-0000-4000-8000-0000000000aa',
       projectId: null,
       sandboxId: 'legacy-sandbox',
       sandboxErrorMessage: 'old error',
@@ -429,13 +535,16 @@ describe('sandbox control server — legacy rows without a project', () => {
     expect(harness.legacyClient.liveSandboxTimeouts.get('legacy-sandbox')).toBe(
       LEGACY_SANDBOX_HEARTBEAT_TIMEOUT_MS
     );
-    expect(harness.repository.codeGenerationById('cg-legacy')!.sandboxErrorMessage).toBeNull();
+    expect(
+      harness.repository.codeGenerationById('00000000-0000-4000-8000-0000000000aa')!
+        .sandboxErrorMessage
+    ).toBeNull();
   });
 
   test('TP19 a heartbeat for a stopped legacy row answers stopped: true', async () => {
     const harness = buildControlHarness();
     const row = harness.addCodeGeneration({
-      id: 'cg-legacy',
+      id: '00000000-0000-4000-8000-0000000000aa',
       projectId: null,
       sandboxId: 'legacy-sandbox',
       sandboxStatus: 'stopped',
@@ -450,7 +559,7 @@ describe('sandbox control server — legacy rows without a project', () => {
   test('TP19 a heartbeat for a legacy sandbox E2B no longer has answers 404 and marks the row failed', async () => {
     const harness = buildControlHarness();
     const row = harness.addCodeGeneration({
-      id: 'cg-legacy',
+      id: '00000000-0000-4000-8000-0000000000aa',
       projectId: null,
       sandboxId: 'legacy-sandbox-gone',
     });
@@ -459,7 +568,9 @@ describe('sandbox control server — legacy rows without a project', () => {
 
     expect(status).toBe(404);
     expect(body).toMatchObject({ success: false });
-    expect(harness.repository.codeGenerationById('cg-legacy')!.sandboxStatus).toBe('failed');
+    expect(
+      harness.repository.codeGenerationById('00000000-0000-4000-8000-0000000000aa')!.sandboxStatus
+    ).toBe('failed');
   });
 
   // TP21 (R12)
@@ -467,7 +578,7 @@ describe('sandbox control server — legacy rows without a project', () => {
     const harness = buildControlHarness();
     harness.legacyClient.liveSandboxTimeouts.set('legacy-sandbox', null);
     const row = harness.addCodeGeneration({
-      id: 'cg-legacy',
+      id: '00000000-0000-4000-8000-0000000000aa',
       projectId: null,
       sandboxId: 'legacy-sandbox',
     });
@@ -477,7 +588,9 @@ describe('sandbox control server — legacy rows without a project', () => {
     expect(status).toBe(200);
     expect(body).toEqual({ success: true, stopped: true, sandboxId: 'legacy-sandbox' });
     expect(harness.legacyClient.liveSandboxTimeouts.has('legacy-sandbox')).toBe(false);
-    expect(harness.repository.codeGenerationById('cg-legacy')!.sandboxStatus).toBe('stopped');
+    expect(
+      harness.repository.codeGenerationById('00000000-0000-4000-8000-0000000000aa')!.sandboxStatus
+    ).toBe('stopped');
   });
 });
 
@@ -494,7 +607,9 @@ describe('sandbox control server — stop for a project', () => {
     expect(await harness.gateway.getSandboxState(sandboxId)).toBe('missing');
     expect(harness.repository.sessionById('session-1')!.status).toBe('stopped');
     expect(harness.repository.sessionById('session-1')!.endedAt).toEqual(harness.clock.now());
-    expect(harness.repository.codeGenerationById('cg-1')!.sandboxStatus).toBe('stopped');
+    expect(
+      harness.repository.codeGenerationById('00000000-0000-4000-8000-000000000001')!.sandboxStatus
+    ).toBe('stopped');
     expect(harness.projectEvents).toEqual([
       expect.objectContaining({
         type: 'preview_status',
@@ -505,7 +620,7 @@ describe('sandbox control server — stop for a project', () => {
     expect(harness.legacyEvents).toEqual([
       expect.objectContaining({
         type: 'sandbox_status',
-        codeGenerationId: 'cg-1',
+        codeGenerationId: '00000000-0000-4000-8000-000000000001',
         planId: 'plan-1',
         status: 'stopped',
         message: 'Preview sandbox stopped.',
@@ -523,13 +638,18 @@ describe('sandbox control server — stop for a project', () => {
       userId: 'user-1',
       headRevisionId: 'revision-5',
     });
-    const row = harness.addCodeGeneration({ id: 'cg-1', projectId: 'project-1' });
+    const row = harness.addCodeGeneration({
+      id: '00000000-0000-4000-8000-000000000001',
+      projectId: 'project-1',
+    });
 
     const { status, body } = await harness.stop(row);
 
     expect(status).toBe(200);
     expect(body).toEqual({ success: true, stopped: true, sandboxId: null });
-    expect(harness.repository.codeGenerationById('cg-1')!.sandboxStatus).toBe('stopped');
+    expect(
+      harness.repository.codeGenerationById('00000000-0000-4000-8000-000000000001')!.sandboxStatus
+    ).toBe('stopped');
   });
 
   test('TP26 a repeated stop (mobile unmount fires twice) announces preview_status stopped only once', async () => {
@@ -564,7 +684,11 @@ describe('sandbox control server — stop for a project', () => {
     harness.repository.sessions.push(
       buildStoredSession({ id: 'session-1', projectId: 'project-1', sandboxId, status: 'ready' })
     );
-    const row = harness.addCodeGeneration({ id: 'cg-1', projectId: 'project-1', sandboxId });
+    const row = harness.addCodeGeneration({
+      id: '00000000-0000-4000-8000-000000000001',
+      projectId: 'project-1',
+      sandboxId,
+    });
 
     await expect(
       handleSandboxStopRequest(
@@ -574,7 +698,9 @@ describe('sandbox control server — stop for a project', () => {
     ).rejects.toThrow('E2B request timed out');
 
     expect(harness.repository.sessionById('session-1')!.status).toBe('ready');
-    expect(harness.repository.codeGenerationById('cg-1')!.sandboxStatus).toBe('ready');
+    expect(
+      harness.repository.codeGenerationById('00000000-0000-4000-8000-000000000001')!.sandboxStatus
+    ).toBe('ready');
     expect(harness.projectEvents).toEqual([]);
     expect(harness.legacyEvents).toEqual([]);
   });

@@ -4,6 +4,8 @@ import type {
   PlaygroundChatMessage,
 } from '@repo/types/web/features/playground/utils/project-turn-chat';
 
+import { parseProjectStreamMessage } from '../../../shared/stream/parse-stream-message';
+
 export const WORKING_ON_CHANGE_MESSAGE = 'Working on your change…';
 export const APPLYING_CHANGE_MESSAGE = 'Applying your change…';
 export const CHANGE_READY_MESSAGE = 'Your change is ready.';
@@ -100,22 +102,7 @@ export function selectPlaygroundBackendMode(
   return 'legacy';
 }
 
+/** Parses one project SSE message; null when it is not JSON or breaks the event contract. */
 export function parseProjectStreamEventData(data: string): ProjectStreamEvent | null {
-  let parsed: unknown;
-
-  try {
-    parsed = JSON.parse(data);
-  } catch {
-    return null;
-  }
-
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    return null;
-  }
-
-  if (typeof (parsed as { type?: unknown }).type !== 'string') {
-    return null;
-  }
-
-  return parsed as ProjectStreamEvent;
+  return parseProjectStreamMessage(data);
 }

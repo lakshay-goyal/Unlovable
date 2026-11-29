@@ -84,14 +84,23 @@ export interface JobEventStreamWriter {
   expireStreamLater(input: { streamKey: string; afterSeconds: number }): Promise<void>;
 }
 
+/**
+ * Validates one event read back from Redis and returns it typed; throws when it is malformed.
+ * Readers catch the throw, log it and skip the event (e.g. `parsePlanStreamEvent` from
+ * `@repo/validation`).
+ */
+export type StreamEventParser<TEvent> = (raw: unknown) => TEvent;
+
 export interface JobEventStreamReader {
   readEventsAfter<TEvent>(input: {
     streamKey: string;
     afterStreamId: string;
     maxCount: number;
+    parseEvent: StreamEventParser<TEvent>;
   }): Promise<StoredStreamEvent<TEvent>[]>;
   subscribeToChannel<TEvent>(input: {
     channel: string;
+    parseEvent: StreamEventParser<TEvent>;
     onMessage(message: PublishedStreamEvent<TEvent>): void;
   }): Promise<() => Promise<void>>;
 }

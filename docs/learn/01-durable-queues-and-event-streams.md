@@ -90,6 +90,14 @@ it.
 mode cannot send other commands. Bun reconnects a dropped socket but does not
 replay `SUBSCRIBE`, so the reader subscribes again in `onconnect`.
 
+Both `readEventsAfter` and `subscribeToChannel` take a required `parseEvent`
+(the zod-backed `parsePlanStreamEvent`, `parseCodeGenerationStreamEvent` or
+`parseProjectStreamEvent` from `@repo/validation`). An entry or message that is
+not JSON, lacks `streamId`/`streamKey`, or fails `parseEvent` is logged
+(`events.read.invalid_event` / `events.subscribe.invalid_message`) and skipped;
+it is never thrown inside the listener. The job envelope itself is checked by
+`jobEnvelopeSchema` before a consumer runs.
+
 ## 5. The lock
 
 `acquireLock` stores a random token: `SET <key> <token> NX PX <ttlMs>`. Release

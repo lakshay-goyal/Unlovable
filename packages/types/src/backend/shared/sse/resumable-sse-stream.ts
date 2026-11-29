@@ -1,5 +1,8 @@
 import type { Request, Response } from 'express';
-import type { PublishedStreamEvent } from '../../../pipeline-runtime/job-queue-types';
+import type {
+  PublishedStreamEvent,
+  StreamEventParser,
+} from '../../../pipeline-runtime/job-queue-types';
 
 export type ResumableSseStreamOptions<TEvent> = {
   request: Request;
@@ -10,6 +13,8 @@ export type ResumableSseStreamOptions<TEvent> = {
   lastEventId: string | null;
   /** Legacy rows written before streams existed. */
   eventsToSendWhenStreamIsEmpty: TEvent[];
+  /** Validates every stored and live event read from Redis; malformed ones are logged and skipped. */
+  parseEvent: StreamEventParser<TEvent>;
   logContext: Record<string, string>;
 };
 

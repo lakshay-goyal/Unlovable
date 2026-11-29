@@ -5,9 +5,42 @@ import {
   REDIS_CONNECTION_TIMEOUT_MS,
   REDIS_OPERATION_TIMEOUT_MS,
 } from '../constants/index';
+import { logPlanProcess } from '../plans/logger';
+import type { RedisValueParser } from '@repo/types/config/redis/index';
 
 /** Sentinel resolved by the client-side guard when a BLPOP overruns its cap. */
 const BLOCKING_POP_TIMED_OUT = Symbol('redis.blpop.timeout');
+
+function errorMessageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * JSON text → value checked by `parse` (when given). Returns `{ ok: false }` instead of throwing,
+ * so one malformed message is skipped and never breaks a loop or a subscription.
+ */
+function readJsonValue<TValue>(
+  text: string,
+  parse: RedisValueParser<TValue> | undefined
+):
+  | { ok: true; value: TValue }
+  | { ok: false; reason: 'invalid_json' | 'invalid_shape'; error: string } {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (error) {
+    return { ok: false, reason: 'invalid_json', error: errorMessageOf(error) };
+  }
+  if (!parse) {
+    // Back-compat: callers that pass no parser get the JSON value as their declared type.
+    return { ok: true, value: raw as TValue };
+  }
+  try {
+    return { ok: true, value: parse(raw) };
+  } catch (error) {
+    return { ok: false, reason: 'invalid_shape', error: errorMessageOf(error) };
+  }
+}
 
 export class RedisJsonClient {
   private readonly client: RedisClient;
@@ -15,7 +48,11 @@ export class RedisJsonClient {
   private readonly operationTimeoutMs: number;
   private readonly blockingPopGuardMs: number;
 
-  constructor(url = process.env.REDIS_URL ?? DEFAULT_REDIS_URL) {
+  /** `log` defaults to `logPlanProcess`; tests pass a recorder. */
+  constructor(
+    url = process.env.REDIS_URL ?? DEFAULT_REDIS_URL,
+    private readonly log: typeof logPlanProcess = logPlanProcess
+  ) {
     const connectionTimeout = Number(
       process.env.REDIS_CONNECTION_TIMEOUT_MS ?? REDIS_CONNECTION_TIMEOUT_MS
     );
@@ -68,7 +105,15 @@ export class RedisJsonClient {
     await this.withTimeout(this.client.rpush(queue, JSON.stringify(value)), `rpush:${queue}`);
   }
 
-  async blockingPopJson<TValue>(queue: string, timeoutSeconds = 0) {
+  /**
+   * BLPOP one JSON value. A value that is not JSON, or that `parse` rejects, is logged and
+   * dropped (resolves null, like an empty pop) instead of throwing into the worker loop.
+   */
+  async blockingPopJson<TValue = unknown>(
+    queue: string,
+    timeoutSeconds = 0,
+    parse?: RedisValueParser<TValue>
+  ): Promise<TValue | null> {
     await this.connect();
 
     // Always give BLPOP a FINITE server-side timeout. With timeoutSeconds=0 the
@@ -111,7 +156,16 @@ export class RedisJsonClient {
       return null;
     }
 
-    return JSON.parse(result[1]) as TValue;
+    const read = readJsonValue(result[1], parse);
+    if (!read.ok) {
+      this.log('warn', 'redis.blpop.invalid_value', {
+        queue,
+        reason: read.reason,
+        error: read.error,
+      });
+      return null;
+    }
+    return read.value;
   }
 
   async publishJson<TValue>(channel: string, value: TValue) {
@@ -122,12 +176,26 @@ export class RedisJsonClient {
     );
   }
 
-  async subscribeJson<TValue>(
+  /**
+   * Subscribe to JSON messages. A message that is not JSON, or that `parse` rejects, is logged and
+   * skipped; a listener that throws or rejects is logged. Nothing is thrown inside Bun's handler.
+   */
+  async subscribeJson<TValue = unknown>(
     channel: string,
-    listener: (value: TValue, channel: string) => void | Promise<void>
+    listener: (value: TValue, channel: string) => void | Promise<void>,
+    parse?: RedisValueParser<TValue>
   ) {
     const handler = (message: string, messageChannel: string) => {
-      void listener(JSON.parse(message) as TValue, messageChannel);
+      const read = readJsonValue(message, parse);
+      if (!read.ok) {
+        this.log('warn', 'redis.subscribe.invalid_message', {
+          channel: messageChannel,
+          reason: read.reason,
+          error: read.error,
+        });
+        return;
+      }
+      void this.deliverToListener(() => listener(read.value, messageChannel), messageChannel);
     };
 
     let subscribed = false;
@@ -160,6 +228,21 @@ export class RedisJsonClient {
 
     await this.withTimeout(this.subscriber.subscribe(channel, handler), `subscribe:${channel}`);
     subscribed = true;
+  }
+
+  /** Runs one listener call; a sync throw or a rejection is logged, never left unhandled. */
+  private async deliverToListener(
+    callListener: () => void | Promise<void>,
+    channel: string
+  ): Promise<void> {
+    try {
+      await callListener();
+    } catch (error) {
+      this.log('error', 'redis.subscribe.listener_failed', {
+        channel,
+        error: errorMessageOf(error),
+      });
+    }
   }
 }
 

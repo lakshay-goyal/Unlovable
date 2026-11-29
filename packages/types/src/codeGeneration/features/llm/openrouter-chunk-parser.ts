@@ -15,9 +15,3 @@ export type ParsedOpenRouterLine =
       finishReason: string | null;
       usage: OpenRouterUsage | null;
     };
-
-export type OpenRouterChunkPayload = {
-  error?: { message?: unknown } | null;
-  choices?: Array<{ delta?: { content?: unknown }; finish_reason?: unknown }>;
-  usage?: { prompt_tokens?: unknown; completion_tokens?: unknown; cost?: unknown } | null;
-};

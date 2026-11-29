@@ -12,53 +12,114 @@ import {
 } from '@repo/config';
 import { z } from 'zod';
 
+/**
+ * Validated backend environment. A bad value throws at boot naming the variable;
+ * a blank value counts as unset and uses the default.
+ */
+
 const DEFAULT_MAX_ACTIVE_GENERATIONS_PER_USER = 2;
 
-/** A positive whole number; a blank value means "use the default". */
-function positiveIntegerFromEnvironment(variableName: string, defaultValue: number): number {
-  const raw = process.env[variableName]?.trim();
-  if (!raw) return defaultValue;
-
-  const result = z.coerce.number().int().min(1).safeParse(raw);
-  if (!result.success) {
-    throw new Error(
-      `Invalid environment variable ${variableName}="${raw}": expected a whole number of at least 1.`
-    );
-  }
-  return result.data;
+/** Blank values count as unset, so a copied-but-empty `.env` line uses the default. */
+function blankAsUnset(value: unknown): unknown {
+  return typeof value === 'string' && value.trim() === '' ? undefined : value;
 }
 
-export const env = {
-  port: Number(process.env.PORT ?? DEFAULT_BACKEND_PORT),
-  redisUrl: process.env.REDIS_URL ?? DEFAULT_REDIS_URL,
-  planOrchestratorUrl: process.env.PLAN_ORCHESTRATOR_URL ?? DEFAULT_PLAN_ORCHESTRATOR_URL,
-  planOrchestratorWsUrl: process.env.PLAN_ORCHESTRATOR_WS_URL,
-  codegenOrchestratorUrl: process.env.CODEGEN_ORCHESTRATOR_URL ?? DEFAULT_CODEGEN_ORCHESTRATOR_URL,
-  codegenOrchestratorWsUrl: process.env.CODEGEN_ORCHESTRATOR_WS_URL,
-  codegenerationControlUrl:
-    process.env.CODEGENERATION_CONTROL_URL ?? DEFAULT_CODEGENERATION_CONTROL_URL,
-  codegenerationControlPublicUrl:
-    process.env.CODEGENERATION_CONTROL_PUBLIC_URL ??
-    process.env.CODEGENERATION_CONTROL_URL ??
-    DEFAULT_CODEGENERATION_CONTROL_PUBLIC_URL,
-  codegenerationSandboxHeartbeatIntervalMs: Number(
-    process.env.CODEGENERATION_SANDBOX_HEARTBEAT_INTERVAL_MS ??
-      CODEGENERATION_SANDBOX_HEARTBEAT_INTERVAL_MS
+function positiveInteger(defaultValue: number) {
+  return z.preprocess(
+    blankAsUnset,
+    z.coerce
+      .number({ invalid_type_error: 'expected a whole number of at least 1' })
+      .int('expected a whole number of at least 1')
+      .min(1, 'expected a whole number of at least 1')
+      .default(defaultValue)
+  );
+}
+
+function optionalUrl() {
+  return z.preprocess(blankAsUnset, z.string().url().optional());
+}
+
+function urlWithDefault(defaultValue: string) {
+  return z.preprocess(blankAsUnset, z.string().url().default(defaultValue));
+}
+
+/** Comma-separated list of absolute origin URLs. */
+const originList = z.preprocess(
+  blankAsUnset,
+  z
+    .string()
+    .default(DEFAULT_BACKEND_ALLOWED_ORIGINS.join(','))
+    .transform((value, context) => {
+      const origins = value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean);
+      const invalid = origins.filter((origin) => !z.string().url().safeParse(origin).success);
+      if (invalid.length > 0) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `invalid origin "${invalid.join(', ')}"; expected a URL such as http://localhost:3001`,
+        });
+        return z.NEVER;
+      }
+      return origins;
+    })
+);
+
+const backendEnvironmentSchema = z.object({
+  PORT: z.preprocess(
+    blankAsUnset,
+    z.coerce.number().int().min(1).max(65_535).default(Number(DEFAULT_BACKEND_PORT))
   ),
-  allowedOrigins: (process.env.BACKEND_ALLOWED_ORIGINS ?? DEFAULT_BACKEND_ALLOWED_ORIGINS.join(','))
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean),
-  previewHeartbeatIntervalMs: positiveIntegerFromEnvironment(
-    'PREVIEW_HEARTBEAT_INTERVAL_MS',
-    PREVIEW_HEARTBEAT_INTERVAL_MS
+  REDIS_URL: urlWithDefault(DEFAULT_REDIS_URL),
+  PLAN_ORCHESTRATOR_URL: urlWithDefault(DEFAULT_PLAN_ORCHESTRATOR_URL),
+  PLAN_ORCHESTRATOR_WS_URL: optionalUrl(),
+  CODEGEN_ORCHESTRATOR_URL: urlWithDefault(DEFAULT_CODEGEN_ORCHESTRATOR_URL),
+  CODEGEN_ORCHESTRATOR_WS_URL: optionalUrl(),
+  CODEGENERATION_CONTROL_URL: optionalUrl(),
+  CODEGENERATION_CONTROL_PUBLIC_URL: optionalUrl(),
+  CODEGENERATION_SANDBOX_HEARTBEAT_INTERVAL_MS: positiveInteger(
+    CODEGENERATION_SANDBOX_HEARTBEAT_INTERVAL_MS
   ),
-  previewPresenceWindowMs: positiveIntegerFromEnvironment(
-    'PREVIEW_PRESENCE_WINDOW_MS',
-    PREVIEW_PRESENCE_WINDOW_MS
-  ),
-  maxActiveGenerationsPerUser: positiveIntegerFromEnvironment(
-    'MAX_ACTIVE_GENERATIONS_PER_USER',
-    DEFAULT_MAX_ACTIVE_GENERATIONS_PER_USER
-  ),
-};
+  BACKEND_ALLOWED_ORIGINS: originList,
+  PREVIEW_HEARTBEAT_INTERVAL_MS: positiveInteger(PREVIEW_HEARTBEAT_INTERVAL_MS),
+  PREVIEW_PRESENCE_WINDOW_MS: positiveInteger(PREVIEW_PRESENCE_WINDOW_MS),
+  MAX_ACTIVE_GENERATIONS_PER_USER: positiveInteger(DEFAULT_MAX_ACTIVE_GENERATIONS_PER_USER),
+});
+
+/** Reads and validates the backend environment; throws naming every invalid variable. */
+export function parseBackendEnv(environment: Record<string, string | undefined>) {
+  const result = backendEnvironmentSchema.safeParse(environment);
+  if (!result.success) {
+    const problems = result.error.issues
+      .map((issue) => {
+        const name = issue.path.join('.');
+        return `${name}="${environment[name] ?? ''}": ${issue.message}`;
+      })
+      .join('; ');
+    throw new Error(`Invalid backend environment. ${problems}`);
+  }
+
+  const values = result.data;
+  return {
+    port: values.PORT,
+    redisUrl: values.REDIS_URL,
+    planOrchestratorUrl: values.PLAN_ORCHESTRATOR_URL,
+    planOrchestratorWsUrl: values.PLAN_ORCHESTRATOR_WS_URL,
+    codegenOrchestratorUrl: values.CODEGEN_ORCHESTRATOR_URL,
+    codegenOrchestratorWsUrl: values.CODEGEN_ORCHESTRATOR_WS_URL,
+    codegenerationControlUrl:
+      values.CODEGENERATION_CONTROL_URL ?? DEFAULT_CODEGENERATION_CONTROL_URL,
+    codegenerationControlPublicUrl:
+      values.CODEGENERATION_CONTROL_PUBLIC_URL ??
+      values.CODEGENERATION_CONTROL_URL ??
+      DEFAULT_CODEGENERATION_CONTROL_PUBLIC_URL,
+    codegenerationSandboxHeartbeatIntervalMs: values.CODEGENERATION_SANDBOX_HEARTBEAT_INTERVAL_MS,
+    allowedOrigins: values.BACKEND_ALLOWED_ORIGINS,
+    previewHeartbeatIntervalMs: values.PREVIEW_HEARTBEAT_INTERVAL_MS,
+    previewPresenceWindowMs: values.PREVIEW_PRESENCE_WINDOW_MS,
+    maxActiveGenerationsPerUser: values.MAX_ACTIVE_GENERATIONS_PER_USER,
+  };
+}
+
+export const env = parseBackendEnv(process.env);

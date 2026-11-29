@@ -15,6 +15,7 @@ import { getParam } from '@/shared/navigation/params';
 import { routes } from '@/shared/navigation/routes';
 
 import { readStoredStream, removeStoredStream } from '@/shared/storage/stream-storage';
+import { parseCodeGenerationStreamMessage } from '@/shared/stream/parse-stream-message';
 import { AppHeader } from '@/shared/ui/app-header';
 import { BuildProcessStepper, BuildTipBanner } from '@/shared/ui/build-process-stepper';
 import type { CodegenFileProgress } from '@repo/types/product-formatters/index';
@@ -411,8 +412,16 @@ export default function ProjectStatusScreen() {
       codegenSocketRef.current = socket;
 
       socket.onmessage = (message) => {
+        const event = parseCodeGenerationStreamMessage(message.data);
+
+        if (!event) {
+          if (__DEV__) {
+            console.warn('[codegen-stream] ignored an invalid build stream message');
+          }
+          return;
+        }
+
         try {
-          const event = JSON.parse(message.data as string) as CodeGenerationStreamEvent;
           handleCodegenEvent(event);
         } catch {
           setErrorMessage('Unable to read build stream event.');

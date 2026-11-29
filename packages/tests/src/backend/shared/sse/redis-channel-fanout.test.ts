@@ -5,9 +5,11 @@ import { InMemoryJobEventStream } from '../../../pipeline-runtime/testing';
 import { RedisChannelFanout } from 'backend/src/shared/sse/redis-channel-fanout.ts';
 import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
 import type { PublishedStreamEvent } from '@repo/types/pipeline-runtime/job-queue-types';
+import { parseProjectStreamEvent, parseStreamEventBase } from '@repo/validation';
 
 const channel = 'project:events';
 const silentLog: PipelineLogger = () => {};
+const parseEvent = parseStreamEventBase;
 
 /** Counts how many Redis subscriptions the fan-out really opens. */
 class CountingJobEventStream extends InMemoryJobEventStream {
@@ -38,16 +40,19 @@ describe('redis channel fan-out', () => {
     await fanout.addListener({
       channel,
       streamKey: 'stream:events:project:a',
+      parseEvent,
       listener: (message) => projectA.push(message.streamId),
     });
     await fanout.addListener({
       channel,
       streamKey: 'stream:events:project:a',
+      parseEvent,
       listener: (message) => projectASecondTab.push(message.streamId),
     });
     await fanout.addListener({
       channel,
       streamKey: 'stream:events:project:b',
+      parseEvent,
       listener: (message) => projectB.push(message.streamId),
     });
 
@@ -77,6 +82,7 @@ describe('redis channel fan-out', () => {
     await fanout.addListener({
       channel,
       streamKey: 'stream:events:project:a',
+      parseEvent,
       listener: () => {
         throw new Error('listener exploded');
       },
@@ -84,6 +90,7 @@ describe('redis channel fan-out', () => {
     await fanout.addListener({
       channel,
       streamKey: 'stream:events:project:a',
+      parseEvent,
       listener: (message) => received.push(message.type),
     });
 
@@ -104,6 +111,7 @@ describe('redis channel fan-out', () => {
     const removeListener = await fanout.addListener({
       channel,
       streamKey: 'stream:events:project:a',
+      parseEvent,
       listener: (message) => received.push(message.streamId),
     });
     await stream.appendEvent({
@@ -130,12 +138,14 @@ describe('redis channel fan-out', () => {
     const removeFirstTab = await fanout.addListener({
       channel,
       streamKey: 'stream:events:project:a',
+      parseEvent,
       listener: () => {},
     });
     removeFirstTab();
     await fanout.addListener({
       channel,
       streamKey: 'stream:events:project:a',
+      parseEvent,
       listener: (message) => secondTab.push(message.streamId),
     });
     removeFirstTab();
@@ -164,11 +174,17 @@ describe('redis channel fan-out', () => {
     const received: string[] = [];
 
     await expect(
-      fanout.addListener({ channel, streamKey: 'stream:events:project:a', listener: () => {} })
+      fanout.addListener({
+        channel,
+        streamKey: 'stream:events:project:a',
+        parseEvent,
+        listener: () => {},
+      })
     ).rejects.toThrow('ECONNREFUSED');
     await fanout.addListener({
       channel,
       streamKey: 'stream:events:project:a',
+      parseEvent,
       listener: (message) => received.push(message.streamId),
     });
     await stream.appendEvent({
@@ -178,5 +194,37 @@ describe('redis channel fan-out', () => {
     });
 
     expect(received).toEqual(['1-0']);
+  });
+
+  test('a live message that fails the parser is skipped and the next valid one is delivered', async () => {
+    const stream = new InMemoryJobEventStream();
+    const fanout = new RedisChannelFanout({ reader: stream, log: silentLog });
+    const received: string[] = [];
+
+    await fanout.addListener({
+      channel,
+      streamKey: 'stream:events:project:a',
+      parseEvent: parseProjectStreamEvent,
+      listener: (message) => received.push(`${message.type}@${message.streamId}`),
+    });
+    // Missing turnId/kind/createdAt: not a ProjectStreamEvent.
+    await stream.appendEvent({
+      streamKey: 'stream:events:project:a',
+      pubSubChannel: channel,
+      event: turnQueued('a'),
+    });
+    await stream.appendEvent({
+      streamKey: 'stream:events:project:a',
+      pubSubChannel: channel,
+      event: {
+        type: 'turn_queued',
+        projectId: 'a',
+        turnId: 'turn-1',
+        kind: 'edit',
+        createdAt: '2026-01-01T00:00:00.000Z',
+      },
+    });
+
+    expect(received).toEqual(['turn_queued@2-0']);
   });
 });

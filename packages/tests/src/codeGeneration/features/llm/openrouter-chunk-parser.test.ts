@@ -89,6 +89,35 @@ describe('parseOpenRouterStreamLine', () => {
       usage: { inputTokens: 12, outputTokens: 3, costUsd: 0.0004 },
     });
   });
+
+  test('JSON that is not a chunk object is malformed', () => {
+    expect(parseOpenRouterStreamLine('data: [1,2,3]')).toEqual({ kind: 'malformed' });
+    expect(parseOpenRouterStreamLine('data: null')).toEqual({ kind: 'malformed' });
+    expect(parseOpenRouterStreamLine('data: "text"')).toEqual({ kind: 'malformed' });
+  });
+
+  test('fields with unexpected types fall back instead of failing the chunk', () => {
+    const line =
+      'data: {"choices":[{"delta":{"content":42},"finish_reason":7}],"usage":{"prompt_tokens":"many","completion_tokens":3,"cost":null}}';
+
+    expect(parseOpenRouterStreamLine(line)).toEqual({
+      kind: 'chunk',
+      textDelta: '',
+      finishReason: null,
+      usage: { inputTokens: null, outputTokens: 3, costUsd: null },
+    });
+  });
+
+  test('a non-object error and an empty error message use the default provider message', () => {
+    expect(parseOpenRouterStreamLine('data: {"error":"boom"}')).toEqual({
+      kind: 'provider_error',
+      message: 'The model provider returned an error.',
+    });
+    expect(parseOpenRouterStreamLine('data: {"error":{"message":""}}')).toEqual({
+      kind: 'provider_error',
+      message: 'The model provider returned an error.',
+    });
+  });
 });
 
 describe('mapOpenRouterFinishReason', () => {

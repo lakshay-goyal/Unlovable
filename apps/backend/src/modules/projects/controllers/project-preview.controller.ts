@@ -25,14 +25,14 @@ export function createProjectPreviewControllers(
   return {
     getProjectPreviewController: async (request, response) => {
       const userId = await readUserId(request);
-      const { projectId } = request.params as unknown as ProjectIdParams;
+      const { projectId } = request.params as ProjectIdParams;
       const data = await service.getProjectPreview({ userId, projectId });
       ResponseWriter.success(response, data, 'Preview loaded.');
     },
 
     ensureProjectPreviewController: async (request, response) => {
       const userId = await readUserId(request);
-      const { projectId } = request.params as unknown as ProjectIdParams;
+      const { projectId } = request.params as ProjectIdParams;
       const result = await service.ensureProjectPreview({ userId, projectId });
       if (result.httpStatus === 200) {
         ResponseWriter.success(response, result.data, 'Preview is ready.');
@@ -43,14 +43,14 @@ export function createProjectPreviewControllers(
 
     sendProjectPreviewHeartbeatController: async (request, response) => {
       const userId = await readUserId(request);
-      const { projectId } = request.params as unknown as ProjectIdParams;
+      const { projectId } = request.params as ProjectIdParams;
       const data = await service.recordProjectPreviewHeartbeat({ userId, projectId });
       ResponseWriter.success(response, data, 'Heartbeat recorded.');
     },
 
     stopProjectPreviewController: async (request, response) => {
       const userId = await readUserId(request);
-      const { projectId } = request.params as unknown as ProjectIdParams;
+      const { projectId } = request.params as ProjectIdParams;
       const data = await service.stopProjectPreview({ userId, projectId });
       ResponseWriter.accepted(response, data, 'Preview stop requested.');
     },
