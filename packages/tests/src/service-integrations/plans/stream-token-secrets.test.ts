@@ -1,18 +1,18 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
 import {
-  DEFAULT_CODEGEN_STREAM_SECRET,
-  DEFAULT_STREAM_TOKEN_SECRET,
-} from '@repo/service-integrations/src/constants/auth.ts';
-import { MissingRequiredSecretsError } from '@repo/service-integrations/src/env/required-secrets.ts';
-import {
   createCodeGenerationStreamToken,
   verifyCodeGenerationStreamToken,
 } from '@repo/service-integrations/src/plans/index.ts';
 import {
+  DEFAULT_CODEGEN_STREAM_SECRET,
+  DEFAULT_STREAM_TOKEN_SECRET,
+} from '@repo/utils/constants/auth';
+import { MissingRequiredSecretsError } from '@repo/utils/env/required-secrets';
+import {
   getCodegenStreamTokenSecret,
   getPlanStreamTokenSecret,
-} from '@repo/service-integrations/src/plans/stream-token-secrets.ts';
+} from '@repo/utils/env/stream-token-secrets';
 
 const secretNames = [
   'CODEGEN_STREAM_TOKEN_SECRET',

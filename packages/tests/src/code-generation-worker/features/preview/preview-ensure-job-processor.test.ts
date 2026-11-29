@@ -7,10 +7,6 @@
 import { createHash } from 'node:crypto';
 
 import { describe, expect, test } from 'bun:test';
-import {
-  PREVIEW_JOB_KEEPALIVE_INTERVAL_MS,
-  PREVIEW_UNSUPPORTED_STACK_MESSAGE,
-} from 'code-generation-worker/src/features/preview/preview-constants.ts';
 import { PreviewEnsureJobProcessor } from 'code-generation-worker/src/features/preview/preview-ensure-job-processor.ts';
 import {
   PreviewLockBusyError,
@@ -18,7 +14,11 @@ import {
 } from 'code-generation-worker/src/features/preview/preview-errors.ts';
 
 import { RevisionNotFoundError } from '@repo/project-revisions';
-import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/service-integrations/codegen-templates';
+import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/utils/constants/codegen';
+import {
+  PREVIEW_JOB_KEEPALIVE_INTERVAL_MS,
+  PREVIEW_UNSUPPORTED_STACK_MESSAGE,
+} from '@repo/utils/constants/preview';
 
 import { InMemoryRevisionStore } from '../../../project-revisions/testing';
 

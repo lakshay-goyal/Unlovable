@@ -13,6 +13,7 @@ import {
   type TurnsListResponseData,
   type TurnSummary,
 } from '@repo/shared-types';
+import { DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT } from '@repo/utils/constants/backend';
 
 import { InternalServerError, NotFoundError } from '../../../errors/api-error';
 import {
@@ -28,9 +29,6 @@ import type {
 } from '@repo/shared-types/backend/modules/projects/repositories/project-read.repository';
 import type { ProjectReadServiceDependencies } from '@repo/shared-types/backend/modules/projects/services/project-read.service';
 import type { RevisionStore } from '@repo/shared-types/project-revisions/revision-types';
-
-const DEFAULT_LIST_LIMIT = 50;
-const MAX_LIST_LIMIT = 100;
 
 function toIsoStringOrNull(value: Date | null): string | null {
   return value === null ? null : value.toISOString();

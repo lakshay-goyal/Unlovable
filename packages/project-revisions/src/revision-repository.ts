@@ -1,6 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm';
 
 import { project, revision } from '@repo/database/schema';
+import { PROJECT_CHANGED_DURING_SAVE_MESSAGE } from '@repo/utils/constants/project-revisions';
 
 import { RevisionConflictError } from './revision-types';
 
@@ -24,8 +25,7 @@ export type {
  * project can never both win. Used by StorageBackedRevisionStore.
  */
 
-export const PROJECT_CHANGED_DURING_SAVE_MESSAGE =
-  'The project changed while this revision was being saved. Please try again.';
+export { PROJECT_CHANGED_DURING_SAVE_MESSAGE } from '@repo/utils/constants/project-revisions';
 
 /** Postgres reports a unique violation as 23505; drizzle may wrap the driver error in `cause`. */
 function isUniqueViolation(error: unknown): boolean {

@@ -2,8 +2,8 @@
  * Plan generation service entrypoint: checks secrets, then starts the plan job consumer.
  */
 import { stopAllLoops } from '@repo/durable-job-runtime';
-import { assertRequiredSecretsArePresent } from '@repo/service-integrations/env';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { assertRequiredSecretsArePresent } from '@repo/utils/env/required-secrets';
 
 import {
   startPlanJobConsumer,

@@ -5,34 +5,12 @@ import {
   MAX_CONTENT_WIDTH,
   MobileColors,
   MobileSpacing,
-} from '@repo/service-integrations';
+  mobileFontsByPlatform,
+} from '@repo/utils/constants';
 export { MobileColors as Colors, MobileSpacing as Spacing };
 
-// Platform-specific fonts (cannot be moved to config due to Platform API)
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+// The app selects a platform from the shared font definitions.
+export const Fonts = Platform.select(mobileFontsByPlatform);
 
 // Re-export from config with Platform integration
 export const BottomTabInset =

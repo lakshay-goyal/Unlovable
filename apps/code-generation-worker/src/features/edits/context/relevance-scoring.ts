@@ -1,3 +1,15 @@
+import {
+  PATH_MENTION_SCORE,
+  SHARED_WORD_SCORE,
+  SHARED_WORD_SCORE_CAP,
+  ENTRY_FILE_SCORE,
+  IMPORT_NEIGHBOUR_SCORE,
+  FOCUS_PATH_SCORE,
+  TOP_FILES_FOR_NEIGHBOUR_BONUS,
+  MINIMUM_MESSAGE_WORD_LENGTH,
+  MINIMUM_BASENAME_MENTION_LENGTH,
+} from '@repo/utils/constants/code-generation-worker';
+
 /**
  * Scores every project file by how relevant it is to the user's request, without embeddings:
  * path mentions, shared words, entry files, focus paths and import neighbours (spec 07, R5/R14).
@@ -9,15 +21,11 @@ import { findRelativeImportsInFile } from './import-graph';
 import type { ScoredFile } from '@repo/shared-types/code-generation-worker/features/edits/context/relevance-scoring';
 import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
 
-const MINIMUM_MESSAGE_WORD_LENGTH = 3;
-const MINIMUM_BASENAME_MENTION_LENGTH = 4;
-const PATH_MENTION_SCORE = 50;
-const SHARED_WORD_SCORE = 5;
-export const SHARED_WORD_SCORE_CAP = 40;
-export const ENTRY_FILE_SCORE = 10;
-export const IMPORT_NEIGHBOUR_SCORE = 15;
-export const FOCUS_PATH_SCORE = 100;
-const TOP_FILES_FOR_NEIGHBOUR_BONUS = 3;
+export { SHARED_WORD_SCORE_CAP } from '@repo/utils/constants/code-generation-worker';
+export { ENTRY_FILE_SCORE } from '@repo/utils/constants/code-generation-worker';
+export { IMPORT_NEIGHBOUR_SCORE } from '@repo/utils/constants/code-generation-worker';
+export { FOCUS_PATH_SCORE } from '@repo/utils/constants/code-generation-worker';
+
 export const ENTRY_FILE_PATHS = ['app/page.tsx', 'app/layout.tsx', 'src/App.tsx', 'src/main.tsx'];
 const COMMON_ENGLISH_STOPWORDS: ReadonlySet<string> = new Set([
   'the',

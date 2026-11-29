@@ -4,8 +4,10 @@
 // Workers write events (`createJobEventStreamWriter`). The backend's SSE code reads the stream
 // to catch up (`readEventsAfter`) and listens on pub/sub for live events (`subscribeToChannel`);
 // the stream ids on live messages let it skip events it already sent. Built by spec 01.
+
 import { RedisClient } from 'bun';
 
+import { EVENT_STREAM_MAX_LENGTH } from '@repo/utils/constants/durable-job-runtime';
 import { parsePublishedStreamEventMeta } from '@repo/validation-schemas';
 
 import { logPipelineRuntime, readErrorMessage } from './pipeline-runtime-logger';
@@ -28,7 +30,6 @@ import type {
 /** Every event stream entry has exactly one field, holding the event as JSON. */
 const EVENT_FIELD_NAME = 'event';
 /** Older events are trimmed once a stream holds about this many. */
-const EVENT_STREAM_MAX_LENGTH = 5_000;
 
 export function createJobEventStreamWriter(
   redisUrl: string,

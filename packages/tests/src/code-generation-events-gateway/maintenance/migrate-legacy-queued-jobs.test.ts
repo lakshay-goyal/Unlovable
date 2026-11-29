@@ -7,7 +7,7 @@ import {
   CODEGEN_RESTORE_QUEUE,
   CODEGEN_WORKER_QUEUE,
   buildCodegenEventStreamKey,
-} from '@repo/service-integrations/constants';
+} from '@repo/utils/constants';
 
 import { InMemoryJobEventStream } from '../../durable-job-runtime/testing';
 

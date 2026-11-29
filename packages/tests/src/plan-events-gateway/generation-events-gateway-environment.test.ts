@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { parsePlanOrchestratorConfig } from 'plan-events-gateway/src/generation-events-gateway-environment.ts';
+
+import { parsePlanOrchestratorConfig } from '@repo/utils/env/plan-events-gateway';
 
 function errorMessageOf(run: () => unknown): string {
   try {

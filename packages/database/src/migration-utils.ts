@@ -4,16 +4,14 @@ import path from 'node:path';
 
 import { config } from 'dotenv';
 
+import { readMigrationDatabaseUrl } from '@repo/utils/env/database';
+
 config({ path: '../../.env', quiet: true });
 config({ path: '../../apps/docker/env/.env.Backend', quiet: true });
 config({ path: '.env', override: true, quiet: true });
 
 export function resolveDatabaseUrl() {
-  const raw = process.env.DATABASE_URL?.trim();
-
-  if (!raw) {
-    return 'postgresql://unlovable:unlovable@localhost:5434/unlovable';
-  }
+  const raw = readMigrationDatabaseUrl();
 
   // On the host (local dev) the compose Postgres is published on localhost:5434,
   // while the baked-in URL targets the in-network `postgres:5432`. Only rewrite

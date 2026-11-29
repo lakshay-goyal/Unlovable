@@ -1,6 +1,7 @@
-import { env } from 'backend/src/config/env.ts';
 import { codeGenerationResponseService } from 'backend/src/modules/plans/services/code-generation-response.service.ts';
 import { describe, expect, test } from 'bun:test';
+
+import { env } from '@repo/utils/config/backend';
 
 describe('codeGenerationResponseService.enrichForResponse', () => {
   // TP19 (R16)

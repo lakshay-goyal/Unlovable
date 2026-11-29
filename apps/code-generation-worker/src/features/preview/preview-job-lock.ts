@@ -1,7 +1,7 @@
-import { buildPreviewLockKey } from '@repo/service-integrations/constants';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { buildPreviewLockKey } from '@repo/utils/constants';
+import { PREVIEW_JOB_KEEPALIVE_INTERVAL_MS } from '@repo/utils/constants/preview';
 
-import { PREVIEW_JOB_KEEPALIVE_INTERVAL_MS } from './preview-constants';
 import { PreviewLockBusyError, PreviewLockLostError } from './preview-errors';
 
 import type { RepeatingTimer } from '@repo/shared-types/code-generation-worker/features/preview/job-keepalive-ticker';

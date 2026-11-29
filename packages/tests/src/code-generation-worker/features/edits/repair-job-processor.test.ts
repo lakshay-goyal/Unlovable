@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { REPAIR_SYSTEM_PROMPT } from 'code-generation-worker/src/features/edits/edit-prompts.ts';
 import { LlmCallFailedError } from 'code-generation-worker/src/features/llm/llm-types.ts';
 
-import { buildPreviewEnsureJobId } from '@repo/service-integrations/constants';
+import { buildPreviewEnsureJobId } from '@repo/utils/constants';
 
 import {
   BASE_REVISION_ID,

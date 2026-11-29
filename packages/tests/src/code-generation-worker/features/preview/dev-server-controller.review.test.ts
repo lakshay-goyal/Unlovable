@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'bun:test';
 import { DevServerController } from 'code-generation-worker/src/features/preview/dev-server-controller.ts';
 
-import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/service-integrations/codegen-templates';
+import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/utils/constants/codegen';
 
 import { InMemorySandboxGateway } from '../../testing/in-memory-sandbox-gateway';
 

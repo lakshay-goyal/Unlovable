@@ -5,7 +5,7 @@
  * in `SandboxPreviewRunner` uses these to decide whether to re-prompt codegen.
  */
 
-import { buildRepairErrorChars } from './config';
+import { buildRepairErrorChars } from '@repo/utils/config/code-generation';
 
 /** Flatten an e2b command failure (message + stderr/stdout) into one string. */
 export function buildErrorText(error: unknown): string {

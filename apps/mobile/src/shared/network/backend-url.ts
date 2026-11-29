@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 
-import { DEFAULT_BACKEND_PORT } from '@repo/service-integrations';
+import { readMobileConfiguration } from '@repo/utils/env/public-client';
 
 export function getHostFromExpo() {
   const hostUri =
@@ -12,12 +12,16 @@ export function getHostFromExpo() {
 }
 
 export function resolveBackendBaseURL() {
-  if (process.env.EXPO_PUBLIC_AUTH_URL) {
-    return process.env.EXPO_PUBLIC_AUTH_URL;
+  const configuration = readMobileConfiguration({
+    EXPO_PUBLIC_AUTH_URL: process.env.EXPO_PUBLIC_AUTH_URL,
+    EXPO_PUBLIC_BACKEND_PORT: process.env.EXPO_PUBLIC_BACKEND_PORT,
+  });
+  if (configuration.authUrl) {
+    return configuration.authUrl;
   }
 
   const host = getHostFromExpo();
-  const port = process.env.EXPO_PUBLIC_BACKEND_PORT ?? DEFAULT_BACKEND_PORT;
+  const port = configuration.backendPort;
 
   if (host && host !== 'localhost' && host !== '127.0.0.1') {
     return `http://${host}:${port}`;

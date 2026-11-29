@@ -2,12 +2,11 @@
 
 import { createAuthClient } from 'better-auth/react';
 
+import { readWebPublicConfiguration, resolvePublicBackendUrl } from '@repo/utils/env/web-public';
+
 function getBaseURL(): string {
-  return (
-    process.env.NEXT_PUBLIC_AUTH_URL ||
-    process.env.NEXT_PUBLIC_BETTER_AUTH_URL ||
-    'http://localhost:3002'
-  );
+  const { authUrl, betterAuthUrl } = readWebPublicConfiguration();
+  return authUrl || betterAuthUrl || resolvePublicBackendUrl();
 }
 
 const baseURL = getBaseURL();

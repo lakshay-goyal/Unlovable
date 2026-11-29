@@ -3,13 +3,14 @@
 // the best one only when it is similar enough AND clearly better than the
 // runner-up. Bounded by size so a huge file cannot stall a worker.
 
-import { calculateLevenshteinDistance } from './levenshtein-distance';
-import { createLineWindowMatch, prepareSearchAndReplaceLines } from './line-window';
 import {
   FUZZY_MATCH_MAXIMUM_FILE_LINES,
   FUZZY_MATCH_MAXIMUM_SEARCH_LINES,
   FUZZY_MATCH_MINIMUM_LEAD,
-} from './search-replace-constants';
+} from '@repo/utils/constants/search-replace';
+
+import { calculateLevenshteinDistance } from './levenshtein-distance';
+import { createLineWindowMatch, prepareSearchAndReplaceLines } from './line-window';
 
 import type { BlockMatch } from '@repo/shared-types/project-revisions/search-replace/block-match';
 

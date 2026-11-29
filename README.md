@@ -104,8 +104,8 @@ Direct links: [web demo](packages/assets/video/UnlovableWeb.mp4) ·
 bun install
 
 # Copy env templates
-cp apps/mobile/.env.example apps/mobile/.env
-cp apps/docker/env/.env.Backend.example apps/docker/env/.env.Backend
+cp packages/utils/src/env/examples/.env.MobileApp.example apps/mobile/.env
+cp packages/utils/src/env/examples/.env.Backend.example apps/docker/env/.env.Backend
 # … repeat for other services — see apps/docker/env/README.md
 
 # Full stack: ngrok + backend + workers + web + mobile
@@ -134,7 +134,9 @@ Open [http://localhost:3001](http://localhost:3001) for the web app.
 
 ```bash
 # Create env files from templates (see apps/docker/env/README.md)
-cd apps/docker/env && for f in *.example; do cp "$f" "${f%.example}"; done
+for service in Backend Web PlanOrchestrator PlanGeneration CodegenOrchestrator CodeGeneration; do
+  cp "packages/utils/src/env/examples/.env.${service}.example" "apps/docker/env/.env.${service}"
+done
 
 # Start the full stack (mobile runs separately via Expo)
 docker compose up -d --build
@@ -180,7 +182,8 @@ workspace README explains its responsibility and important modules.
 | [packages/auth](packages/auth/README.md)                                                   | Better Auth server configuration and browser, Next.js, and Expo session clients.                                      |
 | [packages/backend-api-client](packages/backend-api-client/README.md)                       | Typed HTTP client for plans, generations, projects, revisions, turns, and preview control.                            |
 | [packages/generated-artifact-xml](packages/generated-artifact-xml/README.md)               | Parses and serializes generated Bolt artifacts, complete revision snapshots, and search/replace edit XML.             |
-| [packages/service-integrations](packages/service-integrations/README.md)                   | Shared service constants, Redis JSON access, stream-token signing, generation logging, and S3 artifact access.        |
+| [packages/utils](packages/utils/README.md)                                                 | Central environment contracts, service configuration, env examples, and shared constants.                             |
+| [packages/service-integrations](packages/service-integrations/README.md)                   | Redis JSON access, stream-token signing, generation logging, and S3 artifact access.                                  |
 | [packages/database](packages/database/README.md)                                           | PostgreSQL connection, Drizzle schemas, and migration tooling for users, plans, projects, revisions, and previews.    |
 | [packages/component-library-indexer](packages/component-library-indexer/README.md)         | Loads component markdown, chunks it, creates text embeddings, and indexes it in Qdrant for plan retrieval.            |
 | [packages/durable-job-runtime](packages/durable-job-runtime/README.md)                     | Reusable Redis Streams job queues, leases, retries, event streams, locks, and client event delivery.                  |

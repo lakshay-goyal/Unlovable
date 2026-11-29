@@ -2,13 +2,11 @@
 // The backend never touches a sandbox: it reads preview_session rows and enqueues jobs on
 // stream:jobs:preview for the Preview Manager (spec 08). Called by project-preview.controller.ts.
 import { systemClock } from '@repo/durable-job-runtime';
-import {
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-  buildPreviewEnsureJobId,
-} from '@repo/service-integrations';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { env } from '@repo/utils/config/backend';
+import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/utils/constants';
+import { PREVIEW_QUEUE_UNAVAILABLE_MESSAGE } from '@repo/utils/constants/backend';
 
-import { env } from '../../../config/env';
 import { ConflictError, ServiceUnavailableError } from '../../../errors/api-error';
 import { requireProjectOwnedByUser } from '../../../shared/projects/project-ownership.repository';
 import { previewJobQueue } from '../../../shared/queues/backend-job-queues';
@@ -31,8 +29,6 @@ import type {
   ProjectWithHead,
 } from '@repo/shared-types/backend/modules/projects/services/project-preview.service';
 import type { EnqueueJobResult } from '@repo/shared-types/durable-job-runtime/job-queue-types';
-
-const PREVIEW_QUEUE_UNAVAILABLE_MESSAGE = 'Preview queue is unavailable. Please try again.';
 
 /** What a heartbeat should do after recording presence: one `if` per row of the spec table. */
 export function decideHeartbeatFollowUp(input: {

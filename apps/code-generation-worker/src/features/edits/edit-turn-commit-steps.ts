@@ -4,11 +4,8 @@
  * A turn is atomic: every proposed file applies and one revision is committed, or nothing is.
  */
 import { EmptyRevisionError, RevisionConflictError } from '@repo/project-revisions';
-import {
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-  buildPreviewEnsureJobId,
-} from '@repo/service-integrations/constants';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/utils/constants';
 
 import {
   EDITS_CHANGED_NOTHING_MESSAGE,

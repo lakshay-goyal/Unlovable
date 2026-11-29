@@ -1,11 +1,10 @@
-import { DEFAULT_CODEGENERATION_CONTROL_PUBLIC_URL } from '@repo/service-integrations';
-import { getCodegenPreviewTemplate } from '@repo/service-integrations/codegen-templates';
 import {
   createCodeGenerationSandboxControlToken,
   type CodeGenerationRequestJob,
 } from '@repo/service-integrations/plans';
-
-import { env } from '../../../config/env';
+import { env } from '@repo/utils/config/backend';
+import { DEFAULT_CODEGENERATION_CONTROL_PUBLIC_URL } from '@repo/utils/constants';
+import { getCodegenPreviewTemplate } from '@repo/utils/constants/codegen';
 
 class CodeGenerationResponseService {
   enrichForResponse<

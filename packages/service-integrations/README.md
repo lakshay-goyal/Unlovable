@@ -1,18 +1,17 @@
 # Shared service integrations
 
-`@repo/service-integrations` — Shared service constants, Redis JSON access,
-stream-token signing, generation logging, and S3 artifact access.
+`@repo/service-integrations` provides Redis JSON access, stream-token signing,
+generation logging, and S3 artifact access. Shared constants, environment
+contracts, startup secret checks, and preview templates live in
+[`@repo/utils`](../utils/README.md).
 
-## Where to start
+| Path                                 | Responsibility                                       |
+| ------------------------------------ | ---------------------------------------------------- |
+| `src/redis/index.ts`                 | Redis JSON queues and pub/sub clients.               |
+| `src/plans/index.ts`                 | Generation helpers and signed stream/control tokens. |
+| `src/plans/logger.ts`                | Structured generation logs.                          |
+| `src/storage/s3-artifact-storage.ts` | Retrieves generated artifacts from S3.               |
 
-| Path                                 | Responsibility                                                                              |
-| ------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `src/constants/`                     | Shared service defaults, queue names, preview templates, and client presentation constants. |
-| `src/redis/index.ts`                 | RedisJsonClient and createRedisJsonClient for JSON queues and pub/sub messages.             |
-| `src/plans/index.ts`                 | Generation event helpers, shared contracts, and signed stream/control tokens.               |
-| `src/plans/logger.ts`                | logGenerationPipelineEvent writes structured generation logs.                               |
-| `src/storage/s3-artifact-storage.ts` | Persists and retrieves generated artifacts from S3.                                         |
-| `src/env/required-secrets.ts`        | Checks service startup secrets without printing their values.                               |
-
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Import runtime helpers through `/redis`, `/plans`, and `/storage`. Import
+constants through `@repo/utils/constants` and secret checks through
+`@repo/utils/env/required-secrets`.

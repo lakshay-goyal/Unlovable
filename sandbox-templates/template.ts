@@ -1,5 +1,7 @@
 import { Template } from 'e2b';
 
+import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/utils/constants/codegen';
+
 function createBaseTemplate(starterPath: string, installCommand: string) {
   return Template({ fileContextPath: '.' })
     .fromBunImage('1.3')
@@ -15,14 +17,14 @@ const nextTemplate = createBaseTemplate('starters/next', 'bun install');
 export const templates = [
   {
     name: 'vite',
-    devAlias: 'unlovable-vite-dev',
-    prodAlias: 'unlovable-vite',
+    devAlias: CODEGEN_PREVIEW_TEMPLATES.reactjs.devAlias,
+    prodAlias: CODEGEN_PREVIEW_TEMPLATES.reactjs.prodAlias,
     template: viteTemplate,
   },
   {
     name: 'next',
-    devAlias: 'unlovable-next-dev',
-    prodAlias: 'unlovable-next',
+    devAlias: CODEGEN_PREVIEW_TEMPLATES.nextjs.devAlias,
+    prodAlias: CODEGEN_PREVIEW_TEMPLATES.nextjs.prodAlias,
     template: nextTemplate,
   },
 ] as const;

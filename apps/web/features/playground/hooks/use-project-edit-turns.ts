@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { NETWORK_ERROR_STATUS } from '@repo/utils/constants/web';
+
 import { previewPatchFromProjectEvent } from '../utils/project-preview-state';
 import {
   applyProjectEventToChatMessages,
@@ -19,8 +21,6 @@ import type {
 import type { PlaygroundChatMessage } from '@repo/shared-types/web/features/playground/utils/project-turn-chat';
 
 import { fetchBackend, getBackendUrl } from '@/shared/api/backend-api';
-
-const NETWORK_ERROR_STATUS = 0;
 
 export function useProjectEditTurns(input: UseProjectEditTurnsInput): UseProjectEditTurnsResult {
   const { projectId } = input;

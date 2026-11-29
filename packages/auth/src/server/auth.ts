@@ -6,17 +6,19 @@ import { bearer, jwt } from 'better-auth/plugins';
 
 import { db } from '@repo/database';
 import * as schema from '@repo/database/schema';
+import { readAuthConfiguration } from '@repo/utils/env/auth';
+import { getTrustedOrigins } from '@repo/utils/env/auth-origins';
 
-import { getTrustedOrigins } from './origins';
-
-const baseURL = process.env.BETTER_AUTH_URL;
-const secret = process.env.BETTER_AUTH_SECRET;
-const googleClientId = process.env.GOOGLE_CLIENT_ID ?? process.env.GOOGLE_WEB_CLIENT_ID;
-const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
-const githubClientId = process.env.GITHUB_CLIENT_ID;
-const githubClientSecret = process.env.GITHUB_CLIENT_SECRET;
-const jwtIssuer = process.env.BETTER_AUTH_JWT_ISSUER ?? baseURL;
-const jwtAudience = process.env.BETTER_AUTH_JWT_AUDIENCE ?? 'unlovable';
+const {
+  baseURL,
+  secret,
+  googleClientId,
+  googleClientSecret,
+  githubClientId,
+  githubClientSecret,
+  jwtIssuer,
+  jwtAudience,
+} = readAuthConfiguration();
 
 // In production the web app and the auth/backend service live on different
 // origins (e.g. CloudFront web domain calling the API domain). Browsers only

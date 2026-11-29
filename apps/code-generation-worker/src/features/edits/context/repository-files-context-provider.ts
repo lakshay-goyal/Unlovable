@@ -1,3 +1,5 @@
+import { MAXIMUM_SINGLE_EDITABLE_FILE_CHARACTERS } from '@repo/utils/constants/code-generation-worker';
+
 /**
  * The one context provider spec 07 ships: picks the most relevant project files and returns each in
  * full while they fit the character budget. A file is never clipped; one that does not fit is skipped.
@@ -14,7 +16,6 @@ import type {
 } from '@repo/shared-types/code-generation-worker/features/edits/context/context-source-provider';
 import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
 
-const MAXIMUM_SINGLE_EDITABLE_FILE_CHARACTERS = 40_000;
 const FILES_NEVER_SHOWN_IN_FULL = ['bun.lock', 'package-lock.json', 'yarn.lock', 'pnpm-lock.yaml'];
 const REPOSITORY_FILES_SOURCE_NAME = 'repository-files';
 

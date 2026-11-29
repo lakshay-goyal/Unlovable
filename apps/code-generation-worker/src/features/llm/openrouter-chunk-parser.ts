@@ -1,3 +1,4 @@
+import { DEFAULT_PROVIDER_ERROR_MESSAGE } from '@repo/utils/constants/code-generation-worker';
 import { openRouterStreamChunkSchema, type OpenRouterStreamChunk } from '@repo/validation-schemas';
 
 import type { LlmFinishReason } from '@repo/shared-types/code-generation-worker/features/llm/llm-types';
@@ -5,8 +6,6 @@ import type {
   OpenRouterUsage,
   ParsedOpenRouterLine,
 } from '@repo/shared-types/code-generation-worker/features/llm/openrouter-chunk-parser';
-
-const DEFAULT_PROVIDER_ERROR_MESSAGE = 'The model provider returned an error.';
 
 /** Turns one SSE line from OpenRouter into what the client should do with it. */
 export function parseOpenRouterStreamLine(line: string): ParsedOpenRouterLine {

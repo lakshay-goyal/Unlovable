@@ -4,6 +4,7 @@ import { ChevronRightIcon, FolderIcon, FolderOpenIcon } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 
 import { cn } from '@repo/ui-web/lib/utils';
+import { FILE_EXPLORER_ROOT_ITEM_ID as ROOT_ITEM_ID } from '@repo/utils/constants/web';
 
 import { FileTypeIcon } from './file-type-icon';
 
@@ -14,8 +15,6 @@ import type {
   TreeItemProps,
 } from '@repo/shared-types/web/features/playground/components/folder-explorer';
 import type { ReactNode } from 'react';
-
-const ROOT_ITEM_ID = 'root';
 
 const TreeItem = ({
   item,

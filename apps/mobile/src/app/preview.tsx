@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
 
 import { Screen, Text } from '@repo/ui-mobile';
+import { CODEGENERATION_SANDBOX_HEARTBEAT_INTERVAL_MS as DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS } from '@repo/utils/constants/timeouts';
 
 import type { CodeGeneration, CodeGenerationSandboxControl } from '@repo/backend-api-client';
 import type * as WebViewModule from 'react-native-webview';
@@ -13,7 +14,6 @@ import { getParam } from '@/shared/navigation/params';
 import { routes } from '@/shared/navigation/routes';
 import { PreviewHeader } from '@/shared/ui/app-header';
 
-const DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS = 60_000;
 const WebView = loadWebView();
 
 function loadWebView() {

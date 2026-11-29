@@ -1,8 +1,6 @@
-import {
-  buildPreviewEnsureJobId,
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-} from '@repo/service-integrations';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { buildPreviewEnsureJobId, PREVIEW_ENSURE_DEDUPLICATE_SECONDS } from '@repo/utils/constants';
+import { ARTIFACT_UNAVAILABLE_MESSAGE } from '@repo/utils/constants/backend';
 
 import {
   BadRequestError,
@@ -26,8 +24,6 @@ import {
 } from './legacy-project-backfill.service';
 
 import type { PreviewRestoreDependencies } from '@repo/shared-types/backend/modules/plans/services/preview-restore.service';
-
-const ARTIFACT_UNAVAILABLE_MESSAGE = 'Stored project artifact is unavailable.';
 
 /** Today's restore guards, with today's messages. */
 function assertCodeGenerationIsReadyForRestore(record: CodeGenerationDetailRow): void {

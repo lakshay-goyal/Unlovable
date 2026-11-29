@@ -1,13 +1,12 @@
 import { RedisStreamJobQueue } from '@repo/durable-job-runtime';
+import { env } from '@repo/utils/config/backend';
 import {
   CODEGEN_JOBS_STREAM,
   JOB_DEDUPLICATE_SECONDS,
   PLAN_JOBS_STREAM,
   PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
   PREVIEW_JOBS_STREAM,
-} from '@repo/service-integrations';
-
-import { env } from '../../config/env';
+} from '@repo/utils/constants';
 
 import type {
   CodegenJobPayload,

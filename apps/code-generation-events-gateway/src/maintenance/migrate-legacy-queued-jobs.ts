@@ -13,7 +13,8 @@ import {
   CODEGEN_REQUEST_QUEUE,
   CODEGEN_RESTORE_QUEUE,
   CODEGEN_WORKER_QUEUE,
-} from '@repo/service-integrations/constants';
+} from '@repo/utils/constants';
+import { LEGACY_POP_TIMEOUT_SECONDS } from '@repo/utils/constants/code-generation-events-gateway';
 import { legacyCodegenItemSchema } from '@repo/validation-schemas';
 
 import {
@@ -30,7 +31,6 @@ import type {
 } from '@repo/shared-types/code-generation-events-gateway/maintenance/migrate-legacy-queued-jobs';
 
 /** Wait at most one second on an empty list: an empty drain costs one short BLPOP per list. */
-const LEGACY_POP_TIMEOUT_SECONDS = 1;
 
 const DRAIN_ITEM_FAILED_STAGE = 'codegen.orchestrator.legacy_drain.item_failed';
 

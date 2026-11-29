@@ -2,26 +2,29 @@ import { Sandbox, SandboxNotFoundError } from 'e2b';
 
 import { RedisStreamJobQueue, systemClock } from '@repo/durable-job-runtime';
 import {
-  buildPreviewEnsureJobId,
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-  PREVIEW_JOBS_STREAM,
-} from '@repo/service-integrations/constants';
-import {
   logGenerationPipelineEvent,
   verifyCodeGenerationSandboxControlToken,
 } from '@repo/service-integrations/plans';
-import { sandboxControlBodySchema, sandboxControlRequestSchema } from '@repo/validation-schemas';
-
-import { serviceConfiguration } from '../../config/service-config';
-import { workerEventPublisher } from '../events/worker-event-publisher';
-import { createE2bSandboxGateway } from '../preview/e2b-sandbox-gateway';
+import {
+  sandboxControlAllowedOrigins,
+  sandboxControlPort,
+} from '@repo/utils/config/code-generation';
+import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
+import {
+  buildPreviewEnsureJobId,
+  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
+  PREVIEW_JOBS_STREAM,
+} from '@repo/utils/constants';
+import { LEGACY_SANDBOX_REQUEST_TIMEOUT_MS } from '@repo/utils/constants/code-generation-worker';
 import {
   LEGACY_SANDBOX_HEARTBEAT_TIMEOUT_MS,
   PRESENCE_STOPPED_MESSAGE,
-} from '../preview-presence/presence-constants';
-import { presenceSessionRepository } from '../preview-presence/presence-session-repository';
+} from '@repo/utils/constants/presence';
+import { sandboxControlBodySchema, sandboxControlRequestSchema } from '@repo/validation-schemas';
 
-import { sandboxControlAllowedOrigins, sandboxControlPort } from './config';
+import { workerEventPublisher } from '../events/worker-event-publisher';
+import { createE2bSandboxGateway } from '../preview/e2b-sandbox-gateway';
+import { presenceSessionRepository } from '../preview-presence/presence-session-repository';
 
 import type { PreviewJobPayload } from '@repo/shared-types';
 import type {
@@ -44,8 +47,6 @@ export type { SandboxControlDependencies } from '@repo/shared-types/code-generat
  * only writes a timestamp, and a heartbeat for a paused or missing preview asks the Preview
  * Manager to resume it. Rows created before projects existed keep today's behaviour.
  */
-
-const LEGACY_SANDBOX_REQUEST_TIMEOUT_MS = 30_000;
 
 function getCorsHeaders(request: Request, allowedOrigins: string[]) {
   const origin = request.headers.get('origin');

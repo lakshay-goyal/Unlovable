@@ -1,9 +1,9 @@
+import { INGESTION_DEBUG } from '@repo/utils/config/component-indexing';
+
 import type { LogLevel } from '@repo/shared-types/component-library-indexer/logging/component-indexing-logger';
 
-const ENABLE_DEBUG = process.env.INGESTION_DEBUG === '1';
-
 function emit(level: LogLevel, event: string, data?: Record<string, unknown>) {
-  if (level === 'debug' && !ENABLE_DEBUG) {
+  if (level === 'debug' && !INGESTION_DEBUG) {
     return;
   }
 

@@ -28,6 +28,7 @@ import {
 
 import { createPlanStreamState, isTerminalPlanStatus, planStreamReducer } from '@repo/client-state';
 import { cn } from '@repo/ui-web/lib/utils';
+import { PLAN_SECTION_ACCENTS as SECTION_ACCENTS } from '@repo/utils/constants/web';
 
 import { formatPlanDate, getBuildModeLabel, getTechStackLabel } from '../utils/plan-formatters';
 
@@ -65,14 +66,6 @@ const shimmerLineClassName =
 const cardClassName = 'border-line bg-paper shadow-soft rounded-[24px] border p-5 sm:p-6';
 
 /** Rotating accent palette for plan section cards. */
-const SECTION_ACCENTS = [
-  { tile: 'bg-coral-soft text-coral-deep', check: 'text-coral' },
-  { tile: 'bg-sky-soft text-sky-deep', check: 'text-sky-deep' },
-  { tile: 'bg-sun-soft text-ink', check: 'text-sun' },
-  { tile: 'bg-sage-soft text-sage-deep', check: 'text-sage-deep' },
-  { tile: 'bg-lilac-soft text-lilac-deep', check: 'text-lilac-deep' },
-  { tile: 'bg-blush-soft text-coral-deep', check: 'text-blush' },
-];
 
 const SkeletonCard = ({ label }: { label: string }) => (
   <div className="border-line bg-paper/70 rounded-[24px] border border-dashed p-5" role="status">

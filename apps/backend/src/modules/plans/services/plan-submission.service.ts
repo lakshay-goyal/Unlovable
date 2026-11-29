@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
-import { PLAN_EVENTS_CHANNEL } from '@repo/service-integrations';
 import {
   createPlanStreamToken,
   logGenerationPipelineEvent,
 } from '@repo/service-integrations/plans';
 import { createRedisJsonClient, type RedisJsonClient } from '@repo/service-integrations/redis';
+import { env } from '@repo/utils/config/backend';
+import { PLAN_EVENTS_CHANNEL } from '@repo/utils/constants';
 
-import { env } from '../../../config/env';
 import { ServiceUnavailableError } from '../../../errors/api-error';
 import { planJobQueue } from '../../../shared/queues/backend-job-queues';
 import { planRepository } from '../repositories/plans.repository';

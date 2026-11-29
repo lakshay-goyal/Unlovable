@@ -1,0 +1,1 @@
+export const LEGACY_POP_TIMEOUT_SECONDS = 1;

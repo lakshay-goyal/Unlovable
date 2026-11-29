@@ -17,7 +17,7 @@ import {
   PREVIEW_JOBS_STREAM,
   PREVIEW_WORKERS_GROUP,
   PROJECT_EVENTS_CHANNEL,
-} from '@repo/service-integrations/src/constants/queues.ts';
+} from '@repo/utils/constants/queues';
 import {
   EVENT_STREAM_EXPIRE_AFTER_FINISH_SECONDS,
   JOB_DEDUPLICATE_SECONDS,
@@ -28,7 +28,7 @@ import {
   PREVIEW_PAUSED_KILL_AFTER_MS,
   PREVIEW_PRESENCE_WINDOW_MS,
   PREVIEW_SANDBOX_IDLE_TIMEOUT_MS,
-} from '@repo/service-integrations/src/constants/timeouts.ts';
+} from '@repo/utils/constants/timeouts';
 
 describe('stream, group and channel names', () => {
   // TP08 (R5)

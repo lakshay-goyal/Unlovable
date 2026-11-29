@@ -1,3 +1,5 @@
+import { ACKNOWLEDGE_TRIES } from '@repo/utils/constants/durable-job-runtime';
+
 // The Redis commands the job consumer sends for one entry: extend its lease, acknowledge it,
 // schedule a retry, move it to the dead-letter stream.
 //
@@ -12,7 +14,6 @@ import type { RawStreamEntry } from '@repo/shared-types/durable-job-runtime/redi
 import type { StreamCommandContext } from '@repo/shared-types/durable-job-runtime/redis-stream-job-commands';
 
 /** XACK is tried this many times: a job that succeeded must not run again over a network blip. */
-const ACKNOWLEDGE_TRIES = 2;
 
 /** Renews the lease on a pending entry. Returns false when this worker no longer owns it. */
 export async function extendEntryLease(

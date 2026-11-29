@@ -7,8 +7,8 @@
  */
 
 import { RedisJsonEventSubscriber } from '@repo/durable-job-runtime';
-import { PLAN_EVENTS_CHANNEL } from '@repo/service-integrations';
 import { logGenerationPipelineEvent, type PlanStreamEvent } from '@repo/service-integrations/plans';
+import { PLAN_EVENTS_CHANNEL } from '@repo/utils/constants';
 import { parsePlanStreamEvent } from '@repo/validation-schemas';
 
 import { createRedisClient, redisRetryMs } from './generation-events-gateway-config';

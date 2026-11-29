@@ -1,16 +1,1 @@
-import type { TechStack } from '../../index';
-
-type CodegenPreviewTemplateKind = 'vite' | 'next';
-
-export type CodegenPreviewTemplate = {
-  kind: CodegenPreviewTemplateKind;
-  techStack: Extract<TechStack, 'reactjs' | 'nextjs'>;
-  starterName: 'vite' | 'next';
-  devAlias: string;
-  prodAlias: string;
-  appDir: string;
-  port: number;
-  installCommand: string;
-  buildCommand: string;
-  startCommand: string;
-};
+export type * from '@repo/utils/constants/types/codegen';

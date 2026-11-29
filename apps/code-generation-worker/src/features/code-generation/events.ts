@@ -8,15 +8,14 @@
  * persists to the worker log and emits a `stage_log` event in one call.
  */
 
-import { CODEGEN_EVENTS_CHANNEL } from '@repo/service-integrations';
 import {
   logGenerationPipelineEvent,
   type CodeGenerationStreamEvent,
   type CodeGenerationWorkerJob,
 } from '@repo/service-integrations/plans';
 import { createRedisJsonClient } from '@repo/service-integrations/redis';
-
-import { redisUrl } from './config';
+import { redisUrl } from '@repo/utils/config/code-generation';
+import { CODEGEN_EVENTS_CHANNEL } from '@repo/utils/constants';
 
 let eventClient = createRedisJsonClient(redisUrl);
 

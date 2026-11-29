@@ -1,8 +1,7 @@
-export const techStacks = ['nextjs', 'reactjs', 'react-native'] as const;
-export const buildModes = ['plan', 'build'] as const;
+import type { TechStack, PlanMode } from '@repo/utils/constants/app';
+export { techStacks, buildModes, isTechStack } from '@repo/utils/constants/app';
+export type { TechStack, PlanMode } from '@repo/utils/constants/app';
 
-export type TechStack = (typeof techStacks)[number];
-export type PlanMode = (typeof buildModes)[number];
 export type BuildMode = PlanMode;
 
 export type CreatePlanInput = {
@@ -13,10 +12,6 @@ export type CreatePlanInput = {
 export type CreatePlanPayload = CreatePlanInput;
 
 export type PromptDraft = CreatePlanInput;
-
-export function isTechStack(value: unknown): value is TechStack {
-  return typeof value === 'string' && techStacks.includes(value as TechStack);
-}
 
 export type ApiResponse<TData> = {
   success: boolean;

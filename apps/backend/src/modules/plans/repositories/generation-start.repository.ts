@@ -4,6 +4,7 @@ import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
 import { codeGeneration, project, thread, turn } from '@repo/database/schema';
 import { BackfillLostRaceError } from '@repo/shared-types/backend/modules/plans/repositories/generation-start.repository';
+import { IN_PROGRESS_MESSAGE } from '@repo/utils/constants/backend';
 
 import { ConflictError } from '../../../errors/api-error';
 
@@ -21,7 +22,6 @@ export type {
   GenerationStartRepository,
 } from '@repo/shared-types/backend/modules/plans/repositories/generation-start.repository';
 
-const IN_PROGRESS_MESSAGE = 'A generation for this project is already in progress.';
 const UNFINISHED_TURN_STATUSES: Array<'queued' | 'running'> = ['queued', 'running'];
 
 /** True when Postgres refused a row for a unique index (code 23505); drizzle wraps the pg error in `cause`. */

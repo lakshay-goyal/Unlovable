@@ -10,6 +10,7 @@
       },
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
+        "@repo/utils": "workspace:*",
         "@types/node": "^22.15.30",
         "eslint": "^9.39.1",
         "husky": "^9.1.7",
@@ -31,6 +32,7 @@
         "@repo/project-revisions": "*",
         "@repo/service-integrations": "*",
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
         "@repo/validation-schemas": "*",
         "better-auth": "1.6.12",
         "cors": "^2.8.5",
@@ -57,6 +59,7 @@
         "@repo/durable-job-runtime": "*",
         "@repo/service-integrations": "*",
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
         "@repo/validation-schemas": "*",
         "drizzle-orm": "^0.45.2",
       },
@@ -79,6 +82,7 @@
         "@repo/project-revisions": "*",
         "@repo/service-integrations": "*",
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
         "@repo/validation-schemas": "*",
         "drizzle-orm": "^0.45.2",
         "e2b": "^2.28.0",
@@ -103,9 +107,9 @@
         "@expo/ui": "~56.0.16",
         "@repo/client-state": "*",
         "@repo/generation-display-formatters": "*",
-        "@repo/service-integrations": "*",
         "@repo/shared-types": "*",
         "@repo/ui-mobile": "*",
+        "@repo/utils": "*",
         "@repo/validation-schemas": "*",
         "expo": "~56.0.9",
         "expo-constants": "~56.0.17",
@@ -149,6 +153,7 @@
         "@repo/durable-job-runtime": "*",
         "@repo/service-integrations": "*",
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
         "@repo/validation-schemas": "*",
         "drizzle-orm": "^0.45.2",
       },
@@ -171,6 +176,7 @@
         "@repo/durable-job-runtime": "*",
         "@repo/service-integrations": "*",
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
         "@repo/validation-schemas": "*",
         "drizzle-orm": "^0.45.2",
       },
@@ -192,9 +198,9 @@
         "@repo/auth": "*",
         "@repo/client-state": "*",
         "@repo/generation-display-formatters": "*",
-        "@repo/service-integrations": "*",
         "@repo/shared-types": "*",
         "@repo/ui-web": "*",
+        "@repo/utils": "*",
         "@repo/validation-schemas": "*",
         "dotenv": "^17.4.2",
         "geist": "^1.7.1",
@@ -225,8 +231,8 @@
       "dependencies": {
         "@better-auth/expo": "1.6.12",
         "@repo/database": "*",
-        "@repo/service-integrations": "*",
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
         "bcryptjs": "^3.0.3",
         "better-auth": "1.6.12",
       },
@@ -246,6 +252,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
         "axios": "^1.13.2",
       },
       "devDependencies": {
@@ -258,8 +265,8 @@
       "name": "@repo/client-state",
       "version": "0.0.0",
       "dependencies": {
-        "@repo/service-integrations": "*",
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
         "zustand": "^5.0.9",
       },
       "devDependencies": {
@@ -277,6 +284,7 @@
       "dependencies": {
         "@qdrant/js-client-rest": "^1.15.0",
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
         "@repo/validation-schemas": "*",
       },
       "devDependencies": {
@@ -293,6 +301,7 @@
       "name": "@repo/database",
       "version": "0.0.0",
       "dependencies": {
+        "@repo/utils": "*",
         "dotenv": "^17.4.2",
         "drizzle-orm": "^0.45.2",
         "pg": "^8.21.0",
@@ -354,8 +363,8 @@
       "name": "@repo/generation-display-formatters",
       "version": "0.0.0",
       "dependencies": {
-        "@repo/service-integrations": "*",
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
       },
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
@@ -372,6 +381,7 @@
         "@repo/generated-artifact-xml": "*",
         "@repo/service-integrations": "*",
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
         "@repo/validation-schemas": "*",
         "diff": "8.0.4",
         "drizzle-orm": "^0.45.2",
@@ -389,6 +399,7 @@
       "dependencies": {
         "@aws-sdk/client-s3": "^3.1065.0",
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
         "@repo/validation-schemas": "*",
       },
       "devDependencies": {
@@ -406,6 +417,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@repo/database": "*",
+        "@repo/utils": "*",
         "zod": "4.4.3",
       },
       "devDependencies": {
@@ -442,6 +454,7 @@
         "@repo/project-revisions": "*",
         "@repo/service-integrations": "*",
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
         "@repo/validation-schemas": "*",
         "backend": "*",
         "code-generation-events-gateway": "*",
@@ -474,11 +487,11 @@
       "version": "0.0.0",
       "dependencies": {
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
       },
       "devDependencies": {
         "@expo/ui": "~56.0.15",
         "@repo/eslint-config": "workspace:*",
-        "@repo/service-integrations": "*",
         "@repo/typescript-config": "*",
         "@types/react": "~19.2.2",
         "eslint": "^9.39.1",
@@ -500,8 +513,8 @@
       "name": "@repo/ui-web",
       "version": "0.0.0",
       "dependencies": {
-        "@repo/service-integrations": "*",
         "@repo/shared-types": "*",
+        "@repo/utils": "*",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "lucide-react": "^1.17.0",
@@ -521,6 +534,19 @@
       },
       "peerDependencies": {
         "react": "^19",
+      },
+    },
+    "packages/utils": {
+      "name": "@repo/utils",
+      "version": "0.0.0",
+      "dependencies": {
+        "zod": "4.4.3",
+      },
+      "devDependencies": {
+        "@repo/eslint-config": "workspace:*",
+        "@repo/typescript-config": "*",
+        "@types/node": "^22.15.30",
+        "typescript": "5.9.2",
       },
     },
     "packages/validation-schemas": {
@@ -1374,6 +1400,8 @@
     "@repo/ui-mobile": ["@repo/ui-mobile@workspace:packages/ui-mobile"],
 
     "@repo/ui-web": ["@repo/ui-web@workspace:packages/ui-web"],
+
+    "@repo/utils": ["@repo/utils@workspace:packages/utils"],
 
     "@repo/validation-schemas": ["@repo/validation-schemas@workspace:packages/validation-schemas"],
 

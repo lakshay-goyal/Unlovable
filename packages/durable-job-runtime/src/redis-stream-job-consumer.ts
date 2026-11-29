@@ -1,3 +1,16 @@
+import { hostname } from 'node:os';
+
+import {
+  MAXIMUM_RETRY_WAIT_MS,
+  STOP_WAIT_FOR_IN_FLIGHT_JOBS_MS,
+  MINIMUM_RECLAIM_INTERVAL_MS,
+  RECLAIM_BATCH_SIZE,
+  STOP_POLL_INTERVAL_MS,
+  READ_FAILURE_PAUSE_MS,
+  INVALID_ENVELOPE_MESSAGE,
+  CRASHED_WORKER_MESSAGE,
+} from '@repo/utils/constants/durable-job-runtime';
+
 // The worker side of a durable job queue: reads jobs from a Redis Stream and runs them.
 //
 // Consumer group: a named reader of a stream that remembers which entries it already handed
@@ -11,7 +24,6 @@
 //
 // Workers build one `RedisStreamJobConsumer` per queue and call `start()` / `stop()`.
 // Built by spec 01.
-import { hostname } from 'node:os';
 
 import { PermanentJobFailure, systemClock } from './job-queue-types';
 import { readErrorMessage } from './pipeline-runtime-logger';
@@ -45,18 +57,12 @@ export {
 } from './redis-stream-entry-parsers';
 
 /** A retry never waits longer than this, even if its availableAt is further away. */
-const MAXIMUM_RETRY_WAIT_MS = 60_000;
-/** How long `stop()` waits for running jobs before it gives up on them (they get reclaimed). */
-export const STOP_WAIT_FOR_IN_FLIGHT_JOBS_MS = 30_000;
-/** The reclaim loop never runs more often than this. */
-const MINIMUM_RECLAIM_INTERVAL_MS = 5_000;
-/** How many crashed entries one reclaim round takes over. */
-const RECLAIM_BATCH_SIZE = 10;
 
-const STOP_POLL_INTERVAL_MS = 250;
-const READ_FAILURE_PAUSE_MS = 1_000;
-const INVALID_ENVELOPE_MESSAGE = 'The stream entry does not contain a valid job envelope.';
-const CRASHED_WORKER_MESSAGE = 'The worker processing this job stopped before finishing it.';
+/** How long `stop()` waits for running jobs before it gives up on them (they get reclaimed). */
+export { STOP_WAIT_FOR_IN_FLIGHT_JOBS_MS } from '@repo/utils/constants/durable-job-runtime';
+/** The reclaim loop never runs more often than this. */
+
+/** How many crashed entries one reclaim round takes over. */
 
 /** The delay before the next attempt; attempts past the list reuse its last value. */
 function chooseRetryDelayMs(retryDelaysMs: readonly number[], attempt: number): number {

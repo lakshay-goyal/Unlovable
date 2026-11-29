@@ -11,9 +11,6 @@
 
 import { Sandbox } from 'e2b';
 
-import { openRouterCompletionResponseSchema } from '@repo/validation-schemas';
-
-import { parseCompletedActions } from './artifact-parser';
 import {
   buildRepairErrorChars,
   buildRepairFilesChars,
@@ -28,7 +25,10 @@ import {
   sandboxRequestTimeoutMs,
   sandboxStartTimeoutMs,
   startStderrPublishCap,
-} from './config';
+} from '@repo/utils/config/code-generation';
+import { openRouterCompletionResponseSchema } from '@repo/validation-schemas';
+
+import { parseCompletedActions } from './artifact-parser';
 import { buildErrorText, isUnfixableBuildError } from './errors';
 import { publishSafely, publishStageLog } from './events';
 import { getOpenRouterHeaders } from './openrouter';

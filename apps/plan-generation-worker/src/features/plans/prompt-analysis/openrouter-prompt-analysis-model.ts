@@ -8,7 +8,7 @@ import {
   OPENROUTER_SITE_URL,
   QUERY_MODEL,
   QUERY_MODEL_TIMEOUT_MS,
-} from '../plan-generation-config';
+} from '@repo/utils/config/plan-generation';
 
 import { assertNormalFinishReason, readFinishReason } from './model-response-completion-checks';
 

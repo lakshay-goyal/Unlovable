@@ -1,12 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import {
-  DEAD_LETTERED_PLAN_MESSAGE,
-  PLAN_JOB_BLOCK_TIMEOUT_MS,
-  PLAN_JOB_LEASE_EXTEND_INTERVAL_MS,
-  PLAN_JOB_RECLAIM_IDLE_MS,
-  PLAN_WORKER_CONCURRENCY,
-} from 'plan-generation-worker/src/features/plans/plan-generation-config.ts';
-import {
   createPlanDeadLetterHandler,
   createPlanJobHandler,
   startPlanJobConsumer,
@@ -15,11 +8,18 @@ import {
 
 import { PermanentJobFailure } from '@repo/durable-job-runtime';
 import {
+  DEAD_LETTERED_PLAN_MESSAGE,
+  PLAN_JOB_BLOCK_TIMEOUT_MS,
+  PLAN_JOB_LEASE_EXTEND_INTERVAL_MS,
+  PLAN_JOB_RECLAIM_IDLE_MS,
+  PLAN_WORKER_CONCURRENCY,
+} from '@repo/utils/config/plan-generation';
+import {
   JOB_DEFAULT_MAX_ATTEMPTS,
   JOB_RETRY_DELAYS_MS,
   PLAN_JOBS_STREAM,
   PLAN_WORKERS_GROUP,
-} from '@repo/service-integrations';
+} from '@repo/utils/constants';
 import { parsePlanJobPayload } from '@repo/validation-schemas';
 
 import { createPlanJobTestHarness } from './__tests__/plan-job-test-fixtures';

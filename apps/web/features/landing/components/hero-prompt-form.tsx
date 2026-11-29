@@ -13,8 +13,8 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
 
 import { useAuthStatus, usePromptDraftStore } from '@repo/client-state';
-import { buildModeLabels, techStackLabels } from '@repo/service-integrations';
 import { unlovableLandingConfig } from '@repo/ui-web/config/unlovable-landing-config';
+import { buildModeLabels, techStackLabels } from '@repo/utils/constants';
 
 import type { BuildMode, TechStack } from '@repo/shared-types';
 import type { CreatePlanResponse } from '@repo/shared-types/web/features/landing/components/hero-prompt-form';

@@ -3,10 +3,7 @@ import { LegacyProjectBackfillService } from 'backend/src/modules/plans/services
 import { PreviewRestoreService } from 'backend/src/modules/plans/services/preview-restore.service.ts';
 import { describe, expect, test } from 'bun:test';
 
-import {
-  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
-  buildPreviewEnsureJobId,
-} from '@repo/service-integrations';
+import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/utils/constants';
 
 import { InMemoryJobQueueProducer } from '../../../../durable-job-runtime/testing';
 import { InMemoryRevisionStore } from '../../../../project-revisions/testing';

@@ -12,13 +12,13 @@ import {
   createRedisCommandClient,
   systemClock,
 } from '@repo/durable-job-runtime';
+import { logGenerationPipelineEvent, type PlanStreamEvent } from '@repo/service-integrations/plans';
+import { createRedisJsonClient } from '@repo/service-integrations/redis';
 import {
   JOB_DEDUPLICATE_SECONDS,
   PLAN_EVENTS_CHANNEL,
   PLAN_JOBS_STREAM,
-} from '@repo/service-integrations/constants';
-import { logGenerationPipelineEvent, type PlanStreamEvent } from '@repo/service-integrations/plans';
-import { createRedisJsonClient } from '@repo/service-integrations/redis';
+} from '@repo/utils/constants';
 
 import {
   DEAD_LETTER_MONITOR_INTERVAL_MS,

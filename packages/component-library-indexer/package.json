@@ -17,7 +17,8 @@
   "dependencies": {
     "@qdrant/js-client-rest": "^1.15.0",
     "@repo/shared-types": "*",
-    "@repo/validation-schemas": "*"
+    "@repo/validation-schemas": "*",
+    "@repo/utils": "*"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",

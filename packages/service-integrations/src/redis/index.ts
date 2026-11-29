@@ -1,11 +1,7 @@
 import { RedisClient } from 'bun';
 
-import {
-  DEFAULT_REDIS_URL,
-  REDIS_BLOCKING_POP_GUARD_MS,
-  REDIS_CONNECTION_TIMEOUT_MS,
-  REDIS_OPERATION_TIMEOUT_MS,
-} from '../constants/index';
+import { readRedisConfiguration } from '@repo/utils/env/redis';
+
 import { logGenerationPipelineEvent } from '../plans/logger';
 
 import type { RedisValueParser } from '@repo/shared-types/service-integrations/redis/index';
@@ -53,18 +49,13 @@ export class RedisJsonClient {
 
   /** `log` defaults to `logGenerationPipelineEvent`; tests pass a recorder. */
   constructor(
-    url = process.env.REDIS_URL ?? DEFAULT_REDIS_URL,
+    url = readRedisConfiguration().url,
     private readonly log: typeof logGenerationPipelineEvent = logGenerationPipelineEvent
   ) {
-    const connectionTimeout = Number(
-      process.env.REDIS_CONNECTION_TIMEOUT_MS ?? REDIS_CONNECTION_TIMEOUT_MS
-    );
-    this.operationTimeoutMs = Number(
-      process.env.REDIS_OPERATION_TIMEOUT_MS ?? REDIS_OPERATION_TIMEOUT_MS
-    );
-    this.blockingPopGuardMs = Number(
-      process.env.REDIS_BLOCKING_POP_GUARD_MS ?? REDIS_BLOCKING_POP_GUARD_MS
-    );
+    const configuration = readRedisConfiguration();
+    const connectionTimeout = configuration.connectionTimeoutMs;
+    this.operationTimeoutMs = configuration.operationTimeoutMs;
+    this.blockingPopGuardMs = configuration.blockingPopGuardMs;
     this.client = new RedisClient(url, { connectionTimeout });
     this.subscriber = new RedisClient(url, { connectionTimeout });
   }
