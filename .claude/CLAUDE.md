@@ -27,8 +27,9 @@ write, amend the rule in the same PR.
 - `unlovable/` — E2B template builder (`template.ts`, `starters/{vite,next}`).
 - Packages: `config` (constants, queue names `src/constants/queues.ts`,
   job/event types `src/plans`, Redis client, S3, websocket), `pipeline-runtime`
-  (`QueueRouter`, `EventSubscriber`, `SocketRegistry`), `db` (drizzle; projects
-  domain in `schema/projects.ts`), `auth`, `types` (every type/interface:
+  (`RedisStreamJobQueue`/`RedisStreamJobConsumer`, job event streams, locks,
+  `EventSubscriber`, `SocketRegistry`), `db` (drizzle; projects domain in
+  `schema/projects.ts`), `auth`, `types` (every type/interface:
   `src/<workspace>/<same path as the source file>.ts`, imported as
   `@repo/types/<workspace>/<path>`), `validation` (shared zod schemas: job
   payload parsers, LLM output, external responses), `tests` (every test, fixture
@@ -79,10 +80,9 @@ them; LLM output is parsed with a zod schema.
   `/add-db-table`.
 - Pipeline stage / queue worker: durable consumer
   `apps/codeGeneration/src/features/codegen/codegen-job-consumer.ts` +
-  `features/jobs/codegen-job-router.ts`; legacy
-  `packages/pipeline-runtime/src/index.ts` (`QueueRouter`),
-  `apps/codegenOrchestrator/src/queue-router.ts`,
-  `apps/planGeneration/src/features/plans/worker/{runtime,processor}.ts`,
+  `features/jobs/codegen-job-router.ts`; producer `RedisStreamJobQueue` in
+  `apps/backend/src/shared/queues/backend-job-queues.ts`;
+  `apps/planGeneration/src/features/plans/worker/{plan-job-consumer,plan-job-processor}.ts`,
   LangGraph `query-intelligence/graph.ts`. Skill: `/add-pipeline-stage`.
 - LLM prompt:
   `apps/planGeneration/src/features/plans/query-intelligence/validation.ts`,
@@ -108,8 +108,8 @@ them; LLM output is parsed with a zod schema.
 `RedisJsonClient` (`@repo/config/redis`), queue/channel constants,
 `logPlanProcess(level, 'dot.stage.name', fields)`, stream-token helpers
 (`@repo/config/plans`), S3 artifact storage (`@repo/config/storage`),
-`QueueRouter`/`EventSubscriber`/`SocketRegistry`,
-`RedisStreamJobQueue`/`JobEventStreamWriter`/`RedisLockProvider`
+`EventSubscriber`/`SocketRegistry`,
+`RedisStreamJobQueue`/`RedisStreamJobConsumer`/`JobEventStreamWriter`/`RedisLockProvider`
 (`@repo/pipeline-runtime`), job payload parsers (`@repo/validation`),
 `RevisionStore` (`@repo/revisions`), fakes under
 `packages/tests/src/{pipeline-runtime,revisions,codeGeneration}/testing`,
