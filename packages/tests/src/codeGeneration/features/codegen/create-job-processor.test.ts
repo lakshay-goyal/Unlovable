@@ -15,11 +15,15 @@ import {
   TEST_JOB_ID,
   TEST_WORKER_NAME,
   buildCreateJobPayload,
+  buildLibraryComponent,
   createCreateJobTestSetup,
 } from './__test-helpers__/create-job-test-setup';
 import { readCreateReplyFixture } from './__test-helpers__/fixture-bolt-artifact-parser';
 import { mapCreateJobErrorToTurnFailure } from 'codegeneration/src/features/codegen/create-job-processor.ts';
-import { buildCreateGenerationMessages } from 'codegeneration/src/features/codegen/create-prompts.ts';
+import {
+  buildCreateGenerationMessages,
+  selectComponentLibraryForPrompt,
+} from 'codegeneration/src/features/codegen/create-prompts.ts';
 import type {
   LlmChatRequest,
   LlmChatResult,
@@ -222,7 +226,7 @@ describe('CreateGenerationJobProcessor happy path', () => {
   });
 
   // TP08 (R6)
-  test('TP08 the model request uses purpose create, prompt version create@1, the configured models and the boltAction boundary tag', async () => {
+  test('TP08 the model request uses purpose create, prompt version create@2, the configured models and the boltAction boundary tag', async () => {
     const setup = await setupWithLandingPageReply();
     const { payload } = setup;
 
@@ -231,10 +235,13 @@ describe('CreateGenerationJobProcessor happy path', () => {
     expect(setup.llmStreamClient.requests).toEqual([
       {
         purpose: 'create',
-        promptVersion: 'create@1',
+        promptVersion: 'create@2',
         model: TEST_CODEGEN_MODEL,
         fallbackModel: TEST_FALLBACK_MODEL,
-        messages: buildCreateGenerationMessages(payload),
+        messages: buildCreateGenerationMessages(
+          payload,
+          selectComponentLibraryForPrompt(payload.generatedPlan, 120_000)
+        ),
         temperature: 0.2,
         maxOutputTokens: null,
         turnId: payload.turnId,
@@ -242,6 +249,73 @@ describe('CreateGenerationJobProcessor happy path', () => {
         continuationBoundaryTag: '</boltAction>',
       },
     ]);
+  });
+});
+
+describe('CreateGenerationJobProcessor component library', () => {
+  function readUserRequest(setup: { llmStreamClient: { requests: LlmChatRequest[] } }) {
+    const userMessage = setup.llmStreamClient.requests[0]?.messages.at(-1);
+    return JSON.parse(userMessage?.content ?? '{}') as {
+      approvedPlan: { components?: Array<{ content: string }> };
+      componentLibrary?: Array<{ componentType: string; content: string }>;
+      omittedComponentTypes?: string[];
+    };
+  }
+
+  test('sends the full source of every ranked plan component to the create model', async () => {
+    const hero = buildLibraryComponent();
+    const pricing = buildLibraryComponent({
+      componentType: 'PricingTable',
+      source: 'Components/PricingTable/2.md',
+      priority: 2,
+      content: 'export function Pricing() { return <table />; }',
+    });
+    const payload = buildCreateJobPayload({
+      generatedPlan: {
+        title: 'Pet adoption plan',
+        summary: 'A landing page.',
+        sections: [],
+        components: [hero, pricing],
+        designMarkdown: '# Design',
+      },
+    });
+    const setup = await setupWithLandingPageReply({ payload });
+
+    await setup.run();
+
+    const request = readUserRequest(setup);
+    expect(request.componentLibrary?.map((entry) => [entry.componentType, entry.content])).toEqual([
+      ['HeroSection', hero.content],
+      ['PricingTable', pricing.content],
+    ]);
+    expect(request.approvedPlan.components?.every((component) => component.content === '')).toBe(
+      true
+    );
+  });
+
+  test('leaves out a component whose source does not fit the configured budget and names it', async () => {
+    const payload = buildCreateJobPayload({
+      generatedPlan: {
+        title: 'Pet adoption plan',
+        summary: 'A landing page.',
+        sections: [],
+        components: [
+          buildLibraryComponent({
+            componentType: 'HeroSection',
+            priority: 1,
+            content: 'a'.repeat(40),
+          }),
+          buildLibraryComponent({ componentType: 'Gallery', priority: 2, content: 'b'.repeat(80) }),
+        ],
+      },
+    });
+    const setup = await setupWithLandingPageReply({ payload, componentLibraryMaxCharacters: 100 });
+
+    await setup.run();
+
+    const request = readUserRequest(setup);
+    expect(request.componentLibrary?.map((entry) => entry.componentType)).toEqual(['HeroSection']);
+    expect(request.omittedComponentTypes).toEqual(['Gallery']);
   });
 });
 

@@ -66,6 +66,7 @@ describe('codeGeneration service configuration', () => {
       llmIdleTimeoutMs: 60_000,
       llmTotalTimeoutMs: 600_000,
       llmMaxContinuations: 2,
+      codegenComponentLibraryMaxCharacters: 120_000,
       editContextMaxCharacters: 60_000,
       editFuzzyMinimumSimilarity: 0.9,
       editThreadHistoryTurns: 6,
@@ -90,6 +91,7 @@ describe('codeGeneration service configuration', () => {
       OPENROUTER_CODEGEN_MODEL: 'vendor/model-a',
       OPENROUTER_FALLBACK_MODEL: 'vendor/model-b',
       OPENROUTER_CODEGEN_TEMPERATURE: '0.5',
+      CODEGEN_COMPONENT_LIBRARY_MAX_CHARACTERS: '50000',
     });
 
     expect(configuration.roles).toEqual(['preview']);
@@ -98,6 +100,7 @@ describe('codeGeneration service configuration', () => {
     expect(configuration.editModel).toBe('vendor/model-a');
     expect(configuration.fallbackModel).toBe('vendor/model-b');
     expect(configuration.codegenTemperature).toBe(0.5);
+    expect(configuration.codegenComponentLibraryMaxCharacters).toBe(50_000);
     expect(readServiceConfiguration({ OPENROUTER_EDIT_MODEL: 'vendor/edit' }).editModel).toBe(
       'vendor/edit'
     );

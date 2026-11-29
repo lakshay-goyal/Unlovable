@@ -31,6 +31,7 @@ import {
   CREATE_CONTINUATION_BOUNDARY_TAG,
   CREATE_PROMPT_VERSION,
   buildCreateGenerationMessages,
+  selectComponentLibraryForPrompt,
 } from './create-prompts';
 import type { buildFullAppFilesFromStarterAndGeneratedFiles } from './starter-app-files';
 import type {
@@ -68,7 +69,7 @@ export type CreateGenerationJobProcessorDependencies = {
   buildFullAppFiles: typeof buildFullAppFilesFromStarterAndGeneratedFiles;
   configuration: Pick<
     ServiceConfiguration,
-    'codegenModel' | 'fallbackModel' | 'codegenTemperature'
+    'codegenModel' | 'fallbackModel' | 'codegenTemperature' | 'codegenComponentLibraryMaxCharacters'
   >;
   clock: Clock;
 };
@@ -271,13 +272,24 @@ export class CreateGenerationJobProcessor {
       },
     });
 
+    const componentLibrary = selectComponentLibraryForPrompt(
+      payload.generatedPlan,
+      configuration.codegenComponentLibraryMaxCharacters
+    );
+    logPlanProcess('info', 'codegen.create.component_library', {
+      ...this.logFields(payload, context),
+      includedComponents: componentLibrary.included.length,
+      omittedComponents: componentLibrary.omittedComponentTypes.length,
+      usedCharacters: componentLibrary.usedCharacters,
+    });
+
     const result = await this.dependencies.llmStreamClient.streamChatCompletion(
       {
         purpose: 'create',
         promptVersion: CREATE_PROMPT_VERSION,
         model: configuration.codegenModel,
         fallbackModel: configuration.fallbackModel ?? null,
-        messages: buildCreateGenerationMessages(payload),
+        messages: buildCreateGenerationMessages(payload, componentLibrary),
         temperature: configuration.codegenTemperature,
         maxOutputTokens: null,
         turnId: payload.turnId,

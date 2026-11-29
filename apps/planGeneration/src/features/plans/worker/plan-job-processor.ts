@@ -4,6 +4,7 @@
 import {
   createInvalidQueryPlan,
   logPlanProcess,
+  withoutComponentSources,
   type PlanStreamEvent,
   type PlanWorkerJob,
 } from '@repo/config/plans';
@@ -144,10 +145,16 @@ export async function runPlanJob(
         },
       },
     });
+    // Events reach the browser, so they carry the plan without component source; the stored plan
+    // keeps the source because the codegen job is built from it.
+    const publicPlan = withoutComponentSources(plan);
     await publishEvent({
       type: 'design_doc',
       ...identity,
-      design: { markdown: plan.designMarkdown ?? '', components: plan.components ?? [] },
+      design: {
+        markdown: publicPlan.designMarkdown ?? '',
+        components: publicPlan.components ?? [],
+      },
       createdAt: now(),
     });
     logPlanProcess('info', 'worker.design.success', {
@@ -160,7 +167,7 @@ export async function runPlanJob(
     if (!(await repository.markPlanAsCompletedWhileRunning(job, plan))) {
       return stopBecauseRowIsNoLongerRunning();
     }
-    await publishEvent({ type: 'completed', ...identity, plan, createdAt: now() });
+    await publishEvent({ type: 'completed', ...identity, plan: publicPlan, createdAt: now() });
     logPlanProcess('info', 'worker.job.completed', identity);
     return 'completed';
   } catch (error) {

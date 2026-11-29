@@ -86,6 +86,35 @@ describe('runPlanJob', () => {
     ]);
   });
 
+  test('stores the full component source for codegen but publishes the plan without it', async () => {
+    const component = {
+      componentType: 'HeroSection',
+      category: 'Components',
+      title: 'Floating icons hero',
+      source: 'Components/HeroSection/1.md',
+      similarity: 0.8,
+      impactWeight: 1,
+      score: 0.8,
+      priority: 1,
+      excerpt: 'A hero',
+      content: 'export function Hero() { return <section />; }',
+    };
+    const planWithSources = { ...GENERATED_PLAN, components: [component] };
+    const harness = createPlanJobTestHarness(
+      makeSucceedingStages({ buildDesignPlan: async () => planWithSources })
+    );
+    harness.repository.seedPlan('plan-1', 'queued');
+
+    await runPlanJob(makePlanWorkerJob(), harness.dependencies);
+
+    expect(harness.repository.row('plan-1')?.generatedPlan).toEqual(planWithSources);
+    const designDoc = harness.publishedEvents.find((event) => event.type === 'design_doc');
+    const completed = harness.publishedEvents.find((event) => event.type === 'completed');
+    const strippedComponent = { ...component, content: '' };
+    expect(designDoc).toMatchObject({ design: { components: [strippedComponent] } });
+    expect(completed).toMatchObject({ plan: { components: [strippedComponent] } });
+  });
+
   // TP03 (R2) — invalid query path (spec change 6, processor.ts:50-68)
   test('TP03 an invalid query completes with the invalid-query plan and skips meaning and design', async () => {
     const harness = createPlanJobTestHarness(

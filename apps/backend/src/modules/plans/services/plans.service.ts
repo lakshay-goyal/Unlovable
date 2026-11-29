@@ -1,4 +1,4 @@
-import { createPlanStreamToken } from '@repo/config/plans';
+import { createPlanStreamToken, withoutComponentSources } from '@repo/config/plans';
 import type {
   GeneratedPlan,
   PlanCodeGenerationSummary,
@@ -44,6 +44,18 @@ function createActivePlanStream(userId: string, plan: PlanRow | undefined) {
   };
 }
 
+/**
+ * The plan row as a client sees it: the stored plan keeps each component's full source for codegen,
+ * but responses only carry the metadata and excerpt.
+ */
+export function toClientPlanRow(plan: PlanRow): PlanRow {
+  if (!plan.generatedPlan) return plan;
+  return {
+    ...plan,
+    generatedPlan: withoutComponentSources(plan.generatedPlan as GeneratedPlan),
+  };
+}
+
 function toPlanCodeGenerationSummary(record: CodeGenerationHistoryRow): PlanCodeGenerationSummary {
   return {
     id: record.id,
@@ -55,12 +67,18 @@ function toPlanCodeGenerationSummary(record: CodeGenerationHistoryRow): PlanCode
 
 export async function getLatestPlanForUser(userId: string): Promise<PlanReadResult> {
   const [plan] = await planRepository.getLatestPlan(userId);
-  return { plan: plan ?? null, stream: createActivePlanStream(userId, plan) };
+  return {
+    plan: plan ? toClientPlanRow(plan) : null,
+    stream: createActivePlanStream(userId, plan),
+  };
 }
 
 export async function getPlanForUser(userId: string, planId: string): Promise<PlanReadResult> {
   const [plan] = await planRepository.getPlanById(userId, planId);
-  return { plan: plan ?? null, stream: createActivePlanStream(userId, plan) };
+  return {
+    plan: plan ? toClientPlanRow(plan) : null,
+    stream: createActivePlanStream(userId, plan),
+  };
 }
 
 export async function getPlansWithLatestCodeGeneration(
@@ -91,7 +109,9 @@ export async function getPlansWithLatestCodeGeneration(
       workerId: plan.workerId,
       queryValidation: plan.queryValidation as QueryValidationResult | null,
       queryMeaning: plan.queryMeaning as QueryMeaning | null,
-      generatedPlan: plan.generatedPlan as GeneratedPlan | null,
+      generatedPlan: plan.generatedPlan
+        ? withoutComponentSources(plan.generatedPlan as GeneratedPlan)
+        : null,
       errorMessage: plan.errorMessage,
       startedAt: plan.startedAt?.toISOString() ?? null,
       completedAt: plan.completedAt?.toISOString() ?? null,
