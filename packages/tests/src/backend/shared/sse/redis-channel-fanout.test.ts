@@ -1,12 +1,12 @@
 import { RedisChannelFanout } from 'backend/src/shared/sse/redis-channel-fanout.ts';
 import { describe, expect, test } from 'bun:test';
 
-import { parseProjectStreamEvent, parseStreamEventBase } from '@repo/validation';
+import { parseProjectStreamEvent, parseStreamEventBase } from '@repo/validation-schemas';
 
-import { InMemoryJobEventStream } from '../../../pipeline-runtime/testing';
+import { InMemoryJobEventStream } from '../../../durable-job-runtime/testing';
 
-import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
-import type { PublishedStreamEvent } from '@repo/types/pipeline-runtime/job-queue-types';
+import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
+import type { PublishedStreamEvent } from '@repo/shared-types/durable-job-runtime/job-queue-types';
 
 const channel = 'project:events';
 const silentLog: PipelineLogger = () => {};

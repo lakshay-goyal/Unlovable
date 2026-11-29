@@ -5,13 +5,13 @@ import { mobileTheme } from '../theme';
 
 import { Text } from './text';
 
-import type { ButtonProps } from '@repo/types/ui-mobile/components/button';
+import type { ButtonProps } from '@repo/shared-types/ui-mobile/components/button';
 
 export type {
   ButtonProps,
   ButtonSize,
   ButtonVariant,
-} from '@repo/types/ui-mobile/components/button';
+} from '@repo/shared-types/ui-mobile/components/button';
 
 export const Button = ({
   children,

@@ -4,9 +4,9 @@
 //   2. the backfill claim links a code_generation row only while its project_id is still null.
 import { ConflictError } from 'backend/src/errors/api-error.ts';
 
-import type { codeGeneration, project, promptPlan, thread, turn } from '@repo/db/schema';
-import type { CreatePlanPayload } from '@repo/types';
-import type { CodeGenerationHistoryRow } from '@repo/types/backend/modules/plans/repositories/code-generations.repository';
+import type { codeGeneration, project, promptPlan, thread, turn } from '@repo/database/schema';
+import type { CreatePlanPayload } from '@repo/shared-types';
+import type { CodeGenerationHistoryRow } from '@repo/shared-types/backend/modules/plans/repositories/code-generations.repository';
 import type {
   CodeGenerationDetailRow,
   CodeGenerationsRepository,

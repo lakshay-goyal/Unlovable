@@ -1,1 +1,1 @@
-export * from '@repo/validation/backend/plans';
+export * from '@repo/validation-schemas/backend/plans';

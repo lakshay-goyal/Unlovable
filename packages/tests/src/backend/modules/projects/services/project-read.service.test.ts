@@ -2,14 +2,14 @@ import { NotFoundError } from 'backend/src/errors/api-error.ts';
 import { ProjectReadService } from 'backend/src/modules/projects/services/project-read.service.ts';
 import { describe, expect, test } from 'bun:test';
 
-import { InMemoryRevisionStore } from '../../../../revisions/testing';
+import { InMemoryRevisionStore } from '../../../../project-revisions/testing';
 import { InMemoryProjectReadRepository } from '../repositories/__tests__/in-memory-project-read-repository';
 
-import type { PreviewSessionSummary, ProjectSummary, RevisionSummary } from '@repo/types';
+import type { PreviewSessionSummary, ProjectSummary, RevisionSummary } from '@repo/shared-types';
 import type {
   PreviewSessionRow,
   RevisionRow,
-} from '@repo/types/backend/modules/projects/repositories/project-read.repository';
+} from '@repo/shared-types/backend/modules/projects/repositories/project-read.repository';
 import type { TurnRow } from 'backend/src/modules/projects/repositories/project-read.repository.ts';
 
 const ownerId = 'user-owner';

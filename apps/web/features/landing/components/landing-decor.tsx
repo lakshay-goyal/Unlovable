@@ -4,7 +4,7 @@ import type {
   AccentTone,
   DoodleProps,
   SectionIntroProps,
-} from '@repo/types/web/features/landing/components/landing-decor';
+} from '@repo/shared-types/web/features/landing/components/landing-decor';
 import type { CSSProperties } from 'react';
 
 /** Soft tinted chip classes per accent (full strings so Tailwind can see them). */

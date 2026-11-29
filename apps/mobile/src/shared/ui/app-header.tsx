@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { Text } from '@repo/ui-mobile';
 
-import type { SymbolName } from '@repo/types/mobile/shared/ui/app-header';
+import type { SymbolName } from '@repo/shared-types/mobile/shared/ui/app-header';
 import type { ReactNode } from 'react';
 
 import { MobileLogo } from '@/shared/brand/mobile-logo';

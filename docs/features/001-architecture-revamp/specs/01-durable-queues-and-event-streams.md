@@ -6,22 +6,23 @@ T00
 ## Problem
 
 Every queue in the system today is a Redis list read with `BLPOP`
-(`packages/config/src/redis/index.ts:71-115`). `BLPOP` removes the job the
-moment it is read, so a worker crash, a deploy, or a failed hand-off loses the
-job for good: the codegen worker pops and then runs a 10-minute job
-(`apps/codeGeneration/src/features/codegen/worker.ts:32-64`), and the
-orchestrator pops from the request list and only logs when the push to the
-worker list fails (`packages/pipeline-runtime/src/index.ts:215-254`). There are
-no retries, no backoff, no dead-letter queue and no way to see a crashed job
-again. Events are pub/sub only (`packages/config/src/redis/index.ts:117-163`),
-which is at-most-once: an SSE client that reconnects loses whatever was
-published while it was away
+(`packages/service-integrations/src/redis/index.ts:71-115`). `BLPOP` removes the
+job the moment it is read, so a worker crash, a deploy, or a failed hand-off
+loses the job for good: the codegen worker pops and then runs a 10-minute job
+(`apps/code-generation-worker/src/features/code-generation/worker.ts:32-64`),
+and the orchestrator pops from the request list and only logs when the push to
+the worker list fails (`packages/durable-job-runtime/src/index.ts:215-254`).
+There are no retries, no backoff, no dead-letter queue and no way to see a
+crashed job again. Events are pub/sub only
+(`packages/service-integrations/src/redis/index.ts:117-163`), which is
+at-most-once: an SSE client that reconnects loses whatever was published while
+it was away
 (`apps/backend/src/modules/plans/controllers/plans.controller.ts:528-553`).
 There is also no lock primitive, so two workers can touch the same sandbox at
 once.
 
-When this task is done, `@repo/pipeline-runtime` has real implementations of the
-stubs spec 00 created: a Redis Streams job queue with consumer groups,
+When this task is done, `@repo/durable-job-runtime` has real implementations of
+the stubs spec 00 created: a Redis Streams job queue with consumer groups,
 deduplication, acknowledgement, retry with backoff, dead-lettering, crash
 reclaim and lease extension; an event stream writer/reader that stores events in
 a Redis Stream and announces them on pub/sub with their stream id; and a Redis
@@ -184,8 +185,8 @@ string):
 | unlock          | `EVAL "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end" 1 <lockKey> <token>`                      |
 | extend lock     | `EVAL "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('pexpire', KEYS[1], ARGV[2]) else return 0 end" 1 <lockKey> <token> <ttlMs>` |
 
-Log stages (`logPlanProcess` through the `log` option for the consumer; the
-package-level logger for the others):
+Log stages (`logGenerationPipelineEvent` through the `log` option for the
+consumer; the package-level logger for the others):
 
 `queue.<groupName>.consumer.started`, `.entry.received`,
 `.entry.invalid_envelope`, `.job.succeeded`, `.job.retry_scheduled`,
@@ -197,9 +198,9 @@ counts and error messages only — never payload contents.
 
 ## Changes
 
-1. `packages/pipeline-runtime/src/__tests__/fake-redis-command-client.ts` (new,
-   written in the TDD stage; `__tests__/` so the TDD path guard counts it as
-   test code) — `FakeRedisCommandClient implements RedisCommandClient`: an
+1. `packages/durable-job-runtime/src/__tests__/fake-redis-command-client.ts`
+   (new, written in the TDD stage; `__tests__/` so the TDD path guard counts it
+   as test code) — `FakeRedisCommandClient implements RedisCommandClient`: an
    in-memory model of exactly the commands in the table above. Strings in a
    `Map`, streams as arrays of `{ entryId, fields }` with ids `<counter>-0`,
    consumer groups with a pending map `entryId → { consumer, deliveredAtMs }`
@@ -208,14 +209,14 @@ counts and error messages only — never payload contents.
    text. Extra helpers: `failNextCommand(command, error)`,
    `pendingEntries(stream, group)`, `streamEntries(stream)`. Unknown commands
    throw `Error('FakeRedisCommandClient does not support <COMMAND>.')`.
-2. `packages/pipeline-runtime/src/redis-command-client.ts` — replace the stub:
-   `createRedisCommandClient(redisUrl)` builds
+2. `packages/durable-job-runtime/src/redis-command-client.ts` — replace the
+   stub: `createRedisCommandClient(redisUrl)` builds
    `new RedisClient(redisUrl, { connectionTimeout: REDIS_COMMAND_CONNECTION_TIMEOUT_MS })`;
    `send` does `if (!client.connected) await client.connect();` then
    `return client.send(command, args)`; `close` calls `client.close()`. Modelled
-   on `packages/config/src/redis/index.ts:28-64`.
-3. `packages/pipeline-runtime/src/redis-stream-job-queue.ts` — replace the stub.
-   Constructor stores options;
+   on `packages/service-integrations/src/redis/index.ts:28-64`.
+3. `packages/durable-job-runtime/src/redis-stream-job-queue.ts` — replace the
+   stub. Constructor stores options;
    `commandClient = options.createCommandClient?.() ?? createRedisCommandClient(options.redisUrl)`;
    `clock = options.clock ?? systemClock`. `enqueueJob(input)`:
    - Step 1:
@@ -228,7 +229,7 @@ counts and error messages only — never payload contents.
    - Step 3: `XADD`; on error → `DEL` the dedupe key (ignore a failing DEL but
      log it), log `queue.enqueue.failed`, rethrow the original error.
    - Return `{ status: 'enqueued', streamEntryId: String(reply) }`.
-4. `packages/pipeline-runtime/src/redis-stream-job-consumer.ts` — replace the
+4. `packages/durable-job-runtime/src/redis-stream-job-consumer.ts` — replace the
    stub with `RedisStreamJobConsumer<TPayload>`. Private methods, one job each:
    - `start()`: Step 1 `createConsumerGroupIfMissing()`; Step 2 for `loopIndex`
      in `0..concurrency-1` start `runReadLoop(loopIndex)` without awaiting it
@@ -287,7 +288,7 @@ counts and error messages only — never payload contents.
      `null`.
    - `chooseRetryDelayMs(delays, attempt)`:
      `delays[attempt - 1] ?? delays[delays.length - 1] ?? 0`.
-5. `packages/pipeline-runtime/src/job-event-stream.ts` — replace the stubs.
+5. `packages/durable-job-runtime/src/job-event-stream.ts` — replace the stubs.
    `createJobEventStreamWriter(redisUrl, createCommandClient?)` returns
    `{ appendEvent, expireStreamLater }`:
    - `appendEvent({ streamKey, pubSubChannel, event })`: Step 1 `XADD` →
@@ -306,12 +307,12 @@ counts and error messages only — never payload contents.
    - `subscribeToChannel({ channel, onMessage })`: Step 1 create a new Bun
      `RedisClient` used only for this subscription; Step 2 set `onconnect` to
      re-issue `SUBSCRIBE` after a reconnect and `onclose` to log (copy the
-     comment from `packages/config/src/redis/index.ts:135-152`, it explains
-     why); Step 3 `subscribe(channel, handler)` where `handler` parses JSON in
-     `try` (bad JSON → log `events.subscribe.invalid_message`, skip) and calls
-     `onMessage`; Step 4 return
+     comment from `packages/service-integrations/src/redis/index.ts:135-152`, it
+     explains why); Step 3 `subscribe(channel, handler)` where `handler` parses
+     JSON in `try` (bad JSON → log `events.subscribe.invalid_message`, skip) and
+     calls `onMessage`; Step 4 return
      `async () => { await subscriber.unsubscribe(channel); subscriber.close(); }`.
-6. `packages/pipeline-runtime/src/redis-lock.ts` — replace the stub with
+6. `packages/durable-job-runtime/src/redis-lock.ts` — replace the stub with
    `RedisCommandLockProvider`. `acquireLock({ lockKey, ttlMs })`:
    `token = randomUUID()`; `SET … NX PX`; `null` → return `null`; else return a
    handle whose `release()` runs the unlock script (result `0` → log
@@ -320,12 +321,12 @@ counts and error messages only — never payload contents.
    `RELEASE_LOCK_ONLY_IF_OWNER_SCRIPT` and `EXTEND_LOCK_ONLY_IF_OWNER_SCRIPT`
    with a comment explaining that Redis runs a script in one step, so nobody can
    change the key between the check and the delete.
-7. `packages/pipeline-runtime/src/redis-stream-job-queue.test.ts`,
+7. `packages/durable-job-runtime/src/redis-stream-job-queue.test.ts`,
    `redis-stream-job-consumer.test.ts`, `job-event-stream.test.ts`,
    `redis-lock.test.ts`, `redis-command-client.test.ts` (new) — unit tests with
    the fake client, `FakeClock` and an instant `sleep`.
-8. `packages/pipeline-runtime/src/redis-streams.integration.test.ts` (new) — one
-   file exercising queue + consumer + events + lock against `REDIS_URL`; the
+8. `packages/durable-job-runtime/src/redis-streams.integration.test.ts` (new) —
+   one file exercising queue + consumer + events + lock against `REDIS_URL`; the
    whole `describe` is skipped when `PING` fails within 500 ms.
 9. `docs/learn/01-durable-queues-and-event-streams.md` (new) — learning note.
 
@@ -385,106 +386,107 @@ TDD order: helpers → queue → consumer → events → lock → integration.
 - **TP01** (R1) The command client forwards a command to the underlying client
   and closing it closes the socket → reply returned, `close` observed on a tiny
   hand-written stand-in for Bun's client ·
-  `packages/pipeline-runtime/src/redis-command-client.test.ts`
+  `packages/durable-job-runtime/src/redis-command-client.test.ts`
 - **TP02** (R2) Enqueuing a new job adds one entry whose envelope has attempt 1,
   matching timestamps from the fake clock and the given payload → envelope JSON
   in the fake stream ·
-  `packages/pipeline-runtime/src/redis-stream-job-queue.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-queue.test.ts`
 - **TP03** (R3, E1) Enqueuing the same job id twice reports a duplicate the
   second time and leaves one entry → statuses and stream length ·
-  `packages/pipeline-runtime/src/redis-stream-job-queue.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-queue.test.ts`
 - **TP04** (R4, E2) When `XADD` fails the error is thrown and a second enqueue
   of the same id is accepted → error, then `enqueued` ·
-  `packages/pipeline-runtime/src/redis-stream-job-queue.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-queue.test.ts`
 - **TP05** (R5, E11) Starting twice against an existing group succeeds and reads
   entries → handler receives the job ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP06** (R6) A successful job is handed to the handler with a context
   carrying job id, worker name and attempt, then removed from the stream and the
   pending list → stream and pending empty ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP07** (R7, E9) While a slow handler runs past several lease intervals the
   entry's idle time keeps resetting, so the reclaim loop never takes it →
   handler called exactly once ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP08** (R8, E5) A job that fails once and then succeeds is retried as
   attempt 2 after the first retry delay and ends acknowledged with an empty dead
   stream → attempts seen `[1, 2]` ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP09** (R9, E6) A job that always fails is dead-lettered on attempt 3 and
   the callback receives its envelope and error message → dead stream has one
   entry, callback called once ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP10** (R9, E7) A permanent failure on attempt 1 is dead-lettered without a
   retry → attempts seen `[1]` ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP11** (R9, E3, E4) A poison entry and an entry with an invalid payload are
   dead-lettered without calling the handler → handler never called, two dead
-  entries · `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  entries · `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP12** (R9, E13) A dead-letter callback that throws does not stop the entry
   from being acknowledged → pending list empty ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP13** (R10, E12) A retry entry whose time has not come is held until the
   fake clock passes `availableAt` → handler start time ≥ `availableAt` ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP14** (R11, E8) An entry left pending by a "crashed" worker for longer than
   the reclaim idle time is retried as the next attempt, and one that crashes
   every time ends in the dead stream → attempts and dead stream ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP15** (R12, E10) Stopping during a running job lets it finish and be
   acknowledged, and no new entries are read afterwards → second entry stays in
-  the stream · `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  the stream ·
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP16** (R6, R9) The reply parser understands both the array shape and the
   map shape of `XREADGROUP` replies, and the envelope reader rejects missing
   fields → parsed entries / `null` ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP17** (R13, E14) Appending an event stores it and announces it with its
   stream id and key; a failing announce still returns the id → stored event,
   published message, returned id ·
-  `packages/pipeline-runtime/src/job-event-stream.test.ts`
+  `packages/durable-job-runtime/src/job-event-stream.test.ts`
 - **TP18** (R14) Asking to expire a stream later sets its expiry → fake expiry
-  map value · `packages/pipeline-runtime/src/job-event-stream.test.ts`
+  map value · `packages/durable-job-runtime/src/job-event-stream.test.ts`
 - **TP19** (R15, E15) Reading after a given id returns only newer events in
   order, `'0-0'` returns all, and the newest id returns none → id lists ·
-  `packages/pipeline-runtime/src/job-event-stream.test.ts`
+  `packages/durable-job-runtime/src/job-event-stream.test.ts`
 - **TP20** (R16, E17) A live subscriber receives published events with stream
   ids, ignores a non-JSON message, and keeps receiving after a reconnect (skips
   without Redis) → received ids ·
-  `packages/pipeline-runtime/src/redis-streams.integration.test.ts`
+  `packages/durable-job-runtime/src/redis-streams.integration.test.ts`
 - **TP21** (R17) A free lock is acquired and a held lock returns null → handle /
-  null · `packages/pipeline-runtime/src/redis-lock.test.ts`
+  null · `packages/durable-job-runtime/src/redis-lock.test.ts`
 - **TP22** (R18, E16) After a lock expires and someone else takes it, the old
   handle's release and extend leave the new holder's lock in place → key still
   holds the new token, `extend` returns false ·
-  `packages/pipeline-runtime/src/redis-lock.test.ts`
+  `packages/durable-job-runtime/src/redis-lock.test.ts`
 - **TP23** (R2, R6, R8, R13, R15) End to end against real Redis: enqueue, a
   consumer that fails once then succeeds, events appended and read back (skips
   without Redis) → handler attempts `[1, 2]`, events returned ·
-  `packages/pipeline-runtime/src/redis-streams.integration.test.ts`
+  `packages/durable-job-runtime/src/redis-streams.integration.test.ts`
 
 - **TP24** (R6, R11, E18) A successful job whose acknowledgement fails once is
   not retried or dead-lettered and ends removed → attempts `[1]`, stream and
   pending empty ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP25** (R12, E19) Stopping while a retry waits for its time leaves it
   pending and never runs it → handler never called, one pending entry ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP26** (R7, R11, E20) A worker that lost its lease to the reclaimer and then
   fails does not schedule a second retry → attempts `[1, 2]` ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP27** (R9, E21) The envelope reader returns `null` for non-object JSON and
   a missing field; such an entry is dead-lettered once and acknowledged →
   `null`, one dead entry ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP28** (R11, E23) An entry left pending on real Redis is reclaimed and
   retried (skips without Redis) → attempts `[2]` ·
-  `packages/pipeline-runtime/src/redis-streams.integration.test.ts`
+  `packages/durable-job-runtime/src/redis-streams.integration.test.ts`
 - **TP29** (R10, E22) A retry ten minutes ahead runs before its `availableAt` →
   handler start < `availableAt` ·
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts`
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts`
 - **TP30** (R16, E24) A listener that throws still receives the next message
   (skips without Redis) → steps `[1, 2]` ·
-  `packages/pipeline-runtime/src/redis-streams.integration.test.ts`
+  `packages/durable-job-runtime/src/redis-streams.integration.test.ts`
 
 ## Out of scope
 
@@ -493,12 +495,13 @@ TDD order: helpers → queue → consumer → events → lock → integration.
 - A dashboard for the dead-letter streams — spec 16 logs their length.
 - Replaying dead-lettered jobs — a later operational tool.
 - Removing `QueueRouter` and the old list helpers — spec 99.
-- Changing `packages/pipeline-runtime/src/index.ts` exports — owned by spec 00.
+- Changing `packages/durable-job-runtime/src/index.ts` exports — owned by
+  spec 00.
 
 ## Open questions
 
 - **Q1** (resolved) Spec 00's stub assertion now lives in
-  `packages/pipeline-runtime/src/redis-stream-job-queue.test.ts`, which this
+  `packages/durable-job-runtime/src/redis-stream-job-queue.test.ts`, which this
   spec owns and rewrites — blocks: nothing.
 - **Q2** Should the dead-letter stream have its own retention? — default: same
   `MAXLEN ~ 100000` cap, no expiry; spec 16 reports its length — blocks:
@@ -522,8 +525,8 @@ TDD order: helpers → queue → consumer → events → lock → integration.
   letter? — default: keep R2–R4 as written — blocks: nothing.
 - **Q7** No client-side timeout around `XREADGROUP BLOCK`; a stuck socket stalls
   a read loop silently (the old client in
-  `packages/config/src/redis/index.ts:74-108` guards against this). Add one? —
-  default: no — blocks: nothing.
+  `packages/service-integrations/src/redis/index.ts:74-108` guards against
+  this). Add one? — default: no — blocks: nothing.
 - **Q8** A malformed or trimmed `afterStreamId` (from `Last-Event-ID`) errors or
   returns `[]`. Validate here or in spec 10? — default: spec 10 — blocks:
   nothing.
@@ -531,9 +534,9 @@ TDD order: helpers → queue → consumer → events → lock → integration.
 ## Verification
 
 ```
-bun test packages/pipeline-runtime
-bunx turbo run check-types --filter=@repo/pipeline-runtime
-docker compose up -d redis && REDIS_URL=redis://localhost:6379 bun test packages/pipeline-runtime/src/redis-streams.integration.test.ts
+bun test packages/durable-job-runtime
+bunx turbo run check-types --filter=@repo/durable-job-runtime
+docker compose up -d redis && REDIS_URL=redis://localhost:6379 bun test packages/durable-job-runtime/src/redis-streams.integration.test.ts
 bunx turbo run lint --filter='!mobile' && bun run format:check && bunx turbo run check-types --filter='!mobile' && bun test && bunx turbo run build --filter='!mobile'
 bash .claude/scripts/repo-checks.sh .claude/worktrees/001-architecture-revamp-01 <base-sha>
 ```

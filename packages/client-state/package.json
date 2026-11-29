@@ -1,0 +1,30 @@
+{
+  "name": "@repo/client-state",
+  "version": "0.0.0",
+  "module": "./src/index.ts",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./src/*": "./src/*"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix --max-warnings 0"
+  },
+  "dependencies": {
+    "@repo/service-integrations": "*",
+    "@repo/shared-types": "*",
+    "zustand": "^5.0.9"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "*",
+    "typescript": "5.9.2",
+    "@repo/eslint-config": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "description": "Zustand authentication and prompt-draft stores plus the shared plan-event reducer for web and mobile."
+}

@@ -24,8 +24,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getCodeGenerationStatusLabel as getStatusLabel,
   getSandboxStatusLabel,
-  isSandboxWorking,
-} from '@repo/product-formatters';
+  isSandboxPreparingPreview,
+} from '@repo/generation-display-formatters';
 import {
   ResizableHandle,
   ResizablePanel,
@@ -58,14 +58,14 @@ import type {
   GeneratedCodeAction,
   GeneratedCodeFile,
   PreviewSessionSummary,
-} from '@repo/types';
+} from '@repo/shared-types';
 import type {
   ChatMessage,
   CodegenDebugEvent,
   ParsedXmlState,
-} from '@repo/types/web/features/playground/components/code-playground';
-import type { ProjectPreviewPatch } from '@repo/types/web/features/playground/utils/project-preview-state';
-import type { StatusTone } from '@repo/types/web/shared/components/layout/app-topbar';
+} from '@repo/shared-types/web/features/playground/components/code-playground';
+import type { ProjectPreviewPatch } from '@repo/shared-types/web/features/playground/utils/project-preview-state';
+import type { StatusTone } from '@repo/shared-types/web/shared/components/layout/app-topbar';
 
 import { getBackendUrl, fetchBackend } from '@/shared/api/backend-api';
 import { ContentLoadError } from '@/shared/components/content-load-error';
@@ -109,7 +109,7 @@ function getSandboxTone(status: CodeGenerationSandboxStatus | null): StatusTone 
     return 'sun';
   }
 
-  return isSandboxWorking(status) ? 'sky' : 'neutral';
+  return isSandboxPreparingPreview(status) ? 'sky' : 'neutral';
 }
 
 function getChatSubtitle(status: string) {
@@ -1022,7 +1022,7 @@ export const CodePlayground = ({
   const generatedFileCount = actions.filter((action) => action.type === 'file').length;
   const isPreviewReady = Boolean(sandboxPreviewUrl && sandboxStatus === 'ready');
   const sandboxStageIndex = SANDBOX_STAGES.findIndex((stage) => stage.status === sandboxStatus);
-  const showSandboxStages = !sandboxStatus || isSandboxWorking(sandboxStatus);
+  const showSandboxStages = !sandboxStatus || isSandboxPreparingPreview(sandboxStatus);
 
   if (!codeGeneration && isLoadingProject) {
     return <PlaygroundSkeleton />;
@@ -1347,7 +1347,7 @@ export const CodePlayground = ({
                     </span>
                   ) : null}
                   <StatusPill
-                    busy={isSandboxWorking(sandboxStatus)}
+                    busy={isSandboxPreparingPreview(sandboxStatus)}
                     label={getSandboxStatusLabel(sandboxStatus, 'Preview pending')}
                     tone={getSandboxTone(sandboxStatus)}
                   />
@@ -1473,11 +1473,11 @@ export const CodePlayground = ({
                         <Mascot
                           className={cn(
                             'mx-auto size-20',
-                            isSandboxWorking(sandboxStatus) && 'animate-float'
+                            isSandboxPreparingPreview(sandboxStatus) && 'animate-float'
                           )}
                         />
                         <h2 className="font-display text-ink mt-3 flex items-center justify-center gap-2 text-3xl leading-tight">
-                          {isSandboxWorking(sandboxStatus) ? (
+                          {isSandboxPreparingPreview(sandboxStatus) ? (
                             <Loader2Icon
                               className="text-coral size-5 animate-spin"
                               aria-hidden="true"

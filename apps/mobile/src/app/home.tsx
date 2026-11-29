@@ -21,11 +21,11 @@ import {
   usePromptDraftStore,
   type BuildMode,
   type TechStack,
-} from '@repo/state-management';
+} from '@repo/client-state';
 import { NativePickerMenu, PromptComposer, Screen, SegmentedControl, Text } from '@repo/ui-mobile';
 
-import type { PromptPlan } from '@repo/api-client';
-import type { SidebarTab, SymbolName } from '@repo/types/mobile/app/home';
+import type { PromptPlan } from '@repo/backend-api-client';
+import type { SidebarTab, SymbolName } from '@repo/shared-types/mobile/app/home';
 
 import { authClient } from '@/features/auth/auth-client';
 import { mobileApiClient } from '@/shared/api/mobile-api';

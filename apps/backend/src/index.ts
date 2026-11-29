@@ -1,4 +1,4 @@
-import { assertRequiredSecretsArePresent } from '@repo/config/env';
+import { assertRequiredSecretsArePresent } from '@repo/service-integrations/env';
 
 import { startServer } from './server';
 

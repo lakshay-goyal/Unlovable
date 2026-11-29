@@ -6,7 +6,7 @@ import {
 import { FixedWindowRateLimiter } from 'backend/src/modules/limits/services/fixed-window-rate-limiter.service.ts';
 import { describe, expect, test } from 'bun:test';
 
-import { FakeClock } from '../../../../pipeline-runtime/testing';
+import { FakeClock } from '../../../../durable-job-runtime/testing';
 
 import type { Request, Response } from 'express';
 

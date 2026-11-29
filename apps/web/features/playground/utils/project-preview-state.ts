@@ -3,8 +3,8 @@ import type {
   PreviewProgressStatus,
   PreviewSessionSummary,
   ProjectStreamEvent,
-} from '@repo/types';
-import type { ProjectPreviewPatch } from '@repo/types/web/features/playground/utils/project-preview-state';
+} from '@repo/shared-types';
+import type { ProjectPreviewPatch } from '@repo/shared-types/web/features/playground/utils/project-preview-state';
 
 export const PREVIEW_FAILED_FALLBACK_MESSAGE = 'The preview could not be started.';
 

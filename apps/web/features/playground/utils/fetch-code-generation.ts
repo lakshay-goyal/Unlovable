@@ -1,5 +1,5 @@
-import type { CodeGenerationResponse } from '@repo/types';
-import type { FetchCodeGenerationResult } from '@repo/types/web/features/playground/utils/fetch-code-generation';
+import type { CodeGenerationResponse } from '@repo/shared-types';
+import type { FetchCodeGenerationResult } from '@repo/shared-types/web/features/playground/utils/fetch-code-generation';
 
 import { fetchBackend } from '@/shared/api/backend-api';
 

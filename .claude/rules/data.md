@@ -1,6 +1,6 @@
 ---
 paths:
-  - 'packages/db/**/*.ts'
+  - 'packages/database/**/*.ts'
 ---
 
 # Data rules

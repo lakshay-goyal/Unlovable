@@ -4,11 +4,11 @@ Base 347f6ea · files 17 (6 modified, 11 untracked) · tier deep
 
 Commands run in the worktree:
 
-- `bun test packages/pipeline-runtime` — pass (54 pass, 5 skip, 0 fail). All 5
-  skips are real-Redis tests; see F5.
-- `bunx turbo run check-types --filter=@repo/pipeline-runtime` — pass.
+- `bun test packages/durable-job-runtime` — pass (54 pass, 5 skip, 0 fail). All
+  5 skips are real-Redis tests; see F5.
+- `bunx turbo run check-types --filter=@repo/durable-job-runtime` — pass.
 - `bash .claude/scripts/repo-checks.sh <wt> 347f6ea` — **fail**:
-  `FAIL env-via-config: packages/pipeline-runtime/src/__tests__/redis-availability.ts`
+  `FAIL env-via-config: packages/durable-job-runtime/src/__tests__/redis-availability.ts`
   (F6).
 - Lint — not run: `pipeline-runtime` has no lint script.
 - Probes against a throwaway `redis:7-alpine` on :6392 (removed afterwards), Bun
@@ -17,7 +17,7 @@ Commands run in the worktree:
 ## Findings
 
 - **F1 · blocker · correctness**
-  `packages/pipeline-runtime/src/job-event-stream.ts:147-151`, `:171-177` —
+  `packages/durable-job-runtime/src/job-event-stream.ts:147-151`, `:171-177` —
   intent: re-issue `SUBSCRIBE` after Bun reconnects a dropped subscriber, so
   that each message after the reconnect reaches `onMessage` again (R16, E17). ·
   failure: Bun keeps `handleMessage` in its own handler list across the
@@ -35,14 +35,14 @@ Commands run in the worktree:
   `subscribe`. The probe gave exactly 1 delivery after 2 reconnects. In TP20,
   after the reconnect, publish once with a known `streamId`, wait, and assert
   that this id appears exactly once in `received`. → fixed in
-  packages/pipeline-runtime/src/job-event-stream.ts:204 (removes the listener
+  packages/durable-job-runtime/src/job-event-stream.ts:204 (removes the listener
   before subscribing again; subscriber seam `createSubscriberClient` added to
   `createJobEventStreamReader`) (test:
-  packages/pipeline-runtime/src/job-event-stream.review.test.ts::after two
+  packages/durable-job-runtime/src/job-event-stream.review.test.ts::after two
   reconnects each live event still reaches the listener exactly once)
 
 - **F2 · major · correctness**
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.ts:159-160`,
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.ts:159-160`,
   `:185-189`, `:216-228` — intent: after `stop()` the consumer reads nothing
   new, and `stop()` waits only for handlers already running (R12, E10, E19). ·
   failure: nothing checks `isStopping` between `XREADGROUP` returning and
@@ -62,45 +62,46 @@ Commands run in the worktree:
   `await Promise.race([Promise.allSettled(this.runningLoops), <timeout>])`
   before closing the clients. Add a unit test that calls `stop()` from inside a
   fake `XREADGROUP` reply and asserts the handler is never called. → fixed in
-  packages/pipeline-runtime/src/redis-stream-job-consumer.ts:173 (checks
+  packages/durable-job-runtime/src/redis-stream-job-consumer.ts:173 (checks
   `isStopping` after XREADGROUP returns and counts the entry as in flight before
   the first await) and :207 (checks `isStopping` after the retry wait) (test:
-  packages/pipeline-runtime/src/redis-stream-job-consumer.review.test.ts::a job
-  read just before stop() is never handled and stays pending for reclaim;
+  packages/durable-job-runtime/src/redis-stream-job-consumer.review.test.ts::a
+  job read just before stop() is never handled and stays pending for reclaim;
   ::stop() during the last step of a retry wait leaves the job unhandled and
   pending)
 
 - **F3 · major · correctness**
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.ts:111`, `:241`;
-  `packages/pipeline-runtime/src/redis-command-client.ts:20` — intent: `stop()`
-  closes the command clients, and a job still running after 30 s "stays pending
-  for reclaim" (R12, E10). · failure: `stop()` closes the sockets but never
-  clears the lease `setInterval` of an abandoned job. The wrapper's `send` runs
-  `if (!client.connected) await client.connect()`, and the probe showed `send`
-  after `close()` succeeds with `PING → PONG, connected=true`. So the interval
-  reconnects the closed client and keeps sending `XCLAIM … 0`. The abandoned
-  entry's idle time keeps resetting, and no other worker can reclaim it while
-  this process is alive. The live interval and the reopened socket also keep the
-  event loop alive, so a worker that expects to exit after `stop()` hangs with
-  the job held. Spec Q3 left "send after close" open, and this is the case where
-  it matters. · fix: keep a `Map<entryId, Timer>` of lease timers and clear them
-  all in `stop()` after the wait. Make the command client reject once `close()`
-  has been called
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.ts:111`, `:241`;
+  `packages/durable-job-runtime/src/redis-command-client.ts:20` — intent:
+  `stop()` closes the command clients, and a job still running after 30 s "stays
+  pending for reclaim" (R12, E10). · failure: `stop()` closes the sockets but
+  never clears the lease `setInterval` of an abandoned job. The wrapper's `send`
+  runs `if (!client.connected) await client.connect()`, and the probe showed
+  `send` after `close()` succeeds with `PING → PONG, connected=true`. So the
+  interval reconnects the closed client and keeps sending `XCLAIM … 0`. The
+  abandoned entry's idle time keeps resetting, and no other worker can reclaim
+  it while this process is alive. The live interval and the reopened socket also
+  keep the event loop alive, so a worker that expects to exit after `stop()`
+  hangs with the job held. Spec Q3 left "send after close" open, and this is the
+  case where it matters. · fix: keep a `Map<entryId, Timer>` of lease timers and
+  clear them all in `stop()` after the wait. Make the command client reject once
+  `close()` has been called
   (`let isClosed = false; … if (isClosed) throw new Error('Redis command client is closed.')`).
   Add a test: stop with a handler that never finishes, then advance the clock
   past `reclaimIdleAfterMs` and assert that a second consumer reclaims the
   entry. → fixed in
-  packages/pipeline-runtime/src/redis-stream-job-consumer.ts:122 (stop() clears
-  the lease timers of abandoned jobs) and
-  packages/pipeline-runtime/src/redis-command-client.ts:23 (send after close()
-  rejects) (test:
-  packages/pipeline-runtime/src/redis-stream-job-consumer.review.test.ts::a job
-  abandoned by stop() stops renewing its lease, so another worker can reclaim
-  it; packages/pipeline-runtime/src/redis-command-client.review.test.ts::a
+  packages/durable-job-runtime/src/redis-stream-job-consumer.ts:122 (stop()
+  clears the lease timers of abandoned jobs) and
+  packages/durable-job-runtime/src/redis-command-client.ts:23 (send after
+  close() rejects) (test:
+  packages/durable-job-runtime/src/redis-stream-job-consumer.review.test.ts::a
+  job abandoned by stop() stops renewing its lease, so another worker can
+  reclaim it;
+  packages/durable-job-runtime/src/redis-command-client.review.test.ts::a
   command sent after close() is rejected without reconnecting)
 
 - **F4 · major · correctness**
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.ts:217`, `:394` —
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.ts:217`, `:394` —
   intent: a stop while a retry waits for `availableAt` leaves the entry for
   reclaim (E19), and a reclaimed entry counts as one failed attempt (R11). ·
   failure: together these two rules spend an attempt that never ran. Example
@@ -118,10 +119,10 @@ Commands run in the worktree:
   require this behaviour; it needs a spec amendment)
 
 - **F5 · major · tests**
-  `packages/pipeline-runtime/src/__tests__/redis-availability.ts:8-17` — intent:
-  skip the real-Redis tests only when Redis is unreachable. · failure: the
-  helper sends `PING` on a client built with `enableOfflineQueue: false` that
-  has not connected yet. Probe against a live Redis:
+  `packages/durable-job-runtime/src/__tests__/redis-availability.ts:8-17` —
+  intent: skip the real-Redis tests only when Redis is unreachable. · failure:
+  the helper sends `PING` on a client built with `enableOfflineQueue: false`
+  that has not connected yet. Probe against a live Redis:
   `ERR Connection is closed and offline queue is disabled`. So
   `isRedisReachable()` is always `false`, and TP01 (real), TP20, TP23, TP28 and
   TP30 skip even when Redis runs, including in CI. R16 has no test that runs
@@ -130,12 +131,12 @@ Commands run in the worktree:
   keep `autoReconnect: false`. Then rerun the integration file against
   `docker compose up -d redis`. → not fixed: frozen test file, needs user
   decision → fixed in
-  packages/pipeline-runtime/src/**tests**/redis-availability.ts:27 (second pass,
-  helper unfrozen by the user: `connect()` then `PING` inside the 500 ms race,
-  `autoReconnect: false`, client always closed in `finally`; optional `url`
-  parameter) (test:
-  packages/pipeline-runtime/src/**tests**/redis-availability.test.ts::reports a
-  Redis that answers PING as reachable and closes its connection; ::reports a
+  packages/durable-job-runtime/src/**tests**/redis-availability.ts:27 (second
+  pass, helper unfrozen by the user: `connect()` then `PING` inside the 500 ms
+  race, `autoReconnect: false`, client always closed in `finally`; optional
+  `url` parameter) (test:
+  packages/durable-job-runtime/src/**tests**/redis-availability.test.ts::reports
+  a Redis that answers PING as reachable and closes its connection; ::reports a
   port with nothing listening as unreachable; ::reports a server that never
   answers as unreachable and leaves no socket open). Against a throwaway
   `redis:7-alpine` on :6390 with `REDIS_URL=redis://localhost:6390`, TP01
@@ -143,7 +144,7 @@ Commands run in the worktree:
   with Redis stopped they skip again (64 pass, 5 skip).
 
 - **F6 · major · repo checks**
-  `packages/pipeline-runtime/src/__tests__/redis-availability.ts:4` — intent:
+  `packages/durable-job-runtime/src/__tests__/redis-availability.ts:4` — intent:
   give the tests a Redis URL. · failure: `repo-checks.sh` prints
   `FAIL env-via-config` for `process.env.REDIS_URL` in new code, and CLAUDE.md §
   Repo checks says new code must print `OK`. · fix: either amend the
@@ -151,18 +152,18 @@ Commands run in the worktree:
   `__tests__/` and `*.test.ts` in this PR, as CLAUDE.md allows when a rule
   conflicts, or read the URL through a test config module that the check already
   allows. → not fixed: frozen test file, needs user decision → fixed in
-  packages/pipeline-runtime/src/**tests**/config.ts:19 (second pass: the env
+  packages/durable-job-runtime/src/**tests**/config.ts:19 (second pass: the env
   read moved into a test config module, the helper re-exports `testRedisUrl`;
-  `@repo/config` cannot be used because it depends on `@repo/pipeline-runtime`,
-  and zod is not a dependency of this package, so the URL is checked with
-  `new URL()` and a `redis:`/`rediss:` protocol check).
+  `@repo/service-integrations` cannot be used because it depends on
+  `@repo/durable-job-runtime`, and zod is not a dependency of this package, so
+  the URL is checked with `new URL()` and a `redis:`/`rediss:` protocol check).
   `repo-checks.sh . 347f6ea` prints OK; repo-checks.sh unchanged.
 
 - **F7 · major · tests**
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.test.ts:249`, `:321`,
-  `:349`, `:367`, `:393`, `:473`, `:566`, `:586`, `:622`, `:625`;
-  `packages/pipeline-runtime/src/__tests__/fake-redis-command-client.ts:278`;
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.ts:241` — intent:
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.test.ts:249`,
+  `:321`, `:349`, `:367`, `:393`, `:473`, `:566`, `:586`, `:622`, `:625`;
+  `packages/durable-job-runtime/src/__tests__/fake-redis-command-client.ts:278`;
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.ts:241` — intent:
   deterministic unit tests with an injected clock and sleep. · failure:
   `.claude/rules/tests.md` says "no wall-clock sleeps". The consumer tests
   depend on real `setTimeout` waits
@@ -177,14 +178,14 @@ Commands run in the worktree:
   factory. Then replace the fixed pauses with awaiting a consumer-visible
   condition, such as the handler's completion or `stop()` resolving. → partly
   fixed: lease-timer seam `leaseTimers` added in
-  packages/pipeline-runtime/src/job-queue-types.ts:56, used at
-  packages/pipeline-runtime/src/redis-stream-job-consumer.ts:262 (defaults to
+  packages/durable-job-runtime/src/job-queue-types.ts:56, used at
+  packages/durable-job-runtime/src/redis-stream-job-consumer.ts:262 (defaults to
   setInterval/clearInterval; the new review tests use it). Not fixed: the
   wall-clock sleeps in the frozen test file and fake (frozen test file, needs
   user decision) → partly fixed (second pass, fake unfrozen by the user): the
   fake's blocking `XREADGROUP` no longer waits on the wall clock; it yields one
   event-loop turn via `letOtherLoopsRun()` (setImmediate) at
-  packages/pipeline-runtime/src/**tests**/fake-redis-command-client.ts:278,
+  packages/durable-job-runtime/src/**tests**/fake-redis-command-client.ts:278,
   helper at :421 for new tests. Not fixed: `waitRealMilliseconds` (:430) stays a
   real `setTimeout` wait because the frozen `redis-stream-job-consumer.test.ts`
   imports and calls it, and TP07 "a slow job keeps its lease alive so the
@@ -198,9 +199,9 @@ Commands run in the worktree:
   Package tests 5 runs green.
 
 - **F8 · minor · correctness**
-  `packages/pipeline-runtime/src/redis-stream-job-commands.ts:30-39`;
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.ts:280` — intent: a
-  worker that lost its lease to the reclaimer must not start a second retry
+  `packages/durable-job-runtime/src/redis-stream-job-commands.ts:30-39`;
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.ts:280` — intent:
+  a worker that lost its lease to the reclaimer must not start a second retry
   chain (E20). · failure: ownership is tested with `XCLAIM … 0 <id> JUSTID`.
   With min-idle 0, that claims the entry from whoever holds it, including the
   reclaimer. Between the reclaimer's `XAUTOCLAIM` and its `XACK` (an `XADD`
@@ -216,26 +217,26 @@ Commands run in the worktree:
   written
 
 - **F9 · minor · errors**
-  `packages/pipeline-runtime/src/job-event-stream.ts:160`, `:166-167` — intent:
-  one dedicated subscriber connection per subscription, closed by the returned
-  function. · failure: if `subscriber.subscribe` rejects (probe against an
-  unreachable host: `Connection timeout reached after 2000ms`), the
+  `packages/durable-job-runtime/src/job-event-stream.ts:160`, `:166-167` —
+  intent: one dedicated subscriber connection per subscription, closed by the
+  returned function. · failure: if `subscriber.subscribe` rejects (probe against
+  an unreachable host: `Connection timeout reached after 2000ms`), the
   `RedisClient` is never closed, and Bun's auto-reconnect keeps retrying it.
   Each failed SSE subscribe during a Redis outage leaves one such client behind.
   In the returned function, if `unsubscribe` throws on a dropped connection,
   `close()` is skipped. · fix: wrap step 3 in
   `try { … } catch (error) { subscriber.close(); throw error; }`, and use
   `try { await subscriber.unsubscribe(channel); } finally { subscriber.close(); }`.
-  → fixed in packages/pipeline-runtime/src/job-event-stream.ts:178 (close when
-  subscribe fails) and :189 (close in `finally` after unsubscribe) (test:
-  packages/pipeline-runtime/src/job-event-stream.review.test.ts::a subscribe
+  → fixed in packages/durable-job-runtime/src/job-event-stream.ts:178 (close
+  when subscribe fails) and :189 (close in `finally` after unsubscribe) (test:
+  packages/durable-job-runtime/src/job-event-stream.review.test.ts::a subscribe
   that fails closes its dedicated connection; ::stopping closes the connection
   even when unsubscribe fails on a dropped socket)
 
 - **F10 · minor · correctness**
-  `packages/pipeline-runtime/src/redis-stream-job-consumer.ts:282`, `:334`,
-  `:363`; `packages/pipeline-runtime/src/redis-stream-job-commands.ts:55`;
-  `packages/pipeline-runtime/src/job-event-stream.ts:110`, `:153`, `:180`,
+  `packages/durable-job-runtime/src/redis-stream-job-consumer.ts:282`, `:334`,
+  `:363`; `packages/durable-job-runtime/src/redis-stream-job-commands.ts:55`;
+  `packages/durable-job-runtime/src/job-event-stream.ts:110`, `:153`, `:180`,
   `:205` — intent: the log stages listed in spec 01 § Contracts. · failure: the
   code emits stages the contract does not list: `job.lease_lost`,
   `job.dead_letter_callback_failed`, `ack.failed`, `events.read.invalid_event`,
@@ -255,8 +256,9 @@ Commands run in the worktree:
   section requires, and no consumers are wired into services.
 - Layers: one helper per Redis command in `redis-stream-job-commands.ts`,
   parsers split into `redis-stream-entry-parsers.ts`. `logPipelineRuntime`
-  instead of `logPlanProcess` is justified: `@repo/config` depends on
-  `@repo/pipeline-runtime` (config package.json:20).
+  instead of `logGenerationPipelineEvent` is justified:
+  `@repo/service-integrations` depends on `@repo/durable-job-runtime` (config
+  package.json:20).
 - Security and tenancy: no new entry points. Logs carry ids, counts and error
   messages only, never payloads or the Redis URL. Lock release and extend use
   the owner-checked `EVAL` scripts.
@@ -265,8 +267,8 @@ Commands run in the worktree:
 - Blast radius: the existing importers
   (`apps/backend/src/shared/queues/backend-job-queues.ts`,
   `apps/backend/src/shared/events/backend-event-publisher.ts`,
-  `apps/codeGeneration/src/features/events/worker-event-publisher.ts`) build
-  clients lazily and wrap `appendEvent` in their publish-safely layer.
+  `apps/code-generation-worker/src/features/events/worker-event-publisher.ts`)
+  build clients lazily and wrap `appendEvent` in their publish-safely layer.
   `check-types` passes, and the spec 00 stub assertion was replaced as Q1
   planned.
 
@@ -322,10 +324,10 @@ Verify (in worktree, after fixes):
   services have no lint script, so lint does not cover them).
 - `bun run format:check`: fail. Every flagged file predates spec 01. The one in
   this package,
-  `packages/pipeline-runtime/src/testing/in-memory-job-queue-producer.test.ts`,
+  `packages/durable-job-runtime/src/testing/in-memory-job-queue-producer.test.ts`,
   came from spec 00 / base `347f6ea`.
-  `prettier --check packages/pipeline-runtime/src docs/learn/01-*.md` flags no
-  spec 01 file.
+  `prettier --check packages/durable-job-runtime/src docs/learn/01-*.md` flags
+  no spec 01 file.
 - `bunx turbo run check-types --filter='!mobile'`: pass.
 - `bun test`: pass, 198 pass, 5 skip (real-Redis tests; always skip because of
   F5), 0 fail.
@@ -354,8 +356,8 @@ verified its edits and recorded these outcomes.
   `REDIS_URL=redis://localhost:6399`: 64 pass, 5 skip).
 - **F6 → fixed**: the env read moved to `__tests__/config.ts` (validated
   `redis://`/`rediss://` URL), the package's single config module.
-  `@repo/config` cannot be used because it depends on `@repo/pipeline-runtime`.
-  `repo-checks.sh` prints `OK`.
+  `@repo/service-integrations` cannot be used because it depends on
+  `@repo/durable-job-runtime`. `repo-checks.sh` prints `OK`.
 - **F7 → partly fixed**: the fake's blocking `XREADGROUP` no longer waits on the
   wall clock, and the new `letOtherLoopsRun()` (`setImmediate`) replaces real
   pauses for new tests. `waitRealMilliseconds` is kept, documented as only for
@@ -378,11 +380,12 @@ Verify (in worktree):
 - `bunx turbo run lint --filter='!mobile'`: pass (Bun services have no lint
   script; not covered).
 - `bun run format:check`: fail, files from before spec 01 only.
-  `prettier --check packages/pipeline-runtime/src docs/learn/01-*.md` flags only
-  `testing/in-memory-job-queue-producer.test.ts`, which is in base `347f6ea`.
+  `prettier --check packages/durable-job-runtime/src docs/learn/01-*.md` flags
+  only `testing/in-memory-job-queue-producer.test.ts`, which is in base
+  `347f6ea`.
 - `bunx turbo run check-types --filter='!mobile'`: pass.
 - `bun test`: pass, 206 pass, 0 skip, 0 fail (local Redis up).
-  `bun test packages/pipeline-runtime` 5 consecutive runs: 69 pass each.
+  `bun test packages/durable-job-runtime` 5 consecutive runs: 69 pass each.
 - `bunx turbo run build --filter='!mobile'`: pass (regenerated
   `apps/web/next-env.d.ts` reverted).
 - `repo-checks.sh . 347f6ea`: OK.

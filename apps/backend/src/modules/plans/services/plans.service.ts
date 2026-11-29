@@ -1,4 +1,4 @@
-import { createPlanStreamToken, withoutComponentSources } from '@repo/config/plans';
+import { createPlanStreamToken, withoutComponentSources } from '@repo/service-integrations/plans';
 
 import { codeGenerationsRepository } from '../repositories/code-generations.repository';
 import { planRepository, type PlanRow } from '../repositories/plans.repository';
@@ -14,11 +14,11 @@ import type {
   QueryMeaning,
   QueryValidationResult,
   TechStack,
-} from '@repo/types';
-import type { CodeGenerationHistoryRow } from '@repo/types/backend/modules/plans/repositories/code-generations.repository';
-import type { PlanReadResult } from '@repo/types/backend/modules/plans/services/plans.service';
+} from '@repo/shared-types';
+import type { CodeGenerationHistoryRow } from '@repo/shared-types/backend/modules/plans/repositories/code-generations.repository';
+import type { PlanReadResult } from '@repo/shared-types/backend/modules/plans/services/plans.service';
 
-export type { PlanReadResult } from '@repo/types/backend/modules/plans/services/plans.service';
+export type { PlanReadResult } from '@repo/shared-types/backend/modules/plans/services/plans.service';
 
 function isActivePlanStatus(status?: string | null) {
   return status === 'queued' || status === 'assigned' || status === 'running';

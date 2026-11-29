@@ -1,10 +1,10 @@
 import { CodeGenerationReadService } from 'backend/src/modules/plans/services/code-generation-read.service.ts';
 import { describe, expect, test } from 'bun:test';
 
-import { InMemoryRevisionStore } from '../../../../revisions/testing';
+import { InMemoryRevisionStore } from '../../../../project-revisions/testing';
 import { createInMemoryPlansModuleRepositories } from '../repositories/__tests__/in-memory-plans-module-repositories';
 
-import type { RevisionFile } from '@repo/types/revisions/revision-types';
+import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
 
 const ownerId = 'user-owner';
 

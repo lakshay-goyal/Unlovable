@@ -85,8 +85,8 @@ then go live".
 - Revision files come only from the `RevisionStore` (S3/local disk), never from
   Postgres — `decisions.md` D5.
 - Language is computed by the injected `getLanguageFromFilePath` from
-  `@repo/artifact-xml` (spec 02 stub in this worktree; tests inject a fake)
-  instead of copying the language map again.
+  `@repo/generated-artifact-xml` (spec 02 stub in this worktree; tests inject a
+  fake) instead of copying the language map again.
 - The SSE helper subscribes **before** reading history (subscribe → buffer →
   catch up → flush → live). This is the standard way to close the race at
   `plans.controller.ts:528-553`.
@@ -194,8 +194,8 @@ ORDER BY p.updated_at DESC;
 export class ProjectReadService {
   constructor(dependencies: {
     projectReadRepository: ProjectReadRepository;
-    revisionStore: RevisionStore; // @repo/revisions (spec 03)
-    getLanguageFromFilePath: (filePath: string) => string; // @repo/artifact-xml (spec 02)
+    revisionStore: RevisionStore; // @repo/project-revisions (spec 03)
+    getLanguageFromFilePath: (filePath: string) => string; // @repo/generated-artifact-xml (spec 02)
   });
   listProjectsForUser(userId: string): Promise<ProjectsListResponseData>;
   getProjectDetailForUser(input: {

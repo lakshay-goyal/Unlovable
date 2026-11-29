@@ -1,4 +1,4 @@
-import { BackendApiClient } from '@repo/api-client';
+import { BackendApiClient } from '@repo/backend-api-client';
 
 import { authBaseURL, authClient } from '@/features/auth/auth-client';
 

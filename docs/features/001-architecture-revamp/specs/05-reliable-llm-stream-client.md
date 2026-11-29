@@ -6,24 +6,24 @@ Depends: T00
 ## Problem
 
 Every code-writing call today goes through
-`apps/codeGeneration/src/features/codegen/openrouter.ts:33-150`. The `fetch` at
-`:44` has no `AbortController`, so a stalled provider blocks the worker forever.
-`finish_reason` is never read (`:103-106`), so a reply cut off by the length
-limit silently loses its last file. A mid-stream `{"error": …}` payload is
-skipped as "no delta", and one malformed line makes `JSON.parse` at `:103` throw
-and fail the whole job. The repair call at `sandbox-preview-runner.ts:546-594`
-repeats the same problems without streaming. The model is hard-coded
-(`config.ts:13`), there is no fallback model, and nothing records tokens, cost,
-latency or prompt version.
+`apps/code-generation-worker/src/features/code-generation/openrouter.ts:33-150`.
+The `fetch` at `:44` has no `AbortController`, so a stalled provider blocks the
+worker forever. `finish_reason` is never read (`:103-106`), so a reply cut off
+by the length limit silently loses its last file. A mid-stream `{"error": …}`
+payload is skipped as "no delta", and one malformed line makes `JSON.parse` at
+`:103` throw and fail the whole job. The repair call at
+`sandbox-preview-runner.ts:546-594` repeats the same problems without streaming.
+The model is hard-coded (`config.ts:13`), there is no fallback model, and
+nothing records tokens, cost, latency or prompt version.
 
-When this task is done, `apps/codeGeneration/src/features/llm/` contains one
-small, well-tested client that implements the `LlmStreamClient` interface from
-spec 00 § H: it times out on silence and on total duration, treats every finish
-reason other than a normal stop as a typed failure, continues a length-truncated
-reply from the last complete boundary tag, survives malformed lines, retries
-once on a fallback model when the first model fails before writing anything, and
-writes one `llm_call` ledger row per call. Specs 06 and 07 use it through the
-interface.
+When this task is done, `apps/code-generation-worker/src/features/llm/` contains
+one small, well-tested client that implements the `LlmStreamClient` interface
+from spec 00 § H: it times out on silence and on total duration, treats every
+finish reason other than a normal stop as a typed failure, continues a
+length-truncated reply from the last complete boundary tag, survives malformed
+lines, retries once on a fallback model when the first model fails before
+writing anything, and writes one `llm_call` ledger row per call. Specs 06 and 07
+use it through the interface.
 
 ## Requirements
 
@@ -236,7 +236,8 @@ X-Title: <siteName>          (default Unlovable)
   "max_tokens": <maxOutputTokens>   // only when not null }
 ```
 
-Log stages (all `logPlanProcess`, fields never contain message text):
+Log stages (all `logGenerationPipelineEvent`, fields never contain message
+text):
 
 | Stage                               | Level | Fields                                                                                                        |
 | ----------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------- |
@@ -251,36 +252,37 @@ Log stages (all `logPlanProcess`, fields never contain message text):
 
 ## Changes
 
-1. `apps/codeGeneration/src/features/llm/timer-scheduler.ts` (new) —
+1. `apps/code-generation-worker/src/features/llm/timer-scheduler.ts` (new) —
    `TimerScheduler`, `realTimerScheduler`.
-2. `apps/codeGeneration/src/features/llm/__test-helpers__/manual-timer-scheduler.ts`
+2. `apps/code-generation-worker/src/features/llm/__test-helpers__/manual-timer-scheduler.ts`
    (new) — `ManualTimerScheduler implements TimerScheduler` with
    `fireTimersDueAt(elapsedMs)` / `fireAllPendingTimers()` /
    `pendingTimerCount()`; used only by tests.
-3. `apps/codeGeneration/src/features/llm/sse-line-reader.ts` (new) —
+3. `apps/code-generation-worker/src/features/llm/sse-line-reader.ts` (new) —
    `ServerSentEventLineReader`. Uses one `TextDecoder` with `{ stream: true }`,
    a `bufferedText` string, splits on `\n`, strips a trailing `\r`, keeps the
    last partial piece in the buffer (same idea as `openrouter.ts:85-88`, moved
    into its own class).
-4. `apps/codeGeneration/src/features/llm/openrouter-chunk-parser.ts` (new) —
-   `parseOpenRouterStreamLine`, `mapOpenRouterFinishReason`. Steps: trim line;
-   empty or starting with `:` or not starting with `data:` → `ignore`; payload
-   `[DONE]` → `done`; `JSON.parse` inside `try`/`catch` → `malformed`; object
-   with `error` → `provider_error` with `error.message` (or
+4. `apps/code-generation-worker/src/features/llm/openrouter-chunk-parser.ts`
+   (new) — `parseOpenRouterStreamLine`, `mapOpenRouterFinishReason`. Steps: trim
+   line; empty or starting with `:` or not starting with `data:` → `ignore`;
+   payload `[DONE]` → `done`; `JSON.parse` inside `try`/`catch` → `malformed`;
+   object with `error` → `provider_error` with `error.message` (or
    `'The model provider returned an error.'`); else read
    `choices[0].delta.content` (string or `''`), `choices[0].finish_reason`
    (string or `null`), and `usage` (`prompt_tokens`, `completion_tokens`, `cost`
    → numbers or `null`).
-5. `apps/codeGeneration/src/features/llm/llm-model-fallback.ts` (new) —
+5. `apps/code-generation-worker/src/features/llm/llm-model-fallback.ts` (new) —
    `shouldRetryWithFallbackModel` per Contracts.
-6. `apps/codeGeneration/src/features/llm/llm-call-ledger-repository.ts` (new) —
-   `LlmCallLedger`, `PostgresLlmCallLedger`, modelled on the repository style of
-   `apps/codeGeneration/src/features/codegen/repository.ts:26-36`.
-7. `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.ts` —
-   replace the spec 00 stub with `OpenRouterLlmStreamClient` and
+6. `apps/code-generation-worker/src/features/llm/llm-call-ledger-repository.ts`
+   (new) — `LlmCallLedger`, `PostgresLlmCallLedger`, modelled on the repository
+   style of
+   `apps/code-generation-worker/src/features/code-generation/repository.ts:26-36`.
+7. `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.ts`
+   — replace the spec 00 stub with `OpenRouterLlmStreamClient` and
    `createOpenRouterLlmStreamClient`. Algorithm below.
-8. `apps/codeGeneration/src/features/llm/__fixtures__/` (new) — recorded SSE
-   transcripts as `.txt` files: `stop-short-reply.txt`,
+8. `apps/code-generation-worker/src/features/llm/__fixtures__/` (new) — recorded
+   SSE transcripts as `.txt` files: `stop-short-reply.txt`,
    `length-cut-mid-action.txt`, `length-continuation-rest.txt`,
    `mid-stream-error.txt`, `keepalive-comments.txt`, `malformed-lines.txt`,
    `no-finish-reason.txt`, `content-filter.txt`.
@@ -445,118 +447,121 @@ fetch → ledger integration.
 
 - **TP01** (R4, E1) Feeding the bytes of `"data: {\"a\":\"é\"}\n"` split inside
   the `é` returns one complete line with the right character → line equals
-  expected · `apps/codeGeneration/src/features/llm/sse-line-reader.test.ts`
+  expected ·
+  `apps/code-generation-worker/src/features/llm/sse-line-reader.test.ts`
 - **TP02** (R4, E2) A line split across three chunks and a `\r\n` ending come
   out as one line without `\r`; `finish()` returns a trailing partial line →
-  lines match · `apps/codeGeneration/src/features/llm/sse-line-reader.test.ts`
+  lines match ·
+  `apps/code-generation-worker/src/features/llm/sse-line-reader.test.ts`
 - **TP03** (R5) Parser turns comments into `ignore`, `[DONE]` into `done`,
   broken JSON into `malformed`, an `error` object into `provider_error`, and a
   normal chunk into delta + finish reason + usage → parsed kinds match ·
-  `apps/codeGeneration/src/features/llm/openrouter-chunk-parser.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-chunk-parser.test.ts`
 - **TP04** (R10) Finish reasons map
   `stop/length/content_filter/error/other/null` to
   `stop/length/content_filter/error/unknown/null` → mapping matches ·
-  `apps/codeGeneration/src/features/llm/openrouter-chunk-parser.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-chunk-parser.test.ts`
 - **TP05** (R11, E5, E6) Fallback is allowed only for provider_error or
   idle_timeout before the first delta and with a different fallback model →
   booleans match the table ·
-  `apps/codeGeneration/src/features/llm/llm-model-fallback.test.ts`
+  `apps/code-generation-worker/src/features/llm/llm-model-fallback.test.ts`
 - **TP06** (R1) Calling without an API key fails with `missing_api_key` and the
   scripted fetch receives no request → error reason and zero recorded requests ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP07** (R4, R8, R14) A short reply that ends with `stop` returns the full
   text, forwards every delta in order with increasing chunk indexes, and the
   sent body has stream, usage, reasoning disabled and no max_tokens → result
   text, delta list, recorded request body ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP08** (R8) A `stop` reply with only whitespace fails with `empty_response`
   → error reason ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP09** (R2) The provider stops sending bytes and the manual timer scheduler
   fires the idle timer → `idle_timeout` ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP10** (R3, E3) Keep-alive comments keep resetting the idle timer but the
   total timer fires → `total_timeout` ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP11** (R5, E2) Two malformed lines inside a good stream are skipped and the
   reply still succeeds; 21 malformed lines fail with `provider_error` → result
   text / error reason ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP12** (R6) A mid-stream `{"error":{"message":"Upstream overloaded"}}` fails
   with `provider_error` carrying that message → error message ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP13** (R7, E4) A 503 answer with a 2 000-character body fails with
   `provider_error` whose message has `503` and only the first 500 body
   characters → message content and length ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP14** (R9) A `length` cut in the middle of the second `<boltAction>` with
   boundary `</boltAction>` continues once: the second request ends with the kept
   text as assistant message and `CONTINUATION_PROMPT`, and the returned text is
   kept text + continuation → second request messages and final text ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP15** (R9, E7, E8) A `length` cut without any boundary tag, a cut when the
   boundary tag is null, and a cut after `maxContinuations` continuations all
   fail with `truncated` → error reasons ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP16** (R10, E10) `content_filter` fails with `content_filtered`; a stream
   that ends with `[DONE]` and no finish reason fails with the exact "ended
   without a finish reason" message → reasons and message ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP17** (R8, E9) A stream whose last chunk has `finish_reason: "stop"` but no
   `[DONE]` line succeeds → result text ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP18** (R11, E4) The primary model answers 429 before any text, the fallback
   model streams a good reply → result `modelUsed` is the fallback and the second
   request names the fallback model ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP19** (R11, E5) The primary model fails after text was streamed → the
   original `provider_error` is thrown and only one request was made ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP20** (R12, E13) After a successful call with one continuation the
   recording ledger holds exactly one row with summed tokens and cost,
   `continuationCount` 1, status `succeeded`, latency from the fake clock →
   ledger row ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP21** (R12) A failed call writes one row with status `failed`, the failure
   reason and the model last tried → ledger row ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP22** (R13, E11) A ledger that throws on insert does not change the
   returned result → result returned ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP23** (R4, E12) An `onTextDelta` handler that throws makes the call fail
   with that same error → error identity ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP24** (R15) A test log collector receives no field whose value contains the
   prompt text or the streamed text during a full successful call → no match
   found ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP25** (R12) The Postgres ledger inserts a row that can be read back with
   the same values (skips when Postgres is unreachable) → row matches ·
-  `apps/codeGeneration/src/features/llm/llm-call-ledger-repository.integration.test.ts`
+  `apps/code-generation-worker/src/features/llm/llm-call-ledger-repository.integration.test.ts`
 
 - **TP26** (R11, R12, E14) A body that breaks after a keep-alive fails with
   `provider_error` starting "Could not reach the model provider" and one failed
   ledger row; a `fetch` network error before any text retries once on the
   fallback model → error reason, message prefix, requested models ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP27** (R9, R11, E15) A `length` cut, then a 429 on the continuation with a
   fallback model set → `provider_error`, two requests, ledger row `failed`,
   primary model, `continuationCount` 1 ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP28** (R12, E16) A usage-only chunk with an empty `choices` list parses to
   `{ kind: 'chunk', textDelta: '', finishReason: null, usage }` → parsed value ·
-  `apps/codeGeneration/src/features/llm/openrouter-chunk-parser.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-chunk-parser.test.ts`
 - **TP29** (R1, E17) An empty-string API key fails with `missing_api_key` and no
   request → error reason, zero requests ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 - **TP30** (R2, R3, E18) Keep-alives on a continuation request keep the idle
   timer reset until the total timer fires → `total_timeout`, two requests,
   `continuationCount` 1; `pendingTimerCount()` is 0 after a success, a failure
   and a missing key → error reason, pending timer counts ·
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.test.ts`
 
 To make TP24 possible, `OpenRouterLlmStreamClientDependencies` accepts an
-optional `log` (defaults to `logPlanProcess`); tests pass a collecting logger.
+optional `log` (defaults to `logGenerationPipelineEvent`); tests pass a
+collecting logger.
 
 ## Out of scope
 
@@ -595,15 +600,15 @@ optional `log` (defaults to `logPlanProcess`); tests pass a collecting logger.
 ## Verification
 
 ```
-bun test apps/codeGeneration/src/features/llm
-bunx turbo run check-types --filter=codegeneration
-docker compose up -d postgres && bun test apps/codeGeneration/src/features/llm/llm-call-ledger-repository.integration.test.ts
+bun test apps/code-generation-worker/src/features/llm
+bunx turbo run check-types --filter=code-generation-worker
+docker compose up -d postgres && bun test apps/code-generation-worker/src/features/llm/llm-call-ledger-repository.integration.test.ts
 bunx turbo run lint --filter='!mobile' && bun run format:check && bunx turbo run check-types --filter='!mobile' && bun test && bunx turbo run build --filter='!mobile'
 bash .claude/scripts/repo-checks.sh .claude/worktrees/001-architecture-revamp-05 <base-sha>
 ```
 
-Bun services have no lint script, so lint does not cover `apps/codeGeneration`;
-say so in the report.
+Bun services have no lint script, so lint does not cover
+`apps/code-generation-worker`; say so in the report.
 
 ## How to write the code (beginner-friendly rules for this spec)
 
@@ -632,5 +637,5 @@ look like on the wire (with a real three-line example), why a stream needs two
 timers (idle vs total) drawn as a timeline, what `finish_reason` means and why
 `length` is dangerous for XML, how continuation stitches text at the last
 complete action, when the fallback model is used, and how to read an `llm_call`
-row in `bun run --cwd packages/db db:studio`. Glossary: abort signal, idle
+row in `bun run --cwd packages/database db:studio`. Glossary: abort signal, idle
 timeout, finish reason, continuation, ledger.

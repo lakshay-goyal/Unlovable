@@ -11,7 +11,7 @@ BASE: main
   schemas, interfaces, stubs, in-memory fakes, env config, route registration,
   package skeletons, new dependencies). Each parallel spec then only fills files
   it owns. — Parallel worktrees conflict on shared files (`bun.lock`,
-  `schema/*.ts`, `server.ts`, `config.ts`, `packages/types/src/index.ts`,
+  `schema/*.ts`, `server.ts`, `config.ts`, `packages/shared-types/src/index.ts`,
   migration journal). — P9.
 - **D2 File ownership is exclusive in wave 1.** A file appears in the Changes
   list of at most one wave-1 spec. A spec may import a module owned by another
@@ -87,12 +87,13 @@ BASE: main
 
 ## Open questions (default stands unless the user answers)
 
-- OPEN: Drizzle snapshots stop at `0003` (`packages/db/drizzle/meta/` has no
-  0004–0007 snapshot), so the next `db:generate` re-emits `code_generation` and
-  two `prompt_plan` columns. — default: spec 00 runs `db:generate` once, keeps
-  drizzle's output but guards the catch-up statements with `IF NOT EXISTS` in
-  that one migration file, and amends `.claude/rules/data.md` with this single
-  sanctioned exception. — source: P9, `packages/db/drizzle/meta/_journal.json`.
+- OPEN: Drizzle snapshots stop at `0003` (`packages/database/drizzle/meta/` has
+  no 0004–0007 snapshot), so the next `db:generate` re-emits `code_generation`
+  and two `prompt_plan` columns. — default: spec 00 runs `db:generate` once,
+  keeps drizzle's output but guards the catch-up statements with `IF NOT EXISTS`
+  in that one migration file, and amends `.claude/rules/data.md` with this
+  single sanctioned exception. — source: P9,
+  `packages/database/drizzle/meta/_journal.json`.
 - OPEN: `secure: true` on E2B sandboxes may change preview URL access. —
   default: `E2B_SECURE` env flag, default `true`; spec 08 verifies the preview
   URL loads; if it does not, set `false` and log a warning (today's behaviour).
@@ -114,13 +115,14 @@ BASE: main
   after spec 12 they answer real statuses, and tests are frozen before execute.
   Their behaviour is covered by `project-preview.controller.test.ts`
   (TP15/TP20).
-- Log stages (`backend.preview.*`) are not asserted: `logPlanProcess` has no
-  injected seam and the skill forbids asserting on mocks. R6/R9 are covered by
-  the thrown error / returned action instead.
+- Log stages (`backend.preview.*`) are not asserted:
+  `logGenerationPipelineEvent` has no injected seam and the skill forbids
+  asserting on mocks. R6/R9 are covered by the thrown error / returned action
+  instead.
 - TP16 (Postgres integration) skips locally when Postgres on `localhost:5434` is
   unreachable; it is red today on the missing repository module.
 - Unit tests import the service and controller modules, which also build the
-  production instances. Execute must keep `@repo/db` loading lazy (as
+  production instances. Execute must keep `@repo/database` loading lazy (as
   `project-ownership.repository.ts` does) so the unit tests need no
   `DATABASE_URL`.
 
@@ -169,9 +171,10 @@ BASE: main
 - E13 corrected: a double-click revert hits `EmptyRevisionError` (spec 03 R4);
   R11 now maps it to turn failed `no_changes` + the R9 409, and maps a
   `loadRevisionFiles` failure to `internal_error` (TP17, TP18).
-- Log stages (`backend.turns.*`) are not asserted: `logPlanProcess` has no seam.
-- Execute: the repository's default `database` must load `@repo/db` lazily (as
-  `project-ownership.repository.ts` does) — the fake imports
+- Log stages (`backend.turns.*`) are not asserted: `logGenerationPipelineEvent`
+  has no seam.
+- Execute: the repository's default `database` must load `@repo/database` lazily
+  (as `project-ownership.repository.ts` does) — the fake imports
   `ActiveTurnAlreadyExistsError` from the repository module, so unit tests load
   it without `DATABASE_URL`. Contract `constructor(database = db)` is read as
   "defaults to the shared client, loaded on first use".
@@ -212,11 +215,11 @@ BASE: main
   `storage-backed-revision-store.ts` near the 250-line aim of coding-style § 2
   (326 lines with the class only; the steps stay in `commitRevision`). — spec 03
   Changes 10.
-- **`PostgresRevisionRepository` loads `@repo/db` lazily** when built without a
-  database, copied from `PostgresTurnRepository`. — Importing `@repo/revisions`
-  (which every worker does) must not require `DATABASE_URL`. Contract
-  `constructor(database = db)` is kept in spirit: no argument means the shared
-  client. — spec 03 Changes 8.
+- **`PostgresRevisionRepository` loads `@repo/database` lazily** when built
+  without a database, copied from `PostgresTurnRepository`. — Importing
+  `@repo/project-revisions` (which every worker does) must not require
+  `DATABASE_URL`. Contract `constructor(database = db)` is kept in spirit: no
+  argument means the shared client. — spec 03 Changes 8.
 - **Q3 default applied**: a missing snapshot object, non-gzip bytes and a
   checksum mismatch all raise `RevisionIntegrityError` and log
   `revisions.load.integrity_failed`. No test asserts the missing-object case. —
@@ -231,10 +234,11 @@ BASE: main
   104-char line from the red phase). Prettier was run once by mistake and the
   file restored byte-exact (frozen guard `OK`); it stays unformatted until a
   test-phase change is allowed. — spec 03 TP05.
-- **Full `bun test` timeouts are pre-existing**: `apps/codeGeneration`
+- **Full `bun test` timeouts are pre-existing**: `apps/code-generation-worker`
   `declared-dependencies.test.ts` TP20 also times out at base `347f6ea`
-  (worktree 00), and `packages/db` `migrations.integration.test.ts` (untouched
-  by spec 03) times out at 5 s against the local Postgres. — spec 03 verify.
+  (worktree 00), and `packages/database` `migrations.integration.test.ts`
+  (untouched by spec 03) times out at 5 s against the local Postgres. — spec 03
+  verify.
 
 ## Spec 02 · TDD (2026-11-28)
 
@@ -264,11 +268,12 @@ BASE: main
   from the processor setup, so `create-prompts.test.ts` turns green without the
   processor existing.
 - **Processor tests use the real
-  `buildFullAppFilesFromStarterAndGeneratedFiles`** (reads `unlovable/starters`
-  from disk), so they also go green only after `starter-app-files.ts` exists.
-  TP12 expects no apply preview job for `react-native` either (R7 "enqueue no
-  preview job"), although the algorithm's step 5 enqueues the apply job
-  unconditionally — `/feature-execute` must skip it when there is no template.
+  `buildFullAppFilesFromStarterAndGeneratedFiles`** (reads
+  `sandbox-templates/starters` from disk), so they also go green only after
+  `starter-app-files.ts` exists. TP12 expects no apply preview job for
+  `react-native` either (R7 "enqueue no preview job"), although the algorithm's
+  step 5 enqueues the apply job unconditionally — `/feature-execute` must skip
+  it when there is no template.
 - **Legacy `artifact_metadata` follows the `xml_chunk` that completed the
   opening tag** (algorithm: publish chunk, then push to the parser). TP07
   asserts only milestone order across streams, ignoring chunks.
@@ -309,10 +314,10 @@ BASE: main
   tests (the guard treats `__test-helpers__/` as production code). Changes 4
   updated in the spec. — spec 09 Changes 4.
 - **The loop and control-server tests set a placeholder `DATABASE_URL` and
-  `await import()` the module**, because the production module wires `@repo/db`
-  (which throws on a missing URL) at import time. The rewritten modules must
-  stay importable with only that placeholder: no connection or query at import.
-  — spec 09 TP13–TP22, TP24–TP27.
+  `await import()` the module**, because the production module wires
+  `@repo/database` (which throws on a missing URL) at import time. The rewritten
+  modules must stay importable with only that placeholder: no connection or
+  query at import. — spec 09 TP13–TP22, TP24–TP27.
 - **Red proof with temporary stubs**: with typed no-op stubs in place, all 36
   unit tests failed on assertions (none on test errors); the stubs were deleted
   before the snapshot. TP23 (7 tests) skips: Postgres not running. — spec 09
@@ -351,7 +356,7 @@ BASE: main
   `feat/001-architecture-revamp-00 @ 347f6ea`. BASE for spec 01 is now
   `347f6ea`. — Tests must import spec 00 contracts. — spec 01 header (Depends
   T00).
-- The fake Redis lives in `packages/pipeline-runtime/src/__tests__/` (spec
+- The fake Redis lives in `packages/durable-job-runtime/src/__tests__/` (spec
   Changes 1 said `__test-helpers__/`), because the TDD guard regex in the main
   checkout only counts `__tests__/` and `__fixtures__/` as test folders. Spec
   amended. — Keeps the guard honest without editing it. — guard-paths.sh.
@@ -511,11 +516,11 @@ BASE: main
 ## Execute notes · spec 12 (2026-11-28)
 
 - **Repository constructor.** Contract says `constructor(database = db)`. Built
-  as `constructor(database?: Database)` with `@repo/db` loaded lazily on first
-  query, same as `shared/projects/project-ownership.repository.ts`. Reason:
-  `@repo/db` throws at import without `DATABASE_URL`, and the controller test
-  imports the controller module, which wires the production instance. Behaviour
-  for callers is identical.
+  as `constructor(database?: Database)` with `@repo/database` loaded lazily on
+  first query, same as `shared/projects/project-ownership.repository.ts`.
+  Reason: `@repo/database` throws at import without `DATABASE_URL`, and the
+  controller test imports the controller module, which wires the production
+  instance. Behaviour for callers is identical.
 - **Extra log stage** `backend.preview.stop.enqueue_failed` (error, ids only)
   before the stop 503, mirroring `ensure.enqueue_failed`; coding-style §5
   forbids dropping the cause.
@@ -535,9 +540,10 @@ BASE: main
 ## Execute notes · spec 09 (2026-11-28)
 
 - **Repository constructor.** Contract says `constructor(database = db)`. Built
-  as `constructor(database?: Database)` with `@repo/db` loaded lazily, same as
-  `turns/turn-repository.ts`, so importing the module needs no `DATABASE_URL`.
-  Callers see identical behaviour; the integration test passes its own database.
+  as `constructor(database?: Database)` with `@repo/database` loaded lazily,
+  same as `turns/turn-repository.ts`, so importing the module needs no
+  `DATABASE_URL`. Callers see identical behaviour; the integration test passes
+  its own database.
 - **Q4 applied (spec default).** `findActivePreviewSessionForProject` now
   returns `{ id, sandboxId, revisionId? }` (type `ActivePreviewSessionSummary`).
   The field is optional so the frozen in-memory fixture still implements the
@@ -583,7 +589,7 @@ BASE: main
   drops the seven spec 10 routes (now real controllers), and the TP29 "valid id
   reaches the stub" case uses `GET /api/projects/:projectId/preview` (spec 12).
   This test sits outside `tests/10-tests.sha`; frozen guard still `OK`.
-- `PostgresProjectReadRepository` loads `@repo/db` lazily (like
+- `PostgresProjectReadRepository` loads `@repo/database` lazily (like
   `shared/projects/project-ownership.repository.ts`) instead of the spec's
   `constructor(database = db)`, so modules importing the production service load
   without `DATABASE_URL`.
@@ -602,7 +608,7 @@ BASE: main
   frozen) — review may ask for one.
 - The repository generates the turn id (`randomUUID()`); the contract's inserts
   take no id.
-- `PostgresProjectTurnsRepository` loads `@repo/db` on first use (like
+- `PostgresProjectTurnsRepository` loads `@repo/database` on first use (like
   `shared/projects/project-ownership.repository.ts`) so importing the services
   needs no `DATABASE_URL`; the constructor still accepts an injected database.
 - Revert: a failing `markTurnAsFailed` is logged (`backend.turns.revert.failed`)
@@ -614,15 +620,15 @@ BASE: main
 
 - **Timeout message.** LangChain's `timeout` aborts with `TimeoutError` "The
   operation timed out.", which TP01/TP02/TP16 (`/timeout|abort/i`) reject.
-  `ChatOpenRouterWithDefaultTimeout` renames that one error to
+  `OpenRouterChatModelWithRequestTimeout` renames that one error to
   `OpenRouter request aborted: no answer within the <ms> ms timeout.` (invoke,
   stream start and mid-stream). R8 only requires "surface as an error"; Q4
   (friendly text) stays open — this is still a technical message.
 - **`PostgresPlanJobRepository(database)`** takes the database as a required
   argument (type-only import of `db`) instead of the spec's
   `constructor(database = db)`: the frozen integration test imports the module
-  before its skip check, and `@repo/db` throws without `DATABASE_URL`. Same
-  reason as spec 10's lazy repository.
+  before its skip check, and `@repo/database` throws without `DATABASE_URL`.
+  Same reason as spec 10's lazy repository.
 - **Production collaborators load lazily** from
   `worker/plan-job-dependencies.ts` (`loadProductionPlanJobDependencies()` in
   the processor, also used by the consumer's `handleJob` / `onJobDeadLettered`),
@@ -641,9 +647,9 @@ BASE: main
 ## Execute notes · spec 14 (2026-11-28)
 
 - **Repository constructor.** Contract says `constructor(database = db)`. Built
-  as `constructor(database?: Database)` with `@repo/db` loaded lazily (same as
-  `shared/projects/project-ownership.repository.ts`), so the quota service and
-  the integration test load without `DATABASE_URL`.
+  as `constructor(database?: Database)` with `@repo/database` loaded lazily
+  (same as `shared/projects/project-ownership.repository.ts`), so the quota
+  service and the integration test load without `DATABASE_URL`.
 - **Production session lookup capped at 1 s (deviates from Q10 default).** The
   middleware's production `readSessionUserId` lazily imports `auth-session`;
   cold, that import takes 6–12 s in tests before failing on a missing
@@ -671,10 +677,10 @@ BASE: main
 ## Spec 08 · execute (2026-11-28)
 
 - DISPUTE (spec 00 test, not in the 08 snapshot):
-  `apps/codeGeneration/src/features/entry-point-stubs.test.ts` TP28 "the preview
-  consumer stub starts and stops without throwing" is now red. Spec 08 Changes
-  item 12 replaces the stub with a real `startPreviewJobConsumer` that calls
-  `RedisStreamJobConsumer.start()`, which is still spec 01's
+  `apps/code-generation-worker/src/features/entry-point-stubs.test.ts` TP28 "the
+  preview consumer stub starts and stops without throwing" is now red. Spec 08
+  Changes item 12 replaces the stub with a real `startPreviewJobConsumer` that
+  calls `RedisStreamJobConsumer.start()`, which is still spec 01's
   `NotImplementedYetError` stub in this worktree. Reading A (spec 08): the
   consumer starts for real, so the "only spec 00 is merged" test is obsolete and
   should be deleted or rescoped when 08 merges. Reading B (spec 00 TP28): the
@@ -689,7 +695,7 @@ BASE: main
 - `startPreviewJobConsumer` builds production dependencies with dynamic imports
   inside the function (same pattern as `codegen-job-consumer.ts`), so importing
   the module opens no DB/Redis/E2B connection.
-- `PostgresPreviewSessionRepository` loads `@repo/db` lazily like
+- `PostgresPreviewSessionRepository` loads `@repo/database` lazily like
   `PostgresTurnRepository` (constructor arg optional) instead of
   `constructor(database = db)`, so importing it needs no `DATABASE_URL`.
 - `LegacyCodegenPreviewMirror.mirrorSandboxReady` takes an optional `note`
@@ -730,8 +736,8 @@ BASE: main
   no blocks → `The patch for <path> has no SEARCH/REPLACE blocks.`; missing path
   → `An edit with op="<op>" has no path, so it was skipped.`; snapshot schema →
   `The snapshot uses schema "<x>" but only "unlovable/snapshot@2" can be read.`
-- `@repo/artifact-xml` entry also re-exports `SNAPSHOT_SCHEMA_NAME` and
-  `SnapshotXmlFormatError` (additive) so spec 03 can catch the error.
+- `@repo/generated-artifact-xml` entry also re-exports `SNAPSHOT_SCHEMA_NAME`
+  and `SnapshotXmlFormatError` (additive) so spec 03 can catch the error.
 - Open-question defaults applied: Q1 `ignoredActionTypes`, Q2 keep both, Q3
   joined lines without trailing `\n`, Q4 no path rejection, Q5 double quotes
   only, Q7 plain bodies entity-decoded, Q8 no CRLF change for Bolt, Q9
@@ -753,7 +759,7 @@ BASE: main
 - `PlanRepository` is now an interface; the Postgres classes are
   `PostgresPlanRepository`, `PostgresCodeGenerationsRepository`,
   `PostgresGenerationStartRepository`, each with an optional `database`
-  constructor arg and lazy `@repo/db` load (same pattern as
+  constructor arg and lazy `@repo/database` load (same pattern as
   `project-ownership.repository.ts`), so importing a service needs no
   `DATABASE_URL`. Plan selects list every column explicitly (`planColumns`).
 - `createProjectThreadTurnAndCodeGeneration` takes
@@ -799,8 +805,8 @@ BASE: main
   should add one.
 - **Q4 applied**: `apiKey: string | null | undefined`; null, undefined and ''
   count as missing.
-- **`PostgresLlmCallLedger` loads `@repo/db` lazily** (constructor takes an
-  optional database, like `PostgresTurnRepository`) instead of the contract's
+- **`PostgresLlmCallLedger` loads `@repo/database` lazily** (constructor takes
+  an optional database, like `PostgresTurnRepository`) instead of the contract's
   `constructor(database = db)`: an eager import throws
   `DATABASE_URL is required` and broke loading the module in unit tests.
 - **Body read uses the stream's async iterator** (`next()` wrapped in try/catch,
@@ -833,10 +839,11 @@ BASE: main
   the provider_error message uses it (`"tool_calls"`, not `"unknown"`). The
   ledger `finish_reason` column still holds the mapped value.
 - **New test files** (frozen spec-05 tests untouched, `05-tests.sha` still
-  matches): `apps/codeGeneration/src/config/service-config.llm-client.test.ts`
+  matches):
+  `apps/code-generation-worker/src/config/service-config.llm-client.test.ts`
   (F2: `OPENROUTER_SITE_URL`/`OPENROUTER_SITE_NAME` defaults, blank→default,
   override, env-example/turbo presence; plus `LLM_LEDGER_TIMEOUT_MS`) and
-  `apps/codeGeneration/src/features/llm/openrouter-llm-stream-client.review-05.test.ts`
+  `apps/code-generation-worker/src/features/llm/openrouter-llm-stream-client.review-05.test.ts`
   (F1 hanging-ledger success and failure paths, fast-ledger timer cleanup; F3).
 - F4: `apps/web/next-env.d.ts` reverted to base. F5 skipped (would edit the
   frozen test).
@@ -856,11 +863,11 @@ BASE: main
 - Same helper fails `repo-checks.sh` (`env-via-config`: `process.env.REDIS_URL`
   in test code). Only finding; production code is clean. — Fix with the helper
   above or allow-list test helpers.
-- No package-level logger existed and `@repo/config` (home of `logPlanProcess`)
-  depends on `@repo/pipeline-runtime`, so importing it would be a cycle. Added
-  `pipeline-runtime-logger.ts` (`logPipelineRuntime`, same one-line JSON shape,
-  `scope: 'pipeline-runtime'`). Not exported from `index.ts` (spec 00 owns
-  exports). — spec 01 § Log stages.
+- No package-level logger existed and `@repo/service-integrations` (home of
+  `logGenerationPipelineEvent`) depends on `@repo/durable-job-runtime`, so
+  importing it would be a cycle. Added `pipeline-runtime-logger.ts`
+  (`logPipelineRuntime`, same one-line JSON shape, `scope: 'pipeline-runtime'`).
+  Not exported from `index.ts` (spec 00 owns exports). — spec 01 § Log stages.
 - The spec's `events.append.failed` field `stage: 'publish'` overwrote the log
   line's own `stage` key (seen in test output). Renamed the field to
   `step: 'publish'`; the queue's undo-dedupe log uses `step: 'undo_dedupe'`.
@@ -926,9 +933,10 @@ BASE: main
   an optional second parameter, and the dead-letter callback logs
   `worker.job.dead_letter_record_failed` instead of throwing when loading fails.
   `handleJob` still rejects on a loading failure so the queue retries.
-- F4: `REDIS_RETRY_MS` restored in `apps/planGeneration/.../config.ts` instead
-  of editing `.env.PlanGeneration.example` (workflow.md forbids wave-1 edits to
-  `.env*.example`). T99 removes the constant and the example line together.
+- F4: `REDIS_RETRY_MS` restored in `apps/plan-generation-worker/.../config.ts`
+  instead of editing `.env.PlanGeneration.example` (workflow.md forbids wave-1
+  edits to `.env*.example`). T99 removes the constant and the example line
+  together.
 
 ## Spec 04 · Review (2026-11-28)
 
@@ -992,7 +1000,7 @@ BASE: main
 - **F5.** `provider_failed`, `transcript.save_failed` and
   `preview_enqueue_failed` log `errorName` (`error.name`) instead of the message
   ("ids and counts only"). The test runs the job in a child process, because
-  `logPlanProcess` keeps the original `console.warn` reference.
+  `logGenerationPipelineEvent` keeps the original `console.warn` reference.
 - **F6 (record of Execute choices).**
   `EditApplyPipelineDependencies.temperature` stays optional with
   `DEFAULT_FALLBACK_CALL_TEMPERATURE = 0`. It cannot become required, because
@@ -1049,7 +1057,7 @@ BASE: main
 ## 2026-11-28 · review 01 · test helpers unfrozen
 
 User approved editing frozen spec 01 helpers
-`packages/pipeline-runtime/src/__tests__/redis-availability.ts` and
+`packages/durable-job-runtime/src/__tests__/redis-availability.ts` and
 `__tests__/fake-redis-command-client.ts` to fix review findings F5 (reachability
 check never connects, so real-Redis tests always skip), F6 (`env-via-config`
 repo-check failure) and F7 (wall-clock sleeps). The `*.test.ts` files stay
@@ -1069,11 +1077,12 @@ fix.
   during drain / hung pass).
 - **Names the spec left implicit, chosen by the tests**:
   `PostgresStalePlanRowsRepository` (mirrors the codegen class, constructor
-  takes a drizzle db); `runEvery({ scheduler })` takes
+  takes a drizzle db); `scheduleRecurringMaintenanceTask({ scheduler })` takes
   `{ setInterval, clearInterval }`; plan `startServer(...)`'s return value is
   optional for the test (it calls `.stop?.(true)` when present);
-  `DeadLetterMonitor.checkDeadLetterCounts` may reject or resolve on a Redis
-  error, the test only pins that `getLatestCounts()` keeps the last good values.
+  `DeadLetterQueueMonitor.checkDeadLetterCounts` may reject or resolve on a
+  Redis error, the test only pins that `getLatestCounts()` keeps the last good
+  values.
 - **TP12 port**: `server.test.ts` sets `PLAN_ORCHESTRATOR_PORT` to a free port
   before dynamically importing `./server`, so `config.ts` must read the env at
   module load (as `index.ts:23` does today).
@@ -1102,16 +1111,17 @@ fix.
 
 ## 2026-11-28 · spec 16 execute
 
-- **Repositories load `@repo/db` lazily.** `PostgresStaleCodegenRowsRepository`
-  / `PostgresStalePlanRowsRepository` take `constructor(database?: Database)`
-  instead of the contract's `constructor(database = db)`: the frozen integration
-  tests import the module before their skip check, and `@repo/db` throws at
-  import without `DATABASE_URL` (same reading as specs 10, 14, 15).
-- **`@repo/types` added as a dependency of both orchestrators** (`bun.lock`
-  regenerated by `bun install`). `ProjectStreamEvent` (turn_failed /
+- **Repositories load `@repo/database` lazily.**
+  `PostgresStaleCodegenRowsRepository` / `PostgresStalePlanRowsRepository` take
+  `constructor(database?: Database)` instead of the contract's
+  `constructor(database = db)`: the frozen integration tests import the module
+  before their skip check, and `@repo/database` throws at import without
+  `DATABASE_URL` (same reading as specs 10, 14, 15).
+- **`@repo/shared-types` added as a dependency of both orchestrators**
+  (`bun.lock` regenerated by `bun install`). `ProjectStreamEvent` (turn_failed /
   preview_failed) and `PlanGenerateJobPayload` are not re-exported by
-  `@repo/config/plans`; the frozen plan drain test already imports
-  `@repo/types`.
+  `@repo/service-integrations/plans`; the frozen plan drain test already imports
+  `@repo/shared-types`.
 - **One shared publishing module per orchestrator**:
   `codegenOrchestrator/src/maintenance/codegen-maintenance-events.ts` holds
   `publishProjectEventSafely` / `publishLegacyCodegenErrorSafely`, used by both
@@ -1164,25 +1174,27 @@ fix.
 - **F3 · shared files.** The `README.md` and `.claude/CLAUDE.md` hunks were
   reverted to base 347f6ea. The "Docs" bullet under spec 16 execute no longer
   applies. **Spec 99 must make these doc updates:** CLAUDE.md map lines for
-  `apps/planOrchestrator` / `apps/codegenOrchestrator` (now "WebSocket +
-  maintenance: legacy drain, stale-row reaper, dead-letter monitor", no longer
-  `plans:requests → plans:workers` routing); the Pipeline-stage reference
-  example at CLAUDE.md:29 (drop `apps/codegenOrchestrator/src/queue-router.ts`,
-  which is deleted); `QueueRouter` mentions at CLAUDE.md:13 and :37 marked
-  legacy; and the README app table rows for both orchestrators plus
-  `packages/pipeline-runtime` ("Queue router"). **Open question for the
-  maintainer (`@repo/types`):** `PlanGenerateJobPayload` and
-  `ProjectStreamEvent` are not re-exported by name from any package the
-  orchestrators depended on at base (`@repo/config`, `@repo/pipeline-runtime`).
-  The frozen `apps/planOrchestrator/src/maintenance/legacy-list-drain.test.ts`
-  also imports `@repo/types` directly. The `@repo/types` dependency in both
-  orchestrator `package.json` files and `bun.lock` therefore stays. The
+  `apps/plan-events-gateway` / `apps/code-generation-events-gateway` (now
+  "WebSocket + maintenance: legacy drain, stale-row reaper, dead-letter
+  monitor", no longer `plans:requests → plans:workers` routing); the
+  Pipeline-stage reference example at CLAUDE.md:29 (drop
+  `apps/code-generation-events-gateway/src/queue-router.ts`, which is deleted);
+  `QueueRouter` mentions at CLAUDE.md:13 and :37 marked legacy; and the README
+  app table rows for both orchestrators plus `packages/durable-job-runtime`
+  ("Queue router"). **Open question for the maintainer (`@repo/shared-types`):**
+  `PlanGenerateJobPayload` and `ProjectStreamEvent` are not re-exported by name
+  from any package the orchestrators depended on at base
+  (`@repo/service-integrations`, `@repo/durable-job-runtime`). The frozen
+  `apps/plan-events-gateway/src/maintenance/legacy-list-drain.test.ts` also
+  imports `@repo/shared-types` directly. The `@repo/shared-types` dependency in
+  both orchestrator `package.json` files and `bun.lock` therefore stays. The
   maintainer either approves it here, or applies a spec 00 patch (a
-  `@repo/types` dependency added in a T00 follow-up, or type re-exports from
-  `@repo/config/plans`) and re-snapshots the frozen test. The same question
-  covers `zod: 4.4.3`, now declared in `apps/codegenOrchestrator/package.json`
-  (one `bun.lock` line) for the F8 schema. `@repo/config` does not re-export
-  `z`, and an undeclared hoisted import would be hidden debt.
+  `@repo/shared-types` dependency added in a T00 follow-up, or type re-exports
+  from `@repo/service-integrations/plans`) and re-snapshots the frozen test. The
+  same question covers `zod: 4.4.3`, now declared in
+  `apps/code-generation-events-gateway/package.json` (one `bun.lock` line) for
+  the F8 schema. `@repo/service-integrations` does not re-export `z`, and an
+  undeclared hoisted import would be hidden debt.
 - **F4 · deferred to spec 99 (schema closed in wave 1).** The reaper `UPDATE`s
   scan without a matching index. Spec 99 adds these partial indexes:
   `prompt_plan (updated_at) WHERE status IN ('queued','assigned','running')`;
@@ -1193,15 +1205,16 @@ fix.
   `status IN ('queued','running')`). `preview_session` is already covered by
   `preview_session_status_heartbeat_idx`.
 - **F5 · wiring tests.** `start*Maintenance` takes an optional
-  `scheduler?: IntervalScheduler` in its dependencies, passed to both `runEvery`
-  loops; production leaves it out (global timers). New tests:
+  `scheduler?: IntervalScheduler` in its dependencies, passed to both
+  `scheduleRecurringMaintenanceTask` loops; production leaves it out (global
+  timers). New tests:
   `apps/{plan,codegen}Orchestrator/src/maintenance/start-maintenance.test.ts`
-  and `apps/codegenOrchestrator/src/server.test.ts`. The drain-throws case uses
-  a logger that throws on `<service>.legacy_drain.completed`, because the drains
-  catch every reader and repository error themselves. That log line is the only
-  way an error can escape them today. Each test was proven red by temporarily
-  removing the drain `try/catch`, removing the immediate dead-letter check,
-  renaming `pass_failed`, dropping `deadLetterCounts` from `/health`, and
+  and `apps/code-generation-events-gateway/src/server.test.ts`. The drain-throws
+  case uses a logger that throws on `<service>.legacy_drain.completed`, because
+  the drains catch every reader and repository error themselves. That log line
+  is the only way an error can escape them today. Each test was proven red by
+  temporarily removing the drain `try/catch`, removing the immediate dead-letter
+  check, renaming `pass_failed`, dropping `deadLetterCounts` from `/health`, and
   dropping the 404 branch.
 - **F6.** Both codegen `item_failed` lines now carry `queue`, and the
   handler-failure line also carries `codeGenerationId` (read before handling).
@@ -1210,9 +1223,9 @@ fix.
   TP06/TP14 `toEqual` result assertions.
 - **F7 · spec 99.** Point `.claude/skills/add-pipeline-stage/SKILL.md:15` at the
   durable consumer
-  (`apps/codeGeneration/src/features/codegen/codegen-job-consumer.ts`) and the
-  orchestrator `maintenance/` folder instead of the deleted `queue-router.ts` /
-  a new `QueueRouter`. Replace "WebSocket/Queue router" in
+  (`apps/code-generation-worker/src/features/code-generation/codegen-job-consumer.ts`)
+  and the orchestrator `maintenance/` folder instead of the deleted
+  `queue-router.ts` / a new `QueueRouter`. Replace "WebSocket/Queue router" in
   `apps/docker/README.md:26,28`, `docker-compose.yml:136,205` comments,
   `apps/docker/{Plan,Codegen}Orchestrator.Dockerfile:1` and
   `apps/docker/env/.env.*Orchestrator.example:4`.

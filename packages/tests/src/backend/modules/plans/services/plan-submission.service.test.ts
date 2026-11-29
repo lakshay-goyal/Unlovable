@@ -2,15 +2,15 @@ import { ServiceUnavailableError } from 'backend/src/errors/api-error.ts';
 import { PlanSubmissionService } from 'backend/src/modules/plans/services/plan-submission.service.ts';
 import { describe, expect, test } from 'bun:test';
 
-import { InMemoryJobQueueProducer } from '../../../../pipeline-runtime/testing';
+import { InMemoryJobQueueProducer } from '../../../../durable-job-runtime/testing';
 import { createInMemoryPlansModuleRepositories } from '../repositories/__tests__/in-memory-plans-module-repositories';
 
-import type { PlanGenerateJobPayload, PlanStreamEvent } from '@repo/types';
+import type { PlanGenerateJobPayload, PlanStreamEvent } from '@repo/shared-types';
 import type {
   EnqueueJobInput,
   EnqueueJobResult,
   JobQueueProducer,
-} from '@repo/types/pipeline-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/job-queue-types';
 
 const userId = 'user-owner';
 const payload = { prompt: 'Build a todo app', techStack: 'reactjs', mode: 'plan' } as const;

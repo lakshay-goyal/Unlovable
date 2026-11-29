@@ -14,5 +14,6 @@
   "scripts": {
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix --max-warnings 0"
-  }
+  },
+  "description": "Shared Tailwind CSS styles and PostCSS configuration for web workspaces."
 }

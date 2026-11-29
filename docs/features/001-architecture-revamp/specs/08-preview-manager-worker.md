@@ -7,10 +7,10 @@ Depends: T00
 
 Today the preview sandbox is owned by whichever generation job happens to run:
 `SandboxPreviewRunner` is created inside `processJob`
-(`apps/codeGeneration/src/features/codegen/jobs.ts:180-211`) and inside
-`processRestoreJob` (`jobs.ts:125-147`). Every restore creates a brand-new
-sandbox and never kills the previous one (`jobs.ts:114-137`, triggered on every
-page open by
+(`apps/code-generation-worker/src/features/code-generation/jobs.ts:180-211`) and
+inside `processRestoreJob` (`jobs.ts:125-147`). Every restore creates a
+brand-new sandbox and never kills the previous one (`jobs.ts:114-137`, triggered
+on every page open by
 `apps/web/features/playground/components/code-playground.tsx:530-541` through
 `apps/backend/src/modules/plans/controllers/plans.controller.ts:594-646`), so a
 user who reloads three times pays for three sandboxes. Sandboxes are created
@@ -146,7 +146,7 @@ Shared shapes (`SandboxGateway`, `PreviewJobPayload`, `ProjectStreamEvent`,
 § H. This spec introduces:
 
 ```ts
-// apps/codeGeneration/src/features/preview/preview-constants.ts
+// apps/code-generation-worker/src/features/preview/preview-constants.ts
 export const PREVIEW_JOB_KEEPALIVE_INTERVAL_MS = 30_000;
 export const PREVIEW_STDERR_TAIL_MAX_CHARACTERS = 6_000;
 export const PREVIEW_STDERR_STAGE_LOG_LIMIT = 50;
@@ -155,11 +155,11 @@ export const PREVIEW_UNSUPPORTED_STACK_MESSAGE =
 export const PREVIEW_DEV_SERVER_KILL_COMMAND =
   'pkill -f vite || true; pkill -f "next dev" || true; pkill -f next-server || true';
 
-// apps/codeGeneration/src/features/preview/preview-errors.ts
+// apps/code-generation-worker/src/features/preview/preview-errors.ts
 export class PreviewLockBusyError extends Error {} // 'Another worker is updating the preview for project <id>. The job will retry shortly.'
 export class PreviewLockLostError extends Error {} // 'The preview lock for project <id> expired while the job was running.'
 
-// apps/codeGeneration/src/features/preview/preview-session-repository.ts
+// apps/code-generation-worker/src/features/preview/preview-session-repository.ts
 export type PreviewSessionRecord = typeof previewSession.$inferSelect;
 export interface PreviewSessionRepository {
   findActivePreviewSessionForProject(
@@ -216,7 +216,7 @@ export class PostgresPreviewSessionRepository implements PreviewSessionRepositor
   constructor(database = db);
 }
 
-// apps/codeGeneration/src/features/preview/dev-server-controller.ts
+// apps/code-generation-worker/src/features/preview/dev-server-controller.ts
 export type DevServerProbeVerdict = 'healthy' | 'up' | 'down';
 export type PublishPreviewStageLog = (input: {
   level: 'warn' | 'debug';
@@ -241,7 +241,7 @@ export class DevServerController {
   readStderrTail(): string;
 }
 
-// apps/codeGeneration/src/features/preview/preview-file-sync.ts
+// apps/code-generation-worker/src/features/preview/preview-file-sync.ts
 export type PreviewFileChanges = {
   filesToWrite: { path: string; content: string }[];
   pathsToDelete: string[];
@@ -255,7 +255,7 @@ export function calculatePackageJsonSha256(
   files: RevisionFile[]
 ): string | null;
 
-// apps/codeGeneration/src/features/preview/legacy-codegen-preview-mirror.ts
+// apps/code-generation-worker/src/features/preview/legacy-codegen-preview-mirror.ts
 export class LegacyCodegenPreviewMirror {
   constructor(dependencies: {
     sessionRepository: PreviewSessionRepository;
@@ -290,14 +290,14 @@ export class LegacyCodegenPreviewMirror {
   }): Promise<void>;
 }
 
-// apps/codeGeneration/src/features/preview/job-keepalive-ticker.ts
+// apps/code-generation-worker/src/features/preview/job-keepalive-ticker.ts
 export type RepeatingTimer = {
   start(task: () => Promise<void>, intervalMs: number): void;
   stop(): void;
 };
 export function createIntervalRepeatingTimer(): RepeatingTimer; // real setInterval, skips a tick while the previous task runs
 
-// apps/codeGeneration/src/features/preview/preview-ensure-job-processor.ts
+// apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.ts
 export type PreviewProcessorDependencies = {
   sessionRepository: PreviewSessionRepository;
   sandboxGateway: SandboxGateway;
@@ -328,7 +328,7 @@ export class PreviewEnsureJobProcessor {
     context: JobHandlerContext
   ): Promise<void>;
 }
-// apps/codeGeneration/src/features/preview/preview-stop-job-processor.ts
+// apps/code-generation-worker/src/features/preview/preview-stop-job-processor.ts
 export class PreviewStopJobProcessor {
   constructor(dependencies: PreviewProcessorDependencies);
   processStopJob(
@@ -337,7 +337,7 @@ export class PreviewStopJobProcessor {
   ): Promise<void>;
 }
 
-// apps/codeGeneration/src/features/preview/preview-job-consumer.ts (replaces the spec 00 stub; same exports)
+// apps/code-generation-worker/src/features/preview/preview-job-consumer.ts (replaces the spec 00 stub; same exports)
 export function createPreviewJobRouter(processors: {
   ensure: PreviewEnsureJobProcessor;
   stop: PreviewStopJobProcessor;
@@ -403,7 +403,7 @@ Log stages: `codegen.preview.ensure.start`, `codegen.preview.ensure.lock_busy`,
 ## Changes
 
 Build order. (new) = new file. All paths under
-`apps/codeGeneration/src/features/preview/`.
+`apps/code-generation-worker/src/features/preview/`.
 
 1. `preview-constants.ts` (new) — the constants above.
 2. `preview-errors.ts` (new) — the two error classes with the exact messages
@@ -600,8 +600,9 @@ Build order. (new) = new file. All paths under
     `workerNamePrefix 'preview'`, `concurrency previewWorkerConcurrency`,
     `maxAttempts jobMaxAttempts`, `retryDelaysMs JOB_RETRY_DELAYS_MS`,
     lease/reclaim/block values from `serviceConfiguration`,
-    `parsePayload: parsePreviewJobPayload`, `log: logPlanProcess`; then
-    `await consumer.start()`. `stopPreviewJobConsumer` → `consumer?.stop()`.
+    `parsePayload: parsePreviewJobPayload`, `log: logGenerationPipelineEvent`;
+    then `await consumer.start()`. `stopPreviewJobConsumer` →
+    `consumer?.stop()`.
 13. `docs/learn/08-preview-manager.md` (new) — learning note.
 
 ## Edge cases
@@ -649,136 +650,137 @@ wiring → Postgres.
 - **TP01** (R10, E14) Previous revision `{a: 1, b: 2}` and target
   `{a: 1, b: 3, c: 4}` with an unsafe path → writes `b` and `c` under the app
   directory, deletes nothing, skips the unsafe path ·
-  `apps/codeGeneration/src/features/preview/preview-file-sync.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-file-sync.test.ts`
 - **TP02** (R10) A file removed in the target revision is listed for deletion;
   with no previous revision every file is written ·
-  `apps/codeGeneration/src/features/preview/preview-file-sync.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-file-sync.test.ts`
 - **TP03** (R11) Package.json sha256 is stable for the same content and `null`
   without a package.json ·
-  `apps/codeGeneration/src/features/preview/preview-file-sync.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-file-sync.test.ts`
 - **TP04** (R1) Creating a sandbox through a fake SDK class passes
   `lifecycle.onTimeout = 'pause'`, the secure flag, metadata and timeout, and
   returns the id ·
-  `apps/codeGeneration/src/features/preview/e2b-sandbox-gateway.test.ts`
+  `apps/code-generation-worker/src/features/preview/e2b-sandbox-gateway.test.ts`
 - **TP05** (R2) The fake SDK throwing `SandboxNotFoundError` makes state,
   connect, extend, pause and kill answer `missing` ·
-  `apps/codeGeneration/src/features/preview/e2b-sandbox-gateway.test.ts`
+  `apps/code-generation-worker/src/features/preview/e2b-sandbox-gateway.test.ts`
 - **TP06** (R2) A command failing with a `CommandExitError`-shaped error returns
   its exit code and output instead of throwing, and a rejecting background
   command does not reject the caller ·
-  `apps/codeGeneration/src/features/preview/e2b-sandbox-gateway.test.ts`
+  `apps/code-generation-worker/src/features/preview/e2b-sandbox-gateway.test.ts`
 - **TP07** (R12) Restarting the dev server kills the old one, starts the
   template start command with the Vite allowed-host env, keeps only the last 6
   000 stderr characters and publishes at most 50 stderr stage logs ·
-  `apps/codeGeneration/src/features/preview/dev-server-controller.test.ts`
+  `apps/code-generation-worker/src/features/preview/dev-server-controller.test.ts`
 - **TP08** (R12) Probe output `HEALTHY` / `UP` / `DOWN` maps to the three
   verdicts ·
-  `apps/codeGeneration/src/features/preview/dev-server-controller.test.ts`
+  `apps/code-generation-worker/src/features/preview/dev-server-controller.test.ts`
 - **TP09** (R5, E1) A second ensure while the lock is held throws
   `PreviewLockBusyError` and creates no sandbox ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP10** (R6, E2) An ensure job for an old revision applies the project's HEAD
   files ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP11** (R7, E10) A react-native project publishes `preview_failed` with the
   unsupported message and creates no sandbox ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP12** (R8) A running sandbox is reused without creating a new one and only
   changed files are written ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP13** (R8, E4) A paused sandbox is resumed, the "Resuming your paused
   preview." status is published, and the dev server is restarted ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP14** (R8, E3) A missing sandbox marks the old session stopped and creates
   exactly one new sandbox ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP15** (R8, E13) A stale `creating` session without a sandbox older than the
   lock TTL is failed and replaced ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP16** (R9) A warm ensure creates the sandbox, leaves the session
   `creating`, writes no files and runs no commands ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP17** (R11, R12) Same package.json as the session → no install and no
   dev-server restart for a ready session; changed package.json → install then
   restart ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP18** (R13) A healthy probe marks the session ready with `https://<host>`,
   sets build status passing and publishes `preview_ready` ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP19** (R14) An unhealthy preview triggered by an edit turn creates repair
   turn attempt 1, enqueues a `codegen.repair` job with that turn's job id and
   publishes `willRepair: true` ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP20** (R14, E7) A failing preview triggered by repair attempt 2 with limit
   2 creates no repair turn and publishes `willRepair: false` ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP21** (R14, E8, E9) An unfixable OOM error, or an active user turn blocking
   the repair turn, ends with `willRepair: false` and build status failing ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP22** (R15, E6) Verdict `up` leaves the session ready with the URL; verdict
   `down` marks it failed with the stderr text ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP23** (R16, E12) When the ticker fires and the lock cannot be extended, the
   job throws `PreviewLockLostError` and does not mark the session ready ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP24** (R16) Each ticker tick extends the sandbox timeout and the job lease
   ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP25** (R17, E11) A gateway that fails on create leaves the session failed,
   publishes `preview_failed` and the legacy `sandbox_error`, and the job
   resolves ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP26** (R20, E16) A revision store that throws makes the job reject and the
   lock is free afterwards ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP27** (R18, E17) A stop job kills the sandbox, marks the session stopped
   and publishes `preview_status stopped`; with no active session it resolves
   quietly ·
-  `apps/codeGeneration/src/features/preview/preview-stop-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-stop-job-processor.test.ts`
 - **TP28** (R19, E15) With a code_generation row the mirror updates its sandbox
   columns and publishes `sandbox_status` then `sandbox_ready` with that row's
   ids; without a row nothing happens ·
-  `apps/codeGeneration/src/features/preview/legacy-codegen-preview-mirror.test.ts`
+  `apps/code-generation-worker/src/features/preview/legacy-codegen-preview-mirror.test.ts`
 - **TP29** (R3) The router sends ensure and stop payloads to their processors
   and rejects an unknown kind with `PermanentJobFailure` ·
-  `apps/codeGeneration/src/features/preview/preview-job-consumer.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-job-consumer.test.ts`
 - **TP30** (R4) The dead-letter handler marks the active session failed and
   publishes `preview_failed` with `willRepair: false`; a `null` envelope only
-  logs · `apps/codeGeneration/src/features/preview/preview-job-consumer.test.ts`
+  logs ·
+  `apps/code-generation-worker/src/features/preview/preview-job-consumer.test.ts`
 - **TP31** (R8) Inserting a second creating session while one is active returns
   the existing row, and the status writes only move active rows (skips without
   Postgres) ·
-  `apps/codeGeneration/src/features/preview/preview-session-repository.integration.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-session-repository.integration.test.ts`
 - **TP32** (R2, R11) A command the SDK aborts with a non-`CommandExitError`
   error (timeout) resolves with a non-zero exit code instead of throwing ·
-  `apps/codeGeneration/src/features/preview/e2b-sandbox-gateway.test.ts`
+  `apps/code-generation-worker/src/features/preview/e2b-sandbox-gateway.test.ts`
 - **TP33** (R15, E6) A probe command that throws (E2B timeout before `DOWN` is
   printed) gives verdict `down` ·
-  `apps/codeGeneration/src/features/preview/dev-server-controller.test.ts`
+  `apps/code-generation-worker/src/features/preview/dev-server-controller.test.ts`
 - **TP34** (R10) Previous paths are sanitised like target paths: an unchanged
   `./src/App.tsx` is neither written nor deleted, and an unsafe previous path is
   never listed for deletion ·
-  `apps/codeGeneration/src/features/preview/preview-file-sync.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-file-sync.test.ts`
 - **TP35** (R11, E5) An install that exits non-zero does not record the new
   package.json sha256, so the next ensure with the same package.json installs
   again ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP36** (R16) The interval timer keeps ticking after a task throws, never
   overlaps a slow task, and stops on `stop()` ·
-  `apps/codeGeneration/src/features/preview/job-keepalive-ticker.test.ts`
+  `apps/code-generation-worker/src/features/preview/job-keepalive-ticker.test.ts`
 - **TP37** (R16, R14) A lock lost before the unhealthy report creates no repair
   turn, enqueues nothing, leaves build status untouched and throws
   `PreviewLockLostError` ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP38** (R8) A sandbox reported `paused` that is `missing` on connect marks
   the old session stopped and creates exactly one new sandbox ·
-  `apps/codeGeneration/src/features/preview/preview-ensure-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-ensure-job-processor.test.ts`
 - **TP39** (R20) A stop job whose kill throws a non-missing error rejects,
   leaves the session active and frees the lock ·
-  `apps/codeGeneration/src/features/preview/preview-stop-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/preview/preview-stop-job-processor.test.ts`
 - **TP40** (R12, R2) A stderr publisher that rejects causes no unhandled
   rejection; the tail and the 50-event cap still hold ·
-  `apps/codeGeneration/src/features/preview/dev-server-controller.test.ts`
+  `apps/code-generation-worker/src/features/preview/dev-server-controller.test.ts`
 
 ## Out of scope
 
@@ -823,9 +825,9 @@ wiring → Postgres.
 ## Verification
 
 ```
-bun test apps/codeGeneration/src/features/preview
-bunx turbo run check-types --filter=codegeneration
-docker compose up -d postgres redis && bun test apps/codeGeneration/src/features/preview/preview-session-repository.integration.test.ts
+bun test apps/code-generation-worker/src/features/preview
+bunx turbo run check-types --filter=code-generation-worker
+docker compose up -d postgres redis && bun test apps/code-generation-worker/src/features/preview/preview-session-repository.integration.test.ts
 bash .claude/scripts/repo-checks.sh .claude/worktrees/001-architecture-revamp-08 <base-sha>
 ```
 

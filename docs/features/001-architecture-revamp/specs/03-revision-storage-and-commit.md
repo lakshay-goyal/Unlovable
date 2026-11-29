@@ -9,22 +9,24 @@ Generated code is stored three or four times and none of the copies is
 trustworthy. `markCompleted` writes the full XML into
 `code_generation.artifact_xml`, the parsed files into `files` and `actions`
 (jsonb), and the same XML to S3
-(`apps/codeGeneration/src/features/codegen/repository.ts:38-71`). The S3 key is
-fixed per generation, `codegen/{userId}/{codeGenerationId}/artifact.xml`
-(`packages/config/src/storage/s3-artifact-storage.ts:27-31`), so any later write
-overwrites history, and there is no checksum, compression or encryption
-(`:33-48`). Repairs only reach the sandbox (`sandbox-preview-runner.ts:607`), so
-what is stored is not what runs. There is no notion of a version: no parent, no
-diff, no HEAD, so an app can never be edited or reverted.
+(`apps/code-generation-worker/src/features/code-generation/repository.ts:38-71`).
+The S3 key is fixed per generation,
+`codegen/{userId}/{codeGenerationId}/artifact.xml`
+(`packages/service-integrations/src/storage/s3-artifact-storage.ts:27-31`), so
+any later write overwrites history, and there is no checksum, compression or
+encryption (`:33-48`). Repairs only reach the sandbox
+(`sandbox-preview-runner.ts:607`), so what is stored is not what runs. There is
+no notion of a version: no parent, no diff, no HEAD, so an app can never be
+edited or reverted.
 
-When this task is done, `@repo/revisions` can commit an immutable revision of a
-whole app: files are validated, a manifest and a canonical unified diff against
-the parent are built, a `unlovable/snapshot@2` XML document is gzipped and
-written once to S3 (or to local disk in development) together with the manifest
-and the patch, and then one database transaction inserts the `revision` row and
-moves `project.head_revision_id` — refusing if HEAD moved in the meantime and
-returning the earlier result when the same turn commits twice. Revisions can be
-loaded back with an integrity check.
+When this task is done, `@repo/project-revisions` can commit an immutable
+revision of a whole app: files are validated, a manifest and a canonical unified
+diff against the parent are built, a `unlovable/snapshot@2` XML document is
+gzipped and written once to S3 (or to local disk in development) together with
+the manifest and the patch, and then one database transaction inserts the
+`revision` row and moves `project.head_revision_id` — refusing if HEAD moved in
+the meantime and returning the earlier result when the same turn commits twice.
+Revisions can be loaded back with an integrity check.
 
 ## Requirements
 
@@ -161,7 +163,7 @@ export type StorageBackedRevisionStoreDependencies = {
   clock?: Clock;
 };
 export class StorageBackedRevisionStore implements RevisionStore { constructor(dependencies: StorageBackedRevisionStoreDependencies) }
-// Error classes are defined by spec 00 in revision-types.ts (exported from @repo/revisions); this spec throws them with these messages:
+// Error classes are defined by spec 00 in revision-types.ts (exported from @repo/project-revisions); this spec throws them with these messages:
 // InvalidRevisionFilePathError: 'The file path "<path>" is not allowed in a revision.'
 // EmptyRevisionError: 'This change does not modify any file, so no new revision was created.'
 // RevisionNotFoundError: 'Revision <id> was not found in project <projectId>.'
@@ -197,48 +199,49 @@ Log stages: `revisions.commit.started`, `.commit.already_committed`,
 
 ## Changes
 
-1. `packages/revisions/src/storage/blob-storage.ts` (new) — interface and
-   `BlobNotFoundError`.
-2. `packages/revisions/src/storage/in-memory-blob-storage.ts` (new) — `Map`
-   based, copies bytes on put/get, `failNextPutWith`.
-3. `packages/revisions/src/storage/s3-blob-storage.ts` (new) — `S3BlobStorage`.
-   `putObjectIfAbsent`:
+1. `packages/project-revisions/src/storage/blob-storage.ts` (new) — interface
+   and `BlobNotFoundError`.
+2. `packages/project-revisions/src/storage/in-memory-blob-storage.ts` (new) —
+   `Map` based, copies bytes on put/get, `failNextPutWith`.
+3. `packages/project-revisions/src/storage/s3-blob-storage.ts` (new) —
+   `S3BlobStorage`. `putObjectIfAbsent`:
    `PutObjectCommand({ Bucket, Key, Body, ContentType, IfNoneMatch: '*', ChecksumAlgorithm: 'SHA256', ServerSideEncryption: 'AES256' })`;
    catch an error with `$metadata.httpStatusCode === 412` (or name
    `PreconditionFailed`) → `'already_exists'`; any other error rethrown.
    `getObject`: `GetObjectCommand`; `NoSuchKey` / 404 → `BlobNotFoundError`;
    body via `transformToByteArray()`. Modelled on
-   `packages/config/src/storage/s3-artifact-storage.ts:13-69`.
-4. `packages/revisions/src/storage/local-disk-blob-storage.ts` (new) —
+   `packages/service-integrations/src/storage/s3-artifact-storage.ts:13-69`.
+4. `packages/project-revisions/src/storage/local-disk-blob-storage.ts` (new) —
    `putObjectIfAbsent`: Step 1 `finalPath = path.join(rootDirectory, key)`,
    refuse keys containing `..`; Step 2 `mkdir(dirname, { recursive: true })`;
    Step 3 write the body to `${finalPath}.${randomUUID()}.tmp`; Step 4
    `link(temporaryPath, finalPath)` — `EEXIST` → `'already_exists'`; Step 5
    always `unlink` the temporary file (in `finally`). `getObject`: `readFile`;
    `ENOENT` → `BlobNotFoundError`.
-5. `packages/revisions/src/storage/create-blob-storage.ts` (new) —
+5. `packages/project-revisions/src/storage/create-blob-storage.ts` (new) —
    `driver === 's3'` →
    `S3BlobStorage({ bucket: configuration.s3Bucket, region: configuration.awsRegion })`
    (a missing bucket throws
    `Error('Revision storage driver is "s3" but no bucket is configured. Set S3_ARTIFACT_BUCKET or use REVISION_STORAGE_DRIVER=local.')`);
    `'local'` → `LocalDiskBlobStorage`.
-6. `packages/revisions/src/revision-keys.ts` (new) — the four key builders.
-7. `packages/revisions/src/revision-manifest.ts` (new) — `calculateSha256Hex`
-   with `createHash('sha256')` from `node:crypto`; `buildRevisionManifest` with
-   `bytes = Buffer.byteLength(content, 'utf8')`.
-8. `packages/revisions/src/revision-repository.ts` (new) — interface and
+6. `packages/project-revisions/src/revision-keys.ts` (new) — the four key
+   builders.
+7. `packages/project-revisions/src/revision-manifest.ts` (new) —
+   `calculateSha256Hex` with `createHash('sha256')` from `node:crypto`;
+   `buildRevisionManifest` with `bytes = Buffer.byteLength(content, 'utf8')`.
+8. `packages/project-revisions/src/revision-repository.ts` (new) — interface and
    `PostgresRevisionRepository` running the transaction above with
    `database.transaction(async (transaction) => { … })`, `.for('update')` on the
    project select, and `sql<number>\`coalesce(max(${revision.number}), 0) +
    1\``for the next number. Unique violation detected by`error.code ===
    '23505'`(check`error.cause?.code` too, drizzle may wrap).
-9. `packages/revisions/src/storage/in-memory-revision-repository.ts` (new, test
-   helper) — same rules in memory, `headRevisionIdByProject` map,
+9. `packages/project-revisions/src/storage/in-memory-revision-repository.ts`
+   (new, test helper) — same rules in memory, `headRevisionIdByProject` map,
    `setProjectHead(projectId, revisionId)`,
    `simulateConcurrentCommitOnNextInsert()` (makes the next insert behave as if
    another writer inserted the same turn first).
-10. `packages/revisions/src/storage-backed-revision-store.ts` — replace the
-    stub. `commitRevision(input)`:
+10. `packages/project-revisions/src/storage-backed-revision-store.ts` — replace
+    the stub. `commitRevision(input)`:
     1. `normalizedFiles = normalizeAndValidateRevisionFiles(input.files)` (R1).
     2. `existing = findRevisionByTurnId(input.turnId)` → if found return
        `describeExistingRevision(existing, wasAlreadyCommitted: true)`, which
@@ -267,7 +270,7 @@ Log stages: `revisions.commit.started`, `.commit.already_committed`,
        `configuration = readRevisionStorageConfiguration()`;
        `new StorageBackedRevisionStore({ blobStorage: createBlobStorageFromConfiguration(configuration), revisionRepository: new PostgresRevisionRepository(), keyPrefix: configuration.s3Prefix })`.
 11. Tests (new):
-    `packages/revisions/src/storage/local-disk-blob-storage.test.ts`,
+    `packages/project-revisions/src/storage/local-disk-blob-storage.test.ts`,
     `storage/s3-blob-storage.integration.test.ts`,
     `storage/create-blob-storage.test.ts`, `revision-keys.test.ts`,
     `revision-manifest.test.ts`, `storage-backed-revision-store.test.ts`,
@@ -300,98 +303,105 @@ Log stages: `revisions.commit.started`, `.commit.already_committed`,
 TDD order: keys → manifest → blob storages → store with fakes → integrations.
 
 - **TP01** (R5) Key builders produce the documented layout for sample ids →
-  exact strings · `packages/revisions/src/revision-keys.test.ts`
+  exact strings · `packages/project-revisions/src/revision-keys.test.ts`
 - **TP02** (R5) The manifest lists every file with sha256, UTF-8 byte size and
   language from the injected function → manifest object ·
-  `packages/revisions/src/revision-manifest.test.ts`
+  `packages/project-revisions/src/revision-manifest.test.ts`
 - **TP03** (R13, E10) Writing a new object to a temp directory creates it,
   writing the same key again reports it already exists and keeps the first
   bytes, and no temporary files are left → results and directory listing ·
-  `packages/revisions/src/storage/local-disk-blob-storage.test.ts`
+  `packages/project-revisions/src/storage/local-disk-blob-storage.test.ts`
 - **TP04** (R13) Reading a missing key raises `BlobNotFoundError`, and a key
   with `..` is refused → errors ·
-  `packages/revisions/src/storage/local-disk-blob-storage.test.ts`
+  `packages/project-revisions/src/storage/local-disk-blob-storage.test.ts`
 - **TP05** (R14, E11) The factory picks local storage for the local driver and
   refuses the s3 driver without a bucket → instance type / error message ·
-  `packages/revisions/src/storage/create-blob-storage.test.ts`
+  `packages/project-revisions/src/storage/create-blob-storage.test.ts`
 - **TP06** (R12, E10) Against a real bucket a first write succeeds and a second
   reports already-exists (skips without bucket credentials) → results ·
-  `packages/revisions/src/storage/s3-blob-storage.integration.test.ts`
+  `packages/project-revisions/src/storage/s3-blob-storage.integration.test.ts`
 - **TP07** (R1, E1) Committing files with `./`-prefixed and duplicate paths
   stores one sorted copy, and a `..` path is rejected with nothing written →
   stored files / error and empty storage ·
-  `packages/revisions/src/storage-backed-revision-store.test.ts`
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP08** (R3, R5, R6, E9) A first commit writes snapshot and manifest (no
   patch), inserts revision number 1 and moves HEAD → blob keys, repository head,
-  result values · `packages/revisions/src/storage-backed-revision-store.test.ts`
+  result values ·
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP09** (R3, R5, R6) A second commit with a parent stores the patch from the
   injected patch function, gets number 2 and moves HEAD → patch blob, changed
-  paths, head · `packages/revisions/src/storage-backed-revision-store.test.ts`
+  paths, head ·
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP10** (R2, E2) Committing the same turn twice returns the first revision
   marked already committed and writes no new blobs → blob count unchanged ·
-  `packages/revisions/src/storage-backed-revision-store.test.ts`
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP11** (R8, E3) When the repository reports the turn was committed
   concurrently, the store returns that revision marked already committed →
-  result · `packages/revisions/src/storage-backed-revision-store.test.ts`
+  result ·
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP12** (R4, E4) An edit that changes no file is refused with
   `EmptyRevisionError` and nothing is written → error, empty storage beyond the
-  parent · `packages/revisions/src/storage-backed-revision-store.test.ts`
+  parent ·
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP13** (R7, E5) When HEAD moved before the commit, `RevisionConflictError`
   is thrown and HEAD stays put → error, head unchanged ·
-  `packages/revisions/src/storage-backed-revision-store.test.ts`
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP14** (R5, E6) A failing blob write throws before any database row exists →
   repository empty ·
-  `packages/revisions/src/storage-backed-revision-store.test.ts`
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP15** (R9, E7, E8) Loading returns the committed files; a corrupted
   snapshot raises `RevisionIntegrityError`; another project's id raises
   `RevisionNotFoundError` → files / errors ·
-  `packages/revisions/src/storage-backed-revision-store.test.ts`
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP16** (R10, R11) Manifest and patch load back, the root revision's patch is
   null, and saving a transcript twice returns the same key → values ·
-  `packages/revisions/src/storage-backed-revision-store.test.ts`
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP17** (R6, R7, R8) Against Postgres: numbers increase per project, a stale
   parent is refused, and a second insert for the same turn returns the existing
   row (skips without Postgres) → rows and statuses ·
-  `packages/revisions/src/revision-repository.integration.test.ts`
+  `packages/project-revisions/src/revision-repository.integration.test.ts`
 - **TP18** (R14) The environment factory with the local driver commits and loads
   a revision end to end using the real repository (skips without Postgres) →
   loaded files equal committed files ·
-  `packages/revisions/src/revision-repository.integration.test.ts`
+  `packages/project-revisions/src/revision-repository.integration.test.ts`
 - **TP19** (R12, E10) With a fake S3 client, a put sends `IfNoneMatch: '*'`,
   `ChecksumAlgorithm: 'SHA256'` and `ServerSideEncryption: 'AES256'`; a 412
   status or `PreconditionFailed` name returns `'already_exists'`, a 500 is
   rethrown, and a `NoSuchKey` get raises `BlobNotFoundError` → results, sent
-  input, errors · `packages/revisions/src/storage/s3-blob-storage.test.ts`
+  input, errors ·
+  `packages/project-revisions/src/storage/s3-blob-storage.test.ts`
 - **TP20** (R2, E2) A turn redelivered after HEAD moved on returns its first
   revision marked already committed, with no conflict, HEAD unchanged and no new
   blobs → result, head, blob count ·
-  `packages/revisions/src/storage-backed-revision-store.test.ts`
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP21** (R2) Replaying a child turn returns the same `revisionId`,
   `revisionNumber`, `sha256`, `patchKey` and `changedPaths` as the first call →
-  result fields · `packages/revisions/src/storage-backed-revision-store.test.ts`
+  result fields ·
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP22** (R3, R9) A `parentRevisionId` that belongs to another project raises
   `RevisionNotFoundError` with nothing written and HEAD unchanged → error,
-  storage, head · `packages/revisions/src/storage-backed-revision-store.test.ts`
+  storage, head ·
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP23** (R7) A null parent while the project already has a HEAD, and a named
   parent while the project has no HEAD or no row, each raise
   `RevisionConflictError` with HEAD unchanged → errors, head ·
-  `packages/revisions/src/storage-backed-revision-store.test.ts`
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP24** (R9, E7) Snapshot bytes that are not gzip at all raise
   `RevisionIntegrityError`, not a zlib error → error ·
-  `packages/revisions/src/storage-backed-revision-store.test.ts`
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP25** (R13) A write into a read-only directory surfaces the original
   `EACCES` error and leaves no temporary file, and two concurrent writes of one
   key give one `'created'` and one `'already_exists'` with the winner's bytes
   stored → errors, results, file content ·
-  `packages/revisions/src/storage/local-disk-blob-storage.test.ts`
+  `packages/project-revisions/src/storage/local-disk-blob-storage.test.ts`
 - **TP26** (R1, E1) `.\\src\\a.ts` and `src/a.ts` collapse to one `src/a.ts`
   keeping the last content; `\\etc\\passwd`, `.\\..\\x` and `./` are rejected;
   files sort by code unit (`B.ts`, `a.ts`, `b.ts`) → stored files / errors ·
-  `packages/revisions/src/storage-backed-revision-store.test.ts`
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 - **TP27** (R5, E6) When the manifest write fails after the snapshot was
   written, retrying the same turn commits revision 1 under a new `revisionId`
   and the first snapshot stays as an orphan → result, blob keys ·
-  `packages/revisions/src/storage-backed-revision-store.test.ts`
+  `packages/project-revisions/src/storage-backed-revision-store.test.ts`
 
 ## Out of scope
 
@@ -405,8 +415,8 @@ TDD order: keys → manifest → blob storages → store with fakes → integrat
 ## Open questions
 
 - **Q1** (resolved) The four error classes now live in spec 00's
-  `revision-types.ts` and are exported from `@repo/revisions`; this spec only
-  throws them — blocks: nothing.
+  `revision-types.ts` and are exported from `@repo/project-revisions`; this spec
+  only throws them — blocks: nothing.
 - **Q2** S3 conditional writes (`IfNoneMatch`) need a bucket in a region that
   supports them (all AWS regions since 2024). Use a different check for
   S3-compatible stores (MinIO)? — default: no; MinIO also supports it — blocks:
@@ -422,9 +432,9 @@ TDD order: keys → manifest → blob storages → store with fakes → integrat
 ## Verification
 
 ```
-bun test packages/revisions
-bunx turbo run check-types --filter=@repo/revisions
-docker compose up -d postgres && bun run --cwd packages/db db:migrate && bun test packages/revisions/src/revision-repository.integration.test.ts
+bun test packages/project-revisions
+bunx turbo run check-types --filter=@repo/project-revisions
+docker compose up -d postgres && bun run --cwd packages/database db:migrate && bun test packages/project-revisions/src/revision-repository.integration.test.ts
 bunx turbo run lint --filter='!mobile' && bun run format:check && bunx turbo run check-types --filter='!mobile' && bun test && bunx turbo run build --filter='!mobile'
 bash .claude/scripts/repo-checks.sh .claude/worktrees/001-architecture-revamp-03 <base-sha>
 ```

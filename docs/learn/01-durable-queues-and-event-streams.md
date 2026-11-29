@@ -30,7 +30,7 @@ that reconnected missed everything published while it was away.
 
 ## 2. The files, in reading order
 
-1. `packages/pipeline-runtime/src/job-queue-types.ts` — the shapes (spec 00).
+1. `packages/durable-job-runtime/src/job-queue-types.ts` — the shapes (spec 00).
 2. `redis-command-client.ts` — `send(command, args)` over Bun's `RedisClient`.
 3. `redis-stream-job-queue.ts` — `enqueueJob`: dedupe key, then `XADD`.
 4. `redis-stream-entry-parsers.ts` — turns stream replies into plain objects.
@@ -92,8 +92,8 @@ replay `SUBSCRIBE`, so the reader subscribes again in `onconnect`.
 
 Both `readEventsAfter` and `subscribeToChannel` take a required `parseEvent`
 (the zod-backed `parsePlanStreamEvent`, `parseCodeGenerationStreamEvent` or
-`parseProjectStreamEvent` from `@repo/validation`). An entry or message that is
-not JSON, lacks `streamId`/`streamKey`, or fails `parseEvent` is logged
+`parseProjectStreamEvent` from `@repo/validation-schemas`). An entry or message
+that is not JSON, lacks `streamId`/`streamKey`, or fails `parseEvent` is logged
 (`events.read.invalid_event` / `events.subscribe.invalid_message`) and skipped;
 it is never thrown inside the listener. The job envelope itself is checked by
 `jobEnvelopeSchema` before a consumer runs.
@@ -109,9 +109,9 @@ step, so nobody can change the key in between.
 ## 6. Try it locally
 
 ```
-bun test packages/pipeline-runtime
+bun test packages/durable-job-runtime
 docker compose up -d redis
-REDIS_URL=redis://localhost:6379 bun test packages/pipeline-runtime/src/redis-streams.integration.test.ts
+REDIS_URL=redis://localhost:6379 bun test packages/durable-job-runtime/src/redis-streams.integration.test.ts
 ```
 
 Watch a queue live:

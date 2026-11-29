@@ -15,8 +15,8 @@ import {
   waitUntil,
 } from './__tests__/fake-sse-response';
 
-import type { InMemoryJobEventStream } from '../../../pipeline-runtime/testing';
-import type { PipelineLogger } from '@repo/types/pipeline-runtime/index';
+import type { InMemoryJobEventStream } from '../../../durable-job-runtime/testing';
+import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
 
 const channel = 'project:events';
 const streamKey = 'stream:events:project:p-1';

@@ -6,7 +6,7 @@ import {
 import { useEffect, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 
-import type { NativeBottomSheetProps } from '@repo/types/ui-mobile/components/native-bottom-sheet';
+import type { NativeBottomSheetProps } from '@repo/shared-types/ui-mobile/components/native-bottom-sheet';
 
 export const NativeBottomSheet = ({
   children,

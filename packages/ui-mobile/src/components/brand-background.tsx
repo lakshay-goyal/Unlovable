@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { cn } from '../lib/cn';
 
-import type { BrandBackgroundProps } from '@repo/types/ui-mobile/components/brand-background';
+import type { BrandBackgroundProps } from '@repo/shared-types/ui-mobile/components/brand-background';
 
 export const BrandBackground = ({
   children,

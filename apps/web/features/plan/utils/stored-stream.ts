@@ -1,6 +1,6 @@
-import { storedStreamSchema } from '@repo/validation/streams/stored-stream';
+import { storedStreamSchema } from '@repo/validation-schemas/streams/stored-stream';
 
-import type { StoredStream } from '@repo/types/web/features/plan/components/plan-stream-details';
+import type { StoredStream } from '@repo/shared-types/web/features/plan/components/plan-stream-details';
 
 /** Reads the stream metadata saved in sessionStorage; null when missing, not JSON, or the wrong shape. */
 export function parseStoredStream(value: string | null): StoredStream | null {

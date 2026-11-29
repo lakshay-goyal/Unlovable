@@ -5,9 +5,9 @@ fixtures + loader, 1 learning note) · tier standard
 
 Commands run in the worktree:
 
-- `bun test packages/revisions/src/search-replace packages/revisions/src/unified-diff.test.ts`
+- `bun test packages/project-revisions/src/search-replace packages/project-revisions/src/unified-diff.test.ts`
   — 53 pass, 1 fail (TP05 engine-level CRLF, see F1)
-- `bunx turbo run check-types --filter=@repo/revisions` — pass
+- `bunx turbo run check-types --filter=@repo/project-revisions` — pass
 - `bash .claude/scripts/repo-checks.sh <wt> 347f6ea` — `OK`
 - `bunx prettier --check` on changed files — pass
 - Lint: the package has no lint script, so lint does not cover it.
@@ -15,7 +15,7 @@ Commands run in the worktree:
 ## Findings
 
 - **F1 · major · tests (TP05 dispute)**
-  `packages/revisions/src/search-replace/whitespace-tolerant-matcher.test.ts:90`
+  `packages/project-revisions/src/search-replace/whitespace-tolerant-matcher.test.ts:90`
   — intent: TP05 says the CRLF fixture "match[es] through the whitespace
   strategy". · failure: the test sends the `crlf-file` fixture (`\r\n` base, LF
   SEARCH) through `applyFileEditsToFiles` and expects `strategy: 'whitespace'`.
@@ -37,8 +37,8 @@ Commands run in the worktree:
   Recommendation: accept Reading B. The engine stays as built.
 
 - **F2 · major · correctness**
-  `packages/revisions/src/search-replace/line-window.ts:26-36` — intent: drop
-  blank lines at the start and end of SEARCH so the whitespace and fuzzy
+  `packages/project-revisions/src/search-replace/line-window.ts:26-36` — intent:
+  drop blank lines at the start and end of SEARCH so the whitespace and fuzzy
   matchers anchor on real code (spec Change 6, TP17/TP18). · failure: the code
   drops leading and trailing blank lines from SEARCH. It removes at most one
   trailing `\n` from REPLACE and never removes the matching blank lines from
@@ -61,8 +61,8 @@ Commands run in the worktree:
   it is blank. This replaces the one-off `endsWith('\n')` trim and still covers
   TP17. Add tests for the first two inputs above, expecting `"  x\n  y\n\nc\n"`
   and `"b\n\n    x\nc\n"`. Amend spec Change 6 to match. → fixed in
-  packages/revisions/src/search-replace/line-window.ts:24 (test:
-  packages/revisions/src/search-replace/line-window-blank-lines.test.ts::a
+  packages/project-revisions/src/search-replace/line-window.ts:24 (test:
+  packages/project-revisions/src/search-replace/line-window-blank-lines.test.ts::a
   trailing blank line in both SEARCH and REPLACE keeps the single blank line in
   the file; ::a leading blank line in both SEARCH and REPLACE adds no blank line
   above the edit). Third input (SEARCH without trailing newline, REPLACE with
@@ -71,15 +71,15 @@ Commands run in the worktree:
   amendment not made (spec frozen for the fixer).
 
 - **F3 · minor · tests**
-  `packages/revisions/src/search-replace/fuzzy-matcher.test.ts:68-79` — intent:
-  show E5 "finishes quickly". · failure: the test asserts `performance.now()`
-  elapsed time `< 1_000` ms. `.claude/rules/tests.md` requires deterministic
-  tests with injected time, and a loaded CI runner can make this assertion fail
-  at random. The `not_found` result already proves the guard ran. Per the
-  comment on line 71, the SEARCH is one typo away from line 2500, so it would
-  match if fuzzy matching had run. · fix: remove the timing assertion (lines 68,
-  76, 79) and keep the `not_found` assertion plus the comment that explains why
-  it proves the guard.
+  `packages/project-revisions/src/search-replace/fuzzy-matcher.test.ts:68-79` —
+  intent: show E5 "finishes quickly". · failure: the test asserts
+  `performance.now()` elapsed time `< 1_000` ms. `.claude/rules/tests.md`
+  requires deterministic tests with injected time, and a loaded CI runner can
+  make this assertion fail at random. The `not_found` result already proves the
+  guard ran. Per the comment on line 71, the SEARCH is one typo away from line
+  2500, so it would match if fuzzy matching had run. · fix: remove the timing
+  assertion (lines 68, 76, 79) and keep the `not_found` assertion plus the
+  comment that explains why it proves the guard.
 
 ## Checked and fine
 
@@ -101,8 +101,8 @@ Commands run in the worktree:
   question the spec already lists.
 - Data — no migrations, queries or consumers.
 - Blast radius — `applyFileEditsToFiles` and `createUnifiedPatchBetweenFileSets`
-  keep the signatures from spec 00. Nothing outside `@repo/revisions` calls them
-  yet, and `check-types` passes.
+  keep the signatures from spec 00. Nothing outside `@repo/project-revisions`
+  calls them yet, and `check-types` passes.
 - Repo checks — `repo-checks.sh` prints `OK`.
 
 ## Lead verification
@@ -116,8 +116,8 @@ Commands run in the worktree:
   `"  a\n  b\n\nc\n"` + SEARCH `"a\nb\n\n"` / REPLACE `"x\ny\n\n"` →
   `"  x\n  y\n\n\nc\n"`; `"b\n\n    a\nc\n"` + SEARCH `"\n  a\n"` / REPLACE
   `"\n  x\n"` → `"b\n\n\n    x\nc\n"`. Sent to fixer. → fixed in
-  packages/revisions/src/search-replace/line-window.ts:24 (test:
-  packages/revisions/src/search-replace/line-window-blank-lines.test.ts::a
+  packages/project-revisions/src/search-replace/line-window.ts:24 (test:
+  packages/project-revisions/src/search-replace/line-window-blank-lines.test.ts::a
   trailing blank line in both SEARCH and REPLACE keeps the single blank line in
   the file, ::a leading blank line in both SEARCH and REPLACE adds no blank line
   above the edit).

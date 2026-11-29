@@ -1,8 +1,8 @@
 # 02 — Shared artifact XML package
 
 Feature `001-architecture-revamp`, spec 02. This spec fills in
-`@repo/artifact-xml`: every function that reads or writes the XML formats the
-model and our storage use.
+`@repo/generated-artifact-xml`: every function that reads or writes the XML
+formats the model and our storage use.
 
 ## 1. What Bolt XML and CDATA are
 
@@ -26,8 +26,8 @@ the first `]]>`.
 ## 2. Why `]]>` broke the old parser
 
 The old parser
-(`apps/codeGeneration/src/features/codegen/artifact-parser.ts:63`) used one
-regex:
+(`apps/code-generation-worker/src/features/code-generation/artifact-parser.ts:63`)
+used one regex:
 
 ```ts
 /<boltAction\b([^>]*)>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*<\/boltAction>/g;

@@ -1,0 +1,32 @@
+{
+  "name": "@repo/project-revisions",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./src/*": "./src/*"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix --max-warnings 0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1065.0",
+    "@repo/generated-artifact-xml": "*",
+    "@repo/service-integrations": "*",
+    "@repo/database": "*",
+    "@repo/shared-types": "*",
+    "@repo/validation-schemas": "*",
+    "diff": "8.0.4",
+    "drizzle-orm": "^0.45.2"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "*",
+    "@types/bun": "latest",
+    "typescript": "5.9.2",
+    "@repo/eslint-config": "workspace:*"
+  },
+  "description": "Stores generated project file history, commits revisions, computes diffs, and applies search/replace edits."
+}

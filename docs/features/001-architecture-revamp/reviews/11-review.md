@@ -38,7 +38,7 @@ with `apps/` or `docs/`.
   `services/project-revert.service.ts:169`,
   `services/project-revert.service.ts:209` — intent: R11 rethrows unexpected
   load/commit errors so the request ends with 500. · failure: these are raw
-  S3/Postgres/`@repo/revisions` errors, not `ApiError`s.
+  S3/Postgres/`@repo/project-revisions` errors, not `ApiError`s.
   `http/error-handler.ts:71-73` sends `error.message` of any non-`ApiError`
   straight to the client. For example, a
   `RevisionIntegrityError('snapshot sha256 mismatch for projects/<id>/revisions/<rev>/snapshot.xml.gz')`
@@ -175,9 +175,9 @@ Verify (inside the worktree, after the fix):
   `prettier --check` on `modules/projects` and `docs/learn/11-*` passes.
 - `bunx turbo run check-types --filter='!mobile'` → pass.
 - `bun test` → the first run used the default 5 s timeout and hung after
-  `packages/db/src/migrations.integration.test.ts` TP06/TP38 timed out (known
-  flake, logged at execute). The rerun with `bun test --timeout 60000` passed:
-  186 pass, 0 fail.
+  `packages/database/src/migrations.integration.test.ts` TP06/TP38 timed out
+  (known flake, logged at execute). The rerun with `bun test --timeout 60000`
+  passed: 186 pass, 0 fail.
 - `bunx turbo run build --filter='!mobile'` → pass (6/6).
 - Mobile checks → not run (no mobile change). `bunx knip` → not run
   (report-only).

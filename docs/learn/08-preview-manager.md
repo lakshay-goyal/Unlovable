@@ -2,7 +2,7 @@
 
 Feature `001-architecture-revamp`, spec 08. This spec gives every project one
 live preview sandbox, owned by a small worker called the **Preview Manager**.
-Code: `apps/codeGeneration/src/features/preview/`.
+Code: `apps/code-generation-worker/src/features/preview/`.
 
 ## 1. The problem
 

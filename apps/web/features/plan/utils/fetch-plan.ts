@@ -1,5 +1,5 @@
-import type { PlanResponse } from '@repo/types';
-import type { FetchPlanResult } from '@repo/types/web/features/plan/utils/fetch-plan';
+import type { PlanResponse } from '@repo/shared-types';
+import type { FetchPlanResult } from '@repo/shared-types/web/features/plan/utils/fetch-plan';
 
 import { fetchBackend } from '@/shared/api/backend-api';
 

@@ -6,25 +6,26 @@ Worktree `001-architecture-revamp-14`, base `347f6ea` (fast-forwarded from
 missing export or a missing module the spec contracts. `bun test` result: 0
 pass, 8 fail across 8 files.
 
-TP01 · R1 · packages/config/src/env/required-secrets.test.ts::TP01 production
-backend lists the missing, default-valued and too-short secrets by name only (+
-TP01 a 32-character token secret is accepted) · green ·
+TP01 · R1 · packages/service-integrations/src/env/required-secrets.test.ts::TP01
+production backend lists the missing, default-valued and too-short secrets by
+name only (+ TP01 a 32-character token secret is accepted) · green ·
 MissingRequiredSecretsError export not found TP02 · R1 ·
-packages/config/src/env/required-secrets.test.ts::TP02 production codegeneration
-with every variable set and short API keys boots · green ·
+packages/service-integrations/src/env/required-secrets.test.ts::TP02 production
+codegeneration with every variable set and short API keys boots · green ·
 findProblemSecretNames export missing TP03 · R2 ·
-packages/config/src/env/required-secrets.test.ts::TP03 an unknown service name
-throws in development and names the service · green · UnknownServiceNameError
-export not found TP04 · R3 ·
-packages/config/src/env/required-secrets.test.ts::TP04 development with no
-secrets returns and warns once with the missing names · green · stub ignores
-environment, warn TP05 · R4 ·
-packages/config/src/plans/stream-token-secrets.test.ts::TP05 production codegen
-getter falls back to the plan secret and never to the public default (+ plan
-getter case) · green · MissingRequiredSecretsError export not found TP06 · R5 ·
-packages/config/src/plans/stream-token-secrets.test.ts::TP06 development getters
-keep the fallback order read from the injected environment · green · getters
-lack environment parameter TP07 · R6 ·
+packages/service-integrations/src/env/required-secrets.test.ts::TP03 an unknown
+service name throws in development and names the service · green ·
+UnknownServiceNameError export not found TP04 · R3 ·
+packages/service-integrations/src/env/required-secrets.test.ts::TP04 development
+with no secrets returns and warns once with the missing names · green · stub
+ignores environment, warn TP05 · R4 ·
+packages/service-integrations/src/plans/stream-token-secrets.test.ts::TP05
+production codegen getter falls back to the plan secret and never to the public
+default (+ plan getter case) · green · MissingRequiredSecretsError export not
+found TP06 · R5 ·
+packages/service-integrations/src/plans/stream-token-secrets.test.ts::TP06
+development getters keep the fallback order read from the injected environment ·
+green · getters lack environment parameter TP07 · R6 ·
 apps/backend/src/modules/limits/services/fixed-window-rate-limiter.service.test.ts::TP07
 six turns.create requests in one window are allowed and the seventh is blocked ·
 green · limiter module does not exist TP08 · R6 ·
@@ -61,12 +62,12 @@ createReadinessController export missing TP18 · R11 ·
 apps/backend/src/modules/health/controllers/health.controller.test.ts::TP18
 liveness answers 200 ok and is a plain handler with no readiness checker · green
 · file fails on missing export TP19 · R4 ·
-packages/config/src/plans/stream-token-secrets.test.ts::TP19 production getters
-treat blank secrets as missing and throw · green · MissingRequiredSecretsError
-export not found TP20 · R4 ·
-packages/config/src/plans/stream-token-secrets.test.ts::TP20 production getters
-refuse a variable whose value is the public development default · green ·
-MissingRequiredSecretsError export not found TP21 · R8 ·
+packages/service-integrations/src/plans/stream-token-secrets.test.ts::TP19
+production getters treat blank secrets as missing and throw · green ·
+MissingRequiredSecretsError export not found TP20 · R4 ·
+packages/service-integrations/src/plans/stream-token-secrets.test.ts::TP20
+production getters refuse a variable whose value is the public development
+default · green · MissingRequiredSecretsError export not found TP21 · R8 ·
 apps/backend/src/modules/limits/services/fixed-window-rate-limiter.service.test.ts::TP21
 a counter reply that is not a finite number skips the limit · green · limiter
 module does not exist TP22 · R6 ·

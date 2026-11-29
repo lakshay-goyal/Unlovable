@@ -6,7 +6,8 @@ Depends: T00
 ## Problem
 
 The code generation worker pulls jobs with a destructive `BLPOP` and handles one
-job at a time (`apps/codeGeneration/src/features/codegen/worker.ts:32-123`); a
+job at a time
+(`apps/code-generation-worker/src/features/code-generation/worker.ts:32-123`); a
 crash or deploy mid-job loses the job and leaves the row `running` forever.
 `processJob` (`jobs.ts:158-272`) stores the whole codebase three times in
 Postgres plus once in S3 (`repository.ts:44-70`) **before** the preview runs
@@ -311,7 +312,7 @@ export async function stopCodegenJobConsumer(): Promise<void>; // replaces the s
   parsePayload: parseCodegenJobPayload,
   handleJob: routeCodegenJobToProcessor,
   onJobDeadLettered: (input) => markDeadLetteredCodegenJobAsFailed(input, deadLetterDependencies),
-  log: logPlanProcess,
+  log: logGenerationPipelineEvent,
 }
 ```
 
@@ -356,39 +357,40 @@ Log stages: `codegen.create.start`, `codegen.create.replay_skipped`,
 
 ## Changes
 
-1. `apps/codeGeneration/src/features/codegen/create-prompts.ts` (new) — prompt
-   constants and builders per Contracts, copied from `prompts.ts:12-74`.
-2. `apps/codeGeneration/src/features/codegen/starter-app-files.ts` (new) —
-   `buildFullAppFilesFromStarterAndGeneratedFiles`, modelled on
+1. `apps/code-generation-worker/src/features/code-generation/create-prompts.ts`
+   (new) — prompt constants and builders per Contracts, copied from
+   `prompts.ts:12-74`.
+2. `apps/code-generation-worker/src/features/code-generation/starter-app-files.ts`
+   (new) — `buildFullAppFilesFromStarterAndGeneratedFiles`, modelled on
    `sandbox-preview-runner.ts:164-200`.
-3. `apps/codeGeneration/src/features/codegen/starter-files.ts` — no behaviour
-   change; keep every existing export (spec 08 imports
+3. `apps/code-generation-worker/src/features/code-generation/starter-files.ts` —
+   no behaviour change; keep every existing export (spec 08 imports
    `sanitizeGeneratedFilePath` and `getSandboxTemplateAlias`). Only add a header
    note that starter merging now happens before the revision commit.
-4. `apps/codeGeneration/src/features/codegen/create-job-repository.ts` (new) —
-   `CreateJobRepository` + `PostgresCreateJobRepository`, conditional updates
-   per Contracts.
-5. `apps/codeGeneration/src/features/codegen/create-job-processor.ts` — replace
-   the spec 00 stub with `CreateGenerationJobProcessor`, `processCreateJob`,
-   `mapCreateJobErrorToTurnFailure`. Algorithm below.
-6. `apps/codeGeneration/src/features/codegen/codegen-job-consumer.ts` — replace
-   the spec 00 stub (which called the legacy `startWorker`) with the durable
-   consumer and the dead-letter handler. Module-level
+4. `apps/code-generation-worker/src/features/code-generation/create-job-repository.ts`
+   (new) — `CreateJobRepository` + `PostgresCreateJobRepository`, conditional
+   updates per Contracts.
+5. `apps/code-generation-worker/src/features/code-generation/create-job-processor.ts`
+   — replace the spec 00 stub with `CreateGenerationJobProcessor`,
+   `processCreateJob`, `mapCreateJobErrorToTurnFailure`. Algorithm below.
+6. `apps/code-generation-worker/src/features/code-generation/codegen-job-consumer.ts`
+   — replace the spec 00 stub (which called the legacy `startWorker`) with the
+   durable consumer and the dead-letter handler. Module-level
    `let activeCodegenJobConsumer: CodegenJobConsumerHandle | null = null;`
    `start` creates it (injectable class for tests:
    `createConsumer = (options) => new RedisStreamJobConsumer(options)`), awaits
    `start()`, logs `codegen.consumer.start` with stream, group and concurrency.
    `stop` awaits `activeCodegenJobConsumer?.stop()`.
-7. `apps/codeGeneration/src/features/codegen/__fixtures__/` (new) —
-   `landing-page-create-reply.xml` (Bolt artifact, title "Pet adoption landing
-   page", files `package.json`, `src/App.tsx`, `src/components/hero.tsx`, one
-   shell action), `unsafe-path-create-reply.xml` (adds `../../etc/passwd` and
-   `node_modules/x.js`), `empty-create-reply.xml` (artifact with only a shell
-   action).
-8. `apps/codeGeneration/src/features/codegen/__test-helpers__/` (new) —
-   `in-memory-create-job-repository.ts` (same conditional rules as Postgres),
-   `fixture-bolt-artifact-parser.ts` (a tiny parser used only by tests because
-   spec 02's parser is a stub here: regex over
+7. `apps/code-generation-worker/src/features/code-generation/__fixtures__/`
+   (new) — `landing-page-create-reply.xml` (Bolt artifact, title "Pet adoption
+   landing page", files `package.json`, `src/App.tsx`,
+   `src/components/hero.tsx`, one shell action), `unsafe-path-create-reply.xml`
+   (adds `../../etc/passwd` and `node_modules/x.js`), `empty-create-reply.xml`
+   (artifact with only a shell action).
+8. `apps/code-generation-worker/src/features/code-generation/__test-helpers__/`
+   (new) — `in-memory-create-job-repository.ts` (same conditional rules as
+   Postgres), `fixture-bolt-artifact-parser.ts` (a tiny parser used only by
+   tests because spec 02's parser is a stub here: regex over
    `<boltAction type="file" filePath="…"><![CDATA[…]]></boltAction>` for the
    fixtures above; returns a `ParsedBoltArtifact`), `create-job-test-setup.ts`
    (builds a processor wired to all fakes and returns them for assertions).
@@ -526,122 +528,123 @@ options and dead-letter handler → repository integration.
 
 - **TP01** (R10, E6) Merging a generated `package.json` without `react-dom` into
   the Vite starter keeps both starter and generated dependencies → merged JSON ·
-  `apps/codeGeneration/src/features/codegen/starter-app-files.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/starter-app-files.test.ts`
 - **TP02** (R10, E5) Unsafe generated paths are dropped and reported in
   `droppedUnsafePaths`, safe ones kept → file list and dropped list ·
-  `apps/codeGeneration/src/features/codegen/starter-app-files.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/starter-app-files.test.ts`
 - **TP03** (R10, E7) A generated `components/ui/button.tsx` for Next.js is
   replaced by the starter file, while a generated `app/page.tsx` overrides the
   starter page → contents ·
-  `apps/codeGeneration/src/features/codegen/starter-app-files.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/starter-app-files.test.ts`
 - **TP04** (R10) The result is sorted by path and contains every starter file
   plus every new generated file → paths ·
-  `apps/codeGeneration/src/features/codegen/starter-app-files.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/starter-app-files.test.ts`
 - **TP05** (R8) Create messages contain the stack prompt with the new CDATA rule
   and a user JSON with `userQuery`, `approvedPlan` and `queryMeaning` → message
-  text · `apps/codeGeneration/src/features/codegen/create-prompts.test.ts`
+  text ·
+  `apps/code-generation-worker/src/features/code-generation/create-prompts.test.ts`
 - **TP06** (R6, R11, R12) A full successful create job (fixture reply) leaves
   the turn completed with a result revision, the code generation row completed
   with no code columns written, revision 1 in the in-memory store, and two
   preview jobs (warm then apply) in the queue → repository states, store
   contents, queued payloads ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 - **TP07** (R6, R8, R12) The happy path publishes, in order, legacy `claimed`,
   project `turn_started`, legacy `artifact_metadata` once, legacy `xml_chunk`
   events with chunk indexes 0..n, project `revision_committed`,
   `turn_completed`, legacy `completed` with the fixture's file and action counts
   → event lists per stream ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 - **TP08** (R6) The LLM request uses purpose `create`, prompt version
   `create@1`, the configured model, fallback model and the `</boltAction>`
   boundary tag → recorded request ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 - **TP09** (R4, E2) A job for an already completed turn makes no model request,
   publishes nothing and enqueues nothing → empty recordings ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 - **TP10** (R4, R11, E1) A job for a turn still `running` whose revision was
   already committed finishes with the original revision id and
   `wasAlreadyCommitted` → turn result equals first revision ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 - **TP11** (R5, E3) A job whose turn does not exist throws `PermanentJobFailure`
   → error type ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 - **TP12** (R7, E4) A `react-native` job marks the sandbox unsupported,
   publishes the unsupported status with the exact message, and enqueues no
   preview job → repository flag, event, empty queue ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 - **TP13** (R9, E9) A reply with only a shell action fails the turn with
   `no_changes` and the exact message and commits nothing → turn failure, empty
   store ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 - **TP14** (R13, E10) An `idle_timeout`, a `truncated` and a `provider_error`
   from the fake LLM client fail the turn with `llm_timeout`, `llm_truncated`,
   `llm_provider_error`, mark the code generation failed, publish `turn_failed` +
   legacy `error`, and do not throw → states and events ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 - **TP15** (R14) A commit that throws `RevisionConflictError` fails the turn
   with `conflict`; a commit that throws a plain `Error('connection refused')` is
   rethrown and leaves the turn `running` → failure reason / thrown error ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 - **TP16** (R15, E12) An apply-job enqueue that throws still leaves the turn
   completed and the events published → turn state and events ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 - **TP17** (R11) A transcript save that throws is logged and the turn is still
   completed with `turnXmlKey` null → turn record ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 - **TP18** (R11, E13) When the turn was already failed by the reaper, the
   revision is still committed and events are still published → store contents
   and events ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 - **TP19** (R1) The consumer options use the codegen stream, group, configured
   concurrency and attempts, `parseCodegenJobPayload` and the router → option
   values ·
-  `apps/codeGeneration/src/features/codegen/codegen-job-consumer.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/codegen-job-consumer.test.ts`
 - **TP20** (R1, R2) Starting with an injected consumer factory starts the
   consumer once, and stopping calls its stop → recorded start/stop on a fake
   consumer object ·
-  `apps/codeGeneration/src/features/codegen/codegen-job-consumer.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/codegen-job-consumer.test.ts`
 - **TP21** (R3) A dead-lettered create job fails its turn with `dead_letter`,
   fails the code generation, and publishes `turn_failed` + legacy `error` →
   states and events ·
-  `apps/codeGeneration/src/features/codegen/codegen-job-consumer.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/codegen-job-consumer.test.ts`
 - **TP22** (R3, E14) A dead-lettered edit job fails only the turn; an unreadable
   envelope changes nothing → states and events ·
-  `apps/codeGeneration/src/features/codegen/codegen-job-consumer.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/codegen-job-consumer.test.ts`
 - **TP23** (R6, R11, R13) The Postgres create-job repository moves
   `queued→running→completed`, refuses to complete a `failed` row, and refuses to
   fail a `completed` row (skips without Postgres) → returned booleans and row
   status ·
-  `apps/codeGeneration/src/features/codegen/create-job-repository.integration.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-repository.integration.test.ts`
 
 - **TP24** (R3) A dead-lettered create job whose turn is already `completed`
   leaves the turn completed, does not fail the `code_generation` row and
   publishes no `turn_failed` or legacy `error` → states and events ·
-  `apps/codeGeneration/src/features/codegen/codegen-job-consumer.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/codegen-job-consumer.test.ts`
 - **TP25** (R10, E6) A generated `package.json` that is not valid JSON is kept
   exactly as generated and the build does not throw → file content ·
-  `apps/codeGeneration/src/features/codegen/starter-app-files.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/starter-app-files.test.ts`
 - **TP26** (R3) A dead-letter envelope whose payload fails
   `parseCodegenJobPayload` (a `codegen.create` without `codeGenerationId`)
   changes no turn or row and publishes nothing → states and events ·
-  `apps/codeGeneration/src/features/codegen/codegen-job-consumer.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/codegen-job-consumer.test.ts`
 - **TP27** (R8, R10) When the streamed deltas differ from the final
   `result.text` (a continuation dropped a cut-off file), every delta is still
   published as `xml_chunk` with increasing `chunkIndex`, and the revision is
   built from `result.text` only → events and store contents ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 - **TP28** (R13) `mapCreateJobErrorToTurnFailure` maps every `LlmFailureReason`
   (`idle_timeout`, `total_timeout` → `llm_timeout`; `truncated` →
   `llm_truncated`; `provider_error`, `empty_response`, `content_filtered`,
   `missing_api_key` → `llm_provider_error`) and returns `null` for
   `PermanentJobFailure` and plain errors → mapped values ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 
 - **TP29** (R10, E5) A create reply with `../../etc/passwd` and
   `node_modules/x.js` commits a revision without them and publishes one warn
   `stage_log` `starter.merge.unsafe_path_dropped` per dropped path → store
   contents and events ·
-  `apps/codeGeneration/src/features/codegen/create-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/code-generation/create-job-processor.test.ts`
 
 ## Out of scope
 
@@ -700,17 +703,17 @@ options and dead-letter handler → repository integration.
 ## Verification
 
 ```
-bun test apps/codeGeneration/src/features/codegen
-bunx turbo run check-types --filter=codegeneration
-docker compose up -d postgres && bun test apps/codeGeneration/src/features/codegen/create-job-repository.integration.test.ts
+bun test apps/code-generation-worker/src/features/codegen
+bunx turbo run check-types --filter=code-generation-worker
+docker compose up -d postgres && bun test apps/code-generation-worker/src/features/code-generation/create-job-repository.integration.test.ts
 bunx turbo run lint --filter='!mobile' && bun run format:check && bunx turbo run check-types --filter='!mobile' && bun test && bunx turbo run build --filter='!mobile'
 bash .claude/scripts/repo-checks.sh .claude/worktrees/001-architecture-revamp-06 <base-sha>
 ```
 
-Bun services have no lint script, so lint does not cover `apps/codeGeneration`;
-say so. Manual smoke only after specs 01, 02, 03, 05, 08 and 13 are merged:
-approve a plan, watch revision 1 appear in `.data/revisions/` (local driver) and
-the preview load.
+Bun services have no lint script, so lint does not cover
+`apps/code-generation-worker`; say so. Manual smoke only after specs 01, 02, 03,
+05, 08 and 13 are merged: approve a plan, watch revision 1 appear in
+`.data/revisions/` (local driver) and the preview load.
 
 ## How to write the code (beginner-friendly rules for this spec)
 

@@ -11,14 +11,15 @@ P1,P6,P8,P9,P10,P12,P13 · Depends: —
 ## Problem
 
 Wave-1 specs must run in parallel worktrees, but today every new capability
-would touch the same shared files: `packages/db/src/schema/auth.ts:66-116`, the
-drizzle journal, `packages/types/src/index.ts`,
-`packages/config/src/constants/queues.ts:6-14`, each service's
+would touch the same shared files:
+`packages/database/src/schema/auth.ts:66-116`, the drizzle journal,
+`packages/shared-types/src/index.ts`,
+`packages/service-integrations/src/constants/queues.ts:6-14`, each service's
 `config.ts`/`index.ts`, `apps/backend/src/server.ts:75-86` and `bun.lock`. Two
 worktrees editing these collide. The migration history is also broken: snapshots
-stop at `packages/db/drizzle/meta/0003_snapshot.json`, so the next `db:generate`
-would re-emit `code_generation` (created by `0005`) and two `prompt_plan`
-columns (added by `0004`).
+stop at `packages/database/drizzle/meta/0003_snapshot.json`, so the next
+`db:generate` would re-emit `code_generation` (created by `0005`) and two
+`prompt_plan` columns (added by `0004`).
 
 When this task is done: all new tables exist behind clean migrations; every
 shared type, queue name, job/event shape, interface, env value, route, package
@@ -31,8 +32,8 @@ boots and behaves exactly as before.
 - **R1** (P9) The db package shall define the tables `project`, `thread`,
   `turn`, `revision`, `preview_session` and `llm_call`, their enums and indexes
   exactly as in Contracts § A, in the new file
-  `packages/db/src/schema/projects.ts`, re-exported from
-  `packages/db/src/schema.ts`.
+  `packages/database/src/schema/projects.ts`, re-exported from
+  `packages/database/src/schema.ts`.
 - **R2** (P6) The db package shall add the nullable columns
   `code_generation.project_id` and `code_generation.turn_id`, and the indexes
   `prompt_plan(user_id, created_at)`, `code_generation(user_id, created_at)`,
@@ -43,12 +44,12 @@ boots and behaves exactly as before.
   `0009_projects_and_revisions` without error.
 - **R4** (P9) The types package shall export every project DTO, job payload,
   project stream event and constant list in Contracts § B from
-  `packages/types/src/projects.ts`, re-exported by
-  `packages/types/src/index.ts`.
+  `packages/shared-types/src/projects.ts`, re-exported by
+  `packages/shared-types/src/index.ts`.
 - **R5** (P9) The config package shall export the stream, consumer-group,
   channel names and key-builder functions in Contracts § C from
-  `packages/config/src/constants/queues.ts` and the defaults in Contracts § C
-  from `packages/config/src/constants/timeouts.ts`.
+  `packages/service-integrations/src/constants/queues.ts` and the defaults in
+  Contracts § C from `packages/service-integrations/src/constants/timeouts.ts`.
 - **R6** (P6) When a job payload read from Redis is passed to
   `parsePlanJobPayload`, `parseCodegenJobPayload` or `parsePreviewJobPayload`,
   the config package shall return the original object if it matches the zod
@@ -57,11 +58,12 @@ boots and behaves exactly as before.
 - **R7** (P9) The pipeline-runtime package shall export the queue, consumer,
   event-stream and lock types of Contracts § E, stub classes that throw
   `NotImplementedYetError` naming spec 01, and working in-memory fakes under
-  `@repo/pipeline-runtime/testing`.
-- **R8** (P9) The new packages `@repo/artifact-xml` and `@repo/revisions` shall
-  exist with the exports of Contracts § F and § G; stub functions throw
-  `NotImplementedYetError` naming their owning spec; factory stubs return
-  placeholder objects whose methods throw; `InMemoryRevisionStore` works.
+  `@repo/durable-job-runtime/testing`.
+- **R8** (P9) The new packages `@repo/generated-artifact-xml` and
+  `@repo/project-revisions` shall exist with the exports of Contracts § F and §
+  G; stub functions throw `NotImplementedYetError` naming their owning spec;
+  factory stubs return placeholder objects whose methods throw;
+  `InMemoryRevisionStore` works.
 - **R9** (P9) The codeGeneration app shall contain the validated service
   configuration, LLM types, sandbox gateway interface, codegen job router,
   worker event publishers, turn repository and in-memory fakes of Contracts § H.
@@ -80,8 +82,8 @@ boots and behaves exactly as before.
   missing project → `NotFoundError` → 404), the three backend job queues and a
   backend event publisher that never throws.
 - **R14** (P9) The config package shall move the stream-token secret lookup into
-  `packages/config/src/plans/stream-token-secrets.ts` without changing which
-  secret signs a token, and every service entrypoint shall call
+  `packages/service-integrations/src/plans/stream-token-secrets.ts` without
+  changing which secret signs a token, and every service entrypoint shall call
   `assertRequiredSecretsArePresent('<service>')` (a no-op stub owned by spec
   14).
 - **R15** (P9) The api-client package shall expose the project, turn, revision
@@ -105,7 +107,7 @@ boots and behaves exactly as before.
 - `code_generation.project_id` / `turn_id` are plain indexed text columns
   without foreign keys, because a foreign key from `auth.ts` to `projects.ts`
   (which already imports `auth.ts`) creates a circular module import —
-  `packages/db/src/schema/auth.ts:87`.
+  `packages/database/src/schema/auth.ts:87`.
 - `project.head_revision_id` has no foreign key (project ↔ revision would be a
   cycle); integrity is kept by the revision commit transaction (spec 03).
 - Job payload parse functions return the **original** object after validation,
@@ -120,15 +122,15 @@ boots and behaves exactly as before.
   importing the whole server (which needs Postgres, Redis and Better Auth at
   import time).
 - zod in new non-backend code is `4.4.3` (already hoisted, pinned by
-  `apps/planGeneration/package.json:20`); backend validators keep zod 3
+  `apps/plan-generation-worker/package.json:20`); backend validators keep zod 3
   (`apps/backend/package.json:22`).
 
 ## Contracts
 
-### A. Database — `packages/db/src/schema/projects.ts` (new) and additions to `auth.ts`
+### A. Database — `packages/database/src/schema/projects.ts` (new) and additions to `auth.ts`
 
 ```ts
-// packages/db/src/schema/projects.ts
+// packages/database/src/schema/projects.ts
 import { sql } from 'drizzle-orm';
 import {
   doublePrecision,
@@ -390,7 +392,7 @@ export const llmCall = pgTable(
 );
 ```
 
-Additions to `packages/db/src/schema/auth.ts` (additive only):
+Additions to `packages/database/src/schema/auth.ts` (additive only):
 
 ```ts
 // promptPlan: add a third argument
@@ -406,13 +408,13 @@ turnId: text('turn_id'),
 ]
 ```
 
-`packages/db/src/schema.ts` becomes
+`packages/database/src/schema.ts` becomes
 `export * from './schema/auth'; export * from './schema/projects';`.
 
 Migrations (generated, never hand-written except the guard in step 2):
 
 1. Before touching any schema file:
-   `bun run --cwd packages/db db:generate --name snapshot_catchup` →
+   `bun run --cwd packages/database db:generate --name snapshot_catchup` →
    `drizzle/0008_snapshot_catchup.sql` + `meta/0008_snapshot.json` + journal
    entry.
 2. Edit only `0008_snapshot_catchup.sql`: `CREATE TABLE "code_generation"` →
@@ -422,13 +424,14 @@ Migrations (generated, never hand-written except the guard in step 2):
    shape as `0005_code_generation_pipeline.sql`). Add a first-line SQL comment:
    `-- Snapshot catch-up for 0004-0007 (made idempotent by hand; see docs/features/001-architecture-revamp/specs/00-foundation-contracts.md).`
 3. Make the schema changes above, then
-   `bun run --cwd packages/db db:generate --name projects_and_revisions` →
+   `bun run --cwd packages/database db:generate --name projects_and_revisions` →
    `0009_projects_and_revisions.sql` + snapshot. Not edited.
 4. Add `'0008_snapshot_catchup'` to `shouldBaselineMigration` in
-   `packages/db/src/baseline-migrations.ts`: baseline it (return `true`) when
-   `code_generation.artifact_s3_key` exists, exactly like the `0007` branch.
+   `packages/database/src/baseline-migrations.ts`: baseline it (return `true`)
+   when `code_generation.artifact_s3_key` exists, exactly like the `0007`
+   branch.
 
-### B. Shared types — `packages/types/src/projects.ts` (new)
+### B. Shared types — `packages/shared-types/src/projects.ts` (new)
 
 ```ts
 import type {
@@ -757,14 +760,14 @@ export type ProjectStreamEvent =
 export type { CodeGenerationStreamEvent };
 ```
 
-Additive change in `packages/types/src/index.ts`: `CodeGeneration` gains
+Additive change in `packages/shared-types/src/index.ts`: `CodeGeneration` gains
 `projectId?: string | null; turnId?: string | null;`;
 `PlanCodeGenerationSummary` gains `projectId?: string | null;` (so the plans
 list can link to a project); append `export * from './projects';` and
 `export { NotImplementedYetError } from './not-implemented-yet-error';`.
 
 ```ts
-// packages/types/src/not-implemented-yet-error.ts
+// packages/shared-types/src/not-implemented-yet-error.ts
 export class NotImplementedYetError extends Error {
   constructor(
     public readonly functionName: string,
@@ -778,7 +781,7 @@ export class NotImplementedYetError extends Error {
 }
 ```
 
-### C. Names, keys and defaults — `packages/config/src/constants/queues.ts`, `timeouts.ts`
+### C. Names, keys and defaults — `packages/service-integrations/src/constants/queues.ts`, `timeouts.ts`
 
 ```ts
 // queues.ts (append; existing constants stay)
@@ -836,7 +839,7 @@ export const JOB_DEDUPLICATE_SECONDS = 86_400;
 export const EVENT_STREAM_EXPIRE_AFTER_FINISH_SECONDS = 86_400;
 ```
 
-### D. Job payload validation — `packages/config/src/plans/job-schemas.ts` (new, zod 4)
+### D. Job payload validation — `packages/service-integrations/src/plans/job-schemas.ts` (new, zod 4)
 
 ```ts
 export class InvalidJobPayloadError extends Error {
@@ -858,9 +861,9 @@ ids are non-empty strings; `techStack` is
 `z.string().min(1).nullable()`. Each function calls `safeParse`; on success it
 returns `raw` cast to the payload type (unknown keys kept); on failure it throws
 `InvalidJobPayloadError` built from the first issue. Exported from
-`packages/config/src/plans/index.ts`.
+`packages/service-integrations/src/plans/index.ts`.
 
-### E. Pipeline runtime — `packages/pipeline-runtime/src/job-queue-types.ts` (new, implemented here)
+### E. Pipeline runtime — `packages/durable-job-runtime/src/job-queue-types.ts` (new, implemented here)
 
 ```ts
 import type { PipelineLogger } from './index';
@@ -1018,7 +1021,7 @@ Each stub method throws
 factories return placeholder objects whose methods throw the same error.
 
 In-memory fakes (implemented here, exported from
-`@repo/pipeline-runtime/testing` → `src/testing/index.ts`):
+`@repo/durable-job-runtime/testing` → `src/testing/index.ts`):
 
 - `InMemoryJobQueueProducer<TPayload>` —
   `enqueuedJobs: EnqueueJobInput<TPayload>[]`; second `enqueueJob` with the same
@@ -1031,10 +1034,10 @@ In-memory fakes (implemented here, exported from
 - `InMemoryRedisLockProvider` — constructor `(clock: Clock)`; honours TTL using
   the clock; `release` only frees its own token.
 
-`packages/pipeline-runtime/src/index.ts` re-exports the types, stubs and
+`packages/durable-job-runtime/src/index.ts` re-exports the types, stubs and
 `PermanentJobFailure`; `package.json` exports `"."` and `"./testing"`.
 
-### F. Artifact XML — `packages/artifact-xml` (new package; owner of implementations: spec 02)
+### F. Artifact XML — `packages/generated-artifact-xml` (new package; owner of implementations: spec 02)
 
 `src/artifact-xml-types.ts` (implemented here):
 
@@ -1136,16 +1139,16 @@ export function serializeTurnTranscriptXml(
 export function getLanguageFromFilePath(filePath: string): string; // file-language.ts
 ```
 
-Package: `name @repo/artifact-xml`, `type module`,
+Package: `name @repo/generated-artifact-xml`, `type module`,
 `exports { ".": "./src/index.ts" }`, scripts `check-types`, dependency
-`@repo/types`, dev deps like `packages/pipeline-runtime/package.json`.
+`@repo/shared-types`, dev deps like `packages/durable-job-runtime/package.json`.
 
-### G. Revisions — `packages/revisions` (new package; owners: storage/commit spec 03, edit engine spec 04)
+### G. Revisions — `packages/project-revisions` (new package; owners: storage/commit spec 03, edit engine spec 04)
 
 `src/revision-types.ts` (implemented here):
 
 ```ts
-import type { RevisionSource, TechStack } from '@repo/types';
+import type { RevisionSource, TechStack } from '@repo/shared-types';
 export type RevisionFile = { path: string; content: string };
 export type RevisionManifestEntry = {
   path: string;
@@ -1181,7 +1184,7 @@ export type CommittedRevision = {
   wasAlreadyCommitted: boolean;
 };
 export class RevisionConflictError extends Error {} // HEAD moved since parentRevisionId was read
-// Thrown by spec 03; defined here so every caller can import them from @repo/revisions.
+// Thrown by spec 03; defined here so every caller can import them from @repo/project-revisions.
 export class EmptyRevisionError extends Error {} // the change modifies no file
 export class RevisionNotFoundError extends Error {} // revision id not in this project
 export class RevisionIntegrityError extends Error {} // stored snapshot fails its sha256 check
@@ -1266,17 +1269,18 @@ or `AWS_S3_BUCKET` is set, else `'local'`. `localDirectory` =
 changed), sorted; a second commit with the same `turnId` returns the first
 result with `wasAlreadyCommitted: true`; `patchKey` null;
 `failNextCommitWith(error)`; `headRevisionIdByProject: Map<string, string>`.
-Exported from `@repo/revisions/testing`.
+Exported from `@repo/project-revisions/testing`.
 
-Package: `name @repo/revisions`; exports `"."` → `src/index.ts`, `"./testing"` →
-`src/testing/index.ts`; dependencies `@repo/artifact-xml`, `@repo/config`,
-`@repo/db`, `@repo/types`, `@aws-sdk/client-s3` (`^3.1065.0`), `diff` (`8.0.4`),
+Package: `name @repo/project-revisions`; exports `"."` → `src/index.ts`,
+`"./testing"` → `src/testing/index.ts`; dependencies
+`@repo/generated-artifact-xml`, `@repo/service-integrations`, `@repo/database`,
+`@repo/shared-types`, `@aws-sdk/client-s3` (`^3.1065.0`), `diff` (`8.0.4`),
 `drizzle-orm` (`^0.45.2`), `zod` (`4.4.3`).
 
 ### H. Code generation app contracts
 
-`apps/codeGeneration/src/config/service-config.ts` (implemented here): zod
-schema over `process.env`, returned as a camelCase object
+`apps/code-generation-worker/src/config/service-config.ts` (implemented here):
+zod schema over `process.env`, returned as a camelCase object
 `serviceConfiguration`, plus
 `export function readServiceConfiguration(environment = process.env)` and
 `export type ServiceConfiguration = ReturnType<typeof readServiceConfiguration>`.
@@ -1313,7 +1317,7 @@ A bad value throws at boot with the variable name.
 | `PREVIEW_PROBE_TIMEOUT_MS`        | `120000`                   | `previewProbeTimeoutMs`                           |
 | `E2B_SECURE`                      | `true`                     | `e2bSecure: boolean`                              |
 
-`apps/codeGeneration/src/features/llm/llm-types.ts` (implemented here):
+`apps/code-generation-worker/src/features/llm/llm-types.ts` (implemented here):
 
 ```ts
 export type LlmChatMessage = {
@@ -1387,8 +1391,8 @@ Stub (spec 05): `features/llm/openrouter-llm-stream-client.ts` exports
 `createOpenRouterLlmStreamClient(): LlmStreamClient` returning a placeholder
 that throws.
 
-`apps/codeGeneration/src/features/preview/sandbox-gateway.ts` (implemented here,
-interface only):
+`apps/code-generation-worker/src/features/preview/sandbox-gateway.ts`
+(implemented here, interface only):
 
 ```ts
 export type SandboxRuntimeState = 'running' | 'paused' | 'missing';
@@ -1441,8 +1445,8 @@ export interface SandboxGateway {
 Stub (spec 08): `features/preview/e2b-sandbox-gateway.ts` exports
 `createE2bSandboxGateway(): SandboxGateway` returning a placeholder that throws.
 
-`apps/codeGeneration/src/features/jobs/codegen-job-router.ts` (implemented
-here):
+`apps/code-generation-worker/src/features/jobs/codegen-job-router.ts`
+(implemented here):
 
 ```ts
 export type CodegenJobProcessors = {
@@ -1487,8 +1491,8 @@ Loop entry points (stubs; signatures fixed):
 | `startPreviewKeepAliveLoop()` / `stopPreviewKeepAliveLoop()`                           | `features/preview-presence/preview-keepalive-loop.ts`   | 09    | log `codegen.preview.keepalive.not_implemented_yet`, resolve                                                                 |
 | `startSandboxControlServer()`                                                          | `features/codegen/sandbox-control-server.ts` (existing) | 09    | unchanged                                                                                                                    |
 
-`apps/codeGeneration/src/features/events/worker-event-publisher.ts` (implemented
-here):
+`apps/code-generation-worker/src/features/events/worker-event-publisher.ts`
+(implemented here):
 
 ```ts
 export function createWorkerEventPublisher(writer: JobEventStreamWriter): {
@@ -1505,8 +1509,8 @@ export const workerEventPublisher = createWorkerEventPublisher(
 "Safely" = catch every error, log `codegen.events.publish.failed` with
 `{ eventType, projectId | codeGenerationId, error }`, never rethrow.
 
-`apps/codeGeneration/src/features/turns/turn-repository.ts` (implemented here,
-Postgres) — shared by specs 06, 07, 08:
+`apps/code-generation-worker/src/features/turns/turn-repository.ts` (implemented
+here, Postgres) — shared by specs 06, 07, 08:
 
 ```ts
 export type TurnRecord = typeof turn.$inferSelect;
@@ -1554,7 +1558,7 @@ Status writes use `UPDATE … WHERE id = $1 AND status IN (…) RETURNING id`;
 `userMessage = 'Automatic repair: the preview failed to start.'` and catches
 Postgres error code `23505` (unique violation) → `null`.
 
-Fakes in `apps/codeGeneration/src/testing/` (implemented here):
+Fakes in `apps/code-generation-worker/src/testing/` (implemented here):
 `FakeLlmStreamClient` (queue of scripted results or errors; streams scripted
 text in fixed-size deltas through `onTextDelta`; records requests),
 `InMemorySandboxGateway` (sandboxes `Map` with state and files;
@@ -1563,7 +1567,7 @@ text in fixed-size deltas through `onTextDelta`; records requests),
 `InMemoryTurnRepository` (same semantics as Postgres, incl. one-active-turn
 rule).
 
-`apps/codeGeneration/src/index.ts` (rewritten here):
+`apps/code-generation-worker/src/index.ts` (rewritten here):
 
 ```ts
 assertRequiredSecretsArePresent('codegeneration');
@@ -1741,7 +1745,7 @@ Each controller stub:
 Success responses (for the owning specs) use `ResponseWriter.success` (200) or
 `ResponseWriter.accepted` (202) with the `…ResponseData` types of § B.
 
-### J. API client — `packages/api-client/src/index.ts` (methods added to `BackendApiClient`)
+### J. API client — `packages/backend-api-client/src/index.ts` (methods added to `BackendApiClient`)
 
 `listProjects()`, `getProject(projectId)`,
 `listProjectTurns(projectId, query?: { threadId?: string; limit?: number; before?: string })`,
@@ -1758,120 +1762,126 @@ client.
 
 ### K. Dependencies added by this spec (and only here)
 
-| package.json                                        | Adds                                                                 |
-| --------------------------------------------------- | -------------------------------------------------------------------- |
-| `packages/artifact-xml` (new)                       | `@repo/types`                                                        |
-| `packages/revisions` (new)                          | see § G                                                              |
-| `packages/config`                                   | `zod: 4.4.3`; export `"./env": "./src/env/required-secrets.ts"`      |
-| `packages/pipeline-runtime`                         | export `"./testing"`; dependency `@repo/types`                       |
-| `apps/codeGeneration`                               | `@repo/artifact-xml`, `@repo/revisions`, `@repo/types`, `zod: 4.4.3` |
-| `apps/backend`                                      | `@repo/artifact-xml`, `@repo/revisions`, `@repo/pipeline-runtime`    |
-| `apps/planGeneration`                               | (none new)                                                           |
-| `apps/codegenOrchestrator`, `apps/planOrchestrator` | `@repo/db`, `drizzle-orm: ^0.45.2`                                   |
+| package.json                                                      | Adds                                                                                          |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `packages/generated-artifact-xml` (new)                           | `@repo/shared-types`                                                                          |
+| `packages/project-revisions` (new)                                | see § G                                                                                       |
+| `packages/service-integrations`                                   | `zod: 4.4.3`; export `"./env": "./src/env/required-secrets.ts"`                               |
+| `packages/durable-job-runtime`                                    | export `"./testing"`; dependency `@repo/shared-types`                                         |
+| `apps/code-generation-worker`                                     | `@repo/generated-artifact-xml`, `@repo/project-revisions`, `@repo/shared-types`, `zod: 4.4.3` |
+| `apps/backend`                                                    | `@repo/generated-artifact-xml`, `@repo/project-revisions`, `@repo/durable-job-runtime`        |
+| `apps/plan-generation-worker`                                     | (none new)                                                                                    |
+| `apps/code-generation-events-gateway`, `apps/plan-events-gateway` | `@repo/database`, `drizzle-orm: ^0.45.2`                                                      |
 
 Then `bun install` once; commit the updated `bun.lock`.
 
 ### L. Secrets seam (behaviour unchanged here; spec 14 hardens it)
 
-- `packages/config/src/plans/stream-token-secrets.ts` (new):
+- `packages/service-integrations/src/plans/stream-token-secrets.ts` (new):
   `getPlanStreamTokenSecret(override?: string): string` and
   `getCodegenStreamTokenSecret(override?: string): string`, moved verbatim from
-  `packages/config/src/plans/index.ts:66-83`; `index.ts` imports them.
-- `packages/config/src/env/required-secrets.ts` (new stub):
+  `packages/service-integrations/src/plans/index.ts:66-83`; `index.ts` imports
+  them.
+- `packages/service-integrations/src/env/required-secrets.ts` (new stub):
   `export function assertRequiredSecretsArePresent(serviceName: string): void {}`
   with a header comment naming spec 14.
 - Called first thing in each entrypoint with these exact service names:
-  `apps/backend/src/index.ts` → `'backend'`, `apps/codeGeneration/src/index.ts`
-  → `'codegeneration'`, `apps/planGeneration/src/index.ts` → `'plangeneration'`,
-  `apps/codegenOrchestrator/src/index.ts` → `'codegen-orchestrator'`,
-  `apps/planOrchestrator/src/index.ts` → `'plan-orchestrator'`.
+  `apps/backend/src/index.ts` → `'backend'`,
+  `apps/code-generation-worker/src/index.ts` → `'codegeneration'`,
+  `apps/plan-generation-worker/src/index.ts` → `'plangeneration'`,
+  `apps/code-generation-events-gateway/src/index.ts` → `'codegen-orchestrator'`,
+  `apps/plan-events-gateway/src/index.ts` → `'plan-orchestrator'`.
 
 ## Changes
 
 Build order. (new) = new file.
 
 1. `.gitignore` — add `.data/` (local revision storage).
-2. `packages/db/drizzle/0008_snapshot_catchup.sql`, `meta/0008_snapshot.json`,
-   `meta/_journal.json` — generated per § A step 1–2.
-3. `packages/db/src/baseline-migrations.ts` — baseline branch for
+2. `packages/database/drizzle/0008_snapshot_catchup.sql`,
+   `meta/0008_snapshot.json`, `meta/_journal.json` — generated per § A step 1–2.
+3. `packages/database/src/baseline-migrations.ts` — baseline branch for
    `0008_snapshot_catchup` (§ A step 4), modelled on the `0007` branch at
    `:6-18`.
-4. `packages/db/src/schema/projects.ts` (new) — § A.
-5. `packages/db/src/schema/auth.ts` — new columns and indexes, § A.
-6. `packages/db/src/schema.ts` — re-export projects.
-7. `packages/db/drizzle/0009_projects_and_revisions.sql`,
+4. `packages/database/src/schema/projects.ts` (new) — § A.
+5. `packages/database/src/schema/auth.ts` — new columns and indexes, § A.
+6. `packages/database/src/schema.ts` — re-export projects.
+7. `packages/database/drizzle/0009_projects_and_revisions.sql`,
    `meta/0009_snapshot.json`, `meta/_journal.json` — generated per § A step 3.
-8. `packages/db/src/schema/projects.test.ts` (new),
-   `packages/db/src/migrations.integration.test.ts` (new).
+8. `packages/database/src/schema/projects.test.ts` (new),
+   `packages/database/src/migrations.integration.test.ts` (new).
 9. `.claude/rules/data.md` — add: "Exception: `0008_snapshot_catchup.sql` was
    made idempotent by hand to repair missing snapshots; no other generated file
    is edited."
-10. `packages/types/src/not-implemented-yet-error.ts` (new),
-    `packages/types/src/projects.ts` (new), `packages/types/src/index.ts` — § B;
-    `packages/types/src/projects.test.ts` (new).
-11. `packages/config/src/constants/queues.ts`,
-    `packages/config/src/constants/timeouts.ts` — § C;
-    `packages/config/src/constants/queues.test.ts` (new).
-12. `packages/config/src/plans/job-schemas.ts` (new),
-    `packages/config/src/plans/job-schemas.test.ts` (new),
-    `packages/config/src/plans/stream-token-secrets.ts` (new),
-    `packages/config/src/plans/stream-token-secrets.test.ts` (new),
-    `packages/config/src/plans/index.ts` (import secrets, export job schemas),
-    `packages/config/src/env/required-secrets.ts` (new),
-    `packages/config/package.json`.
-13. `packages/pipeline-runtime/src/job-queue-types.ts` (new), stubs
+10. `packages/shared-types/src/not-implemented-yet-error.ts` (new),
+    `packages/shared-types/src/projects.ts` (new),
+    `packages/shared-types/src/index.ts` — § B;
+    `packages/shared-types/src/projects.test.ts` (new).
+11. `packages/service-integrations/src/constants/queues.ts`,
+    `packages/service-integrations/src/constants/timeouts.ts` — § C;
+    `packages/service-integrations/src/constants/queues.test.ts` (new).
+12. `packages/service-integrations/src/plans/job-schemas.ts` (new),
+    `packages/service-integrations/src/plans/job-schemas.test.ts` (new),
+    `packages/service-integrations/src/plans/stream-token-secrets.ts` (new),
+    `packages/service-integrations/src/plans/stream-token-secrets.test.ts`
+    (new), `packages/service-integrations/src/plans/index.ts` (import secrets,
+    export job schemas),
+    `packages/service-integrations/src/env/required-secrets.ts` (new),
+    `packages/service-integrations/package.json`.
+13. `packages/durable-job-runtime/src/job-queue-types.ts` (new), stubs
     `redis-command-client.ts`, `redis-stream-job-queue.ts`,
     `redis-stream-job-consumer.ts`, `job-event-stream.ts`, `redis-lock.ts`
     (new),
     `src/testing/{in-memory-job-queue-producer,in-memory-job-event-stream,fake-clock,in-memory-redis-lock-provider,index}.ts`
     (new) with `*.test.ts`, `src/index.ts` (re-exports), `package.json`.
-14. `packages/artifact-xml/` (new package): `package.json`, `tsconfig.json`
-    (copy of `packages/pipeline-runtime/tsconfig.json`),
+14. `packages/generated-artifact-xml/` (new package): `package.json`,
+    `tsconfig.json` (copy of `packages/durable-job-runtime/tsconfig.json`),
     `src/artifact-xml-types.ts`, `src/index.ts`, stub files named in § F,
     `src/index.test.ts`.
-15. `packages/revisions/` (new package): `package.json`, `tsconfig.json`,
-    `src/revision-types.ts`, `src/revision-storage-config.ts`, stubs of § G,
-    `src/testing/in-memory-revision-store.ts`, `src/testing/index.ts`,
-    `src/index.ts`, tests `src/revision-storage-config.test.ts`,
+15. `packages/project-revisions/` (new package): `package.json`,
+    `tsconfig.json`, `src/revision-types.ts`, `src/revision-storage-config.ts`,
+    stubs of § G, `src/testing/in-memory-revision-store.ts`,
+    `src/testing/index.ts`, `src/index.ts`, tests
+    `src/revision-storage-config.test.ts`,
     `src/testing/in-memory-revision-store.test.ts`,
     `src/declared-dependencies.test.ts`.
-16. `apps/codeGeneration/src/config/service-config.ts` (new) +
+16. `apps/code-generation-worker/src/config/service-config.ts` (new) +
     `service-config.test.ts`.
-17. `apps/codeGeneration/src/features/llm/llm-types.ts` (new),
+17. `apps/code-generation-worker/src/features/llm/llm-types.ts` (new),
     `features/llm/openrouter-llm-stream-client.ts` (new stub).
-18. `apps/codeGeneration/src/features/preview/sandbox-gateway.ts` (new),
+18. `apps/code-generation-worker/src/features/preview/sandbox-gateway.ts` (new),
     `features/preview/e2b-sandbox-gateway.ts` (new stub),
     `features/preview/preview-job-consumer.ts` (new stub).
-19. `apps/codeGeneration/src/features/preview-presence/preview-keepalive-loop.ts`
+19. `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-loop.ts`
     (new stub).
-20. `apps/codeGeneration/src/features/codegen/create-job-processor.ts` (new
-    stub), `features/codegen/codegen-job-consumer.ts` (new stub delegating to
-    legacy `startWorker`).
-21. `apps/codeGeneration/src/features/edits/edit-job-processor.ts`,
+20. `apps/code-generation-worker/src/features/code-generation/create-job-processor.ts`
+    (new stub), `features/codegen/codegen-job-consumer.ts` (new stub delegating
+    to legacy `startWorker`).
+21. `apps/code-generation-worker/src/features/edits/edit-job-processor.ts`,
     `features/edits/repair-job-processor.ts` (new stubs).
-22. `apps/codeGeneration/src/features/jobs/codegen-job-router.ts` (new) +
-    `codegen-job-router.test.ts`.
-23. `apps/codeGeneration/src/features/events/worker-event-publisher.ts` (new) +
-    test.
-24. `apps/codeGeneration/src/features/turns/turn-repository.ts` (new) +
+22. `apps/code-generation-worker/src/features/jobs/codegen-job-router.ts`
+    (new) + `codegen-job-router.test.ts`.
+23. `apps/code-generation-worker/src/features/events/worker-event-publisher.ts`
+    (new) + test.
+24. `apps/code-generation-worker/src/features/turns/turn-repository.ts` (new) +
     `turn-repository.integration.test.ts`.
-25. `apps/codeGeneration/src/testing/{fake-llm-stream-client,in-memory-sandbox-gateway,in-memory-turn-repository}.ts`
-    (new) + tests; `apps/codeGeneration/src/features/entry-point-stubs.test.ts`
-    (new); `apps/codeGeneration/src/declared-dependencies.test.ts` (new).
-26. `apps/codeGeneration/src/index.ts` — § H wiring;
-    `apps/codeGeneration/package.json` — § K.
-27. `apps/planGeneration/src/features/plans/worker/plan-job-consumer.ts` (new
-    stub: `startPlanJobConsumer()` calls legacy `startWorker()`,
+25. `apps/code-generation-worker/src/testing/{fake-llm-stream-client,in-memory-sandbox-gateway,in-memory-turn-repository}.ts`
+    (new) + tests;
+    `apps/code-generation-worker/src/features/entry-point-stubs.test.ts` (new);
+    `apps/code-generation-worker/src/declared-dependencies.test.ts` (new).
+26. `apps/code-generation-worker/src/index.ts` — § H wiring;
+    `apps/code-generation-worker/package.json` — § K.
+27. `apps/plan-generation-worker/src/features/plans/worker/plan-job-consumer.ts`
+    (new stub: `startPlanJobConsumer()` calls legacy `startWorker()`,
     `stopPlanJobConsumer()` resolves; owner spec 15),
-    `apps/planGeneration/src/index.ts` — secrets call +
+    `apps/plan-generation-worker/src/index.ts` — secrets call +
     `startPlanJobConsumer()` + SIGTERM handler; remove the side-effect import
     `import './features/plans/worker'` (today `worker/index.ts:9` starts the
     BLPOP loop on import, which would run the legacy loop twice); and
-    `apps/planGeneration/src/features/plans/worker/index.ts` — drop the
+    `apps/plan-generation-worker/src/features/plans/worker/index.ts` — drop the
     `void startWorker()` side effect, keep the re-export.
-28. `apps/codegenOrchestrator/src/index.ts`,
-    `apps/planOrchestrator/src/index.ts` — secrets call at top; `package.json`
-    deps (§ K).
+28. `apps/code-generation-events-gateway/src/index.ts`,
+    `apps/plan-events-gateway/src/index.ts` — secrets call at top;
+    `package.json` deps (§ K).
 29. `apps/backend/src/errors/api-error.ts`,
     `apps/backend/src/http/error-handler.ts` (new) + `error-handler.test.ts`,
     `apps/backend/src/server.ts` (import handlers, export `createApp`, register
@@ -1890,15 +1900,15 @@ Build order. (new) = new file.
     `project-preview.controller.ts` (new); `routes/projects.routes.test.ts`
     (new).
 35. `apps/backend/package.json` — § K.
-36. `packages/api-client/src/index.ts` — § J;
-    `packages/api-client/src/index.test.ts` (new).
+36. `packages/backend-api-client/src/index.ts` — § J;
+    `packages/backend-api-client/src/index.test.ts` (new).
 37. `bun.lock` — `bun install`.
 38. `apps/docker/env/.env.Backend.example`, `.env.CodeGeneration.example`,
     `.env.PlanGeneration.example` — every new variable with its default and a
     one-line comment; `turbo.json` `globalEnv` — same names.
-39. `.claude/CLAUDE.md` — Map: add `packages/artifact-xml`,
-    `packages/revisions`, the Preview Manager feature, Redis Streams names;
-    Reference examples: durable consumer
+39. `.claude/CLAUDE.md` — Map: add `packages/generated-artifact-xml`,
+    `packages/project-revisions`, the Preview Manager feature, Redis Streams
+    names; Reference examples: durable consumer
     `features/codegen/codegen-job-consumer.ts`, revision store; Shared code:
     `RedisStreamJobQueue`, `JobEventStreamWriter`, `RevisionStore`, fakes under
     `*/testing`; Known risks: mark BLPOP loss / LLM timeout / non-idempotent
@@ -1943,95 +1953,96 @@ TDD order: schema and contracts → fakes → app wiring → HTTP.
 
 - **TP01** (R1) The project schema module declares the six tables with the
   expected column names → table/column names match § A ·
-  `packages/db/src/schema/projects.test.ts`
+  `packages/database/src/schema/projects.test.ts`
 - **TP02** (R1, E13) The turn table has a partial unique index on project id
   limited to queued/running → index config lists
   `turn_one_active_per_project_idx` with a where clause ·
-  `packages/db/src/schema/projects.test.ts`
+  `packages/database/src/schema/projects.test.ts`
 - **TP03** (R1, E14) The preview_session table has the one-active-per-project
   partial unique index → index config present ·
-  `packages/db/src/schema/projects.test.ts`
+  `packages/database/src/schema/projects.test.ts`
 - **TP04** (R2) The code_generation table exposes nullable `project_id` and
   `turn_id` and the three new indexes → table config matches ·
-  `packages/db/src/schema/projects.test.ts`
+  `packages/database/src/schema/projects.test.ts`
 - **TP05** (R3, E1, E2) Migrations apply on a fresh database and again on a
   database migrated to 0007 → both runs succeed (skips when Postgres is
-  unreachable) · `packages/db/src/migrations.integration.test.ts`
+  unreachable) · `packages/database/src/migrations.integration.test.ts`
 - **TP06** (R1, E13, E14) Inserting a second active turn or second active
   preview session for one project fails with 23505, a stopped session does not
   block (skips without Postgres) ·
-  `packages/db/src/migrations.integration.test.ts`
+  `packages/database/src/migrations.integration.test.ts`
 - **TP07** (R4) The status/kind/reason constant lists match the database enums
-  value for value → arrays equal · `packages/types/src/projects.test.ts`
+  value for value → arrays equal · `packages/shared-types/src/projects.test.ts`
 - **TP08** (R5) Key builders produce the documented keys for sample ids → exact
-  strings · `packages/config/src/constants/queues.test.ts`
+  strings · `packages/service-integrations/src/constants/queues.test.ts`
 - **TP09** (R6, E4) A valid create-job payload with an extra
   `generatedPlan.components` key parses and keeps the key → same object returned
-  · `packages/config/src/plans/job-schemas.test.ts`
+  · `packages/service-integrations/src/plans/job-schemas.test.ts`
 - **TP10** (R6, E3) A codegen payload without `turnId` is rejected →
   `InvalidJobPayloadError` mentioning `turnId` ·
-  `packages/config/src/plans/job-schemas.test.ts`
+  `packages/service-integrations/src/plans/job-schemas.test.ts`
 - **TP11** (R6) Preview payloads with an unknown `reason` and plan payloads with
   an unknown `techStack` are rejected → `InvalidJobPayloadError` ·
-  `packages/config/src/plans/job-schemas.test.ts`
+  `packages/service-integrations/src/plans/job-schemas.test.ts`
 - **TP12** (R7) The in-memory queue producer reports the second enqueue of the
   same job id as a duplicate → status `duplicate` ·
-  `packages/pipeline-runtime/src/testing/in-memory-job-queue-producer.test.ts`
+  `packages/durable-job-runtime/src/testing/in-memory-job-queue-producer.test.ts`
 - **TP13** (R7) The in-memory event stream returns only events after a given id
   and delivers published messages with `streamId` and `streamKey` → observable
   events match ·
-  `packages/pipeline-runtime/src/testing/in-memory-job-event-stream.test.ts`
+  `packages/durable-job-runtime/src/testing/in-memory-job-event-stream.test.ts`
 - **TP14** (R7) The in-memory lock refuses a second holder until the TTL passes
   on the fake clock, and release by a different token does nothing → acquire
   results match ·
-  `packages/pipeline-runtime/src/testing/in-memory-redis-lock-provider.test.ts`
+  `packages/durable-job-runtime/src/testing/in-memory-redis-lock-provider.test.ts`
 - **TP15** (R7) Calling a method on the not-yet-built Redis queue says it is
   built by spec 01 → `NotImplementedYetError` with `ownerSpec` `spec 01` ·
-  `packages/pipeline-runtime/src/redis-stream-job-queue.test.ts` (spec 01 owns
-  this file and replaces the assertion when it implements the class)
+  `packages/durable-job-runtime/src/redis-stream-job-queue.test.ts` (spec 01
+  owns this file and replaces the assertion when it implements the class)
 - **TP16** (R8) Calling `parseBoltArtifactXml` before spec 02 lands names spec
-  02 → `NotImplementedYetError` · `packages/artifact-xml/src/index.test.ts`
+  02 → `NotImplementedYetError` ·
+  `packages/generated-artifact-xml/src/index.test.ts`
 - **TP17** (R8) The in-memory revision store commits a revision, reports changed
   paths against the parent, and returns the first result for a repeated turn id
   → `wasAlreadyCommitted` true, same id ·
-  `packages/revisions/src/testing/in-memory-revision-store.test.ts`
+  `packages/project-revisions/src/testing/in-memory-revision-store.test.ts`
 - **TP18** (R8) Revision storage driver resolves to `local` without a bucket and
   `s3` with one → configuration values match ·
-  `packages/revisions/src/revision-storage-config.test.ts`
+  `packages/project-revisions/src/revision-storage-config.test.ts`
 - **TP19** (R16) Every dependency a wave-1 spec needs resolves from the
   revisions package → dynamic imports succeed ·
-  `packages/revisions/src/declared-dependencies.test.ts`
+  `packages/project-revisions/src/declared-dependencies.test.ts`
 - **TP20** (R16) Every dependency a wave-1 spec needs resolves from the
   codeGeneration app → dynamic imports succeed ·
-  `apps/codeGeneration/src/declared-dependencies.test.ts`
+  `apps/code-generation-worker/src/declared-dependencies.test.ts`
 - **TP21** (R9, E7, E8) Service configuration uses defaults, parses overrides,
   and rejects an unknown role or a non-numeric concurrency naming the variable →
   values / error messages match ·
-  `apps/codeGeneration/src/config/service-config.test.ts`
+  `apps/code-generation-worker/src/config/service-config.test.ts`
 - **TP22** (R17) Every variable in the codeGeneration configuration schema
   appears in `.env.CodeGeneration.example` and in `turbo.json` → no missing
-  names · `apps/codeGeneration/src/config/service-config.test.ts`
+  names · `apps/code-generation-worker/src/config/service-config.test.ts`
 - **TP23** (R9, E5) The router sends each kind to its processor and rejects an
   unknown kind as permanent → processor received payload / `PermanentJobFailure`
-  · `apps/codeGeneration/src/features/jobs/codegen-job-router.test.ts`
+  · `apps/code-generation-worker/src/features/jobs/codegen-job-router.test.ts`
 - **TP24** (R9, E6) The worker event publisher writes project events to the
   project stream and legacy events to the codegen stream, and swallows a failing
   append → stream contents / no throw ·
-  `apps/codeGeneration/src/features/events/worker-event-publisher.test.ts`
+  `apps/code-generation-worker/src/features/events/worker-event-publisher.test.ts`
 - **TP25** (R9) The in-memory turn repository moves queued→running once, refuses
   completing a turn that is not running, and returns null for a repair turn
   while another turn is active → return values match ·
-  `apps/codeGeneration/src/testing/in-memory-turn-repository.test.ts`
+  `apps/code-generation-worker/src/testing/in-memory-turn-repository.test.ts`
 - **TP26** (R9) The Postgres turn repository behaves like the in-memory one on
   the same scenarios (skips without Postgres) → same return values ·
-  `apps/codeGeneration/src/features/turns/turn-repository.integration.test.ts`
+  `apps/code-generation-worker/src/features/turns/turn-repository.integration.test.ts`
 - **TP27** (R9) The in-memory sandbox gateway resumes a paused sandbox on
   connect, reports missing sandboxes, and returns scripted command results →
   states and results match ·
-  `apps/codeGeneration/src/testing/in-memory-sandbox-gateway.test.ts`
+  `apps/code-generation-worker/src/testing/in-memory-sandbox-gateway.test.ts`
 - **TP28** (R10) The preview consumer and keep-alive stubs resolve without
   throwing → promises resolve ·
-  `apps/codeGeneration/src/features/entry-point-stubs.test.ts`
+  `apps/code-generation-worker/src/features/entry-point-stubs.test.ts`
 - **TP29** (R11, E9) A request with a malformed project id is answered 400 and a
   valid one reaches the stub and is answered 501 naming its spec → status codes
   and message ·
@@ -2056,10 +2067,10 @@ TDD order: schema and contracts → fakes → app wiring → HTTP.
 - **TP36** (R14, E12) A codegen stream token signed with
   `CODEGEN_STREAM_TOKEN_SECRET` before the move still verifies after it, and the
   fallback order is unchanged → verify succeeds, secrets equal ·
-  `packages/config/src/plans/stream-token-secrets.test.ts`
+  `packages/service-integrations/src/plans/stream-token-secrets.test.ts`
 - **TP37** (R15) Each new api-client method calls the documented method and path
   with encoded ids against a local test server → recorded method/path and
-  returned data · `packages/api-client/src/index.test.ts`
+  returned data · `packages/backend-api-client/src/index.test.ts`
 
 ## Out of scope
 
@@ -2086,9 +2097,9 @@ TDD order: schema and contracts → fakes → app wiring → HTTP.
 
 ```
 bun install --frozen-lockfile
-bun test packages/db packages/types packages/config packages/pipeline-runtime packages/artifact-xml packages/revisions packages/api-client apps/codeGeneration apps/backend
+bun test packages/database packages/shared-types packages/service-integrations packages/durable-job-runtime packages/generated-artifact-xml packages/project-revisions packages/backend-api-client apps/code-generation-worker apps/backend
 bunx turbo run check-types --filter='!mobile'
-docker compose up -d postgres redis && bun run --cwd packages/db db:migrate && bun test packages/db apps/codeGeneration apps/backend
+docker compose up -d postgres redis && bun run --cwd packages/database db:migrate && bun test packages/database apps/code-generation-worker apps/backend
 bunx turbo run lint --filter='!mobile' && bun run format:check && bunx turbo run check-types --filter='!mobile' && bun test && bunx turbo run build --filter='!mobile'
 bash .claude/scripts/repo-checks.sh .claude/worktrees/001-architecture-revamp-00 <base-sha>
 ```

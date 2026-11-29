@@ -1,7 +1,8 @@
 # 03 — Revision storage and commit
 
-Feature `001-architecture-revamp`, spec 03. This spec teaches `@repo/revisions`
-to save a whole app as an immutable revision and to load it back safely.
+Feature `001-architecture-revamp`, spec 03. This spec teaches
+`@repo/project-revisions` to save a whole app as an immutable revision and to
+load it back safely.
 
 ## 1. The problem
 
@@ -41,8 +42,8 @@ The first revision of a project has no `patch.diff`.
 
 ## 3. The files, in reading order
 
-- `packages/revisions/src/storage/blob-storage.ts` — the two-method interface
-  (`putObjectIfAbsent`, `getObject`) and `BlobNotFoundError`.
+- `packages/project-revisions/src/storage/blob-storage.ts` — the two-method
+  interface (`putObjectIfAbsent`, `getObject`) and `BlobNotFoundError`.
 - `storage/s3-blob-storage.ts` — S3: conditional, checksummed, encrypted writes.
 - `storage/local-disk-blob-storage.ts` — the same on your disk for development.
 - `storage/create-blob-storage.ts` — picks one from the configuration.
@@ -128,10 +129,10 @@ failure, such as an S3 outage, is thrown unchanged so the caller can retry.
 ## 5. Try it locally
 
 ```
-bun test packages/revisions
+bun test packages/project-revisions
 docker compose up -d postgres
-bun run --cwd packages/db db:migrate
-bun test packages/revisions/src/revision-repository.integration.test.ts
+bun run --cwd packages/database db:migrate
+bun test packages/project-revisions/src/revision-repository.integration.test.ts
 ```
 
 With `REVISION_STORAGE_DRIVER=local`, revisions land in `.data/revisions`:
@@ -143,7 +144,7 @@ cat .data/revisions/projects/<projectId>/revisions/<revisionId>/manifest.json
 ```
 
 The real S3 test writes objects, so it only runs when you opt in:
-`RUN_S3_INTEGRATION_TESTS=1 S3_INTEGRATION_TEST_BUCKET=<bucket> bun test packages/revisions/src/storage/s3-blob-storage.integration.test.ts`.
+`RUN_S3_INTEGRATION_TESTS=1 S3_INTEGRATION_TEST_BUCKET=<bucket> bun test packages/project-revisions/src/storage/s3-blob-storage.integration.test.ts`.
 
 ## 6. Glossary
 

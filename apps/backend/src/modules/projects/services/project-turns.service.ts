@@ -1,8 +1,8 @@
 // Built by spec 11 of feature 001-architecture-revamp: an owner asks for a change to their app.
 import { randomUUID } from 'node:crypto';
 
-import { logPlanProcess } from '@repo/config/plans';
-import { systemClock } from '@repo/pipeline-runtime';
+import { systemClock } from '@repo/durable-job-runtime';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 
 import { ConflictError, NotFoundError, ServiceUnavailableError } from '../../../errors/api-error';
 import { backendEventPublisher } from '../../../shared/events/backend-event-publisher';
@@ -20,16 +20,16 @@ import {
   requireOwnedProjectForTurns,
 } from './project-turn-guards';
 
-import type { CodegenEditJobPayload, CreateTurnResponseData } from '@repo/types';
+import type { CodegenEditJobPayload, CreateTurnResponseData } from '@repo/shared-types';
 import type {
   ThreadRow,
   TurnRow,
-} from '@repo/types/backend/modules/projects/repositories/project-turns.repository';
-import type { ProjectWithHead } from '@repo/types/backend/modules/projects/services/project-turn-guards';
+} from '@repo/shared-types/backend/modules/projects/repositories/project-turns.repository';
+import type { ProjectWithHead } from '@repo/shared-types/backend/modules/projects/services/project-turn-guards';
 import type {
   CreateEditTurnInput,
   ProjectTurnsServiceDependencies,
-} from '@repo/types/backend/modules/projects/services/project-turns.service';
+} from '@repo/shared-types/backend/modules/projects/services/project-turns.service';
 
 const QUEUE_UNAVAILABLE_TURN_MESSAGE = 'Code generation queue is unavailable.';
 
@@ -42,7 +42,7 @@ export class ProjectTurnsService {
 
   async createEditTurnForUser(input: CreateEditTurnInput): Promise<CreateTurnResponseData> {
     const userMessage = input.message.trim();
-    logPlanProcess('info', 'backend.turns.create.start', {
+    logGenerationPipelineEvent('info', 'backend.turns.create.start', {
       userId: input.userId,
       projectId: input.projectId,
     });
@@ -63,7 +63,7 @@ export class ProjectTurnsService {
     await this.enqueueEditJob({ project, turn, userId: input.userId });
     await this.publishTurnQueued(turn);
 
-    logPlanProcess('info', 'backend.turns.create.queued', {
+    logGenerationPipelineEvent('info', 'backend.turns.create.queued', {
       userId: input.userId,
       projectId: project.id,
       turnId: turn.id,
@@ -108,7 +108,7 @@ export class ProjectTurnsService {
       });
     } catch (error) {
       if (error instanceof ActiveTurnAlreadyExistsError) {
-        logPlanProcess('warn', 'backend.turns.create.conflict', {
+        logGenerationPipelineEvent('warn', 'backend.turns.create.conflict', {
           userId: input.userId,
           projectId: input.project.id,
         });
@@ -137,7 +137,7 @@ export class ProjectTurnsService {
     try {
       await this.dependencies.codegenJobQueue.enqueueJob({ jobId: input.turn.jobId, payload });
     } catch (error) {
-      logPlanProcess('error', 'backend.turns.create.enqueue_failed', {
+      logGenerationPipelineEvent('error', 'backend.turns.create.enqueue_failed', {
         userId: input.userId,
         projectId: input.project.id,
         turnId: input.turn.id,
@@ -161,7 +161,7 @@ export class ProjectTurnsService {
         message: QUEUE_UNAVAILABLE_TURN_MESSAGE,
       });
     } catch (error) {
-      logPlanProcess('error', 'backend.turns.create.enqueue_failed', {
+      logGenerationPipelineEvent('error', 'backend.turns.create.enqueue_failed', {
         userId: input.userId,
         projectId: input.project.id,
         turnId: input.turn.id,

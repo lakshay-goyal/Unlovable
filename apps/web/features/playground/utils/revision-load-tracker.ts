@@ -1,4 +1,4 @@
-import type { RevisionLoadTracker } from '@repo/types/web/features/playground/utils/revision-load-tracker';
+import type { RevisionLoadTracker } from '@repo/shared-types/web/features/playground/utils/revision-load-tracker';
 
 export function createRevisionLoadTracker(): RevisionLoadTracker {
   let highestRequested: number | null = null;

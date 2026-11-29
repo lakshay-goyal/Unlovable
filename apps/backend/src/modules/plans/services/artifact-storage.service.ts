@@ -1,6 +1,9 @@
-import { downloadArtifactXml, isS3ArtifactStorageConfigured } from '@repo/config/storage';
+import {
+  downloadArtifactXml,
+  isS3ArtifactStorageConfigured,
+} from '@repo/service-integrations/storage';
 
-import type { ArtifactRecord } from '@repo/types/backend/modules/plans/services/artifact-storage.service';
+import type { ArtifactRecord } from '@repo/shared-types/backend/modules/plans/services/artifact-storage.service';
 
 /**
  * A completed generation whose code can be shown or restored: it has a project (code lives in

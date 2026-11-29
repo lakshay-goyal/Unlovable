@@ -26,19 +26,20 @@ import {
   useState,
 } from 'react';
 
-import {
-  createPlanStreamState,
-  isTerminalPlanStatus,
-  planStreamReducer,
-} from '@repo/state-management';
+import { createPlanStreamState, isTerminalPlanStatus, planStreamReducer } from '@repo/client-state';
 import { cn } from '@repo/ui-web/lib/utils';
 
 import { formatPlanDate, getBuildModeLabel, getTechStackLabel } from '../utils/plan-formatters';
 
 import { DesignDocumentView } from './design-document-view';
 
-import type { CodeGenerationResponse, PlanResponse, PromptPlan, StreamMetadata } from '@repo/types';
-import type { StoredStream } from '@repo/types/web/features/plan/components/plan-stream-details';
+import type {
+  CodeGenerationResponse,
+  PlanResponse,
+  PromptPlan,
+  StreamMetadata,
+} from '@repo/shared-types';
+import type { StoredStream } from '@repo/shared-types/web/features/plan/components/plan-stream-details';
 import type { ReactNode } from 'react';
 
 import { fetchBackend } from '@/shared/api/backend-api';

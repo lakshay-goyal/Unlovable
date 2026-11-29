@@ -26,7 +26,7 @@ whom.
 | `GET /health/ready`                                             | —                                                              | DB + Redis check, 200/503                                                                                                             | T14                   | docker, deploy       |
 | codeGeneration :3005 `POST /sandbox/heartbeat`, `/sandbox/stop` | E2B setTimeout / kill per codegen row                          | heartbeat writes `preview_session.last_heartbeat_at` for the linked project; stop kills the project's session                         | T09                   | web (legacy), mobile |
 
-## Queues (Redis Streams, consumer groups; names in `packages/config/src/constants/queues.ts`)
+## Queues (Redis Streams, consumer groups; names in `packages/service-integrations/src/constants/queues.ts`)
 
 | Stream                                                                                  | Producer(s)                                                         | Consumer group                                                 | Payload kinds                                      | Idempotency key                                                          |
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -48,7 +48,7 @@ Published pub/sub message = the event object plus `streamId` and `streamKey`
 fields. Readers (SSE) strip those two fields before writing to a client, so a
 live event and a replayed event have the same shape.
 
-## DB (Postgres via drizzle; new file `packages/db/src/schema/projects.ts`, migration `0008`)
+## DB (Postgres via drizzle; new file `packages/database/src/schema/projects.ts`, migration `0008`)
 
 - New tables: `project`, `thread`, `turn`, `revision`, `preview_session`,
   `llm_call` (+ enums). All writes by: T13 (project/thread/turn create), T06/T07
@@ -69,19 +69,20 @@ live event and a replayed event have the same shape.
 
 ## Shared package exports (fixed by T00; owners may add, never change or remove)
 
-- `@repo/types`: project DTOs, job payloads, project events (new
+- `@repo/shared-types`: project DTOs, job payloads, project events (new
   `src/projects.ts`). Importers: backend, workers, api-client, web.
-- `@repo/config`: stream/queue names and key builders, job/event zod schemas
-  (`./plans`), `./env` required-secrets check. Importers: every service.
-- `@repo/pipeline-runtime`: `RedisStreamJobQueue`, `RedisStreamJobConsumer`,
+- `@repo/service-integrations`: stream/queue names and key builders, job/event
+  zod schemas (`./plans`), `./env` required-secrets check. Importers: every
+  service.
+- `@repo/durable-job-runtime`: `RedisStreamJobQueue`, `RedisStreamJobConsumer`,
   `PermanentJobFailure`, `createJobEventStreamWriter`,
   `createJobEventStreamReader`, `RedisCommandLockProvider`, in-memory fakes
   under `./testing`. Importers: backend, codeGeneration, planGeneration,
   orchestrators.
-- `@repo/artifact-xml` (new): parsers/serializers. Importers: codeGeneration,
-  revisions, backend.
-- `@repo/revisions` (new): `RevisionStore`,
+- `@repo/generated-artifact-xml` (new): parsers/serializers. Importers:
+  codeGeneration, revisions, backend.
+- `@repo/project-revisions` (new): `RevisionStore`,
   `createRevisionStoreFromEnvironment`, edit engine, unified diff, in-memory
   fake. Importers: codeGeneration, backend.
-- `@repo/api-client`: new project/turn/revision/preview methods. Importers:
-  mobile (later), web via T17.
+- `@repo/backend-api-client`: new project/turn/revision/preview methods.
+  Importers: mobile (later), web via T17.

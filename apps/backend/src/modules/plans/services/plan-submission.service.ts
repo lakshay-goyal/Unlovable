@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
-import { PLAN_EVENTS_CHANNEL } from '@repo/config';
-import { createPlanStreamToken, logPlanProcess } from '@repo/config/plans';
-import { redisJsonClient, type RedisJsonClient } from '@repo/config/redis';
+import { PLAN_EVENTS_CHANNEL } from '@repo/service-integrations';
+import {
+  createPlanStreamToken,
+  logGenerationPipelineEvent,
+} from '@repo/service-integrations/plans';
+import { createRedisJsonClient, type RedisJsonClient } from '@repo/service-integrations/redis';
 
 import { env } from '../../../config/env';
 import { ServiceUnavailableError } from '../../../errors/api-error';
@@ -12,13 +15,13 @@ import { planRepository } from '../repositories/plans.repository';
 import { planStreamUrlService } from './stream-url.service';
 
 import type { CreatePlanInput } from '../validators/plans.schema';
-import type { PlanStreamEvent } from '@repo/types';
+import type { PlanStreamEvent } from '@repo/shared-types';
 import type {
   PlanSubmissionDependencies,
   PlanSubmissionResult,
-} from '@repo/types/backend/modules/plans/services/plan-submission.service';
+} from '@repo/shared-types/backend/modules/plans/services/plan-submission.service';
 
-export type { PlanSubmissionResult } from '@repo/types/backend/modules/plans/services/plan-submission.service';
+export type { PlanSubmissionResult } from '@repo/shared-types/backend/modules/plans/services/plan-submission.service';
 
 function errorMessageOf(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
@@ -61,7 +64,7 @@ export class PlanSubmissionService {
       });
     } catch (error) {
       const message = errorMessageOf(error, 'Redis queue unavailable.');
-      logPlanProcess('error', 'backend.plan.submit.enqueue_failed', {
+      logGenerationPipelineEvent('error', 'backend.plan.submit.enqueue_failed', {
         userId,
         planId,
         jobId,
@@ -74,7 +77,7 @@ export class PlanSubmissionService {
     // Step 4: tell open sockets the plan is queued. The job is already safe, so a failure only logs.
     await this.publishQueuedEvent({ jobId, planId, userId });
 
-    logPlanProcess('info', 'backend.plan.submit.queued', { userId, planId, jobId });
+    logGenerationPipelineEvent('info', 'backend.plan.submit.queued', { userId, planId, jobId });
 
     return {
       plan: plan!,
@@ -98,7 +101,7 @@ export class PlanSubmissionService {
         createdAt: new Date().toISOString(),
       });
     } catch (error) {
-      logPlanProcess('error', 'backend.events.publish.failed', {
+      logGenerationPipelineEvent('error', 'backend.events.publish.failed', {
         eventType: 'queued',
         planId: ids.planId,
         error: errorMessageOf(error, 'Unknown Redis error'),
@@ -111,7 +114,7 @@ let planEventsClient: RedisJsonClient | null = null;
 
 /** Production publisher: one Redis client, opened on the first event. */
 async function publishPlanEventToRedis(event: PlanStreamEvent): Promise<void> {
-  planEventsClient ??= redisJsonClient(env.redisUrl);
+  planEventsClient ??= createRedisJsonClient(env.redisUrl);
   await planEventsClient.publishJson(PLAN_EVENTS_CHANNEL, event);
 }
 

@@ -7,14 +7,14 @@ import {
 import { ProjectTurnsService } from 'backend/src/modules/projects/services/project-turns.service.ts';
 import { describe, expect, test } from 'bun:test';
 
-import { FakeClock, InMemoryJobQueueProducer } from '../../../../pipeline-runtime/testing';
+import { FakeClock, InMemoryJobQueueProducer } from '../../../../durable-job-runtime/testing';
 import { InMemoryProjectTurnsRepository } from '../repositories/__fixtures__/in-memory-project-turns-repository';
 
-import type { CodegenJobPayload, ProjectStreamEvent } from '@repo/types';
+import type { CodegenJobPayload, ProjectStreamEvent } from '@repo/shared-types';
 import type {
   EnqueueJobInput,
   JobQueueProducer,
-} from '@repo/types/pipeline-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/job-queue-types';
 
 const ownerId = 'user-owner';
 const projectId = 'project-1';

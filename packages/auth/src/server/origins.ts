@@ -1,4 +1,4 @@
-import { DEFAULT_WEB_DEV_ORIGINS, DEFAULT_EXPO_DEV_ORIGINS } from '@repo/config';
+import { DEFAULT_WEB_DEV_ORIGINS, DEFAULT_EXPO_DEV_ORIGINS } from '@repo/service-integrations';
 
 function splitOrigins(value: string | undefined): string[] {
   return (

@@ -1,9 +1,12 @@
 // Business rules for a project's preview: read status, ensure, heartbeat, stop (spec 12).
 // The backend never touches a sandbox: it reads preview_session rows and enqueues jobs on
 // stream:jobs:preview for the Preview Manager (spec 08). Called by project-preview.controller.ts.
-import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/config';
-import { logPlanProcess } from '@repo/config/plans';
-import { systemClock } from '@repo/pipeline-runtime';
+import { systemClock } from '@repo/durable-job-runtime';
+import {
+  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
+  buildPreviewEnsureJobId,
+} from '@repo/service-integrations';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 
 import { env } from '../../../config/env';
 import { ConflictError, ServiceUnavailableError } from '../../../errors/api-error';
@@ -17,8 +20,8 @@ import type {
   PreviewHeartbeatResponseData,
   PreviewSessionSummary,
   StopPreviewResponseData,
-} from '@repo/types';
-import type { PreviewSessionRow } from '@repo/types/backend/modules/projects/repositories/project-preview.repository';
+} from '@repo/shared-types';
+import type { PreviewSessionRow } from '@repo/shared-types/backend/modules/projects/repositories/project-preview.repository';
 import type {
   EnsurePreviewResult,
   HeartbeatFollowUp,
@@ -26,8 +29,8 @@ import type {
   PreviewRequest,
   ProjectPreviewServiceDependencies,
   ProjectWithHead,
-} from '@repo/types/backend/modules/projects/services/project-preview.service';
-import type { EnqueueJobResult } from '@repo/types/pipeline-runtime/job-queue-types';
+} from '@repo/shared-types/backend/modules/projects/services/project-preview.service';
+import type { EnqueueJobResult } from '@repo/shared-types/durable-job-runtime/job-queue-types';
 
 const PREVIEW_QUEUE_UNAVAILABLE_MESSAGE = 'Preview queue is unavailable. Please try again.';
 
@@ -124,7 +127,7 @@ export class ProjectPreviewService {
     // Step 3: already showing HEAD → nothing to do.
     const session = await this.dependencies.repository.findActivePreviewSession(project.id);
     if (isSessionReadyAtRevision(session, project.headRevisionId)) {
-      logPlanProcess('info', 'backend.preview.ensure.already_ready', {
+      logGenerationPipelineEvent('info', 'backend.preview.ensure.already_ready', {
         projectId: project.id,
         revisionId: project.headRevisionId,
       });
@@ -140,7 +143,7 @@ export class ProjectPreviewService {
         reason: 'user_opened_project',
       });
     } catch (error) {
-      logPlanProcess('error', 'backend.preview.ensure.enqueue_failed', {
+      logGenerationPipelineEvent('error', 'backend.preview.ensure.enqueue_failed', {
         projectId: project.id,
         error: errorMessageOf(error),
       });
@@ -197,7 +200,7 @@ export class ProjectPreviewService {
         },
       });
     } catch (error) {
-      logPlanProcess('error', 'backend.preview.stop.enqueue_failed', {
+      logGenerationPipelineEvent('error', 'backend.preview.stop.enqueue_failed', {
         projectId: project.id,
         error: errorMessageOf(error),
       });
@@ -205,7 +208,7 @@ export class ProjectPreviewService {
     }
 
     // Step 3: log and answer.
-    logPlanProcess('info', 'backend.preview.stop.enqueued', { projectId: project.id });
+    logGenerationPipelineEvent('info', 'backend.preview.stop.enqueued', { projectId: project.id });
     return { queued: true };
   }
 
@@ -225,14 +228,14 @@ export class ProjectPreviewService {
         userId,
         reason: 'heartbeat_resume',
       });
-      logPlanProcess('info', 'backend.preview.heartbeat.follow_up_enqueued', {
+      logGenerationPipelineEvent('info', 'backend.preview.heartbeat.follow_up_enqueued', {
         projectId: project.id,
         action: followUp.action,
         status: result.status,
       });
       return followUp.action;
     } catch (error) {
-      logPlanProcess('warn', 'backend.preview.heartbeat.enqueue_failed', {
+      logGenerationPipelineEvent('warn', 'backend.preview.heartbeat.enqueue_failed', {
         projectId: project.id,
         error: errorMessageOf(error),
       });
@@ -259,7 +262,7 @@ export class ProjectPreviewService {
         reason,
       },
     });
-    logPlanProcess('info', 'backend.preview.ensure.enqueued', {
+    logGenerationPipelineEvent('info', 'backend.preview.ensure.enqueued', {
       projectId: project.id,
       revisionId: project.headRevisionId,
       status: result.status,

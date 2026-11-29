@@ -4,10 +4,10 @@ import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 
-import { useAuthStatus } from '@repo/state-management';
+import { useAuthStatus } from '@repo/client-state';
 import { Button, Screen, Text } from '@repo/ui-mobile';
 
-import type { AuthMode, SocialProvider } from '@repo/types/mobile/app/auth';
+import type { AuthMode, SocialProvider } from '@repo/shared-types/mobile/app/auth';
 
 import { authClient, authScheme } from '@/features/auth/auth-client';
 import { refreshAuthSnapshot } from '@/features/auth/auth-state-sync';

@@ -1,7 +1,7 @@
 import type {
   OpenApiDocument,
   OpenApiSchema,
-} from '@repo/types/web/features/landing/api-reference/openapi';
+} from '@repo/shared-types/web/features/landing/api-reference/openapi';
 
 const backendServer = { url: 'http://localhost:3002', description: 'Backend API' } as const;
 const webServer = { url: 'http://localhost:3001', description: 'Web frontend' } as const;

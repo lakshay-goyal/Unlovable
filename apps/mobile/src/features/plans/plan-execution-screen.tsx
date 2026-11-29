@@ -3,11 +3,11 @@ import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
-import { isActiveStatus, isTerminalStatus } from '@repo/product-formatters';
-import { createPlanStreamState, planStreamReducer } from '@repo/state-management';
+import { createPlanStreamState, planStreamReducer } from '@repo/client-state';
+import { isGenerationInProgress, isGenerationFinished } from '@repo/generation-display-formatters';
 import { Button, Screen, Text } from '@repo/ui-mobile';
 
-import type { PlanStreamEvent } from '@repo/api-client';
+import type { PlanStreamEvent } from '@repo/backend-api-client';
 
 import { mobileApiClient } from '@/shared/api/mobile-api';
 import { getParam } from '@/shared/navigation/params';
@@ -66,7 +66,7 @@ export default function ExecutionScreen() {
   }, [planId]);
 
   const planIsReady = planStatus === 'completed' && Boolean(generatedPlan ?? plan?.generatedPlan);
-  const isStreaming = isActiveStatus(planStatus) && !planIsReady;
+  const isStreaming = isGenerationInProgress(planStatus) && !planIsReady;
   const canApprovePlan =
     Boolean(currentPlanId) && planIsReady && queryValidation?.isValid !== false;
 
@@ -161,7 +161,7 @@ export default function ExecutionScreen() {
 
   // Reconnect only when the job changes or the plan finishes; status changes inside a
   // live run (queued -> running) must not tear down the socket and drop events.
-  const planIsTerminal = isTerminalStatus(planStatus);
+  const planIsTerminal = isGenerationFinished(planStatus);
 
   useEffect(() => {
     if (!effectivePlanJobId || !currentPlanId || planIsTerminal) {
@@ -219,7 +219,7 @@ export default function ExecutionScreen() {
   }, [currentPlanId, effectivePlanJobId, handlePlanEvent, planIsTerminal]);
 
   useEffect(() => {
-    if (!planNeedsPolling || !planId || !isActiveStatus(planStatus)) {
+    if (!planNeedsPolling || !planId || !isGenerationInProgress(planStatus)) {
       return;
     }
 

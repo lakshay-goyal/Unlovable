@@ -29,14 +29,14 @@
       "name": "backend",
       "dependencies": {
         "@aws-sdk/client-s3": "^3.1065.0",
-        "@repo/artifact-xml": "*",
         "@repo/auth": "*",
-        "@repo/config": "*",
-        "@repo/db": "*",
-        "@repo/pipeline-runtime": "*",
-        "@repo/revisions": "*",
-        "@repo/types": "*",
-        "@repo/validation": "*",
+        "@repo/database": "*",
+        "@repo/durable-job-runtime": "*",
+        "@repo/generated-artifact-xml": "*",
+        "@repo/project-revisions": "*",
+        "@repo/service-integrations": "*",
+        "@repo/shared-types": "*",
+        "@repo/validation-schemas": "*",
         "better-auth": "1.6.12",
         "cors": "^2.8.5",
         "drizzle-orm": "^0.45.2",
@@ -54,19 +54,16 @@
         "typescript": "^5",
       },
     },
-    "apps/codeGeneration": {
-      "name": "codegeneration",
+    "apps/code-generation-events-gateway": {
+      "name": "code-generation-events-gateway",
+      "version": "0.0.0",
       "dependencies": {
-        "@aws-sdk/client-s3": "^3.1065.0",
-        "@repo/artifact-xml": "*",
-        "@repo/config": "*",
-        "@repo/db": "*",
-        "@repo/pipeline-runtime": "*",
-        "@repo/revisions": "*",
-        "@repo/types": "*",
-        "@repo/validation": "*",
+        "@repo/database": "*",
+        "@repo/durable-job-runtime": "*",
+        "@repo/service-integrations": "*",
+        "@repo/shared-types": "*",
+        "@repo/validation-schemas": "*",
         "drizzle-orm": "^0.45.2",
-        "e2b": "^2.28.0",
       },
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
@@ -78,16 +75,19 @@
         "typescript": "^5",
       },
     },
-    "apps/codegenOrchestrator": {
-      "name": "codegen-orchestrator",
-      "version": "0.0.0",
+    "apps/code-generation-worker": {
+      "name": "code-generation-worker",
       "dependencies": {
-        "@repo/config": "*",
-        "@repo/db": "*",
-        "@repo/pipeline-runtime": "*",
-        "@repo/types": "*",
-        "@repo/validation": "*",
+        "@aws-sdk/client-s3": "^3.1065.0",
+        "@repo/database": "*",
+        "@repo/durable-job-runtime": "*",
+        "@repo/generated-artifact-xml": "*",
+        "@repo/project-revisions": "*",
+        "@repo/service-integrations": "*",
+        "@repo/shared-types": "*",
+        "@repo/validation-schemas": "*",
         "drizzle-orm": "^0.45.2",
+        "e2b": "^2.28.0",
       },
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
@@ -107,12 +107,12 @@
         "@expo-google-fonts/rajdhani": "^0.4.1",
         "@expo-google-fonts/space-grotesk": "^0.4.1",
         "@expo/ui": "~56.0.16",
-        "@repo/config": "*",
-        "@repo/product-formatters": "*",
-        "@repo/state-management": "*",
-        "@repo/types": "*",
+        "@repo/client-state": "*",
+        "@repo/generation-display-formatters": "*",
+        "@repo/service-integrations": "*",
+        "@repo/shared-types": "*",
         "@repo/ui-mobile": "*",
-        "@repo/validation": "*",
+        "@repo/validation-schemas": "*",
         "expo": "~56.0.9",
         "expo-constants": "~56.0.17",
         "expo-font": "~56.0.5",
@@ -148,17 +148,15 @@
         "typescript": "~6.0.3",
       },
     },
-    "apps/planGeneration": {
-      "name": "plangeneration",
+    "apps/plan-events-gateway": {
+      "name": "plan-events-gateway",
+      "version": "0.0.0",
       "dependencies": {
-        "@langchain/langgraph": "1.3.6",
-        "@langchain/openrouter": "0.3.0",
-        "@repo/config": "*",
-        "@repo/db": "*",
-        "@repo/ingestion-data": "*",
-        "@repo/pipeline-runtime": "*",
-        "@repo/types": "*",
-        "@repo/validation": "*",
+        "@repo/database": "*",
+        "@repo/durable-job-runtime": "*",
+        "@repo/service-integrations": "*",
+        "@repo/shared-types": "*",
+        "@repo/validation-schemas": "*",
         "drizzle-orm": "^0.45.2",
       },
       "devDependencies": {
@@ -171,15 +169,17 @@
         "typescript": "^5",
       },
     },
-    "apps/planOrchestrator": {
-      "name": "plan-orchestrator",
-      "version": "0.0.0",
+    "apps/plan-generation-worker": {
+      "name": "plan-generation-worker",
       "dependencies": {
-        "@repo/config": "*",
-        "@repo/db": "*",
-        "@repo/pipeline-runtime": "*",
-        "@repo/types": "*",
-        "@repo/validation": "*",
+        "@langchain/langgraph": "1.3.6",
+        "@langchain/openrouter": "0.3.0",
+        "@repo/component-library-indexer": "*",
+        "@repo/database": "*",
+        "@repo/durable-job-runtime": "*",
+        "@repo/service-integrations": "*",
+        "@repo/shared-types": "*",
+        "@repo/validation-schemas": "*",
         "drizzle-orm": "^0.45.2",
       },
       "devDependencies": {
@@ -198,12 +198,12 @@
       "dependencies": {
         "@monaco-editor/react": "^4.7.0",
         "@repo/auth": "*",
-        "@repo/config": "*",
-        "@repo/product-formatters": "*",
-        "@repo/state-management": "*",
-        "@repo/types": "*",
+        "@repo/client-state": "*",
+        "@repo/generation-display-formatters": "*",
+        "@repo/service-integrations": "*",
+        "@repo/shared-types": "*",
         "@repo/ui-web": "*",
-        "@repo/validation": "*",
+        "@repo/validation-schemas": "*",
         "dotenv": "^17.4.2",
         "geist": "^1.7.1",
         "lucide-react": "^1.17.0",
@@ -227,40 +227,14 @@
         "typescript": "5.9.2",
       },
     },
-    "packages/api-client": {
-      "name": "@repo/api-client",
-      "version": "0.0.0",
-      "dependencies": {
-        "@repo/types": "*",
-        "axios": "^1.13.2",
-      },
-      "devDependencies": {
-        "@repo/eslint-config": "workspace:*",
-        "@repo/typescript-config": "*",
-        "typescript": "5.9.2",
-      },
-    },
-    "packages/artifact-xml": {
-      "name": "@repo/artifact-xml",
-      "version": "0.0.0",
-      "dependencies": {
-        "@repo/types": "*",
-      },
-      "devDependencies": {
-        "@repo/eslint-config": "workspace:*",
-        "@repo/typescript-config": "*",
-        "@types/bun": "latest",
-        "typescript": "5.9.2",
-      },
-    },
     "packages/auth": {
       "name": "@repo/auth",
       "version": "0.0.0",
       "dependencies": {
         "@better-auth/expo": "1.6.12",
-        "@repo/config": "*",
-        "@repo/db": "*",
-        "@repo/types": "*",
+        "@repo/database": "*",
+        "@repo/service-integrations": "*",
+        "@repo/shared-types": "*",
         "bcryptjs": "^3.0.3",
         "better-auth": "1.6.12",
       },
@@ -275,27 +249,56 @@
         "react": "^19",
       },
     },
-    "packages/config": {
-      "name": "@repo/config",
+    "packages/backend-api-client": {
+      "name": "@repo/backend-api-client",
       "version": "0.0.0",
       "dependencies": {
-        "@aws-sdk/client-s3": "^3.1065.0",
-        "@repo/pipeline-runtime": "*",
-        "@repo/types": "*",
-        "@repo/validation": "*",
+        "@repo/shared-types": "*",
+        "axios": "^1.13.2",
       },
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
+        "@repo/typescript-config": "*",
+        "typescript": "5.9.2",
+      },
+    },
+    "packages/client-state": {
+      "name": "@repo/client-state",
+      "version": "0.0.0",
+      "dependencies": {
+        "@repo/service-integrations": "*",
+        "@repo/shared-types": "*",
+        "zustand": "^5.0.9",
+      },
+      "devDependencies": {
+        "@repo/eslint-config": "workspace:*",
+        "@repo/typescript-config": "*",
+        "typescript": "5.9.2",
+      },
+      "peerDependencies": {
+        "react": "^19",
+      },
+    },
+    "packages/component-library-indexer": {
+      "name": "@repo/component-library-indexer",
+      "version": "0.0.0",
+      "dependencies": {
+        "@qdrant/js-client-rest": "^1.15.0",
+        "@repo/shared-types": "*",
+        "@repo/validation-schemas": "*",
+      },
+      "devDependencies": {
+        "@repo/eslint-config": "workspace:*",
+        "@repo/typescript-config": "*",
         "@types/bun": "latest",
-        "@types/node": "^22.15.30",
         "typescript": "5.9.2",
       },
       "peerDependencies": {
         "typescript": "^5",
       },
     },
-    "packages/db": {
-      "name": "@repo/db",
+    "packages/database": {
+      "name": "@repo/database",
       "version": "0.0.0",
       "dependencies": {
         "dotenv": "^17.4.2",
@@ -307,6 +310,20 @@
         "@repo/typescript-config": "*",
         "@types/pg": "^8.20.0",
         "drizzle-kit": "^0.31.10",
+        "typescript": "5.9.2",
+      },
+    },
+    "packages/durable-job-runtime": {
+      "name": "@repo/durable-job-runtime",
+      "version": "0.0.0",
+      "dependencies": {
+        "@repo/shared-types": "*",
+        "@repo/validation-schemas": "*",
+      },
+      "devDependencies": {
+        "@repo/eslint-config": "workspace:*",
+        "@repo/typescript-config": "*",
+        "@types/bun": "latest",
         "typescript": "5.9.2",
       },
     },
@@ -328,30 +345,11 @@
         "typescript-eslint": "^8.39.0",
       },
     },
-    "packages/ingestion-data": {
-      "name": "@repo/ingestion-data",
+    "packages/generated-artifact-xml": {
+      "name": "@repo/generated-artifact-xml",
       "version": "0.0.0",
       "dependencies": {
-        "@qdrant/js-client-rest": "^1.15.0",
-        "@repo/types": "*",
-        "@repo/validation": "*",
-      },
-      "devDependencies": {
-        "@repo/eslint-config": "workspace:*",
-        "@repo/typescript-config": "*",
-        "@types/bun": "latest",
-        "typescript": "5.9.2",
-      },
-      "peerDependencies": {
-        "typescript": "^5",
-      },
-    },
-    "packages/pipeline-runtime": {
-      "name": "@repo/pipeline-runtime",
-      "version": "0.0.0",
-      "dependencies": {
-        "@repo/types": "*",
-        "@repo/validation": "*",
+        "@repo/shared-types": "*",
       },
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
@@ -360,12 +358,12 @@
         "typescript": "5.9.2",
       },
     },
-    "packages/product-formatters": {
-      "name": "@repo/product-formatters",
+    "packages/generation-display-formatters": {
+      "name": "@repo/generation-display-formatters",
       "version": "0.0.0",
       "dependencies": {
-        "@repo/config": "*",
-        "@repo/types": "*",
+        "@repo/service-integrations": "*",
+        "@repo/shared-types": "*",
       },
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
@@ -373,16 +371,16 @@
         "typescript": "5.9.2",
       },
     },
-    "packages/revisions": {
-      "name": "@repo/revisions",
+    "packages/project-revisions": {
+      "name": "@repo/project-revisions",
       "version": "0.0.0",
       "dependencies": {
         "@aws-sdk/client-s3": "^3.1065.0",
-        "@repo/artifact-xml": "*",
-        "@repo/config": "*",
-        "@repo/db": "*",
-        "@repo/types": "*",
-        "@repo/validation": "*",
+        "@repo/database": "*",
+        "@repo/generated-artifact-xml": "*",
+        "@repo/service-integrations": "*",
+        "@repo/shared-types": "*",
+        "@repo/validation-schemas": "*",
         "diff": "8.0.4",
         "drizzle-orm": "^0.45.2",
       },
@@ -393,21 +391,36 @@
         "typescript": "5.9.2",
       },
     },
-    "packages/state-management": {
-      "name": "@repo/state-management",
+    "packages/service-integrations": {
+      "name": "@repo/service-integrations",
       "version": "0.0.0",
       "dependencies": {
-        "@repo/config": "*",
-        "@repo/types": "*",
-        "zustand": "^5.0.9",
+        "@aws-sdk/client-s3": "^3.1065.0",
+        "@repo/durable-job-runtime": "*",
+        "@repo/shared-types": "*",
+        "@repo/validation-schemas": "*",
+      },
+      "devDependencies": {
+        "@repo/eslint-config": "workspace:*",
+        "@types/bun": "latest",
+        "@types/node": "^22.15.30",
+        "typescript": "5.9.2",
+      },
+      "peerDependencies": {
+        "typescript": "^5",
+      },
+    },
+    "packages/shared-types": {
+      "name": "@repo/shared-types",
+      "version": "0.0.0",
+      "dependencies": {
+        "@repo/database": "*",
+        "zod": "4.4.3",
       },
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
         "@repo/typescript-config": "*",
         "typescript": "5.9.2",
-      },
-      "peerDependencies": {
-        "react": "^19",
       },
     },
     "packages/tailwind-config": {
@@ -422,20 +435,20 @@
       "name": "@repo/tests",
       "version": "0.0.0",
       "dependencies": {
-        "@repo/api-client": "*",
-        "@repo/artifact-xml": "*",
-        "@repo/config": "*",
-        "@repo/db": "*",
-        "@repo/pipeline-runtime": "*",
-        "@repo/revisions": "*",
-        "@repo/state-management": "*",
-        "@repo/types": "*",
-        "@repo/validation": "*",
+        "@repo/backend-api-client": "*",
+        "@repo/client-state": "*",
+        "@repo/database": "*",
+        "@repo/durable-job-runtime": "*",
+        "@repo/generated-artifact-xml": "*",
+        "@repo/project-revisions": "*",
+        "@repo/service-integrations": "*",
+        "@repo/shared-types": "*",
+        "@repo/validation-schemas": "*",
         "backend": "*",
-        "codegen-orchestrator": "*",
-        "codegeneration": "*",
-        "plan-orchestrator": "*",
-        "plangeneration": "*",
+        "code-generation-events-gateway": "*",
+        "code-generation-worker": "*",
+        "plan-events-gateway": "*",
+        "plan-generation-worker": "*",
         "web": "*",
       },
       "devDependencies": {
@@ -446,19 +459,6 @@
         "zod": "4.4.3",
       },
     },
-    "packages/types": {
-      "name": "@repo/types",
-      "version": "0.0.0",
-      "dependencies": {
-        "@repo/db": "*",
-        "zod": "4.4.3",
-      },
-      "devDependencies": {
-        "@repo/eslint-config": "workspace:*",
-        "@repo/typescript-config": "*",
-        "typescript": "5.9.2",
-      },
-    },
     "packages/typescript-config": {
       "name": "@repo/typescript-config",
       "version": "0.0.0",
@@ -467,12 +467,12 @@
       "name": "@repo/ui-mobile",
       "version": "0.0.0",
       "dependencies": {
-        "@repo/types": "*",
+        "@repo/shared-types": "*",
       },
       "devDependencies": {
         "@expo/ui": "~56.0.15",
-        "@repo/config": "*",
         "@repo/eslint-config": "workspace:*",
+        "@repo/service-integrations": "*",
         "@repo/typescript-config": "*",
         "@types/react": "~19.2.2",
         "eslint": "^9.39.1",
@@ -495,8 +495,8 @@
       "version": "0.0.0",
       "dependencies": {
         "@base-ui/react": "^1.0.0",
-        "@repo/config": "*",
-        "@repo/types": "*",
+        "@repo/service-integrations": "*",
+        "@repo/shared-types": "*",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "cmdk": "^1.1.1",
@@ -527,11 +527,11 @@
         "react": "^19",
       },
     },
-    "packages/validation": {
-      "name": "@repo/validation",
+    "packages/validation-schemas": {
+      "name": "@repo/validation-schemas",
       "version": "0.0.0",
       "dependencies": {
-        "@repo/types": "*",
+        "@repo/shared-types": "*",
         "zod": "4.4.3",
       },
       "devDependencies": {
@@ -1363,33 +1363,33 @@
 
     "@reduxjs/toolkit": ["@reduxjs/toolkit@2.12.0", "", { "dependencies": { "@standard-schema/spec": "^1.0.0", "@standard-schema/utils": "^0.3.0", "immer": "^11.0.0", "redux": "^5.0.1", "redux-thunk": "^3.1.0", "reselect": "^5.1.0" }, "peerDependencies": { "react": "^16.9.0 || ^17.0.0 || ^18 || ^19", "react-redux": "^7.2.1 || ^8.1.3 || ^9.0.0" }, "optionalPeers": ["react", "react-redux"] }, "sha512-KiT+RzZbp6mQET+Mg+h2c97+9j1sNflUxQkIHI7Yuzf6Peu+OYpmkn6nbHWmLLWj+1ZODUJFwGZ7gx3L9R9EOw=="],
 
-    "@repo/api-client": ["@repo/api-client@workspace:packages/api-client"],
-
-    "@repo/artifact-xml": ["@repo/artifact-xml@workspace:packages/artifact-xml"],
-
     "@repo/auth": ["@repo/auth@workspace:packages/auth"],
 
-    "@repo/config": ["@repo/config@workspace:packages/config"],
+    "@repo/backend-api-client": ["@repo/backend-api-client@workspace:packages/backend-api-client"],
 
-    "@repo/db": ["@repo/db@workspace:packages/db"],
+    "@repo/client-state": ["@repo/client-state@workspace:packages/client-state"],
+
+    "@repo/component-library-indexer": ["@repo/component-library-indexer@workspace:packages/component-library-indexer"],
+
+    "@repo/database": ["@repo/database@workspace:packages/database"],
+
+    "@repo/durable-job-runtime": ["@repo/durable-job-runtime@workspace:packages/durable-job-runtime"],
 
     "@repo/eslint-config": ["@repo/eslint-config@workspace:packages/eslint-config"],
 
-    "@repo/ingestion-data": ["@repo/ingestion-data@workspace:packages/ingestion-data"],
+    "@repo/generated-artifact-xml": ["@repo/generated-artifact-xml@workspace:packages/generated-artifact-xml"],
 
-    "@repo/pipeline-runtime": ["@repo/pipeline-runtime@workspace:packages/pipeline-runtime"],
+    "@repo/generation-display-formatters": ["@repo/generation-display-formatters@workspace:packages/generation-display-formatters"],
 
-    "@repo/product-formatters": ["@repo/product-formatters@workspace:packages/product-formatters"],
+    "@repo/project-revisions": ["@repo/project-revisions@workspace:packages/project-revisions"],
 
-    "@repo/revisions": ["@repo/revisions@workspace:packages/revisions"],
+    "@repo/service-integrations": ["@repo/service-integrations@workspace:packages/service-integrations"],
 
-    "@repo/state-management": ["@repo/state-management@workspace:packages/state-management"],
+    "@repo/shared-types": ["@repo/shared-types@workspace:packages/shared-types"],
 
     "@repo/tailwind-config": ["@repo/tailwind-config@workspace:packages/tailwind-config"],
 
     "@repo/tests": ["@repo/tests@workspace:packages/tests"],
-
-    "@repo/types": ["@repo/types@workspace:packages/types"],
 
     "@repo/typescript-config": ["@repo/typescript-config@workspace:packages/typescript-config"],
 
@@ -1397,7 +1397,7 @@
 
     "@repo/ui-web": ["@repo/ui-web@workspace:packages/ui-web"],
 
-    "@repo/validation": ["@repo/validation@workspace:packages/validation"],
+    "@repo/validation-schemas": ["@repo/validation-schemas@workspace:packages/validation-schemas"],
 
     "@rtsao/scc": ["@rtsao/scc@1.1.0", "", {}, "sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g=="],
 
@@ -1831,9 +1831,9 @@
 
     "code-block-writer": ["code-block-writer@13.0.3", "", {}, "sha512-Oofo0pq3IKnsFtuHqSF7TqBfr71aeyZDVJ0HpmqB7FBM2qEigL0iPONSCZSO9pE9dZTAxANe5XHG9Uy0YMv8cg=="],
 
-    "codegen-orchestrator": ["codegen-orchestrator@workspace:apps/codegenOrchestrator"],
+    "code-generation-events-gateway": ["code-generation-events-gateway@workspace:apps/code-generation-events-gateway"],
 
-    "codegeneration": ["codegeneration@workspace:apps/codeGeneration"],
+    "code-generation-worker": ["code-generation-worker@workspace:apps/code-generation-worker"],
 
     "color": ["color@4.2.3", "", { "dependencies": { "color-convert": "^2.0.1", "color-string": "^1.9.0" } }, "sha512-1rXeuUUiGGrykh+CeBdu5Ie7OJwinCgQY0bc7GCRxy5xVHy+moaqkpL/jqQq0MtQOeYcrqEz4abc5f0KtU7W4A=="],
 
@@ -2913,9 +2913,9 @@
 
     "pkce-challenge": ["pkce-challenge@5.0.1", "", {}, "sha512-wQ0b/W4Fr01qtpHlqSqspcj3EhBvimsdh0KlHhH8HRZnMsEa0ea2fTULOXOS9ccQr3om+GcGRk4e+isrZWV8qQ=="],
 
-    "plan-orchestrator": ["plan-orchestrator@workspace:apps/planOrchestrator"],
+    "plan-events-gateway": ["plan-events-gateway@workspace:apps/plan-events-gateway"],
 
-    "plangeneration": ["plangeneration@workspace:apps/planGeneration"],
+    "plan-generation-worker": ["plan-generation-worker@workspace:apps/plan-generation-worker"],
 
     "platform": ["platform@1.3.6", "", {}, "sha512-fnWVljUchTro6RiCFvCXBbNhJc2NijN7oIQxbwsyL0buWJPG85v81ehlHI9fXrJsMNgTofEoWIQeClKpgxFLrg=="],
 

@@ -1,22 +1,22 @@
 import { and, desc, eq, sql } from 'drizzle-orm';
 
-import { codeGeneration } from '@repo/db/schema';
+import { codeGeneration } from '@repo/database/schema';
 
 import type {
   CodeGenerationDetailRow,
   CodeGenerationHistoryRow,
   CodeGenerationsRepository,
   Database,
-} from '@repo/types/backend/modules/plans/repositories/code-generations.repository';
+} from '@repo/shared-types/backend/modules/plans/repositories/code-generations.repository';
 
 export type {
   CodeGenerationDetailRow,
   CodeGenerationsRepository,
-} from '@repo/types/backend/modules/plans/repositories/code-generations.repository';
+} from '@repo/shared-types/backend/modules/plans/repositories/code-generations.repository';
 
 /** The shared client, loaded on first use so importing this module needs no DATABASE_URL. */
 async function defaultDatabase(): Promise<Database> {
-  return (await import('@repo/db')).db;
+  return (await import('@repo/database')).db;
 }
 
 export class PostgresCodeGenerationsRepository implements CodeGenerationsRepository {

@@ -3,17 +3,17 @@
 Base 347f6ea · files 13 (2 modified, 11 added) · tier deep
 
 Checks run:
-`bun test apps/codeGeneration/src/features/preview-presence apps/codeGeneration/src/features/codegen/sandbox-control-server.test.ts`:
+`bun test apps/code-generation-worker/src/features/preview-presence apps/code-generation-worker/src/features/code-generation/sandbox-control-server.test.ts`:
 pass (36 pass, 0 fail; the Postgres integration suite skipped because Postgres
 was not reachable, so TP23 was **not run** here).
-`bunx turbo run check-types --filter=codegeneration`: pass.
+`bunx turbo run check-types --filter=code-generation-worker`: pass.
 `bash .claude/scripts/repo-checks.sh <wt> 347f6ea`: `OK`. Lint: not run (Bun
 services have no lint script).
 
 ## Findings
 
 - **F1 · major · tests**
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.ts:301-316`,
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.ts:301-316`,
   `:426-435` intent: the rewritten legacy paths keep today's error handling.
   When E2B fails with anything other than `SandboxNotFoundError`, the code
   writes the row `failed` with the error message and rethrows, which gives
@@ -26,9 +26,9 @@ services have no lint script).
   `new Error('E2B request timed out')`. Heartbeat: the handler rejects, the row
   ends `sandboxStatus: 'failed'`, and `sandboxErrorMessage` is the message.
   Stop: the same assertions, and the row is not `stopped`. → fixed in
-  apps/codeGeneration/src/features/codegen/sandbox-control-server.legacy-errors.test.ts:1
+  apps/code-generation-worker/src/features/code-generation/sandbox-control-server.legacy-errors.test.ts:1
   (tests only, no production change; test:
-  apps/codeGeneration/src/features/codegen/sandbox-control-server.legacy-errors.test.ts::"a
+  apps/code-generation-worker/src/features/code-generation/sandbox-control-server.legacy-errors.test.ts::"a
   legacy heartbeat whose E2B call fails marks the row failed and rejects so the
   server answers 500", ::"a legacy stop whose E2B kill fails marks the row
   failed, not stopped, and rejects so the server answers 500"). Green on current
@@ -39,7 +39,7 @@ services have no lint script).
   rejection that feeds it, not the HTTP 500.
 
 - **F2 · minor · correctness**
-  `apps/codeGeneration/src/features/preview-presence/preview-keepalive-sweeper.ts:95-97`
+  `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-sweeper.ts:95-97`
   intent: kill a session that has been paused for more than 24 h. failure: the
   decision is based on the listing taken at sweep start (`:46-48`), but the kill
   runs later in the same sequential sweep. Up to 500 E2B calls can come first,
@@ -57,7 +57,7 @@ services have no lint script).
   Either way, raise it as a spec question if the contract must stay fixed.
 
 - **F3 · minor · correctness**
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.ts:364-368`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.ts:364-368`
   vs `:396-410` intent: a project stop marks the legacy row stopped and
   announces the legacy `sandbox_status stopped`. failure: the DB write goes to
   `record.id`, the generation named in the token, but the event goes to
@@ -71,19 +71,19 @@ services have no lint script).
   written. Or write both rows. Record the choice in decisions.md.
 
 - **F4 · minor · correctness**
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.ts:402`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.ts:402`
   intent: build a legacy `sandbox_status` event. failure: when the latest code
   generation has `jobId = null`, the event is sent with `jobId: ''`. The
   codegenOrchestrator routes events to sockets by `event.jobId`
-  (`packages/pipeline-runtime/src/index.ts:81`,
+  (`packages/durable-job-runtime/src/index.ts:81`,
   `socketsByJobId.get(event.jobId)`), so no WebSocket client receives it. Only
   the durable stream keyed by `codeGenerationId` gets it. fix: skip the legacy
   publish when there is no `jobId` (and log it), or use the `record`'s `jobId`
   as in F3. Do not send an empty-string id.
 
 - **F5 · minor · correctness**
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.ts:292-296`,
-  `apps/codeGeneration/src/features/preview-presence/presence-constants.ts:10`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.ts:292-296`,
+  `apps/code-generation-worker/src/features/preview-presence/presence-constants.ts:10`
   intent: R10 says legacy rows "behave as today". failure: today the legacy
   heartbeat uses `sandboxHeartbeatTimeoutMs`, which reads
   `E2B_SANDBOX_HEARTBEAT_TIMEOUT_MS` (`features/codegen/config.ts:24-26`). The
@@ -94,7 +94,7 @@ services have no lint script).
   together, and note the change in the PR.
 
 - **F6 · minor · repo rule (timeouts from config)**
-  `apps/codeGeneration/src/features/codegen/sandbox-control-server.ts:43`
+  `apps/code-generation-worker/src/features/code-generation/sandbox-control-server.ts:43`
   intent: give every sandbox call a request timeout. failure:
   `LEGACY_SANDBOX_REQUEST_TIMEOUT_MS = 30_000` is a literal in feature code.
   `workers-pipeline.md` requires sandbox timeouts to come from config. The
@@ -115,11 +115,11 @@ services have no lint script).
   remaining docs debt, or hand it to the spec that owns `apps/web`.
 
 - **F8 · minor · layers / one way**
-  `apps/codeGeneration/src/features/preview-presence/presence-session-repository.ts:88-92`
+  `apps/code-generation-worker/src/features/preview-presence/presence-session-repository.ts:88-92`
   intent: a repository with a constructor-injected `db`. The contract says
   `constructor(database = db)`. failure: the class instead takes an optional DB
-  and lazily runs `await import('@repo/db')` on every call. That pattern differs
-  from every other repository in the repo. It also forces the
+  and lazily runs `await import('@repo/database')` on every call. That pattern
+  differs from every other repository in the repo. It also forces the
   `await (await this.getDatabase())` wrapping in every method (`:95-97`,
   `:123-125`, …). The unit tests still set a placeholder `DATABASE_URL` before
   import (`sandbox-control-server.test.ts:28`,
@@ -129,7 +129,7 @@ services have no lint script).
   or resolve the DB once into a field. Keep the test placeholder as it is.
 
 - **F9 · minor · logging contract**
-  `apps/codeGeneration/src/features/preview-presence/preview-keepalive-loop.ts:65`
+  `apps/code-generation-worker/src/features/preview-presence/preview-keepalive-loop.ts:65`
   intent: log a sweep that rejects as a whole (for example when
   `listSessionsWithSandbox` fails). failure: the stage
   `codegen.presence.sweep.failed` is not in the spec's list of log stages.
@@ -155,9 +155,9 @@ services have no lint script).
   `preview_session_one_active_per_project_idx` and
   `code_generation_project_idx`.
 - Blast radius: `startSandboxControlServer` and the start/stop loop exports keep
-  their signatures (`apps/codeGeneration/src/index.ts`). The web and mobile
-  heartbeat clients do not parse the response body, so the new `status` field
-  breaks nothing.
+  their signatures (`apps/code-generation-worker/src/index.ts`). The web and
+  mobile heartbeat clients do not parse the response body, so the new `status`
+  field breaks nothing.
 - Repo checks: `.claude/scripts/repo-checks.sh` printed `OK`.
 
 ## Lead verification
@@ -176,7 +176,7 @@ Findings: blocker 0 · major 1 (F1 confirmed → fixed, tests only) · minor 8
 (F2–F9 open, as written).
 
 F1 fix: new
-`apps/codeGeneration/src/features/codegen/sandbox-control-server.legacy-errors.test.ts`
+`apps/code-generation-worker/src/features/code-generation/sandbox-control-server.legacy-errors.test.ts`
 (2 tests: legacy heartbeat / legacy stop with non-not-found E2B error → row
 `failed` + message, handler rejects). Green on first run (behaviour already
 correct); fixer proved guard by breaking each branch → red, then restored

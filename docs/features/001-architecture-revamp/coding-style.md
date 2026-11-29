@@ -4,6 +4,9 @@ Every spec in this feature points here. The reader of the code is a first-year
 student building their first real project. If a line would make them stop and
 search the internet, rewrite it.
 
+Use the [project-wide naming guide](../../naming-conventions.md) for workspace
+names, file names, examples, and documentation expectations.
+
 ## 1. Names tell the whole story
 
 - Functions are verb phrases that say what happens, even if long:
@@ -64,7 +67,7 @@ search the internet, rewrite it.
 - Messages are full sentences a user could read:
   `'The project already has a change in progress. Wait for it to finish.'`
 - Never swallow an error silently. If you catch and continue, log it with
-  `logPlanProcess('warn', ...)` and say why it is safe to continue.
+  `logGenerationPipelineEvent('warn', ...)` and say why it is safe to continue.
 
 ## 6. Dependencies are injected, so tests stay easy
 
@@ -77,8 +80,9 @@ search the internet, rewrite it.
 
 ## 7. Logging
 
-- `logPlanProcess(level, 'service.area.event_name', { ids... })` — ids and
-  counts only. Never tokens, cookies, full prompts, or generated code bodies.
+- `logGenerationPipelineEvent(level, 'service.area.event_name', { ids... })` —
+  ids and counts only. Never tokens, cookies, full prompts, or generated code
+  bodies.
 
 ## 8. Tests read like stories
 

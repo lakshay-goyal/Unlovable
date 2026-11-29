@@ -13,7 +13,7 @@ import {
   toneChipClassNames,
 } from './landing-decor';
 
-import type { ShowcaseProject } from '@repo/types/web/features/landing/components/showcase-gallery-section';
+import type { ShowcaseProject } from '@repo/shared-types/web/features/landing/components/showcase-gallery-section';
 
 const showcaseProjects: readonly ShowcaseProject[] = [
   {

@@ -88,10 +88,11 @@ Bun services. Full CI chain was not run (only the standard-tier owned set).
   intent: map the text `tech_stack` column to `TechStack`. · failure:
   `row.techStack as TechStack` is an unchecked cast. A legacy or unknown value
   reaches the client typed as a valid stack, while `isTechStack` already exists
-  (`packages/types/src/index.ts:41`, `packages/config/src/constants/app.ts:42`)
-  and spec 11 narrows with it. That leaves two ways to do one thing. · fix:
-  narrow with `isTechStack` and throw `InternalServerError` on an unknown value,
-  as spec 11's guard does.
+  (`packages/shared-types/src/index.ts:41`,
+  `packages/service-integrations/src/constants/app.ts:42`) and spec 11 narrows
+  with it. That leaves two ways to do one thing. · fix: narrow with
+  `isTechStack` and throw `InternalServerError` on an unknown value, as spec
+  11's guard does.
 
   → fixed in
   apps/backend/src/modules/projects/services/project-read.service.ts:48-56
@@ -181,9 +182,9 @@ Bun services. Full CI chain was not run (only the standard-tier owned set).
   receives `[t2]`, expected `[t2, t1, t0]`. Pages 2 and 3 get identical
   `(before, limit)` input, so no stateless implementation of the current
   `ListTurnsQuerySchema`/`TurnSummary` contract can pass. The fix changes the
-  spec Contracts, `packages/types`, the validator and frozen TP29 — outside the
-  fixer's remit (spec and existing tests stay untouched). Left for the owner:
-  amend spec 10 to a keyset cursor `(createdAt µs, id)` with
+  spec Contracts, `packages/shared-types`, the validator and frozen TP29 —
+  outside the fixer's remit (spec and existing tests stay untouched). Left for
+  the owner: amend spec 10 to a keyset cursor `(createdAt µs, id)` with
   `ORDER BY created_at DESC, id DESC`, then rerun `/feature-tdd` +
   `/feature-execute` for TP29.
 - **F2 · confirmed.** `project-events.controller.ts:38-40` defaults to
@@ -233,7 +234,7 @@ Verify (worktree 10, after the fixes):
 - `bunx knip` → not run (report only).
 
 Note: `project-events-archived.controller.test.ts` uses
-`mock.module('@repo/db')`, which stays in effect for the rest of the test
+`mock.module('@repo/database')`, which stays in effect for the rest of the test
 process. The full `bun test` run showed no side effects.
 
 Ready: no. F1 blocker is open.

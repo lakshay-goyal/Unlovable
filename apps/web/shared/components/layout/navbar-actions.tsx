@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
 
 import { authClient } from '@repo/auth/client';
-import { useAuthStatus, useAuthStore, useAuthUser } from '@repo/state-management';
+import { useAuthStatus, useAuthStore, useAuthUser } from '@repo/client-state';
 import { Skeleton } from '@repo/ui-web/components/skeleton';
 
 const coralPillClassName =

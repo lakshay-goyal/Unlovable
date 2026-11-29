@@ -4,8 +4,8 @@ import { betterAuth, type Auth, type BetterAuthOptions } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { bearer, jwt } from 'better-auth/plugins';
 
-import { db } from '@repo/db';
-import * as schema from '@repo/db/schema';
+import { db } from '@repo/database';
+import * as schema from '@repo/database/schema';
 
 import { getTrustedOrigins } from './origins';
 

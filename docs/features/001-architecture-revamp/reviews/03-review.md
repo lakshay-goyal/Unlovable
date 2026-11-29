@@ -2,9 +2,9 @@
 
 Base 347f6ea · files 21 (1 modified, 20 untracked) · tier deep
 
-Checks run: `bun test packages/revisions` pass (63 pass, 2 skip: TP06 opt-in S3,
-TP18 waits on spec 02 codec);
-`bunx turbo run check-types --filter=@repo/revisions` pass;
+Checks run: `bun test packages/project-revisions` pass (63 pass, 2 skip: TP06
+opt-in S3, TP18 waits on spec 02 codec);
+`bunx turbo run check-types --filter=@repo/project-revisions` pass;
 `bash .claude/scripts/repo-checks.sh <wt> 347f6ea` printed `OK`. Integration
 test TP17 was not re-run here (Postgres not started by the reviewer). The
 package has no lint script.
@@ -14,7 +14,7 @@ package has no lint script.
 - **F1 · blocker · correctness · confirmed (lead: `runCommitTransaction` throws
   on HEAD mismatch before any turn lookup; loser of a same-turn race gets
   `RevisionConflictError`)**
-  `packages/revisions/src/revision-repository.ts:98-106` (with
+  `packages/project-revisions/src/revision-repository.ts:98-106` (with
   `storage/in-memory-revision-repository.ts:53-58`,
   `revision-repository.integration.test.ts:212-227`) — intent: R8/E3, when two
   workers commit the same turn at once, the loser returns the winner's revision
@@ -41,13 +41,13 @@ package has no lint script.
   `insertRevisionAndMoveProjectHead` calls with the same `turnId` and the same
   stale-free parent, and asserts one `inserted` and one `turn_already_committed`
   with the same id. Fix the learning note to match. → fixed in
-  packages/revisions/src/revision-repository.ts:105-113 (turn lookup inside the
-  transaction after `FOR UPDATE`, before the HEAD check; `23505` catch kept as a
-  safety net). In-memory fake already checks the turn first; a comment now says
-  so (storage/in-memory-revision-repository.ts:78).
+  packages/project-revisions/src/revision-repository.ts:105-113 (turn lookup
+  inside the transaction after `FOR UPDATE`, before the HEAD check; `23505`
+  catch kept as a safety net). In-memory fake already checks the turn first; a
+  comment now says so (storage/in-memory-revision-repository.ts:78).
   docs/learn/03-revision-storage-and-commit.md updated (race paragraph,
   transaction SQL). (test:
-  packages/revisions/src/revision-repository.review.integration.test.ts::two
+  packages/project-revisions/src/revision-repository.review.integration.test.ts::two
   concurrent commits of one turn (first revision) … and ::… (edit on an existing
   HEAD) …; red before the fix with
   `RevisionConflictError: The project changed…`, green after against local
@@ -58,11 +58,11 @@ package has no lint script.
 - **F2 · major · confirmed (lead: R9 maps only checksum/gunzip failure to
   integrity; bare `catch` at storage-backed-revision-store.ts:297-303 also
   swallows transport errors · errors)**
-  `packages/revisions/src/storage-backed-revision-store.ts:297-303` — intent: a
-  missing, non-gzip or altered snapshot raises `RevisionIntegrityError` (R9, Q3
-  default). · failure: the bare `catch {}` also catches every non-integrity
-  failure from `blobStorage.getObject`: an S3 500, a network timeout,
-  `AccessDenied`, or local `EACCES`. A short S3 outage during
+  `packages/project-revisions/src/storage-backed-revision-store.ts:297-303` —
+  intent: a missing, non-gzip or altered snapshot raises
+  `RevisionIntegrityError` (R9, Q3 default). · failure: the bare `catch {}` also
+  catches every non-integrity failure from `blobStorage.getObject`: an S3 500, a
+  network timeout, `AccessDenied`, or local `EACCES`. A short S3 outage during
   `loadRevisionFiles` is then reported as "the stored snapshot does not match
   its checksum", and `revisions.load.integrity_failed` is logged at error level.
   The original error is dropped (no `cause`). Callers that treat integrity
@@ -74,13 +74,13 @@ package has no lint script.
   `getObject` error unchanged. Pass `{ cause }` when wrapping. Add a test where
   `getObject` throws a generic `Error('S3 unavailable')` and assert that error
   comes through as is. → fixed in
-  packages/revisions/src/storage-backed-revision-store.ts:301-337 (only
+  packages/project-revisions/src/storage-backed-revision-store.ts:301-337 (only
   `BlobNotFoundError` and gunzip failures become `RevisionIntegrityError`, with
   the original error in `cause`; checksum mismatch unchanged; every other
   `getObject` error is rethrown as is) (test:
-  packages/revisions/src/storage-backed-revision-store.review.test.ts::an S3
-  outage while loading a snapshot surfaces the storage error unchanged, ::an S3
-  outage while loading the parent fails the edit with the storage error, not
+  packages/project-revisions/src/storage-backed-revision-store.review.test.ts::an
+  S3 outage while loading a snapshot surfaces the storage error unchanged, ::an
+  S3 outage while loading the parent fails the edit with the storage error, not
   integrity, ::a missing snapshot raises RevisionIntegrityError that keeps the
   not-found cause, ::non-gzip snapshot bytes raise RevisionIntegrityError that
   keeps the decode cause; all four red before the fix). `cause` is set after
@@ -90,9 +90,9 @@ package has no lint script.
 - **F3 · major · confirmed (lead: fake reuses caller `values.id`, so TP11
   `revisionId` assertion is vacuous; fake is untracked production helper, not
   frozen · tests)**
-  `packages/revisions/src/storage/in-memory-revision-repository.ts:47-51` (used
-  by `storage-backed-revision-store.test.ts:324-335`) — intent: TP11 shows that
-  when another writer committed the turn first, the store returns **that
+  `packages/project-revisions/src/storage/in-memory-revision-repository.ts:47-51`
+  (used by `storage-backed-revision-store.test.ts:324-335`) — intent: TP11 shows
+  that when another writer committed the turn first, the store returns **that
   writer's** revision. · failure: `simulateConcurrentCommitOnNextInsert` stores
   the "other writer's" revision from the caller's own `values`, so it has the
   same `id`, the same keys and the same sha256. A store that wrongly returned
@@ -103,56 +103,57 @@ package has no lint script.
   whose blobs (manifest) exist, and move HEAD to it. Assert that
   `committed.revisionId` equals the winner's id and that the returned
   `snapshotKey` is the winner's. → fixed in
-  packages/revisions/src/storage/in-memory-revision-repository.ts:31-77 (the
-  simulated winner gets its own id, `<id>-concurrent-winner` by default or the
-  id and keys passed to `simulateConcurrentCommitOnNextInsert(winner)`, and HEAD
-  moves to it), so frozen TP11 now fails if the store returns its own prepared
-  id (test:
-  packages/revisions/src/storage-backed-revision-store.review.test.ts::the store
-  returns the winner revision id and keys and HEAD points at the winner,
+  packages/project-revisions/src/storage/in-memory-revision-repository.ts:31-77
+  (the simulated winner gets its own id, `<id>-concurrent-winner` by default or
+  the id and keys passed to `simulateConcurrentCommitOnNextInsert(winner)`, and
+  HEAD moves to it), so frozen TP11 now fails if the store returns its own
+  prepared id (test:
+  packages/project-revisions/src/storage-backed-revision-store.review.test.ts::the
+  store returns the winner revision id and keys and HEAD points at the winner,
   ::without an explicit winner the simulated writer still uses its own revision
   id and moves HEAD; both red before the fix).
 
 - **F4 · minor · correctness**
-  `packages/revisions/src/revision-file-paths.ts:9-25` — intent: one spelling
-  per path (R1), no path that leaves the app folder. · failure: `src/./a.ts`,
-  `src//a.ts` and `src/a.ts/` all pass validation and are stored as separate
-  files next to `src/a.ts`. The same app then ends up with duplicate entries,
-  and the manifest diff reports phantom changes. `.` as a whole path is also
-  accepted. · fix: drop empty and `.` segments when normalizing
+  `packages/project-revisions/src/revision-file-paths.ts:9-25` — intent: one
+  spelling per path (R1), no path that leaves the app folder. · failure:
+  `src/./a.ts`, `src//a.ts` and `src/a.ts/` all pass validation and are stored
+  as separate files next to `src/a.ts`. The same app then ends up with duplicate
+  entries, and the manifest diff reports phantom changes. `.` as a whole path is
+  also accepted. · fix: drop empty and `.` segments when normalizing
   (`split('/').filter(s => s !== '' && s !== '.')`, but check for a leading `/`
   first), and reject a path that ends up empty. Add the cases to TP26. → fixed
-  in packages/revisions/src/revision-file-paths.ts:8-20 (empty and `.` segments
-  are dropped after the leading-`/` check; a path that ends up empty, such as
-  `.`, is rejected) (test:
-  packages/revisions/src/storage-backed-revision-store.review.test.ts::empty and
-  dot segments collapse onto the plain path, keeping the last content, ::a path
-  that is only dots and slashes is rejected; red before the fix). Added as a new
-  test file because TP26 sits in a frozen file.
+  in packages/project-revisions/src/revision-file-paths.ts:8-20 (empty and `.`
+  segments are dropped after the leading-`/` check; a path that ends up empty,
+  such as `.`, is rejected) (test:
+  packages/project-revisions/src/storage-backed-revision-store.review.test.ts::empty
+  and dot segments collapse onto the plain path, keeping the last content, ::a
+  path that is only dots and slashes is rejected; red before the fix). Added as
+  a new test file because TP26 sits in a frozen file.
 
 - **F5 · minor · security**
-  `packages/revisions/src/storage-backed-revision-store.ts:105-106` — intent: R2
-  returns the revision already made for this turn. · failure:
+  `packages/project-revisions/src/storage-backed-revision-store.ts:105-106` —
+  intent: R2 returns the revision already made for this turn. · failure:
   `findRevisionByTurnId` is not scoped to `input.projectId`. A caller that
   passes a `turnId` from project A with `projectId` B gets back project A's
   revision (keys, sha256), and that reaches spec 06/07/11 callers as a result
   for project B. · fix: if `existing.projectId !== input.projectId`, throw (for
   example `RevisionConflictError` or a typed mismatch error) instead of
   describing the revision. Add a test. → fixed in
-  packages/revisions/src/storage-backed-revision-store.ts:252-266
+  packages/project-revisions/src/storage-backed-revision-store.ts:252-266
   (`describeAlreadyCommittedRevision` throws `RevisionConflictError` when the
   turn's revision belongs to another project; this covers step 2 and the step 7
   already-committed path) (test:
-  packages/revisions/src/storage-backed-revision-store.review.test.ts::replaying
+  packages/project-revisions/src/storage-backed-revision-store.review.test.ts::replaying
   a turn under a different project id is refused; red before the fix). No new
   error class was added, because revision-types.ts belongs to spec 00.
 
-- **F6 · minor · errors** `packages/revisions/src/revision-repository.ts:49-52`
-  — intent: the contract treats only `23505` on constraint
-  `revision_turn_id_unique` as "turn already committed". · failure: any unique
-  violation (for example `revision_project_number_idx` or a primary-key clash)
-  goes through `findRevisionByTurnId`. When that returns null, the raw driver
-  error is rethrown to the store's callers. · fix: also match
+- **F6 · minor · errors**
+  `packages/project-revisions/src/revision-repository.ts:49-52` — intent: the
+  contract treats only `23505` on constraint `revision_turn_id_unique` as "turn
+  already committed". · failure: any unique violation (for example
+  `revision_project_number_idx` or a primary-key clash) goes through
+  `findRevisionByTurnId`. When that returns null, the raw driver error is
+  rethrown to the store's callers. · fix: also match
   `constraint === 'revision_turn_id_unique'` (on the error or on `error.cause`),
   and let other unique violations surface as a named error. → not fixed: after
   the F1 fix, the same-turn race in one project is settled inside the
@@ -164,17 +165,17 @@ package has no lint script.
   types.
 
 - **F7 · minor · tests**
-  `packages/revisions/src/storage/s3-blob-storage.test.ts:44-53` — intent: TP19
-  checks that the put sends the conditional, checksummed and encrypted headers.
-  · failure: the test asserts the input recorded by a fake client, which
-  `.claude/rules/tests.md` forbids ("Never assert that a mock was called"). The
-  spec requires this assertion, so the rule and the spec conflict. · fix: per
-  CLAUDE.md, amend `tests.md` in this PR to allow asserting the outgoing request
-  at an external SDK seam, or record the exception in `decisions.md`. → not
-  fixed (as instructed): this is a rule question, so the code and the frozen
-  TP19 test stay as they are. Someone needs to decide whether to amend
-  `.claude/rules/tests.md` to allow asserting the outgoing request at an
-  external SDK seam, or to record the exception in
+  `packages/project-revisions/src/storage/s3-blob-storage.test.ts:44-53` —
+  intent: TP19 checks that the put sends the conditional, checksummed and
+  encrypted headers. · failure: the test asserts the input recorded by a fake
+  client, which `.claude/rules/tests.md` forbids ("Never assert that a mock was
+  called"). The spec requires this assertion, so the rule and the spec conflict.
+  · fix: per CLAUDE.md, amend `tests.md` in this PR to allow asserting the
+  outgoing request at an external SDK seam, or record the exception in
+  `decisions.md`. → not fixed (as instructed): this is a rule question, so the
+  code and the frozen TP19 test stay as they are. Someone needs to decide
+  whether to amend `.claude/rules/tests.md` to allow asserting the outgoing
+  request at an external SDK seam, or to record the exception in
   `docs/features/001-architecture-revamp/decisions.md`.
 
 ## Checked and fine
@@ -183,9 +184,9 @@ package has no lint script.
   and TP18 is skipped until spec 02's codec lands, as the manifest records).
   Nothing out of scope (turn row updates, backfill, lifecycle rules) was built.
 - Layers: package-only change. Blob storage, keys, manifest, repository and
-  store each do their own job. `logPlanProcess` and the spec 00 config and error
-  types are reused. There is no storage abstraction beyond the two-method
-  interface.
+  store each do their own job. `logGenerationPipelineEvent` and the spec 00
+  config and error types are reused. There is no storage abstraction beyond the
+  two-method interface.
 - Data: no schema or migration changes. The transaction follows the contract
   order with `FOR UPDATE`. Lookups use the existing `turn_id` unique index and
   `(id, project_id)`. There are no queries in loops.
@@ -212,12 +213,13 @@ Verify (worktree 03, after fixes):
 
 - guard `frozen` → OK (8 frozen test files unchanged)
 - `repo-checks.sh . 347f6ea` → OK
-- `bun test packages/revisions` → pass (74 pass, 2 skip: TP06 S3 opt-in, TP18
-  waits on spec 02 codec); Postgres integration tests ran against local Postgres
+- `bun test packages/project-revisions` → pass (74 pass, 2 skip: TP06 S3 opt-in,
+  TP18 waits on spec 02 codec); Postgres integration tests ran against local
+  Postgres
 - `bunx turbo run lint --filter='!mobile'` → pass (revisions and Bun services
   have no lint script, so not covered)
 - `bun run format:check` → fail (repo-wide, already failing; in
-  packages/revisions only 3 frozen/pre-existing test files:
+  packages/project-revisions only 3 frozen/pre-existing test files:
   declared-dependencies.test.ts, create-blob-storage.test.ts,
   testing/in-memory-revision-store.test.ts)
 - `bunx turbo run check-types --filter='!mobile'` → pass

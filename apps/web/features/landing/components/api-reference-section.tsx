@@ -5,11 +5,11 @@ import { useMemo, useState } from 'react';
 
 import { openApiSpec } from '../api-reference/openapi';
 
-import type { OpenApiSchema } from '@repo/types/web/features/landing/api-reference/openapi';
+import type { OpenApiSchema } from '@repo/shared-types/web/features/landing/api-reference/openapi';
 import type {
   EndpointEntry,
   HttpMethod,
-} from '@repo/types/web/features/landing/components/api-reference-section';
+} from '@repo/shared-types/web/features/landing/components/api-reference-section';
 
 const methodStyles: Record<HttpMethod, string> = {
   get: 'bg-sky-soft text-sky-deep',

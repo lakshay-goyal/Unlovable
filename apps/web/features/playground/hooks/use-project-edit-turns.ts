@@ -11,12 +11,12 @@ import {
 } from '../utils/project-turn-chat';
 import { createRevisionLoadTracker } from '../utils/revision-load-tracker';
 
-import type { RevisionFilesResponseData } from '@repo/types';
+import type { RevisionFilesResponseData } from '@repo/shared-types';
 import type {
   UseProjectEditTurnsInput,
   UseProjectEditTurnsResult,
-} from '@repo/types/web/features/playground/hooks/use-project-edit-turns';
-import type { PlaygroundChatMessage } from '@repo/types/web/features/playground/utils/project-turn-chat';
+} from '@repo/shared-types/web/features/playground/hooks/use-project-edit-turns';
+import type { PlaygroundChatMessage } from '@repo/shared-types/web/features/playground/utils/project-turn-chat';
 
 import { fetchBackend, getBackendUrl } from '@/shared/api/backend-api';
 

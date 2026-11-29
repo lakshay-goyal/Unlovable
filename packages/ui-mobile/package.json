@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@expo/ui": "~56.0.15",
-    "@repo/config": "*",
+    "@repo/service-integrations": "*",
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "*",
     "@types/react": "~19.2.2",
@@ -35,6 +35,7 @@
     "typescript": "~6.0.3"
   },
   "dependencies": {
-    "@repo/types": "*"
-  }
+    "@repo/shared-types": "*"
+  },
+  "description": "Shared React Native and NativeWind components and theme values for the mobile client."
 }

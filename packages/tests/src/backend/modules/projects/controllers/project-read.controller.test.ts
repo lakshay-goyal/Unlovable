@@ -11,7 +11,7 @@ import {
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import express, { type Request, Router } from 'express';
 
-import { InMemoryRevisionStore } from '../../../../revisions/testing';
+import { InMemoryRevisionStore } from '../../../../project-revisions/testing';
 import { InMemoryProjectReadRepository } from '../repositories/__tests__/in-memory-project-read-repository';
 
 import type { Server } from 'node:http';

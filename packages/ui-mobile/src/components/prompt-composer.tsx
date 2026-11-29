@@ -5,7 +5,7 @@ import { mobileTheme } from '../theme';
 
 import { Text } from './text';
 
-import type { PromptComposerProps } from '@repo/types/ui-mobile/components/prompt-composer';
+import type { PromptComposerProps } from '@repo/shared-types/ui-mobile/components/prompt-composer';
 
 export const PromptComposer = ({
   accessoryLeft,

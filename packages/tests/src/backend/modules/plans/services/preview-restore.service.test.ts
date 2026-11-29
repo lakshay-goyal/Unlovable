@@ -4,14 +4,17 @@ import { LegacyProjectBackfillService } from 'backend/src/modules/plans/services
 import { PreviewRestoreService } from 'backend/src/modules/plans/services/preview-restore.service.ts';
 import { describe, expect, test } from 'bun:test';
 
-import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/config';
+import {
+  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
+  buildPreviewEnsureJobId,
+} from '@repo/service-integrations';
 
-import { InMemoryJobQueueProducer } from '../../../../pipeline-runtime/testing';
-import { InMemoryRevisionStore } from '../../../../revisions/testing';
+import { InMemoryJobQueueProducer } from '../../../../durable-job-runtime/testing';
+import { InMemoryRevisionStore } from '../../../../project-revisions/testing';
 import { createInMemoryPlansModuleRepositories } from '../repositories/__tests__/in-memory-plans-module-repositories';
 
-import type { PreviewJobPayload } from '@repo/types';
-import type { ParsedBoltArtifact } from '@repo/types/artifact-xml/artifact-xml-types';
+import type { PreviewJobPayload } from '@repo/shared-types';
+import type { ParsedBoltArtifact } from '@repo/shared-types/generated-artifact-xml/artifact-xml-types';
 
 const ownerId = 'user-owner';
 const strangerId = 'user-stranger';

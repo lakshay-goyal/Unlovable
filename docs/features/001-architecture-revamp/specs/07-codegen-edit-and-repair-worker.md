@@ -13,16 +13,16 @@ a plan again returns the existing generation
 no queue, prompt or worker exists for follow-up edits. The only "edit" today is
 the build-repair loop, which re-asks the model for whole files without streaming
 or timeouts
-(`apps/codeGeneration/src/features/codegen/sandbox-preview-runner.ts:521-614`),
+(`apps/code-generation-worker/src/features/code-generation/sandbox-preview-runner.ts:521-614`),
 fills its 60 000-character budget with starter boilerplate in insertion order
 and clips files mid-content (`:521-531`), and writes the result only into the
 sandbox (`:607`).
 
 When this task is done, `codegen.edit` and `codegen.repair` jobs (routed by spec
 00's `routeCodegenJobToProcessor`) are handled by two processors in
-`apps/codeGeneration/src/features/edits/`. Each loads the base revision, builds
-a small, relevant, never-clipped context through `ContextSourceProvider`s (the
-seam for future MCP / web-crawl / skill providers), asks the model for
+`apps/code-generation-worker/src/features/edits/`. Each loads the base revision,
+builds a small, relevant, never-clipped context through `ContextSourceProvider`s
+(the seam for future MCP / web-crawl / skill providers), asks the model for
 SEARCH/REPLACE edits, applies them with a fallback ladder (self-correct, then
 single-file rewrite), commits a new immutable revision with a server-computed
 diff, records a transcript, and asks the preview manager to show the new HEAD.
@@ -458,30 +458,31 @@ same names with `repair` for the repair processor. Fields: ids and counts only.
 
 ## Changes
 
-1. `apps/codeGeneration/src/features/edits/context/context-source-provider.ts`
+1. `apps/code-generation-worker/src/features/edits/context/context-source-provider.ts`
    (new) — types and interface.
-2. `apps/codeGeneration/src/features/edits/context/relevance-scoring.ts` (new) —
-   scoring. Algorithm: `words = extractMeaningfulWordsFromMessage(message)`
-   (lowercase, split on `/[^a-z0-9]+/`, keep length ≥ 3, drop stopwords,
-   unique). For each file: `score = 0`; if `focusPaths` has it →
-   `+FOCUS_PATH_SCORE`; if the lowercased message contains the lowercased full
-   path, or the basename with extension, or the basename without extension when
-   it has ≥ 4 characters → `+PATH_MENTION_SCORE`; `fileWords` = lowercased words
-   of path and content split the same way; `+SHARED_WORD_SCORE` per message word
-   in `fileWords`, capped at `SHARED_WORD_SCORE_CAP`; if in `ENTRY_FILE_PATHS` →
+2. `apps/code-generation-worker/src/features/edits/context/relevance-scoring.ts`
+   (new) — scoring. Algorithm:
+   `words = extractMeaningfulWordsFromMessage(message)` (lowercase, split on
+   `/[^a-z0-9]+/`, keep length ≥ 3, drop stopwords, unique). For each file:
+   `score = 0`; if `focusPaths` has it → `+FOCUS_PATH_SCORE`; if the lowercased
+   message contains the lowercased full path, or the basename with extension, or
+   the basename without extension when it has ≥ 4 characters →
+   `+PATH_MENTION_SCORE`; `fileWords` = lowercased words of path and content
+   split the same way; `+SHARED_WORD_SCORE` per message word in `fileWords`,
+   capped at `SHARED_WORD_SCORE_CAP`; if in `ENTRY_FILE_PATHS` →
    `+ENTRY_FILE_SCORE`. Then take the three highest-scoring files with score > 0
    (plus every focus path): each file they import, and each file importing them
    (via `findRelativeImportsInFile`), gets `+IMPORT_NEIGHBOUR_SCORE` once.
    Record a human-readable `reasons` entry for every bonus.
-3. `apps/codeGeneration/src/features/edits/context/import-graph.ts` (new) —
-   relative import resolution per Contracts; import pattern
+3. `apps/code-generation-worker/src/features/edits/context/import-graph.ts`
+   (new) — relative import resolution per Contracts; import pattern
    `/(?:import|export)[^'"]*?from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g`.
-4. `apps/codeGeneration/src/features/edits/context/repo-map.ts` (new) —
+4. `apps/code-generation-worker/src/features/edits/context/repo-map.ts` (new) —
    repository map text.
-5. `apps/codeGeneration/src/features/edits/context/error-path-extraction.ts`
+5. `apps/code-generation-worker/src/features/edits/context/error-path-extraction.ts`
    (new) — strip `appDirectory + '/'` and leading `./`, normalise backslashes,
    keep only paths in `knownPaths`.
-6. `apps/codeGeneration/src/features/edits/context/repository-files-context-provider.ts`
+6. `apps/code-generation-worker/src/features/edits/context/repository-files-context-provider.ts`
    (new) — `collectContext`: score files; walk them in score order, skipping
    files with score 0, files in `FILES_NEVER_SHOWN_IN_FULL`, and files longer
    than `MAXIMUM_SINGLE_EDITABLE_FILE_CHARACTERS`; include a file only if
@@ -489,36 +490,37 @@ same names with `repair` for the repair processor. Fields: ids and counts only.
    otherwise skip it and try the next (never clip). If no file scored above 0,
    fall back to the entry files that exist. Each included file becomes a snippet
    `{ sourceName: 'repository-files', title: path, text: content, filePath: path }`.
-7. `apps/codeGeneration/src/features/edits/context/edit-context-builder.ts`
+7. `apps/code-generation-worker/src/features/edits/context/edit-context-builder.ts`
    (new) — runs every provider in order (one after another, not in parallel, so
    the budget is easy to follow); snippets with `filePath` become
    `editableFiles`; others become `extraSnippets`;
    `repositoryMapText = buildRepositoryMapText(request.files)`; a provider that
    throws is logged (`codegen.edit.context.provider_failed`, `providerName`) and
    skipped.
-8. `apps/codeGeneration/src/features/edits/edit-prompts.ts` (new) — prompt
-   constants and builders per Contracts.
-9. `apps/codeGeneration/src/features/edits/edit-apply-pipeline.ts` (new) —
-   algorithm below.
-10. `apps/codeGeneration/src/features/edits/edit-turn-shared-steps.ts` (new) —
-    error classes, `mapEditJobErrorToTurnFailure`,
+8. `apps/code-generation-worker/src/features/edits/edit-prompts.ts` (new) —
+   prompt constants and builders per Contracts.
+9. `apps/code-generation-worker/src/features/edits/edit-apply-pipeline.ts` (new)
+   — algorithm below.
+10. `apps/code-generation-worker/src/features/edits/edit-turn-shared-steps.ts`
+    (new) — error classes, `mapEditJobErrorToTurnFailure`,
     `listChangedPathsBetweenFileSets`, plus shared helpers used by both
     processors: `markTurnRunningOrSkipReplay`,
     `assertProjectHeadIsStillTheBaseRevision`, `loadThreadHistoryTurns`,
     `streamEditReplyFromModel`, `commitRevisionAndAnnounce`,
     `failTurnWithReason`, `enqueuePreviewForNewRevisionSafely`.
-11. `apps/codeGeneration/src/features/edits/edit-job-processor.ts` — replace the
-    spec 00 stub with `EditTurnJobProcessor` and `processEditJob`.
-12. `apps/codeGeneration/src/features/edits/repair-job-processor.ts` — replace
-    the spec 00 stub with `RepairTurnJobProcessor` and `processRepairJob`.
-13. `apps/codeGeneration/src/features/edits/__fixtures__/` (new) —
+11. `apps/code-generation-worker/src/features/edits/edit-job-processor.ts` —
+    replace the spec 00 stub with `EditTurnJobProcessor` and `processEditJob`.
+12. `apps/code-generation-worker/src/features/edits/repair-job-processor.ts` —
+    replace the spec 00 stub with `RepairTurnJobProcessor` and
+    `processRepairJob`.
+13. `apps/code-generation-worker/src/features/edits/__fixtures__/` (new) —
     `hero-dark-edit-reply.xml` (two patches + one create),
     `ambiguous-search-reply.xml`, `self-correct-reply.xml`,
     `file-rewrite-reply.xml`, `no-edits-reply.xml`, `repair-reply.xml`,
     `next-build-error.txt` (real Next.js error output naming
     `./app/page.tsx:12:5`), `vite-error.txt`, `base-app-files.json` (a small
     Vite app of ~8 files).
-14. `apps/codeGeneration/src/features/edits/__test-helpers__/` (new) —
+14. `apps/code-generation-worker/src/features/edits/__test-helpers__/` (new) —
     `exact-match-edit-applier.ts` (test-only `applyEdits`: exact match only,
     per-file atomic, returns `ApplyFileEditsResult`), `fixture-edits-parser.ts`
     (test-only `parseEdits` for the fixtures above), `edit-test-setup.ts` (wires
@@ -674,134 +676,135 @@ TDD order: pure context helpers → prompts → apply pipeline → processors.
 
 - **TP01** (R5, E1) A message naming "hero" ranks `src/components/hero.tsx`
   first with a path-mention reason → ranked paths and reasons ·
-  `apps/codeGeneration/src/features/edits/context/relevance-scoring.test.ts`
+  `apps/code-generation-worker/src/features/edits/context/relevance-scoring.test.ts`
 - **TP02** (R5) Shared words add 5 points each up to 40, stopwords add nothing,
   and files imported by the top file get the neighbour bonus → scores ·
-  `apps/codeGeneration/src/features/edits/context/relevance-scoring.test.ts`
+  `apps/code-generation-worker/src/features/edits/context/relevance-scoring.test.ts`
 - **TP03** (R14) Focus paths get the focus bonus and their importers get the
   neighbour bonus → scores ·
-  `apps/codeGeneration/src/features/edits/context/relevance-scoring.test.ts`
+  `apps/code-generation-worker/src/features/edits/context/relevance-scoring.test.ts`
 - **TP04** (R5) `./x`, `../x`, `@/x` and `index.tsx` imports resolve to known
   paths and unknown packages are ignored → resolved list ·
-  `apps/codeGeneration/src/features/edits/context/import-graph.test.ts`
+  `apps/code-generation-worker/src/features/edits/context/import-graph.test.ts`
 - **TP05** (R5) The repo map has one sorted line per file listing exported names
   → exact text ·
-  `apps/codeGeneration/src/features/edits/context/repo-map.test.ts`
+  `apps/code-generation-worker/src/features/edits/context/repo-map.test.ts`
 - **TP06** (R14, E14) Error text from Next.js and Vite fixtures yields only
   known project paths, without the app directory prefix, in order of first
   mention → path list ·
-  `apps/codeGeneration/src/features/edits/context/error-path-extraction.test.ts`
+  `apps/code-generation-worker/src/features/edits/context/error-path-extraction.test.ts`
 - **TP07** (R5, E3, E4) With a small budget the provider skips a too-large top
   file and lock files, includes the next files whole, and never returns a
   partial file → snippet paths and full texts ·
-  `apps/codeGeneration/src/features/edits/context/repository-files-context-provider.test.ts`
+  `apps/code-generation-worker/src/features/edits/context/repository-files-context-provider.test.ts`
 - **TP08** (R5, E2) A message with no useful words returns the existing entry
   files → snippet paths ·
-  `apps/codeGeneration/src/features/edits/context/repository-files-context-provider.test.ts`
+  `apps/code-generation-worker/src/features/edits/context/repository-files-context-provider.test.ts`
 - **TP09** (R4, E15) The builder splits file snippets from extra snippets,
   includes the repository map, and skips a throwing provider → context object ·
-  `apps/codeGeneration/src/features/edits/context/edit-context-builder.test.ts`
+  `apps/code-generation-worker/src/features/edits/context/edit-context-builder.test.ts`
 - **TP10** (R6) Thread history renders oldest first with kind, status, message
   and summary, cutting long text to 300 characters → exact text ·
-  `apps/codeGeneration/src/features/edits/edit-prompts.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-prompts.test.ts`
 - **TP11** (R1, R14) Edit and repair user messages contain the sections in the
   documented order, with full file contents and the last 6 000 characters of the
   error → section order and content ·
-  `apps/codeGeneration/src/features/edits/edit-prompts.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-prompts.test.ts`
 - **TP12** (R9, E5) An ambiguous SEARCH is fixed by the self-correct call, which
   receives the file's full content → result strategy `self_correct`, recorded
   LLM request ·
-  `apps/codeGeneration/src/features/edits/edit-apply-pipeline.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-apply-pipeline.test.ts`
 - **TP13** (R9, E6) When self-correct also fails, the file-rewrite call fixes it
   → strategy `file_rewrite`, two fallback calls ·
-  `apps/codeGeneration/src/features/edits/edit-apply-pipeline.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-apply-pipeline.test.ts`
 - **TP14** (R10, E8) Six failing files return all failed without any model call
   → zero fallback calls ·
-  `apps/codeGeneration/src/features/edits/edit-apply-pipeline.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-apply-pipeline.test.ts`
 - **TP15** (R9, E9, E10) A create of an existing file becomes a rewrite and a
   delete of a missing file is accepted unchanged, both without model calls →
   results and zero calls ·
-  `apps/codeGeneration/src/features/edits/edit-apply-pipeline.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-apply-pipeline.test.ts`
 - **TP16** (R10, E16) A fallback call that throws an LLM timeout becomes that
   file's failure → failed result with the fallback reason ·
-  `apps/codeGeneration/src/features/edits/edit-apply-pipeline.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-apply-pipeline.test.ts`
 - **TP17** (R1, R11, R13) A successful edit job commits revision 2 with parent
   revision 1 and source `edit`, completes the turn with the model's summary, and
   enqueues `preview.ensure` for the new revision with the turn as trigger →
   store, turn, queue ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP18** (R7, R11, R13) The successful job publishes `turn_started`,
   `llm_delta` events in order, one `edit_applied` per changed path with its
   strategy, `revision_committed`, `turn_completed` → project stream events ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP19** (R5, R6) The main LLM request uses purpose `edit`, `edit@1`, the edit
   model, the `</edit>` boundary, and its user message contains the thread
   history without the current turn → recorded request ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP20** (R2, E13) A finished turn is skipped without model calls; a missing
   turn throws `PermanentJobFailure`; a running turn whose revision exists
   completes with the first revision → outcomes ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP21** (R3, E12) A HEAD that moved past the base revision fails the turn
   with `conflict` and the exact message, with no model call → turn failure, zero
-  requests · `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  requests ·
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP22** (R8) A reply with no edits fails with `no_changes` "The model did not
   propose any change." and publishes parser problems as stage logs → turn
   failure and events ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP23** (R10, E7) One of two files failing after fallbacks fails the turn
   with `edit_apply_failed`, commits nothing, publishes `edit_failed` for that
   file and no `edit_applied` → store, events ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP24** (R12, E11) Edits that change nothing fail with `no_changes` → turn
   failure, empty store ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP25** (R15) LLM timeout, truncation and provider error map to
   `llm_timeout`, `llm_truncated`, `llm_provider_error` without throwing; a
   commit `RevisionConflictError` maps to `conflict`; a plain
   `Error('connection refused')` from the revision store is rethrown → failures /
   thrown error ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP26** (R13) A transcript save failure is logged and the turn still
   completes with `turnXmlKey` null → turn record ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP27** (R16, E17) A preview enqueue that throws still completes the turn →
   turn state ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP28** (R14) A repair job puts the file named in the error first in the
   context, uses the repair prompt and purpose, commits with source `repair`, and
   enqueues `preview.ensure` with the repair turn as trigger → recorded request,
   store, queue ·
-  `apps/codeGeneration/src/features/edits/repair-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/repair-job-processor.test.ts`
 - **TP29** (R14, R15) A repair job whose model call times out fails the repair
   turn with `llm_timeout` and publishes `turn_failed` → turn and events ·
-  `apps/codeGeneration/src/features/edits/repair-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/repair-job-processor.test.ts`
 - **TP30** (R2, R3, E13) A re-delivered running turn whose revision was already
   committed (project HEAD is that revision, not the job's base) completes with
   the first revision instead of failing with `conflict` → turn record ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP31** (R6) With 8 earlier turns and `editThreadHistoryTurns = 6` the
   request holds exactly turns 3–8 oldest first; with 0 it says
   `No earlier changes.` → recorded request ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP32** (R10) The fallback cap counts only files that need model fallbacks: 4
   unmatched files plus 2 deletes of missing files, and exactly 5 unmatched
   files, both still get fallback calls → fallback call counts ·
-  `apps/codeGeneration/src/features/edits/edit-apply-pipeline.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-apply-pipeline.test.ts`
 - **TP33** (R12, R15) A commit that throws `EmptyRevisionError` fails the turn
   with `no_changes` without rethrowing and enqueues no preview → turn, queue ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP34** (R11, R12) When one file's edit changes nothing and another's does,
   the turn commits and only the changed path gets `edit_applied` → events ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 - **TP35** (R9, R11) Two `<edit>` blocks for one path both apply with one
   `edit_applied`; when the second block fails, exactly one self-correct call is
   made for that path → events, recorded requests ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`,
-  `apps/codeGeneration/src/features/edits/edit-apply-pipeline.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`,
+  `apps/code-generation-worker/src/features/edits/edit-apply-pipeline.test.ts`
 - **TP36** (R7) Fallback calls publish no `llm_delta`; delta `chunkIndex` values
   strictly increase and match the main call's chunks → project stream events ·
-  `apps/codeGeneration/src/features/edits/edit-job-processor.test.ts`
+  `apps/code-generation-worker/src/features/edits/edit-job-processor.test.ts`
 
 ## Out of scope
 
@@ -851,16 +854,17 @@ TDD order: pure context helpers → prompts → apply pipeline → processors.
 ## Verification
 
 ```
-bun test apps/codeGeneration/src/features/edits
-bunx turbo run check-types --filter=codegeneration
+bun test apps/code-generation-worker/src/features/edits
+bunx turbo run check-types --filter=code-generation-worker
 bunx turbo run lint --filter='!mobile' && bun run format:check && bunx turbo run check-types --filter='!mobile' && bun test && bunx turbo run build --filter='!mobile'
 bash .claude/scripts/repo-checks.sh .claude/worktrees/001-architecture-revamp-07 <base-sha>
 ```
 
-Bun services have no lint script, so lint does not cover `apps/codeGeneration`;
-say so. Manual smoke only after specs 01–05, 08 and 11 are merged: send "make
-the hero background darker" through `POST /api/projects/:id/turns`, read the new
-revision's diff with `GET /api/projects/:id/revisions/:revisionId/diff`.
+Bun services have no lint script, so lint does not cover
+`apps/code-generation-worker`; say so. Manual smoke only after specs 01–05, 08
+and 11 are merged: send "make the hero background darker" through
+`POST /api/projects/:id/turns`, read the new revision's diff with
+`GET /api/projects/:id/revisions/:revisionId/diff`.
 
 ## How to write the code (beginner-friendly rules for this spec)
 

@@ -5,7 +5,7 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 
 import { BrandBackground, Button, GlassSurface, PlanSummary, Screen, Text } from '@repo/ui-mobile';
 
-import type { PromptPlan } from '@repo/api-client';
+import type { PromptPlan } from '@repo/backend-api-client';
 
 import { mobileApiClient } from '@/shared/api/mobile-api';
 import { MobileLogo } from '@/shared/brand/mobile-logo';

@@ -10,18 +10,19 @@ box only echoes text on the client
 (`apps/web/features/playground/components/code-playground.tsx:1164`), and the
 only "edit" the system ever makes is the repair loop, which asks the model for
 whole files and writes them into the sandbox
-(`apps/codeGeneration/src/features/codegen/sandbox-preview-runner.ts:521-614`):
+(`apps/code-generation-worker/src/features/code-generation/sandbox-preview-runner.ts:521-614`):
 expensive, prone to unrelated drift, and unable to touch a file that was clipped
 from the context (`:524-531`). There is no stored diff of what changed between
 two versions. `docs/architecture-revamp.html` § Diff-based updates recommends
 SEARCH/REPLACE blocks as the model's edit format (no line numbers to miscount)
 and a server-computed unified diff as the stored format.
 
-When this task is done, `@repo/revisions` implements the two pure functions spec
-00 § G declared: `applyFileEditsToFiles`, which applies parsed edits to a file
-set with exact, then whitespace-tolerant, then fuzzy matching, file by file and
-all-or-nothing per file; and `createUnifiedPatchBetweenFileSets`, which produces
-a canonical `git`-style unified diff and the list of changed paths.
+When this task is done, `@repo/project-revisions` implements the two pure
+functions spec 00 § G declared: `applyFileEditsToFiles`, which applies parsed
+edits to a file set with exact, then whitespace-tolerant, then fuzzy matching,
+file by file and all-or-nothing per file; and
+`createUnifiedPatchBetweenFileSets`, which produces a canonical `git`-style
+unified diff and the list of changed paths.
 
 ## Requirements
 
@@ -168,26 +169,28 @@ caller does
 
 ## Changes
 
-1. `packages/revisions/src/search-replace/search-replace-constants.ts` (new).
-2. `packages/revisions/src/search-replace/edit-file-paths.ts` (new) —
+1. `packages/project-revisions/src/search-replace/search-replace-constants.ts`
+   (new).
+2. `packages/project-revisions/src/search-replace/edit-file-paths.ts` (new) —
    `normalizeEditFilePath`: replace `\\` with `/`, strip leading `./` (repeat),
    `path.posix.normalize`; return `null` for empty, `.`, absolute, `..`,
    starting with `../` or containing `/../`.
-3. `packages/revisions/src/search-replace/levenshtein-distance.ts` (new) — two
-   rows of numbers (`previousRow`, `currentRow`), nested `for` loops, a header
-   comment explaining "the fewest single-character insertions, deletions or
-   substitutions to turn one text into the other" with a 3×3 worked example.
-4. `packages/revisions/src/search-replace/block-match.ts` (new) — the type.
-5. `packages/revisions/src/search-replace/exact-matcher.ts` (new) —
+3. `packages/project-revisions/src/search-replace/levenshtein-distance.ts` (new)
+   — two rows of numbers (`previousRow`, `currentRow`), nested `for` loops, a
+   header comment explaining "the fewest single-character insertions, deletions
+   or substitutions to turn one text into the other" with a 3×3 worked example.
+4. `packages/project-revisions/src/search-replace/block-match.ts` (new) — the
+   type.
+5. `packages/project-revisions/src/search-replace/exact-matcher.ts` (new) —
    `countOccurrences` with an `indexOf` loop (advance by 1, so overlapping
    repeats count — TP19); insert REPLACE by slicing, never `String.replace`
    (TP20); `findExactMatch`: count 0 → `not_found`; >1 → `ambiguous`; 1 →
    `found` with `strategy: 'exact'` and the REPLACE text unchanged.
-6. `packages/revisions/src/search-replace/whitespace-tolerant-matcher.ts` (new)
-   — Step 1 split file and search into lines; drop leading and trailing blank
-   lines from the search (`searchFirstLine` is the first non-blank line — TP18);
-   drop up to the same number of blank lines from the start and end of REPLACE,
-   removing only lines that are blank (TP17; review 04 F2); Step 2
+6. `packages/project-revisions/src/search-replace/whitespace-tolerant-matcher.ts`
+   (new) — Step 1 split file and search into lines; drop leading and trailing
+   blank lines from the search (`searchFirstLine` is the first non-blank line —
+   TP18); drop up to the same number of blank lines from the start and end of
+   REPLACE, removing only lines that are blank (TP17; review 04 F2); Step 2
    `trimmedSearch = searchLines.map(trim)`; Step 3 for every start line `i`
    where `i + searchLines.length <= fileLines.length`, compare trimmed file
    lines one by one; collect matching starts; Step 4 0 → `not_found`, >1 →
@@ -200,15 +203,15 @@ caller does
      characters of the file line's own indentation style (copy from the file
      line: tabs stay tabs); negative → remove up to that many leading whitespace
      characters; blank lines stay blank.
-7. `packages/revisions/src/search-replace/fuzzy-matcher.ts` (new) — guard the
-   size limits first (`not_found` when exceeded); for each window of
+7. `packages/project-revisions/src/search-replace/fuzzy-matcher.ts` (new) —
+   guard the size limits first (`not_found` when exceeded); for each window of
    `searchLines.length` lines compute
    `calculateTextSimilarity(windowLines.map(trim).join('\n'), searchLines.map(trim).join('\n'))`;
    remember best and second best; accept when `best >= minimumSimilarity` and
    `best - secondBest >= FUZZY_MATCH_MINIMUM_LEAD`; replacement re-indented like
    step 6.
-8. `packages/revisions/src/search-replace/apply-patch-edit-to-file.ts` (new) —
-   `applyPatchEditToFileContent`: `workingContent = fileContent`;
+8. `packages/project-revisions/src/search-replace/apply-patch-edit-to-file.ts`
+   (new) — `applyPatchEditToFileContent`: `workingContent = fileContent`;
    `weakestStrategy = 'exact'`; for each block (index `blockIndex`): empty
    SEARCH (after trimming) → failed `search_not_found`; try exact, then
    whitespace, then fuzzy (stop at the first that is not `not_found`;
@@ -216,8 +219,9 @@ caller does
    `workingContent`; update `weakestStrategy` with `chooseWeakerStrategy`.
    Return applied with the final content. Nothing is written back unless every
    block succeeded (R5).
-9. `packages/revisions/src/search-replace/apply-file-edits.ts` — replace the
-   stub. `applyFileEditsToFiles({ baseFiles, edits, fuzzyMinimumSimilarity })`:
+9. `packages/project-revisions/src/search-replace/apply-file-edits.ts` — replace
+   the stub.
+   `applyFileEditsToFiles({ baseFiles, edits, fuzzyMinimumSimilarity })`:
    1. `currentFilesByPath = new Map()` from `baseFiles` (paths normalized,
       content CRLF → LF); keep `baseContentByPath` as a copy.
    2. For each edit in order: `path = normalizeEditFilePath(edit.path)`; `null`
@@ -231,7 +235,7 @@ caller does
    4. Build `files` sorted by path; `changedPaths` = sorted union of paths where
       the base and final content differ or exist on one side only.
    5. Return `{ files, outcomes, changedPaths }` (outcomes in edit order).
-10. `packages/revisions/src/unified-diff.ts` — replace the stub.
+10. `packages/project-revisions/src/unified-diff.ts` — replace the stub.
     `createUnifiedPatchBetweenFileSets({ baseFiles, nextFiles })`: maps by path;
     `allPaths` sorted union; for each path: same content → skip; otherwise
     `oldName = base has it ? 'a/' + path : '/dev/null'`,
@@ -239,8 +243,8 @@ caller does
     `section = createTwoFilesPatch(oldName, newName, baseContent ?? '', nextContent ?? '', undefined, undefined, { context: 3, headerOptions: FILE_HEADERS_ONLY })`;
     push `diff --git a/${path} b/${path}\n${section}`;
     `changedPaths.push(path)`. `patchText = sections.join('')`.
-11. `packages/revisions/src/search-replace/__fixtures__/` (new) — JSON files,
-    each
+11. `packages/project-revisions/src/search-replace/__fixtures__/` (new) — JSON
+    files, each
     `{ "description", "baseFile", "blocks": [{ "search", "replace" }], "expectedContent" | "expectedFailure" }`:
     `indentation-drift.json` (model used 2 spaces, file uses 4),
     `trailing-space-drift.json`, `ambiguous-anchor.json` (`</div>` twice),
@@ -248,11 +252,12 @@ caller does
     `block-order-dependency.json` (second block searches text produced by the
     first), `tabs-file.json`, `crlf-file.json`.
 12. Tests (new):
-    `packages/revisions/src/search-replace/levenshtein-distance.test.ts`,
+    `packages/project-revisions/src/search-replace/levenshtein-distance.test.ts`,
     `exact-matcher.test.ts`, `whitespace-tolerant-matcher.test.ts`,
     `fuzzy-matcher.test.ts`, `apply-patch-edit-to-file.test.ts`,
     `apply-file-edits.test.ts`, `apply-file-edits.property.test.ts`,
-    `edit-file-paths.test.ts`; `packages/revisions/src/unified-diff.test.ts`.
+    `edit-file-paths.test.ts`;
+    `packages/project-revisions/src/unified-diff.test.ts`.
 13. `docs/learn/04-search-replace-edit-engine.md` (new) — learning note.
 
 ## Edge cases
@@ -286,89 +291,89 @@ property tests.
 
 - **TP01** (R4) Levenshtein distance of known pairs (`kitten`/`sitting` = 3,
   empty strings, identical text) and similarity of empty texts is 1 → numbers ·
-  `packages/revisions/src/search-replace/levenshtein-distance.test.ts`
+  `packages/project-revisions/src/search-replace/levenshtein-distance.test.ts`
 - **TP02** (R8, E9) Path normalization accepts `./src/a.ts` and `src\\b.ts` and
   rejects empty, absolute and parent paths → normalized strings / null ·
-  `packages/revisions/src/search-replace/edit-file-paths.test.ts`
+  `packages/project-revisions/src/search-replace/edit-file-paths.test.ts`
 - **TP03** (R1, R2) Exact matching finds a single occurrence and reports
   ambiguity for repeats → match results ·
-  `packages/revisions/src/search-replace/exact-matcher.test.ts`
+  `packages/project-revisions/src/search-replace/exact-matcher.test.ts`
 - **TP04** (R3, E1) The indentation-drift and tabs fixtures match by trimmed
   lines and the replacement takes the file's indentation → expected content ·
-  `packages/revisions/src/search-replace/whitespace-tolerant-matcher.test.ts`
+  `packages/project-revisions/src/search-replace/whitespace-tolerant-matcher.test.ts`
 - **TP05** (R3, E10) The trailing-space fixture matches through the whitespace
   strategy; the CRLF fixture matches by trimmed lines when given to the matcher
   raw, and exactly (`exact`) through the engine after R9 normalization →
   expected content ·
-  `packages/revisions/src/search-replace/whitespace-tolerant-matcher.test.ts`
+  `packages/project-revisions/src/search-replace/whitespace-tolerant-matcher.test.ts`
 - **TP06** (R4, E3) The near-miss typo fixture is matched fuzzily at 0.9 and not
   at 0.99 → applied / not found ·
-  `packages/revisions/src/search-replace/fuzzy-matcher.test.ts`
+  `packages/project-revisions/src/search-replace/fuzzy-matcher.test.ts`
 - **TP07** (R4, E4, E5) Two equally similar windows and an over-limit file both
   give not found → `not_found` ·
-  `packages/revisions/src/search-replace/fuzzy-matcher.test.ts`
+  `packages/project-revisions/src/search-replace/fuzzy-matcher.test.ts`
 - **TP08** (R5, R6, E6, E7) A three-block patch whose middle block fails leaves
   the file unchanged with failed block index 1; an empty SEARCH fails; a patch
   using exact then whitespace reports `whitespace` → results ·
-  `packages/revisions/src/search-replace/apply-patch-edit-to-file.test.ts`
+  `packages/project-revisions/src/search-replace/apply-patch-edit-to-file.test.ts`
 - **TP09** (R1, R5) The block-order-dependency fixture applies when blocks run
   in order → expected content ·
-  `packages/revisions/src/search-replace/apply-patch-edit-to-file.test.ts`
+  `packages/project-revisions/src/search-replace/apply-patch-edit-to-file.test.ts`
 - **TP10** (R7, E8) Create, rewrite and delete succeed or fail with the right
   reasons, including patch on a missing file → outcomes ·
-  `packages/revisions/src/search-replace/apply-file-edits.test.ts`
+  `packages/project-revisions/src/search-replace/apply-file-edits.test.ts`
 - **TP11** (R8, R9, E11, E12) A mixed edit list returns sorted files, outcomes
   in edit order, and changed paths only for real differences → result ·
-  `packages/revisions/src/search-replace/apply-file-edits.test.ts`
+  `packages/project-revisions/src/search-replace/apply-file-edits.test.ts`
 - **TP12** (R2, E2) The ambiguous-anchor fixture through the whole-set function
   reports `search_ambiguous` and leaves the base content → outcome and file ·
-  `packages/revisions/src/search-replace/apply-file-edits.test.ts`
+  `packages/project-revisions/src/search-replace/apply-file-edits.test.ts`
 - **TP13** (R10, E13) Added, removed, modified and unchanged files produce three
   sorted `diff --git` sections with `/dev/null` sides and the right changed
   paths → patch text snapshot-free assertions (section headers and `+`/`-`
-  lines) · `packages/revisions/src/unified-diff.test.ts`
+  lines) · `packages/project-revisions/src/unified-diff.test.ts`
 - **TP14** (R11, E14) Each file section applied to its base with `applyPatch`
   gives the next content, also without trailing newlines → equal strings ·
-  `packages/revisions/src/unified-diff.test.ts`
+  `packages/project-revisions/src/unified-diff.test.ts`
 - **TP15** (R1, R9) Property test: 200 seeded random files with one random line
   change each; a SEARCH/REPLACE block built from the known change applies and
   equals the expected file → all equal ·
-  `packages/revisions/src/search-replace/apply-file-edits.property.test.ts`
+  `packages/project-revisions/src/search-replace/apply-file-edits.property.test.ts`
 - **TP16** (R10, R11) Property test: 200 seeded random file-set pairs; the
   generated patch round-trips through `applyPatch` for every changed file → all
   equal ·
-  `packages/revisions/src/search-replace/apply-file-edits.property.test.ts`
+  `packages/project-revisions/src/search-replace/apply-file-edits.property.test.ts`
 - **TP17** (R3) Whitespace match where SEARCH and REPLACE both end with `\n`
   (file `"    a\n    b\n"`, SEARCH `"  a\n  b\n"`, REPLACE `"  x\n  y\n"`) gives
   `"    x\n    y\n"` with no extra blank line → expected content ·
-  `packages/revisions/src/search-replace/whitespace-tolerant-matcher.test.ts`
+  `packages/project-revisions/src/search-replace/whitespace-tolerant-matcher.test.ts`
 - **TP18** (R3) A SEARCH starting with a blank line re-indents from its first
   non-blank line → expected content ·
-  `packages/revisions/src/search-replace/whitespace-tolerant-matcher.test.ts`
+  `packages/project-revisions/src/search-replace/whitespace-tolerant-matcher.test.ts`
 - **TP19** (R2) Overlapping repeats (`"x\nx\n"` inside `"x\nx\nx\n"`) count as
   two occurrences → `ambiguous` ·
-  `packages/revisions/src/search-replace/exact-matcher.test.ts`
+  `packages/project-revisions/src/search-replace/exact-matcher.test.ts`
 - **TP20** (R1) REPLACE text containing `$&`, `$'` and `$$` is inserted
   literally → expected content ·
-  `packages/revisions/src/search-replace/exact-matcher.test.ts`
+  `packages/project-revisions/src/search-replace/exact-matcher.test.ts`
 - **TP21** (R2, R3) A SEARCH with no exact hit and two trimmed-line hits fails
   `search_ambiguous` at the block's index, file unchanged → result ·
-  `packages/revisions/src/search-replace/apply-patch-edit-to-file.test.ts`
+  `packages/project-revisions/src/search-replace/apply-patch-edit-to-file.test.ts`
 - **TP22** (R9) CRLF in `create`/`rewrite` content is stored as LF; an untouched
   CRLF base file comes back as LF and is not in `changedPaths` → result ·
-  `packages/revisions/src/search-replace/apply-file-edits.test.ts`
+  `packages/project-revisions/src/search-replace/apply-file-edits.test.ts`
 - **TP23** (R4) A SEARCH longer than the file gives `not_found` without
   throwing; a file with exactly one window and a one-character typo is matched
   fuzzily (second best counts as 0) → match results ·
-  `packages/revisions/src/search-replace/fuzzy-matcher.test.ts`
+  `packages/project-revisions/src/search-replace/fuzzy-matcher.test.ts`
 - **TP24** (R8) `..` is rejected only as a whole path segment: `src/a..b.ts` and
   `..config/x.ts` are accepted, `src/../src/a.ts` becomes `src/a.ts`, `src/..`
   is rejected → normalized strings / null ·
-  `packages/revisions/src/search-replace/edit-file-paths.test.ts`
+  `packages/project-revisions/src/search-replace/edit-file-paths.test.ts`
 - **TP25** (R10, R11) An added or removed empty file gives one `diff --git`
   section with `/dev/null` on the missing side, the path in `changedPaths`, and
   round-trips through `applyPatch` → patch text and equal strings ·
-  `packages/revisions/src/unified-diff.test.ts`
+  `packages/project-revisions/src/unified-diff.test.ts`
 
 ## Out of scope
 
@@ -416,8 +421,8 @@ property tests.
 ## Verification
 
 ```
-bun test packages/revisions/src/search-replace packages/revisions/src/unified-diff.test.ts
-bunx turbo run check-types --filter=@repo/revisions
+bun test packages/project-revisions/src/search-replace packages/project-revisions/src/unified-diff.test.ts
+bunx turbo run check-types --filter=@repo/project-revisions
 bunx turbo run lint --filter='!mobile' && bun run format:check && bunx turbo run check-types --filter='!mobile' && bun test && bunx turbo run build --filter='!mobile'
 bash .claude/scripts/repo-checks.sh .claude/worktrees/001-architecture-revamp-04 <base-sha>
 ```

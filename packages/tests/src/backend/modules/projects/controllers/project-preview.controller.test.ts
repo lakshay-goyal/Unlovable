@@ -7,18 +7,18 @@ import { ProjectIdParamsSchema } from 'backend/src/modules/projects/validators/p
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import express, { type Request, Router } from 'express';
 
-import { FakeClock, InMemoryJobQueueProducer } from '../../../../pipeline-runtime/testing';
+import { FakeClock, InMemoryJobQueueProducer } from '../../../../durable-job-runtime/testing';
 
-import type { PreviewJobPayload, PreviewSessionStatus } from '@repo/types';
+import type { PreviewJobPayload, PreviewSessionStatus } from '@repo/shared-types';
 import type {
   PreviewSessionRow,
   ProjectPreviewRepository,
-} from '@repo/types/backend/modules/projects/repositories/project-preview.repository';
+} from '@repo/shared-types/backend/modules/projects/repositories/project-preview.repository';
 import type {
   EnqueueJobInput,
   EnqueueJobResult,
   JobQueueProducer,
-} from '@repo/types/pipeline-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/job-queue-types';
 import type { Server } from 'node:http';
 
 const ownerId = 'user-owner';

@@ -12,7 +12,7 @@ import type {
   ExplorerItem,
   FolderExplorerProps,
   TreeItemProps,
-} from '@repo/types/web/features/playground/components/folder-explorer';
+} from '@repo/shared-types/web/features/playground/components/folder-explorer';
 import type { ReactNode } from 'react';
 
 const ROOT_ITEM_ID = 'root';

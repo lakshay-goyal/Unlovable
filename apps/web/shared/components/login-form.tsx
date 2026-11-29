@@ -8,7 +8,7 @@ import { useCallback, useState } from 'react';
 import { authClient } from '@repo/auth/client';
 import { cn } from '@repo/ui-web/lib/utils';
 
-import type { SocialProvider } from '@repo/types/web/shared/components/login-form';
+import type { SocialProvider } from '@repo/shared-types/web/shared/components/login-form';
 
 import { getAuthCallbackURL } from '@/features/auth/utils/auth-callback-url';
 

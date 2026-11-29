@@ -3,10 +3,10 @@
 Base 347f6ea · files 19 (9 modified, 10 added) · tier deep
 
 Ran in the worktree: owned tests
-`bun test packages/config/src/env packages/config/src/plans apps/backend/src/modules/limits apps/backend/src/modules/health`
+`bun test packages/service-integrations/src/env packages/service-integrations/src/plans apps/backend/src/modules/limits apps/backend/src/modules/health`
 → 43 pass / 0 fail (TP15 skips because Postgres is down).
-`bunx turbo run check-types --filter=@repo/config --filter=backend` → pass.
-`bash .claude/scripts/repo-checks.sh` → `OK`.
+`bunx turbo run check-types --filter=@repo/service-integrations --filter=backend`
+→ pass. `bash .claude/scripts/repo-checks.sh` → `OK`.
 
 ## Findings
 
@@ -53,12 +53,12 @@ Ran in the worktree: owned tests
     rule says services do the logging, and the reviewer checklist says no
     swallowed errors.
   - fix:
-    `catch (error) { logPlanProcess('error', 'backend.quota.count_failed', { userId, error: error instanceof Error ? error.message : String(error) }); throw new ServiceUnavailableError(...) }`.
+    `catch (error) { logGenerationPipelineEvent('error', 'backend.quota.count_failed', { userId, error: error instanceof Error ? error.message : String(error) }); throw new ServiceUnavailableError(...) }`.
     Keep the response message as it is.
   - fix: done —
     `apps/backend/src/modules/limits/services/user-generation-quota.service.ts`
-    (optional injected `log`, default `logPlanProcess`; response message
-    unchanged). → fixed in
+    (optional injected `log`, default `logGenerationPipelineEvent`; response
+    message unchanged). → fixed in
     apps/backend/src/modules/limits/services/user-generation-quota.service.ts:27
     (test:
     apps/backend/src/modules/limits/services/user-generation-quota.logging.test.ts::a
@@ -116,7 +116,8 @@ Ran in the worktree: owned tests
     apps/backend/src/modules/health/services/readiness.cleanup.test.ts::a Redis
     ping that hangs past the timeout closes its connection)
 
-- **F5 · minor · correctness** `packages/config/src/env/required-secrets.ts:78`
+- **F5 · minor · correctness**
+  `packages/service-integrations/src/env/required-secrets.ts:78`
   - intent: R2. Unknown service names throw `UnknownServiceNameError`.
   - failure: `normalized in REQUIRED_SECRETS_BY_SERVICE` checks the prototype
     chain. Verified: `assertRequiredSecretsArePresent('constructor')` and
@@ -125,10 +126,10 @@ Ran in the worktree: owned tests
     `SERVICE_NAME_ALIASES[normalized]`, has the same exposure.
   - fix: `Object.hasOwn(REQUIRED_SECRETS_BY_SERVICE, normalized)` and
     `Object.hasOwn(SERVICE_NAME_ALIASES, normalized) ? SERVICE_NAME_ALIASES[normalized] : null`.
-  - fix: done — `packages/config/src/env/required-secrets.ts` (`Object.hasOwn`
-    for both lookups). → fixed in packages/config/src/env/required-secrets.ts:79
-    (test:
-    packages/config/src/env/required-secrets.prototype-names.test.ts::"constructor"
+  - fix: done — `packages/service-integrations/src/env/required-secrets.ts`
+    (`Object.hasOwn` for both lookups). → fixed in
+    packages/service-integrations/src/env/required-secrets.ts:79 (test:
+    packages/service-integrations/src/env/required-secrets.prototype-names.test.ts::"constructor"
     is an unknown service name; ::"**proto**" is an unknown service name)
 
 - **F6 · minor · errors**
@@ -252,7 +253,7 @@ it unformatted). This was a formatting change only.
 Verify (worktree 14, after fixes):
 
 - `bunx turbo run lint --filter='!mobile'` → pass (Bun services and
-  `packages/config` have no lint script; not covered)
+  `packages/service-integrations` have no lint script; not covered)
 - `bun run format:check` → fail (47 files pre-existing at base / other specs;
   every spec-14 changed or added file passes `prettier --check`)
 - `bunx turbo run check-types --filter='!mobile'` → pass (19/19)

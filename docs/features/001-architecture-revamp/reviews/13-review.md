@@ -20,7 +20,7 @@ Commands run in the worktree:
 enriched body". That body comes from
 `codeGenerationResponseService.enrichForResponse`, which mints a new
 sandbox-control token on every call
-(`packages/config/src/plans/index.ts:242-259`). The token carries
+(`packages/service-integrations/src/plans/index.ts:242-259`). The token carries
 `nonce: randomBytes(12)` and an `expiresAt` computed from the wall clock, so two
 restores can never return the same bytes, today or after this change. E6 only
 promises "five 202 responses", not identical ones. Making the body deterministic
@@ -164,8 +164,8 @@ token for no benefit to the spec. See F1 for the replacement assertion.
   `project_user_updated_idx (user_id, updated_at)`. Every approve therefore
   scans all of the user's projects while holding the plan advisory lock · fix:
   add `index('project_origin_plan_idx').on(table.originPlanId)` in
-  `packages/db/src/schema/projects.ts` with a generated migration (a spec 00
-  schema follow-up), or record it as debt for spec 99. → not fixed: needs a
+  `packages/database/src/schema/projects.ts` with a generated migration (a spec
+  00 schema follow-up), or record it as debt for spec 99. → not fixed: needs a
   schema change and a generated migration, which is outside this fixer's scope
   (minor; lead's call).
 - **F8 · minor · errors**

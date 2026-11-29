@@ -26,8 +26,8 @@ folder owns the UI and data loading; business rules stay in the backend.**
    loaders pass. Layout pieces shared across pages go in
    `apps/web/shared/components/`.
 4. **UI and state.** Primitives from `@repo/ui-web`; labels and dates via
-   `@repo/product-formatters`; cross-page client state via
-   `@repo/state-management` stores. Types from `@repo/types`.
+   `@repo/generation-display-formatters`; cross-page client state via
+   `@repo/client-state` stores. Types from `@repo/shared-types`.
 5. **States**: loading (`loading.tsx` or Suspense), empty, error (`error.tsx` or
    inline with the API message), success; auth-required pages redirect like the
    plan page does.

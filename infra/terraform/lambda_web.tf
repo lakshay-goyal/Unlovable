@@ -1,5 +1,5 @@
 # Next.js frontend on Lambda. The image is the normal production web image
-# wrapped with the AWS Lambda Web Adapter (see apps/docker/WebLambda.Dockerfile),
+# wrapped with the AWS Lambda Web Adapter (see apps/docker/web-lambda-adapter.Dockerfile),
 # exposed through a Function URL with CloudFront caching static assets.
 
 resource "aws_lambda_function" "web" {
