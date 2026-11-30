@@ -71,6 +71,7 @@ example/
 *.tfstate
 *.tfstate.*
 *.tfvars
+*.tfplan
 
 # Claude Code: built-in worktrees (feature worktrees live in ../Unlovable-worktrees) and personal settings
 .claude/worktrees/

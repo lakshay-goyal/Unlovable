@@ -157,6 +157,25 @@ bun run e2b:build:prod   # production templates
 See [`sandbox-templates/README.md`](sandbox-templates/README.md) for template
 details.
 
+## Production deployment
+
+Production uses [unlovable.lakshaygoyal.in](https://unlovable.lakshaygoyal.in).
+GitHub Actions checks every push to `main`. A macOS LaunchAgent polls every five
+minutes, builds the checked commit, runs Drizzle migrations, reviews and applies
+the Terraform plan for Cloudflare Tunnel, and verifies the release through the
+public hostname. The deployment workflow matches the live commit at
+`/api/release` and checks web and API readiness.
+
+Docker Desktop runs Next.js, the backend, the two event gateways, both
+generation workers, PostgreSQL, Redis, and Qdrant. Docker volumes hold the
+database, queue, component index, and project revisions. Production credentials
+and Terraform state live under `~/.config/unlovable-deploy`. Keep the Mac awake,
+the user logged in, and Docker Desktop running so releases and public requests
+can reach the application.
+
+See the [deployment runbook](docs/deployment-runbook.html) for setup, logs,
+backups, and recovery.
+
 ## Project navigation and naming
 
 Each workspace README explains its responsibility and important modules. The

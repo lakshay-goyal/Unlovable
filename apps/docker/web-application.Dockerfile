@@ -74,6 +74,9 @@ ENV PORT=3001 \
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:3001/api/health || exit 1
 
+ARG UNLOVABLE_RELEASE_SHA
+ENV UNLOVABLE_RELEASE_SHA=$UNLOVABLE_RELEASE_SHA
+
 CMD ["bun", "server.js"]
 
 # ==========================================

@@ -32,6 +32,15 @@ FROM base AS builder
 # from ~2.6 GB (the whole hoisted monorepo, incl. web + mobile deps) to ~170 MB.
 RUN bun build apps/backend/src/index.ts \
     --outdir apps/backend/dist --target bun --sourcemap
+RUN bun build packages/database/src/baseline-migrations.ts packages/database/src/run-migrate.ts \
+    --outdir /migrations --target bun
+
+# One-shot Drizzle runner. Keep the SQL and migration journal alongside it.
+FROM oven/bun:1.3.0-alpine AS migrations
+WORKDIR /app/packages/database
+COPY --from=builder /migrations/ ./
+COPY packages/database/drizzle ./drizzle
+CMD ["sh", "-ec", "bun baseline-migrations.js && exec bun run-migrate.js"]
 
 # ==========================================
 # Production Stage - Runtime image
