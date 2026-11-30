@@ -1,18 +1,24 @@
 import { z } from 'zod';
 
 /**
- * Loose schema for the raw validation response. Every field is optional and
- * unknown keys pass through, so a partially-shaped LLM reply is normalized
- * downstream rather than rejected.
+ * Loose schema for the raw validation reply. Models phrase verdicts many ways (`"isValid": "yes"`,
+ * `"status": "accepted"`, `"verdict": "valid"`), so verdict fields are read as unknown and coerced
+ * downstream, and a malformed optional field is dropped instead of failing the whole reply.
  */
 export const validationSchema = z
   .object({
-    status: z.enum(['valid', 'invalid', 'rejected']).optional(),
-    isValid: z.union([z.boolean(), z.enum(['valid', 'invalid', 'rejected'])]).optional(),
-    confidence: z.number().min(0).max(1).optional(),
-    reason: z.string().min(1).max(400).optional(),
-    normalizedQuery: z.string().min(1).max(1_000).optional(),
-    rejectedCategories: z.array(z.string().min(1).max(80)).max(8).optional(),
+    status: z.unknown().optional(),
+    isValid: z.unknown().optional(),
+    valid: z.unknown().optional(),
+    verdict: z.unknown().optional(),
+    decision: z.unknown().optional(),
+    confidence: z.coerce.number().min(0).max(1).optional().catch(undefined),
+    reason: z.string().trim().min(1).optional().catch(undefined),
+    normalizedQuery: z.string().trim().min(1).optional().catch(undefined),
+    rejectedCategories: z
+      .preprocess((value) => (typeof value === 'string' ? [value] : value), z.array(z.string()))
+      .optional()
+      .catch(undefined),
   })
   .passthrough();
 
