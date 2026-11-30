@@ -166,12 +166,13 @@ the Terraform plan for Cloudflare Tunnel, and verifies the release through the
 public hostname. The deployment workflow matches the live commit at
 `/api/release` and checks web and API readiness.
 
-Docker Desktop runs Next.js, the backend, the two event gateways, both
-generation workers, PostgreSQL, Redis, and Qdrant. Docker volumes hold the
-database, queue, component index, and project revisions. Production credentials
-and Terraform state live under `~/.config/unlovable-deploy`. Keep the Mac awake,
-the user logged in, and Docker Desktop running so releases and public requests
-can reach the application.
+Docker Desktop runs Next.js, the backend, the two event gateways, both optional
+generation workers, PostgreSQL, Redis, and Qdrant. The web app and
+email/password authentication work before OpenRouter and E2B are configured.
+Docker volumes hold the database, queue, component index, and project revisions.
+Production credentials and Terraform state live under
+`~/.config/unlovable-deploy`. Keep the Mac awake, the user logged in, and Docker
+Desktop running so releases and public requests can reach the application.
 
 See the [deployment runbook](docs/deployment-runbook.html) for setup, logs,
 backups, and recovery.

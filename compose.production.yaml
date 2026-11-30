@@ -119,6 +119,7 @@ services:
 
   plan-generation:
     <<: *restart
+    profiles: [generation]
     image: unlovable-production/plan-generation:${UNLOVABLE_RELEASE_SHA:?}
     build:
       context: .
@@ -152,6 +153,7 @@ services:
 
   codegeneration:
     <<: *restart
+    profiles: [generation]
     image: unlovable-production/codegeneration:${UNLOVABLE_RELEASE_SHA:?}
     build:
       context: .
@@ -203,6 +205,9 @@ services:
     build:
       context: apps/docker/production
       dockerfile: gateway.Dockerfile
+    environment:
+      NGINX_ENVSUBST_FILTER: UNLOVABLE_GENERATION_DISABLED
+      UNLOVABLE_GENERATION_DISABLED: ${UNLOVABLE_GENERATION_DISABLED:-1}
     ports:
       - '127.0.0.1:${UNLOVABLE_GATEWAY_PORT:-3401}:8080'
     depends_on:
