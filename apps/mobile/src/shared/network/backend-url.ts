@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 
-import { readMobileConfiguration } from '@repo/utils/env/public-client';
+import { readMobileConfiguration } from '@repo/utils/env/clients/public-client';
 
 export function getHostFromExpo() {
   const hostUri =

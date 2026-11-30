@@ -10,5 +10,10 @@ landing-page components.
 | `src/components/`        | Reusable UI primitives and named product components. |
 | `src/styles/globals.css` | Shared theme and global component styles.            |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.
+
+## Internal layout
+
+Shared controls live in `src/components/primitives/`; product landing components
+live in `src/components/landing/`.

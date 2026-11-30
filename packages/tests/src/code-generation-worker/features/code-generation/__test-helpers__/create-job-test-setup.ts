@@ -2,11 +2,15 @@
  * Builds a `CreateGenerationJobProcessor` wired to spec 00 fakes and returns every fake, so spec 06
  * tests can assert stored state, recorded events and queued preview jobs.
  */
+/**
+ * Builds a `CreateGenerationJobProcessor` wired to spec 00 fakes and returns every fake, so spec 06
+ * tests can assert stored state, recorded events and queued preview jobs.
+ */
 import {
   CreateGenerationJobProcessor,
   type CreateGenerationJobProcessorDependencies,
-} from 'code-generation-worker/src/features/code-generation/create-job-processor.ts';
-import { buildFullAppFilesFromStarterAndGeneratedFiles } from 'code-generation-worker/src/features/code-generation/starter-app-files.ts';
+} from 'code-generation-worker/src/features/code-generation/create/create-job-processor.ts';
+import { buildFullAppFilesFromStarterAndGeneratedFiles } from 'code-generation-worker/src/features/code-generation/create/starter-app-files.ts';
 import { createWorkerEventPublisher } from 'code-generation-worker/src/features/events/worker-event-publisher.ts';
 
 import { buildCodegenEventStreamKey, buildProjectEventStreamKey } from '@repo/utils/constants';
@@ -44,7 +48,7 @@ import type {
 import type {
   EnqueueJobInput,
   EnqueueJobResult,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 export * from './create-job-payload';
 

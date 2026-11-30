@@ -2,6 +2,10 @@
  * Review 07 F2: the pipeline against spec 04's real outcome contract (one outcome per edit, in edit
  * order), using the per-edit test applier instead of the per-path one.
  */
+/**
+ * Review 07 F2: the pipeline against spec 04's real outcome contract (one outcome per edit, in edit
+ * order), using the per-edit test applier instead of the per-path one.
+ */
 import { describe, expect, test } from 'bun:test';
 import {
   EditApplyPipeline,

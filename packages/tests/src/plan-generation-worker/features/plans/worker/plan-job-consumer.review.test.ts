@@ -12,7 +12,7 @@ import type { PlanGenerateJobPayload } from '@repo/shared-types';
 import type {
   JobConsumerOptions,
   JobEnvelope,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 // Review 15 F1: the dead-letter callback the consumer is built with must never throw (spec R6),
 // even when loading the production dependencies fails (missing DATABASE_URL, import error).

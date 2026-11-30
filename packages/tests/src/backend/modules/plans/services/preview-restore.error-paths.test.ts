@@ -17,7 +17,7 @@ import type {
   EnqueueJobInput,
   EnqueueJobResult,
   JobQueueProducer,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 const ownerId = 'user-owner';
 

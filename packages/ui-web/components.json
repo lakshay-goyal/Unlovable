@@ -16,6 +16,6 @@
     "hooks": "@repo/ui-web/hooks",
     "lib": "@repo/ui-web/lib",
     "utils": "@repo/ui-web/lib/utils",
-    "ui": "@repo/ui-web/components"
+    "ui": "@repo/ui-web/components/primitives"
   }
 }

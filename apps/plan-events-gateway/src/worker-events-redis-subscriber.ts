@@ -6,6 +6,27 @@
  * `RedisJsonEventSubscriber` (from durable-job-runtime) owns the subscribe loop + reconnect.
  */
 
+/**
+ * Redis → WebSocket event subscriber.
+ *
+ * Subscribes to the plan events channel the plan worker (and the reaper) publish
+ * to and hands each event to the socket registry to broadcast to clients.
+ * `RedisJsonEventSubscriber` (from durable-job-runtime) owns the subscribe loop + reconnect.
+ */
+/**
+ * Redis → WebSocket event subscriber.
+ *
+ * Subscribes to the plan events channel the plan worker (and the reaper) publish
+ * to and hands each event to the socket registry to broadcast to clients.
+ * `RedisJsonEventSubscriber` (from durable-job-runtime) owns the subscribe loop + reconnect.
+ */
+/**
+ * Redis → WebSocket event subscriber.
+ *
+ * Subscribes to the plan events channel the plan worker (and the reaper) publish
+ * to and hands each event to the socket registry to broadcast to clients.
+ * `RedisJsonEventSubscriber` (from durable-job-runtime) owns the subscribe loop + reconnect.
+ */
 import { RedisJsonEventSubscriber } from '@repo/durable-job-runtime';
 import { logGenerationPipelineEvent, type PlanStreamEvent } from '@repo/service-integrations/plans';
 import { PLAN_EVENTS_CHANNEL } from '@repo/utils/constants';

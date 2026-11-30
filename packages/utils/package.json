@@ -10,7 +10,8 @@
     "./*": "./src/*.ts",
     "./env/load-files": "./src/env/load-files.cjs",
     "./config/development": "./src/config/development.cjs",
-    "./constants/network.cjs": "./src/constants/network.cjs"
+    "./constants/network.cjs": "./src/constants/network/network.cjs",
+    "./constants/network/network.cjs": "./src/constants/network/network.cjs"
   },
   "scripts": {
     "check-types": "tsc --noEmit",

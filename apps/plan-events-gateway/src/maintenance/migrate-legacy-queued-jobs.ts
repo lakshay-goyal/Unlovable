@@ -8,8 +8,35 @@
  * `jobId`. Called by `start-maintenance.ts`.
  */
 
+/**
+ * Boot-time drain of the old plan Redis lists.
+ *
+ * Before the durable job streams, the backend pushed plan requests onto
+ * `plans:requests` and the router moved them to `plans:workers`. Items still
+ * sitting there at deploy time would be stranded, so on every boot this drain
+ * pops them all and enqueues each as a durable `plan.generate` job with the same
+ * `jobId`. Called by `start-maintenance.ts`.
+ */
+/**
+ * Boot-time drain of the old plan Redis lists.
+ *
+ * Before the durable job streams, the backend pushed plan requests onto
+ * `plans:requests` and the router moved them to `plans:workers`. Items still
+ * sitting there at deploy time would be stranded, so on every boot this drain
+ * pops them all and enqueues each as a durable `plan.generate` job with the same
+ * `jobId`. Called by `start-maintenance.ts`.
+ */
+/**
+ * Boot-time drain of the old plan Redis lists.
+ *
+ * Before the durable job streams, the backend pushed plan requests onto
+ * `plans:requests` and the router moved them to `plans:workers`. Items still
+ * sitting there at deploy time would be stranded, so on every boot this drain
+ * pops them all and enqueues each as a durable `plan.generate` job with the same
+ * `jobId`. Called by `start-maintenance.ts`.
+ */
 import { PLAN_REQUEST_QUEUE, PLAN_WORKER_QUEUE } from '@repo/utils/constants';
-import { LEGACY_POP_TIMEOUT_SECONDS } from '@repo/utils/constants/plan-events-gateway';
+import { LEGACY_POP_TIMEOUT_SECONDS } from '@repo/utils/constants/services/plan-events-gateway';
 import { parsePlanJobPayload } from '@repo/validation-schemas';
 
 import { LEGACY_DRAIN_MAX_ITEMS_PER_LIST } from '../generation-events-gateway-config';

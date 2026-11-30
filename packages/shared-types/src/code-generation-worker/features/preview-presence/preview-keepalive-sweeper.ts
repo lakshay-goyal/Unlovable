@@ -1,5 +1,5 @@
 import type { PresenceSessionRepository } from './presence-session-repository';
-import type { Clock } from '../../../durable-job-runtime/job-queue-types';
+import type { Clock } from '../../../durable-job-runtime/queue/job-queue-types';
 import type { ProjectStreamEvent } from '../../../index';
 import type { ServiceConfiguration } from '../../config/service-config';
 import type { SandboxGateway } from '../preview/sandbox-gateway';

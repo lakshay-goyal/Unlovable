@@ -6,7 +6,7 @@ import { systemClock } from '@repo/durable-job-runtime';
 
 import type { TurnFailureReason } from '@repo/shared-types';
 import type { TurnStartResult } from '@repo/shared-types/code-generation-worker/features/turns/turn-repository';
-import type { Clock } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { Clock } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 import type {
   ProjectRecord,
   TurnRecord,

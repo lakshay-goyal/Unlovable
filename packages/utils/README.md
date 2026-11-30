@@ -13,7 +13,7 @@ constants for the monorepo. Start with the
 
 ```ts
 import { DEFAULT_BACKEND_PORT } from '@repo/utils/constants';
-import { parseCodegenConfig } from '@repo/utils/env/codegen-worker';
+import { parseCodegenConfig } from '@repo/utils/env/services/codegen-worker';
 import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
 ```
 
@@ -39,4 +39,11 @@ When adding an environment setting, add its parser/reader here, document it in
 `.env.example` and the relevant service example, and declare it in `turbo.json`.
 Keep actual credentials in the existing gitignored `.env` files. Public Expo
 values are read statically at the app boundary and passed into
-`env/public-client` so they can be embedded by Metro.
+`env/clients/public-client` so they can be embedded by Metro.
+
+## Internal layout
+
+Environment readers are grouped under `env/clients`, `env/services`,
+`env/infrastructure`, and `env/secrets`. Constants are grouped under
+`constants/clients`, `constants/services`, `constants/generation`,
+`constants/jobs`, `constants/network`, and `constants/revisions`.

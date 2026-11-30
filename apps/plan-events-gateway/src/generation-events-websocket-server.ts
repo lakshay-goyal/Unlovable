@@ -7,6 +7,30 @@
  * (on open and on every inbound message). Broadcasts come from the event subscriber.
  */
 
+/**
+ * WebSocket server: the client-facing edge of the plan orchestrator.
+ *
+ * `/health` is a liveness probe that also reports dead-letter counts;
+ * `/ws/plans` upgrades a connection after verifying the stream token against
+ * the requested jobId, then registers the socket and replies with heartbeats
+ * (on open and on every inbound message). Broadcasts come from the event subscriber.
+ */
+/**
+ * WebSocket server: the client-facing edge of the plan orchestrator.
+ *
+ * `/health` is a liveness probe that also reports dead-letter counts;
+ * `/ws/plans` upgrades a connection after verifying the stream token against
+ * the requested jobId, then registers the socket and replies with heartbeats
+ * (on open and on every inbound message). Broadcasts come from the event subscriber.
+ */
+/**
+ * WebSocket server: the client-facing edge of the plan orchestrator.
+ *
+ * `/health` is a liveness probe that also reports dead-letter counts;
+ * `/ws/plans` upgrades a connection after verifying the stream token against
+ * the requested jobId, then registers the socket and replies with heartbeats
+ * (on open and on every inbound message). Broadcasts come from the event subscriber.
+ */
 import { sendWebSocketJson } from '@repo/durable-job-runtime';
 import {
   logGenerationPipelineEvent,

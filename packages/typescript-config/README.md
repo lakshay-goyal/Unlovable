@@ -12,5 +12,5 @@ services, Next.js applications, and shared React libraries.
 | `nextjs.json`        | Compiler settings for Next.js applications.                       |
 | `react-library.json` | Compiler settings for shared React libraries.                     |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.

@@ -1,4 +1,4 @@
-import { DEFAULT_IMPACT_WEIGHT } from '@repo/utils/constants/plan-generation-worker';
+import { DEFAULT_IMPACT_WEIGHT } from '@repo/utils/constants/services/plan-generation-worker';
 
 /**
  * Static impact weights for the anchor-ranking pass. Impact captures how much

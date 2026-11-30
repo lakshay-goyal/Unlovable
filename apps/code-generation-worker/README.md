@@ -15,5 +15,13 @@ jobs, stores project revisions, and manages E2B previews.
 | `src/features/preview/`                   | Creates, syncs, starts, and stops sandbox preview sessions.                                            |
 | `src/features/preview-presence/`          | Extends sandbox lifetime while users are viewing a preview.                                            |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.
+
+## Internal layout
+
+Create jobs are grouped under `features/code-generation/create/`, XML parsers
+under `artifacts/`, and legacy sandbox support under `sandbox/` and `legacy/`.
+Preview ensure jobs compose session, revision, event, result, and repair
+collaborators in `features/preview/jobs/ensure/`. The LLM feature separates
+OpenRouter transport, ledger recording, and streaming utilities.

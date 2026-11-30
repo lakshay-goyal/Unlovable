@@ -2,6 +2,15 @@
 // fuzzy). Both look at "windows": a run of consecutive file lines as long as
 // the SEARCH, and both turn a chosen window into a BlockMatch the same way.
 
+// Shared helpers for the two line-based matchers (whitespace-tolerant and
+// fuzzy). Both look at "windows": a run of consecutive file lines as long as
+// the SEARCH, and both turn a chosen window into a BlockMatch the same way.
+// Shared helpers for the two line-based matchers (whitespace-tolerant and
+// fuzzy). Both look at "windows": a run of consecutive file lines as long as
+// the SEARCH, and both turn a chosen window into a BlockMatch the same way.
+// Shared helpers for the two line-based matchers (whitespace-tolerant and
+// fuzzy). Both look at "windows": a run of consecutive file lines as long as
+// the SEARCH, and both turn a chosen window into a BlockMatch the same way.
 import type { EditMatchStrategy } from '@repo/shared-types/project-revisions/revision-types';
 import type { BlockMatch } from '@repo/shared-types/project-revisions/search-replace/block-match';
 import type { PreparedSearchAndReplace } from '@repo/shared-types/project-revisions/search-replace/line-window';

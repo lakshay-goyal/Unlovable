@@ -1,6 +1,6 @@
-import { DEFAULT_QUERY_MODEL, parsePlanConfig } from '@repo/utils/env/plan-generation';
+import { DEFAULT_QUERY_MODEL, parsePlanConfig } from '@repo/utils/env/services/plan-generation';
 
-export { DEFAULT_QUERY_MODEL, parsePlanConfig } from '@repo/utils/env/plan-generation';
+export { DEFAULT_QUERY_MODEL, parsePlanConfig } from '@repo/utils/env/services/plan-generation';
 /**
  * Centralized environment-derived configuration for the plan generation service.
  * Keeping every `process.env` read here makes the runtime contract explicit and

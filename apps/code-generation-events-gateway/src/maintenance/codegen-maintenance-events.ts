@@ -6,6 +6,27 @@
  * other moved rows without their events, and a later pass can never find them again.
  */
 
+/**
+ * Event publishing shared by the codegen reaper and the legacy list drain.
+ *
+ * Each publish is "safe": a failed write is logged and swallowed, because the row
+ * has already moved to `failed` in the database. Stopping the pass would leave the
+ * other moved rows without their events, and a later pass can never find them again.
+ */
+/**
+ * Event publishing shared by the codegen reaper and the legacy list drain.
+ *
+ * Each publish is "safe": a failed write is logged and swallowed, because the row
+ * has already moved to `failed` in the database. Stopping the pass would leave the
+ * other moved rows without their events, and a later pass can never find them again.
+ */
+/**
+ * Event publishing shared by the codegen reaper and the legacy list drain.
+ *
+ * Each publish is "safe": a failed write is logged and swallowed, because the row
+ * has already moved to `failed` in the database. Stopping the pass would leave the
+ * other moved rows without their events, and a later pass can never find them again.
+ */
 import {
   CODEGEN_EVENTS_CHANNEL,
   PROJECT_EVENTS_CHANNEL,

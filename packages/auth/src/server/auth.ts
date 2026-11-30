@@ -6,8 +6,8 @@ import { bearer, jwt } from 'better-auth/plugins';
 
 import { db } from '@repo/database';
 import * as schema from '@repo/database/schema';
-import { readAuthConfiguration } from '@repo/utils/env/auth';
-import { getTrustedOrigins } from '@repo/utils/env/auth-origins';
+import { readAuthConfiguration } from '@repo/utils/env/clients/auth';
+import { getTrustedOrigins } from '@repo/utils/env/clients/auth-origins';
 
 const {
   baseURL,

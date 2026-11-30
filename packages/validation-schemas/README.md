@@ -13,8 +13,8 @@ events, tokens, and external model responses.
 | `src/plan-generation/` | Validates planning-model responses.                              |
 | `src/ingestion/`       | Validates component embedding responses.                         |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.
 
 ## Setup and further details
 

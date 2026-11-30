@@ -1,6 +1,6 @@
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 import { buildPreviewEnsureJobId, PREVIEW_ENSURE_DEDUPLICATE_SECONDS } from '@repo/utils/constants';
-import { ARTIFACT_UNAVAILABLE_MESSAGE } from '@repo/utils/constants/backend';
+import { ARTIFACT_UNAVAILABLE_MESSAGE } from '@repo/utils/constants/services/backend';
 
 import {
   BadRequestError,

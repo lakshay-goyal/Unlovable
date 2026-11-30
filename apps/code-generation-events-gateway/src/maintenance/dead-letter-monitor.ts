@@ -7,8 +7,32 @@
  * `GET /health`. Started on an interval by `start-maintenance.ts`.
  */
 
+/**
+ * Counts the jobs sitting in this orchestrator's dead-letter streams.
+ *
+ * A job that failed every retry is moved to `<stream>:dead` by the consumer
+ * (spec 01). Nothing else looks at those streams, so this monitor reads `XLEN`
+ * of each one, warns when any is above zero, and keeps the latest counts for
+ * `GET /health`. Started on an interval by `start-maintenance.ts`.
+ */
+/**
+ * Counts the jobs sitting in this orchestrator's dead-letter streams.
+ *
+ * A job that failed every retry is moved to `<stream>:dead` by the consumer
+ * (spec 01). Nothing else looks at those streams, so this monitor reads `XLEN`
+ * of each one, warns when any is above zero, and keeps the latest counts for
+ * `GET /health`. Started on an interval by `start-maintenance.ts`.
+ */
+/**
+ * Counts the jobs sitting in this orchestrator's dead-letter streams.
+ *
+ * A job that failed every retry is moved to `<stream>:dead` by the consumer
+ * (spec 01). Nothing else looks at those streams, so this monitor reads `XLEN`
+ * of each one, warns when any is above zero, and keeps the latest counts for
+ * `GET /health`. Started on an interval by `start-maintenance.ts`.
+ */
 import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
-import type { RedisCommandClient } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { RedisCommandClient } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 export class DeadLetterQueueMonitor {
   private readonly latestCounts = new Map<string, number>();

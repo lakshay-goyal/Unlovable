@@ -34,6 +34,7 @@ export const config = tseslint.config(
     plugins: { import: importPlugin, turbo: turboPlugin, 'unused-imports': unusedImports },
     rules: {
       curly: ['error', 'all'],
+      'max-classes-per-file': ['error', 1],
       eqeqeq: ['error', 'always', { null: 'ignore' }],
       'no-eval': 'error',
       'no-implied-eval': 'error',
@@ -139,6 +140,7 @@ export const config = tseslint.config(
     basePath: repoRoot,
     files: ['**/packages/tests/**/*.{ts,tsx}', '**/testing/**/*.ts', '**/in-memory-*.ts'],
     rules: {
+      'max-classes-per-file': 'off',
       // Test doubles and in-memory adapters implement asynchronous interfaces.
       '@typescript-eslint/require-await': 'off',
     },

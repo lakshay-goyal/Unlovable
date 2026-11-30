@@ -2,6 +2,10 @@
  * Review 07 F5: spec 07 § Log stages allows ids and counts only, so a failing provider, transcript
  * save or preview enqueue logs the error's name, never its message (which can carry URLs or bodies).
  */
+/**
+ * Review 07 F5: spec 07 § Log stages allows ids and counts only, so a failing provider, transcript
+ * save or preview enqueue logs the error's name, never its message (which can carry URLs or bodies).
+ */
 import { join } from 'node:path';
 
 import { describe, expect, test } from 'bun:test';

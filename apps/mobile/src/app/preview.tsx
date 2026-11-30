@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
 
 import { Screen, Text } from '@repo/ui-mobile';
-import { CODEGENERATION_SANDBOX_HEARTBEAT_INTERVAL_MS as DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS } from '@repo/utils/constants/timeouts';
+import { CODEGENERATION_SANDBOX_HEARTBEAT_INTERVAL_MS as DEFAULT_SANDBOX_HEARTBEAT_INTERVAL_MS } from '@repo/utils/constants/network/timeouts';
 
 import type { CodeGeneration, CodeGenerationSandboxControl } from '@repo/backend-api-client';
 import type * as WebViewModule from 'react-native-webview';

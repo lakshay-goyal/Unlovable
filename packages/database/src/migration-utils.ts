@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { config } from 'dotenv';
 
-import { readMigrationDatabaseUrl } from '@repo/utils/env/database';
+import { readMigrationDatabaseUrl } from '@repo/utils/env/infrastructure/database';
 
 config({ path: '../../.env', quiet: true });
 config({ path: '../../apps/docker/env/.env.Backend', quiet: true });

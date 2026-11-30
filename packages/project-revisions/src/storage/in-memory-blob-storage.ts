@@ -2,6 +2,10 @@
  * Blob storage kept in a Map, for unit tests. Bytes are copied on the way in and
  * out so a test cannot change a stored object by accident.
  */
+/**
+ * Blob storage kept in a Map, for unit tests. Bytes are copied on the way in and
+ * out so a test cannot change a stored object by accident.
+ */
 import { BlobNotFoundError } from './blob-storage';
 
 import type { BlobStorage } from '@repo/shared-types/project-revisions/storage/blob-storage';

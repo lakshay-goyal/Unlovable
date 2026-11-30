@@ -8,7 +8,7 @@ import {
   TOP_FILES_FOR_NEIGHBOUR_BONUS,
   MINIMUM_MESSAGE_WORD_LENGTH,
   MINIMUM_BASENAME_MENTION_LENGTH,
-} from '@repo/utils/constants/code-generation-worker';
+} from '@repo/utils/constants/services/code-generation-worker';
 
 /**
  * Scores every project file by how relevant it is to the user's request, without embeddings:
@@ -16,15 +16,30 @@ import {
  * Used by `RepositoryFilesContextProvider` to decide which files go into the prompt in full.
  */
 
+/**
+ * Scores every project file by how relevant it is to the user's request, without embeddings:
+ * path mentions, shared words, entry files, focus paths and import neighbours (spec 07, R5/R14).
+ * Used by `RepositoryFilesContextProvider` to decide which files go into the prompt in full.
+ */
+/**
+ * Scores every project file by how relevant it is to the user's request, without embeddings:
+ * path mentions, shared words, entry files, focus paths and import neighbours (spec 07, R5/R14).
+ * Used by `RepositoryFilesContextProvider` to decide which files go into the prompt in full.
+ */
+/**
+ * Scores every project file by how relevant it is to the user's request, without embeddings:
+ * path mentions, shared words, entry files, focus paths and import neighbours (spec 07, R5/R14).
+ * Used by `RepositoryFilesContextProvider` to decide which files go into the prompt in full.
+ */
 import { findRelativeImportsInFile } from './import-graph';
 
 import type { ScoredFile } from '@repo/shared-types/code-generation-worker/features/edits/context/relevance-scoring';
 import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
 
-export { SHARED_WORD_SCORE_CAP } from '@repo/utils/constants/code-generation-worker';
-export { ENTRY_FILE_SCORE } from '@repo/utils/constants/code-generation-worker';
-export { IMPORT_NEIGHBOUR_SCORE } from '@repo/utils/constants/code-generation-worker';
-export { FOCUS_PATH_SCORE } from '@repo/utils/constants/code-generation-worker';
+export { SHARED_WORD_SCORE_CAP } from '@repo/utils/constants/services/code-generation-worker';
+export { ENTRY_FILE_SCORE } from '@repo/utils/constants/services/code-generation-worker';
+export { IMPORT_NEIGHBOUR_SCORE } from '@repo/utils/constants/services/code-generation-worker';
+export { FOCUS_PATH_SCORE } from '@repo/utils/constants/services/code-generation-worker';
 
 export const ENTRY_FILE_PATHS = ['app/page.tsx', 'app/layout.tsx', 'src/App.tsx', 'src/main.tsx'];
 const COMMON_ENGLISH_STOPWORDS: ReadonlySet<string> = new Set([

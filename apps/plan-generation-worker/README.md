@@ -13,5 +13,5 @@ retrieves component examples, and generates design plans.
 | `src/features/plans/prompt-analysis/`             | Validates a prompt, improves its brief, and extracts intent metadata.   |
 | `src/features/plans/design-plan-generation/`      | Retrieves and ranks component examples, then streams a design document. |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.

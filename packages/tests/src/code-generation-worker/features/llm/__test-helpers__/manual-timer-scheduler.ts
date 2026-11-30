@@ -1,7 +1,7 @@
 import type {
   TimerHandle,
   TimerScheduler,
-} from '@repo/shared-types/code-generation-worker/features/llm/timer-scheduler';
+} from '@repo/shared-types/code-generation-worker/features/llm/streaming/timer-scheduler';
 
 type PendingTimer = {
   handle: TimerHandle;

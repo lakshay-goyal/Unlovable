@@ -6,10 +6,10 @@ import { useEffect, useRef } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-import { ScrollArea } from '@repo/ui-web/components/scroll-area';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui-web/components/tabs';
+import { ScrollArea } from '@repo/ui-web/components/primitives/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui-web/components/primitives/tabs';
 import { cn } from '@repo/ui-web/lib/utils';
-import { PLAN_PRIORITY_ACCENTS as PRIORITY_ACCENTS } from '@repo/utils/constants/web';
+import { PLAN_PRIORITY_ACCENTS as PRIORITY_ACCENTS } from '@repo/utils/constants/clients/web';
 
 import type { OnMount } from '@monaco-editor/react';
 import type { RetrievedComponent } from '@repo/shared-types';

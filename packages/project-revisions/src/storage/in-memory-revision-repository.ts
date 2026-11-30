@@ -3,15 +3,20 @@
  * rules as the Postgres one: a missing project row or a HEAD mismatch is a
  * conflict, numbers count up per project, and a turn commits only once.
  */
+/**
+ * The revision repository kept in Maps, for unit tests. It follows the same
+ * rules as the Postgres one: a missing project row or a HEAD mismatch is a
+ * conflict, numbers count up per project, and a turn commits only once.
+ */
 import {
   type InsertRevisionResult,
   PROJECT_CHANGED_DURING_SAVE_MESSAGE,
   type RevisionRecord,
   type RevisionRepository,
-} from '../revision-repository';
+} from '../repository/revision-repository';
 import { RevisionConflictError } from '../revision-types';
 
-import type { NewRevisionValues } from '@repo/shared-types/project-revisions/revision-repository';
+import type { NewRevisionValues } from '@repo/shared-types/project-revisions/repository/revision-repository';
 import type { ConcurrentWinner } from '@repo/shared-types/project-revisions/storage/in-memory-revision-repository';
 
 export class InMemoryRevisionRepository implements RevisionRepository {

@@ -4,10 +4,25 @@
 // Each command is one small method so a beginner can read what the real command does.
 // Several "connections" share one `FakeRedisData`, just like several sockets share one server.
 
+// An in-memory stand-in for Redis, used by the spec 01 unit tests.
+//
+// It understands exactly the commands listed in the spec 01 command table and nothing else.
+// Each command is one small method so a beginner can read what the real command does.
+// Several "connections" share one `FakeRedisData`, just like several sockets share one server.
+// An in-memory stand-in for Redis, used by the spec 01 unit tests.
+//
+// It understands exactly the commands listed in the spec 01 command table and nothing else.
+// Each command is one small method so a beginner can read what the real command does.
+// Several "connections" share one `FakeRedisData`, just like several sockets share one server.
+// An in-memory stand-in for Redis, used by the spec 01 unit tests.
+//
+// It understands exactly the commands listed in the spec 01 command table and nothing else.
+// Each command is one small method so a beginner can read what the real command does.
+// Several "connections" share one `FakeRedisData`, just like several sockets share one server.
 import type {
   Clock,
   RedisCommandClient,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 export type FakeStreamEntry = { entryId: string; fields: Record<string, string> };
 export type FakePendingEntry = { entryId: string; consumer: string; deliveredAtMs: number };

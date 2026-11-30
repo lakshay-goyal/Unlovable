@@ -2,6 +2,10 @@
  * Review 07 findings for the repair processor: F1 (re-delivery after the commit must not call the
  * model again) and F3 (focus paths come from the whole error text, not the prompt's tail).
  */
+/**
+ * Review 07 findings for the repair processor: F1 (re-delivery after the commit must not call the
+ * model again) and F3 (focus paths come from the whole error text, not the prompt's tail).
+ */
 import { describe, expect, test } from 'bun:test';
 import { REPAIR_ERROR_TEXT_MAX_CHARACTERS } from 'code-generation-worker/src/features/edits/edit-prompts.ts';
 import { LlmCallFailedError } from 'code-generation-worker/src/features/llm/llm-types.ts';

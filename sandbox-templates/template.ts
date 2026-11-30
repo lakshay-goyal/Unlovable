@@ -1,6 +1,6 @@
 import { Template } from 'e2b';
 
-import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/utils/constants/codegen';
+import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/utils/constants/generation/codegen';
 
 function createBaseTemplate(starterPath: string, installCommand: string) {
   return Template({ fileContextPath: '.' })

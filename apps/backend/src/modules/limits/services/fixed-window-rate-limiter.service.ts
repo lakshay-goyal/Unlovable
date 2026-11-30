@@ -12,7 +12,7 @@ import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/inde
 import type {
   Clock,
   RedisCommandClient,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 export class FixedWindowRateLimiter {
   private readonly incrementWindowCounter: IncrementWindowCounter;

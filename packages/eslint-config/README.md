@@ -11,8 +11,8 @@ and backend workspaces.
 | `next.js`           | Next.js-specific rules.                                  |
 | `react-internal.js` | Shared React and React Hooks rules.                      |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.
 
 ## Setup and further details
 

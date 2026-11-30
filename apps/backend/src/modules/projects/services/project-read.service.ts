@@ -13,7 +13,7 @@ import {
   type TurnsListResponseData,
   type TurnSummary,
 } from '@repo/shared-types';
-import { DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT } from '@repo/utils/constants/backend';
+import { DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT } from '@repo/utils/constants/services/backend';
 
 import { InternalServerError, NotFoundError } from '../../../errors/api-error';
 import {

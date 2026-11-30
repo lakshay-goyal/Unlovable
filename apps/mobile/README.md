@@ -12,8 +12,8 @@ and sandbox previews.
 | `src/shared/`   | Shared API access, persistent stream metadata, progress, and UI.           |
 | `scripts/`      | Device development, network discovery, and local backend setup.            |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.
 
 ## Setup and further details
 
@@ -72,3 +72,10 @@ bun run reset-project
 
 This command will move the starter code to the `app-example` directory and
 create a blank `app` directory where you can start developing.
+
+## Internal layout
+
+Home routes delegate to `src/features/home/`, with sidebar, profile, and
+project-list components in its `components/` folder. Generation progress events
+live in `src/features/code-generation/hooks/`; generated-file rendering lives in
+that feature’s `components/` folder.

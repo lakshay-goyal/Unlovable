@@ -4,7 +4,7 @@ import { ArrowUpIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useCallback } from 'react';
 
-import { focusHeroPrompt } from './hero-prompt-focus';
+import { focusHeroPrompt } from './hero/hero-prompt-focus';
 import { Doodle } from './landing-decor';
 
 import type { CSSProperties } from 'react';

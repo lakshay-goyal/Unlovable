@@ -7,6 +7,30 @@
  * moved, so the client stops spinning and shows the error.
  */
 
+/**
+ * The codegen reaper: fails rows a crashed worker left in progress forever.
+ *
+ * Every 60 s (see `start-maintenance.ts`) one pass fails stale turns, the
+ * code_generation rows behind them, stale legacy code_generation rows and
+ * preview sessions stuck in `creating`, and publishes one event per row that
+ * moved, so the client stops spinning and shows the error.
+ */
+/**
+ * The codegen reaper: fails rows a crashed worker left in progress forever.
+ *
+ * Every 60 s (see `start-maintenance.ts`) one pass fails stale turns, the
+ * code_generation rows behind them, stale legacy code_generation rows and
+ * preview sessions stuck in `creating`, and publishes one event per row that
+ * moved, so the client stops spinning and shows the error.
+ */
+/**
+ * The codegen reaper: fails rows a crashed worker left in progress forever.
+ *
+ * Every 60 s (see `start-maintenance.ts`) one pass fails stale turns, the
+ * code_generation rows behind them, stale legacy code_generation rows and
+ * preview sessions stuck in `creating`, and publishes one event per row that
+ * moved, so the client stops spinning and shows the error.
+ */
 import {
   PREVIEW_CREATION_STALE_MESSAGE,
   STALE_JOB_MESSAGE,
@@ -29,7 +53,7 @@ import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/inde
 import type {
   Clock,
   JobEventStreamWriter,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 export class StaleCodeGenerationRecoveryTask {
   constructor(

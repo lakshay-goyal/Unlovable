@@ -13,7 +13,7 @@ import type {
   PlanGenerateJobPayload,
   PreviewJobPayload,
 } from '@repo/shared-types';
-import type { JobQueueProducer } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { JobQueueProducer } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 export const planJobQueue: JobQueueProducer<PlanGenerateJobPayload> = new RedisStreamJobQueue({
   redisUrl: env.redisUrl,

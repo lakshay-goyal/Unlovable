@@ -1,6 +1,6 @@
 import type { StaleCodegenRowsRepository } from './stale-codegen-rows.repository';
 import type { PipelineLogger } from '../../durable-job-runtime/index';
-import type { JobEventStreamWriter } from '../../durable-job-runtime/job-queue-types';
+import type { JobEventStreamWriter } from '../../durable-job-runtime/queue/job-queue-types';
 
 /** The one method of `RedisJsonClient` the drain needs (BLPOP + JSON.parse). */
 export type LegacyListReader = {

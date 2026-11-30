@@ -1,8 +1,9 @@
 /** Ledger that keeps every entry in memory so tests can read the rows a call wrote. */
+/** Ledger that keeps every entry in memory so tests can read the rows a call wrote. */
 import type {
   LlmCallLedger,
   LlmCallLedgerEntry,
-} from '@repo/shared-types/code-generation-worker/features/llm/llm-call-ledger-repository';
+} from '@repo/shared-types/code-generation-worker/features/llm/ledger/llm-call-ledger-repository';
 
 export class RecordingLlmCallLedger implements LlmCallLedger {
   readonly entries: LlmCallLedgerEntry[] = [];

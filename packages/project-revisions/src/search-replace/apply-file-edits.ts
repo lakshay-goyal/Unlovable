@@ -3,6 +3,18 @@
 // each file is all-or-nothing, and the result says which edits failed and why
 // so the codegen worker (spec 07) can ask the model to correct itself.
 
+// Applies a model's parsed edits (create, rewrite, delete, patch) to a file set.
+// Pure and synchronous: no I/O, no model calls. Edits run in the given order,
+// each file is all-or-nothing, and the result says which edits failed and why
+// so the codegen worker (spec 07) can ask the model to correct itself.
+// Applies a model's parsed edits (create, rewrite, delete, patch) to a file set.
+// Pure and synchronous: no I/O, no model calls. Edits run in the given order,
+// each file is all-or-nothing, and the result says which edits failed and why
+// so the codegen worker (spec 07) can ask the model to correct itself.
+// Applies a model's parsed edits (create, rewrite, delete, patch) to a file set.
+// Pure and synchronous: no I/O, no model calls. Edits run in the given order,
+// each file is all-or-nothing, and the result says which edits failed and why
+// so the codegen worker (spec 07) can ask the model to correct itself.
 import { applyPatchEditToFileContent } from './apply-patch-edit-to-file';
 import { normalizeEditFilePath } from './edit-file-paths';
 

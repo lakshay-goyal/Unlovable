@@ -29,7 +29,7 @@ import type {
   JobConsumerOptions,
   JobEnvelope,
   JobHandlerContext,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 const payload: PlanGenerateJobPayload = {
   kind: 'plan.generate',

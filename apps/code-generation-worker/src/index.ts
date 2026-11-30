@@ -5,20 +5,38 @@
  * (`CODEGENERATION_ROLES`): codegen jobs, preview jobs and the preview keep-alive loop.
  */
 
+/**
+ * Code generation service entrypoint.
+ *
+ * Boots the sandbox control plane, then each role this replica runs
+ * (`CODEGENERATION_ROLES`): codegen jobs, preview jobs and the preview keep-alive loop.
+ */
+/**
+ * Code generation service entrypoint.
+ *
+ * Boots the sandbox control plane, then each role this replica runs
+ * (`CODEGENERATION_ROLES`): codegen jobs, preview jobs and the preview keep-alive loop.
+ */
+/**
+ * Code generation service entrypoint.
+ *
+ * Boots the sandbox control plane, then each role this replica runs
+ * (`CODEGENERATION_ROLES`): codegen jobs, preview jobs and the preview keep-alive loop.
+ */
 import { stopAllLoops } from '@repo/durable-job-runtime';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
-import { assertRequiredSecretsArePresent } from '@repo/utils/env/required-secrets';
+import { assertRequiredSecretsArePresent } from '@repo/utils/env/secrets/required-secrets';
 
 import {
   startCodegenJobConsumer,
   stopCodegenJobConsumer,
-} from './features/code-generation/codegen-job-consumer';
-import { startSandboxControlServer } from './features/code-generation/sandbox-control-server';
+} from './features/code-generation/create/codegen-job-consumer';
+import { startSandboxControlServer } from './features/code-generation/sandbox/sandbox-control-server';
 import {
   startPreviewJobConsumer,
   stopPreviewJobConsumer,
-} from './features/preview/preview-job-consumer';
+} from './features/preview/jobs/preview-job-consumer';
 import {
   startPreviewKeepAliveLoop,
   stopPreviewKeepAliveLoop,

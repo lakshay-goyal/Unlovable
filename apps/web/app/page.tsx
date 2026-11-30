@@ -1,6 +1,6 @@
-import { UnlovableLandingPage } from '@repo/ui-web/components/unlovable-landing';
+import { UnlovableLandingPage } from '@repo/ui-web/components/landing/unlovable-landing';
 
-import { HeroPromptForm } from '@/features/landing/components/hero-prompt-form';
+import { HeroPromptForm } from '@/features/landing/components/hero/hero-prompt-form';
 import { LandingBelowHeroSection } from '@/features/landing/components/landing-below-hero-section';
 import { NavbarActions } from '@/shared/components/layout/navbar-actions';
 

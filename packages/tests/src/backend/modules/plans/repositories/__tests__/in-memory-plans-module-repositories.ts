@@ -2,6 +2,18 @@
 // Mirrors the two database rules the services depend on:
 //   1. one active (queued/running) turn per project — a second one is a ConflictError and nothing is kept;
 //   2. the backfill claim links a code_generation row only while its project_id is still null.
+// Test helper for spec 13 (feature 001-architecture-revamp): the plans-module repositories kept in Maps.
+// Mirrors the two database rules the services depend on:
+//   1. one active (queued/running) turn per project — a second one is a ConflictError and nothing is kept;
+//   2. the backfill claim links a code_generation row only while its project_id is still null.
+// Test helper for spec 13 (feature 001-architecture-revamp): the plans-module repositories kept in Maps.
+// Mirrors the two database rules the services depend on:
+//   1. one active (queued/running) turn per project — a second one is a ConflictError and nothing is kept;
+//   2. the backfill claim links a code_generation row only while its project_id is still null.
+// Test helper for spec 13 (feature 001-architecture-revamp): the plans-module repositories kept in Maps.
+// Mirrors the two database rules the services depend on:
+//   1. one active (queued/running) turn per project — a second one is a ConflictError and nothing is kept;
+//   2. the backfill claim links a code_generation row only while its project_id is still null.
 import { ConflictError } from 'backend/src/errors/api-error.ts';
 
 import type { codeGeneration, project, promptPlan, thread, turn } from '@repo/database/schema';

@@ -3,6 +3,18 @@
  * local disk in development. Called by createRevisionStoreFromEnvironment.
  */
 
+/**
+ * Builds the blob storage the configuration asks for: S3 in production, the
+ * local disk in development. Called by createRevisionStoreFromEnvironment.
+ */
+/**
+ * Builds the blob storage the configuration asks for: S3 in production, the
+ * local disk in development. Called by createRevisionStoreFromEnvironment.
+ */
+/**
+ * Builds the blob storage the configuration asks for: S3 in production, the
+ * local disk in development. Called by createRevisionStoreFromEnvironment.
+ */
 import { LocalDiskBlobStorage } from './local-disk-blob-storage';
 import { S3BlobStorage } from './s3-blob-storage';
 

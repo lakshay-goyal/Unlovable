@@ -1,6 +1,6 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
 
-import { resolveBackendApiBaseUrl } from '@repo/utils/env/public-client';
+import { resolveBackendApiBaseUrl } from '@repo/utils/env/clients/public-client';
 
 import type {
   ApiResponse,

@@ -1,5 +1,5 @@
 import type { PlanJobRepository } from './plan-job-repository';
-import type { Clock } from '../../../../durable-job-runtime/job-queue-types';
+import type { Clock } from '../../../../durable-job-runtime/queue/job-queue-types';
 import type {
   GeneratedPlan,
   PlanMode,

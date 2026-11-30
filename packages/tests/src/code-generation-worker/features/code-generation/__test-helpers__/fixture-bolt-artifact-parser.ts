@@ -2,6 +2,10 @@
  * Tiny Bolt parser used only by spec 06 tests, because the real parser (spec 02) is still a stub
  * in this worktree. It understands exactly the shapes in `../__fixtures__/*-create-reply.xml`.
  */
+/**
+ * Tiny Bolt parser used only by spec 06 tests, because the real parser (spec 02) is still a stub
+ * in this worktree. It understands exactly the shapes in `../__fixtures__/*-create-reply.xml`.
+ */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 

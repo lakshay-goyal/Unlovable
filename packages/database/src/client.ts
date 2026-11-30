@@ -2,7 +2,7 @@ import { config } from 'dotenv';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 
-import { readDatabaseConfiguration } from '@repo/utils/env/database';
+import { readDatabaseConfiguration } from '@repo/utils/env/infrastructure/database';
 
 import * as schema from './schema';
 

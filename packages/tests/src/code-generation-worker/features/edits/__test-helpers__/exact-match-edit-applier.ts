@@ -3,6 +3,18 @@
  * atomic (one failing block leaves that file untouched), one outcome per path.
  */
 
+/**
+ * Test-only stand-in for spec 04's `applyFileEditsToFiles`: exact SEARCH matching only, per-file
+ * atomic (one failing block leaves that file untouched), one outcome per path.
+ */
+/**
+ * Test-only stand-in for spec 04's `applyFileEditsToFiles`: exact SEARCH matching only, per-file
+ * atomic (one failing block leaves that file untouched), one outcome per path.
+ */
+/**
+ * Test-only stand-in for spec 04's `applyFileEditsToFiles`: exact SEARCH matching only, per-file
+ * atomic (one failing block leaves that file untouched), one outcome per path.
+ */
 import type { FileEdit } from '@repo/shared-types/generated-artifact-xml/artifact-xml-types';
 import type {
   ApplyFileEditsResult,

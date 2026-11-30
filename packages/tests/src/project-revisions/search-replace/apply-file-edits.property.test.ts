@@ -1,11 +1,20 @@
 // Property tests for the edit engine and the unified diff (spec 04 TP15, TP16).
 // Instead of a few hand-written examples, these build hundreds of random cases
 // from a seeded random generator and check that one rule always holds.
+// Property tests for the edit engine and the unified diff (spec 04 TP15, TP16).
+// Instead of a few hand-written examples, these build hundreds of random cases
+// from a seeded random generator and check that one rule always holds.
+// Property tests for the edit engine and the unified diff (spec 04 TP15, TP16).
+// Instead of a few hand-written examples, these build hundreds of random cases
+// from a seeded random generator and check that one rule always holds.
+// Property tests for the edit engine and the unified diff (spec 04 TP15, TP16).
+// Instead of a few hand-written examples, these build hundreds of random cases
+// from a seeded random generator and check that one rule always holds.
 import { describe, expect, test } from 'bun:test';
 import { applyPatch } from 'diff';
 
+import { createUnifiedPatchBetweenFileSets } from '@repo/project-revisions/src/files/unified-diff.ts';
 import { applyFileEditsToFiles } from '@repo/project-revisions/src/search-replace/apply-file-edits.ts';
-import { createUnifiedPatchBetweenFileSets } from '@repo/project-revisions/src/unified-diff.ts';
 
 import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
 

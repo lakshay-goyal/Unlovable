@@ -5,6 +5,12 @@
  *   bun bin/ingest.ts              # incremental upsert (idempotent)
  *   bun bin/ingest.ts --recreate   # drop + rebuild collections first
  */
+/**
+ * CLI entry: run the ingestion pipeline and push all chunks into Qdrant.
+ *
+ *   bun bin/ingest.ts              # incremental upsert (idempotent)
+ *   bun bin/ingest.ts --recreate   # drop + rebuild collections first
+ */
 import { log } from '../src/logging/component-indexing-logger';
 import { indexComponentLibraryDocuments } from '../src/pipeline/index-component-library';
 

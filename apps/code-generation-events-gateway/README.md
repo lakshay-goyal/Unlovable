@@ -13,5 +13,5 @@ authenticated WebSocket clients and recovers stale or legacy jobs.
 | `src/job-event-websocket-registry.ts`       | Groups client sockets by the generation job they are watching.                        |
 | `src/maintenance/`                          | Migrates legacy queued jobs, recovers stale jobs, and monitors dead-letter queues.    |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.
