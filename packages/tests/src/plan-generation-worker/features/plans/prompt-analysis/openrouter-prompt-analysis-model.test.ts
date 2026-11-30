@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 import { z } from 'zod';
 
 // `config.ts` reads env at import time and ChatOpenRouter refuses to build without a key, so give
@@ -9,6 +9,8 @@ const { OpenRouterChatModelWithRequestTimeout, createQueryModel } =
   await import('plan-generation-worker/src/features/plans/prompt-analysis/openrouter-prompt-analysis-model.ts');
 const { LlmFinishReasonError } =
   await import('plan-generation-worker/src/features/plans/prompt-analysis/model-response-completion-checks.ts');
+const { validateQueryNode } =
+  await import('plan-generation-worker/src/features/plans/prompt-analysis/plan-prompt-validation.ts');
 const { QUERY_MODEL_TIMEOUT_MS } = await import('@repo/utils/config/plan-generation');
 
 type LocalServer = ReturnType<typeof Bun.serve>;
@@ -190,6 +192,37 @@ describe('createQueryModel', () => {
     });
 
     await expect(structured.invoke('Is this a web app?')).rejects.toThrow(/timeout|abort/i);
+  });
+});
+
+describe('plan query validation', () => {
+  test.each([
+    { reply: { isValid: 'valid' }, query: 'A SaaS analytics dashboard', status: 'valid' },
+    { reply: { isValid: 'invalid' }, query: 'Build a dashboard', status: 'invalid' },
+    { reply: { isValid: false }, query: 'Build a dashboard', status: 'invalid' },
+    { reply: { status: 'invalid', isValid: true }, query: 'Build a dashboard', status: 'invalid' },
+    {
+      reply: { status: 'valid', isValid: 'rejected' },
+      query: 'Build a dashboard',
+      status: 'invalid',
+    },
+  ])('normalizes $reply to $status', async ({ reply, query, status }) => {
+    const model = buildModel(startServerAnswering(JSON.stringify(reply)), 5_000);
+    const response = await model.invoke(query);
+    const invoke = spyOn(OpenRouterChatModelWithRequestTimeout.prototype, 'invoke');
+    invoke.mockResolvedValue(response);
+    try {
+      const { validation } = await validateQueryNode({
+        query,
+        techStack: 'reactjs',
+        mode: 'plan',
+        validation: undefined,
+        meaning: undefined,
+      });
+      expect(validation).toMatchObject({ status, isValid: status === 'valid' });
+    } finally {
+      invoke.mockRestore();
+    }
   });
 });
 

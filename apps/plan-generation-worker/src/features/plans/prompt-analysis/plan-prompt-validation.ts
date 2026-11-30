@@ -11,7 +11,7 @@ import type { QueryState, QueryStateUpdate } from './plan-prompt-analysis-state'
 import type { QueryValidationResult } from '@repo/shared-types';
 
 const VALIDATION_SYSTEM_PROMPT =
-  'You validate user prompts for a website, web app, and UI generation service. Return strict JSON only. Use status "valid" or "invalid"; never use "rejected". A valid query asks to create, plan, design, build, clone, improve, or implement a website, landing page, web app, frontend UI, screen, page, component, dashboard, form, layout, design system, or user-facing web workflow. Accept short prompts when they clearly imply a website or UI, for example "portfolio website", "SaaS dashboard", or "login page". Reject empty, nonsensical, purely conversational, abusive, unsafe, illegal, credential-seeking, backend-only, infrastructure-only, mobile-only, or unrelated prompts. Include isValid, confidence, reason, normalizedQuery, and rejectedCategories.';
+  'You validate user prompts for a website, web app, and UI generation service. Return strict JSON with status, isValid, confidence, reason, normalizedQuery, and rejectedCategories. Set status to "valid" and isValid to the JSON boolean true when accepting a query. Set status to "invalid" and isValid to the JSON boolean false when rejecting it. A valid query asks to create, plan, design, build, clone, improve, or implement a website, landing page, web app, frontend UI, screen, page, component, dashboard, form, layout, design system, or user-facing web workflow. Accept short descriptions that clearly imply a website or UI, such as "portfolio website", "SaaS dashboard", or "login page", with or without a verb. Reject empty, nonsensical, purely conversational, abusive, unsafe, illegal, credential-seeking, backend-only, infrastructure-only, mobile-only, or unrelated prompts.';
 
 /** Build the standard "invalid query" result. */
 function createInvalidValidation(
@@ -56,12 +56,23 @@ function isClearlyWebUiGenerationQuery(query: string) {
 
 /** Coerce a loose LLM validation reply into a definitive result. */
 function normalizeValidationResult(query: string, raw: RawValidation): QueryValidationResult {
+  if (
+    raw.status === 'invalid' ||
+    raw.status === 'rejected' ||
+    raw.isValid === false ||
+    raw.isValid === 'invalid' ||
+    raw.isValid === 'rejected'
+  ) {
+    return createInvalidValidation(query);
+  }
+
   const isValid =
     raw.isValid === true ||
+    raw.isValid === 'valid' ||
     raw.status === 'valid' ||
-    (!raw.status && isClearlyWebUiGenerationQuery(query));
+    isClearlyWebUiGenerationQuery(query);
 
-  if (!isValid || raw.status === 'rejected') {
+  if (!isValid) {
     return createInvalidValidation(query);
   }
 
