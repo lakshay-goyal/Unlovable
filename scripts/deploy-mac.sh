@@ -100,15 +100,20 @@ if [[ "$mode" == --plan ]]; then
 fi
 
 echo "$(date -u +%FT%TZ) Preparing checked release $UNLOVABLE_RELEASE_SHA"
-if ! compose config --format json | jq -e '
-  (.services["plan-generation"].environment.OPENROUTER_API_KEY | test("[^[:space:]]"))
-  and (.services.codegeneration.environment.E2B_API_KEY | test("[^[:space:]]"))
-' >/dev/null; then
-  echo "Add OPENROUTER_API_KEY and E2B_API_KEY to $state_dir/providers.env." >&2
-  exit 1
+app_services=(backend plan-orchestrator codegen-orchestrator web gateway)
+UNLOVABLE_GENERATION_DISABLED=$(compose --profile generation config --format json | jq -r '
+  if (.services["plan-generation"].environment.OPENROUTER_API_KEY | test("[^[:space:]]"))
+    and (.services.codegeneration.environment.E2B_API_KEY | test("[^[:space:]]"))
+  then 0 else 1 end
+')
+export UNLOVABLE_GENERATION_DISABLED
+if [[ "$UNLOVABLE_GENERATION_DISABLED" == 0 ]]; then
+  app_services+=(plan-generation codegeneration)
+else
+  echo "Releasing with AI generation and sandbox previews disabled."
 fi
 
-compose build
+compose build migrate "${app_services[@]}"
 if [[ "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" != "$UNLOVABLE_RELEASE_SHA" ]]; then
   echo "main advanced during the build. The next poll will check the new commit."
   exit 0
@@ -116,8 +121,10 @@ fi
 
 compose up -d --wait --wait-timeout 120 postgres redis qdrant
 compose run --rm -T --no-deps migrate
-compose up -d --wait --wait-timeout 180 --no-build \
-  backend plan-orchestrator plan-generation codegen-orchestrator codegeneration web gateway
+compose up -d --wait --wait-timeout 180 --no-build "${app_services[@]}"
+if [[ "$UNLOVABLE_GENERATION_DISABLED" == 1 ]]; then
+  compose --profile generation stop plan-generation codegeneration
+fi
 
 check_release() {
   local origin=$1

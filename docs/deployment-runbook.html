@@ -98,10 +98,13 @@ touch "$OPS/providers.env"
 chmod 600 "$OPS/production.env" "$OPS/providers.env"
 nano "$OPS/providers.env"</code></pre>
         <p>
-          Add <code>OPENROUTER_API_KEY</code> and <code>E2B_API_KEY</code> as individual
-          <code>NAME=value</code> lines. For account-specific sandbox templates, provide
-          <code>E2B_VITE_TEMPLATE</code> and <code>E2B_NEXT_TEMPLATE</code>. Register the app's
-          Google or GitHub OAuth clients if needed, using the callback
+          The web app and email/password login can deploy with an empty providers file. To enable AI
+          planning, code generation, and sandbox previews, add <code>OPENROUTER_API_KEY</code> and
+          <code>E2B_API_KEY</code> as individual <code>NAME=value</code> lines and run
+          <code>bash scripts/deploy-mac.sh --refresh</code> from the deployment clone. For
+          account-specific sandbox templates, provide <code>E2B_VITE_TEMPLATE</code> and
+          <code>E2B_NEXT_TEMPLATE</code>. Register the app's Google or GitHub OAuth clients if
+          needed, using the callback
           <code>https://unlovable.lakshaygoyal.in/api/auth/callback/&lt;provider&gt;</code>. Add the
           corresponding <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>,
           <code>GITHUB_CLIENT_ID</code>, and <code>GITHUB_CLIENT_SECRET</code> to the same file.
@@ -196,7 +199,7 @@ export UNLOVABLE_PUBLIC_URL=https://unlovable.lakshaygoyal.in
 export UNLOVABLE_PUBLIC_WS_URL=wss://unlovable.lakshaygoyal.in
 prod() {
   docker compose --env-file "$OPS/production.env" --env-file "$OPS/providers.env" \
-    -f compose.production.yaml --profile tunnel "$@"
+    -f compose.production.yaml --profile tunnel --profile generation "$@"
 }
 prod ps
 prod logs --tail=100 cloudflared gateway web backend
