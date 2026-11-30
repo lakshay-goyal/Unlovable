@@ -4,7 +4,7 @@ import {
 } from 'backend/src/modules/health/services/readiness.service.ts';
 import { describe, expect, test } from 'bun:test';
 
-import type { RedisCommandClient } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { RedisCommandClient } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 type LogEntry = { level: string; stage: string; fields?: Record<string, unknown> };
 

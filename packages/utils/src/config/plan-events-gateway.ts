@@ -1,5 +1,5 @@
 import { PLAN_JOBS_STREAM, buildDeadLetterStreamKey } from '@repo/utils/constants';
-import { parsePlanOrchestratorConfig } from '@repo/utils/env/plan-events-gateway';
+import { parsePlanOrchestratorConfig } from '@repo/utils/env/services/plan-events-gateway';
 
 const orchestratorConfig = parsePlanOrchestratorConfig(process.env);
 

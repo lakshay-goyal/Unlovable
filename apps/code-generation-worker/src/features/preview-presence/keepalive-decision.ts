@@ -3,6 +3,18 @@
  * Pure function: no database, no E2B, no clock. The sweeper only carries out the answer.
  */
 
+/**
+ * Decides what the keep-alive sweep should do with one preview session (spec 09).
+ * Pure function: no database, no E2B, no clock. The sweeper only carries out the answer.
+ */
+/**
+ * Decides what the keep-alive sweep should do with one preview session (spec 09).
+ * Pure function: no database, no E2B, no clock. The sweeper only carries out the answer.
+ */
+/**
+ * Decides what the keep-alive sweep should do with one preview session (spec 09).
+ * Pure function: no database, no E2B, no clock. The sweeper only carries out the answer.
+ */
 import type {
   KeepAliveAction,
   KeepAliveDecisionInput,

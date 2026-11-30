@@ -2,6 +2,10 @@
  * Review 07 findings for the edit processor: F1 (re-delivery after the commit must not call the
  * model again), F2 (TP35 against spec 04's per-edit outcomes) and F4 (pipeline stage_log events).
  */
+/**
+ * Review 07 findings for the edit processor: F1 (re-delivery after the commit must not call the
+ * model again), F2 (TP35 against spec 04's per-edit outcomes) and F4 (pipeline stage_log events).
+ */
 import { describe, expect, test } from 'bun:test';
 import { EditApplyPipeline } from 'code-generation-worker/src/features/edits/edit-apply-pipeline.ts';
 import { LlmCallFailedError } from 'code-generation-worker/src/features/llm/llm-types.ts';

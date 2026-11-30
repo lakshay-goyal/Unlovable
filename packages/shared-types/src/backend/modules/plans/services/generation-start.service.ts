@@ -1,4 +1,4 @@
-import type { JobQueueProducer } from '../../../../durable-job-runtime/job-queue-types';
+import type { JobQueueProducer } from '../../../../durable-job-runtime/queue/job-queue-types';
 import type { WorkerEventPublisher as BackendEventPublisherContract } from '../../../../events/event-publisher';
 import type { CodegenJobPayload } from '../../../../index';
 import type { CodeGenerationsRepository } from '../repositories/code-generations.repository';

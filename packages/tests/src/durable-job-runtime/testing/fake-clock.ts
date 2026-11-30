@@ -1,5 +1,6 @@
 /** A clock tests move by hand. */
-import type { Clock } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+/** A clock tests move by hand. */
+import type { Clock } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 export class FakeClock implements Clock {
   private current: Date;

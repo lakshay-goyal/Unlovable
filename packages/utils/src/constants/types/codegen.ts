@@ -1,4 +1,4 @@
-import type { TechStack } from '@repo/utils/constants/app';
+import type { TechStack } from '@repo/utils/constants/generation/app';
 
 type CodegenPreviewTemplateKind = 'vite' | 'next';
 

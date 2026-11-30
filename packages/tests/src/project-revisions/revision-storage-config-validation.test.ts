@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { readRevisionStorageConfiguration } from '@repo/utils/env/revision-storage';
+import { readRevisionStorageConfiguration } from '@repo/utils/env/infrastructure/revision-storage';
 
 describe('revision storage configuration validation', () => {
   test('an unknown REVISION_STORAGE_DRIVER is rejected, naming the variable', () => {

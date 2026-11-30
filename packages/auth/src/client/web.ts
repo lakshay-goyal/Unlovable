@@ -2,7 +2,10 @@
 
 import { createAuthClient } from 'better-auth/react';
 
-import { readWebPublicConfiguration, resolvePublicBackendUrl } from '@repo/utils/env/web-public';
+import {
+  readWebPublicConfiguration,
+  resolvePublicBackendUrl,
+} from '@repo/utils/env/clients/web-public';
 
 function getBaseURL(): string {
   const { authUrl, betterAuthUrl } = readWebPublicConfiguration();

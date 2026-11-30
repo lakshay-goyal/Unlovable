@@ -1,6 +1,15 @@
 // Test helper: reads one SEARCH/REPLACE fixture JSON file from this folder.
 // Each fixture is a small, real-looking case the edit engine must handle
 // (see spec 04 § Changes item 11). Only tests import this file.
+// Test helper: reads one SEARCH/REPLACE fixture JSON file from this folder.
+// Each fixture is a small, real-looking case the edit engine must handle
+// (see spec 04 § Changes item 11). Only tests import this file.
+// Test helper: reads one SEARCH/REPLACE fixture JSON file from this folder.
+// Each fixture is a small, real-looking case the edit engine must handle
+// (see spec 04 § Changes item 11). Only tests import this file.
+// Test helper: reads one SEARCH/REPLACE fixture JSON file from this folder.
+// Each fixture is a small, real-looking case the edit engine must handle
+// (see spec 04 § Changes item 11). Only tests import this file.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

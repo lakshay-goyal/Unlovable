@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 
-import { Skeleton } from '@repo/ui-web/components/skeleton';
+import { Skeleton } from '@repo/ui-web/components/primitives/skeleton';
 
 export const PreviewFrame = ({ src }: { src: string }) => {
   const [isLoaded, setIsLoaded] = useState(false);

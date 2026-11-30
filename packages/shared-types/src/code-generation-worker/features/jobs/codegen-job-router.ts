@@ -1,4 +1,4 @@
-import type { JobHandlerContext } from '../../../durable-job-runtime/job-queue-types';
+import type { JobHandlerContext } from '../../../durable-job-runtime/queue/job-queue-types';
 import type {
   CodegenCreateJobPayload,
   CodegenEditJobPayload,

@@ -14,7 +14,7 @@ import type { LegacyListReader } from '@repo/shared-types/code-generation-events
 import type { IntervalScheduler } from '@repo/shared-types/code-generation-events-gateway/maintenance/schedule-maintenance-task';
 import type { CodegenMaintenanceDependencies } from '@repo/shared-types/code-generation-events-gateway/maintenance/start-gateway-maintenance';
 import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
-import type { RedisCommandClient } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { RedisCommandClient } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 // R5, R11, R12: the wiring in start-maintenance.ts (boot survives a failing drain, the first
 // dead-letter check runs at once, pass failures are logged under their stage names).

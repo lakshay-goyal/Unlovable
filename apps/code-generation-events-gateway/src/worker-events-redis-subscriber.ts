@@ -6,6 +6,27 @@
  * `RedisJsonEventSubscriber` (from durable-job-runtime) owns the subscribe loop + reconnect.
  */
 
+/**
+ * Redis → WebSocket event subscriber.
+ *
+ * Subscribes to the codegen events channel that the worker publishes to and hands
+ * each event to the socket registry to broadcast to interested clients.
+ * `RedisJsonEventSubscriber` (from durable-job-runtime) owns the subscribe loop + reconnect.
+ */
+/**
+ * Redis → WebSocket event subscriber.
+ *
+ * Subscribes to the codegen events channel that the worker publishes to and hands
+ * each event to the socket registry to broadcast to interested clients.
+ * `RedisJsonEventSubscriber` (from durable-job-runtime) owns the subscribe loop + reconnect.
+ */
+/**
+ * Redis → WebSocket event subscriber.
+ *
+ * Subscribes to the codegen events channel that the worker publishes to and hands
+ * each event to the socket registry to broadcast to interested clients.
+ * `RedisJsonEventSubscriber` (from durable-job-runtime) owns the subscribe loop + reconnect.
+ */
 import { RedisJsonEventSubscriber } from '@repo/durable-job-runtime';
 import {
   logGenerationPipelineEvent,

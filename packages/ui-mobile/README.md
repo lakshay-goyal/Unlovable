@@ -10,5 +10,10 @@ values for the mobile client.
 | `src/components/` | Native inputs, surfaces, navigation elements, and generation UI. |
 | `src/theme.ts`    | Shared mobile color, spacing, and typography values.             |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.
+
+## Internal layout
+
+Components are grouped under `primitives/`, `navigation/`, `layout/`, and
+`generation/`. The package root continues to export the shared components.

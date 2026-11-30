@@ -5,6 +5,24 @@
  * vanishing on connect, a kill that errors, a hook that runs before a matching command).
  */
 
+/**
+ * Test-only sandbox for spec 08: the spec 00 in-memory gateway plus a record of what happened
+ * inside the sandbox (commands run, background processes started, files written, timeouts
+ * extended) and switches for the failures the spec talks about (E2B quota on create, a sandbox
+ * vanishing on connect, a kill that errors, a hook that runs before a matching command).
+ */
+/**
+ * Test-only sandbox for spec 08: the spec 00 in-memory gateway plus a record of what happened
+ * inside the sandbox (commands run, background processes started, files written, timeouts
+ * extended) and switches for the failures the spec talks about (E2B quota on create, a sandbox
+ * vanishing on connect, a kill that errors, a hook that runs before a matching command).
+ */
+/**
+ * Test-only sandbox for spec 08: the spec 00 in-memory gateway plus a record of what happened
+ * inside the sandbox (commands run, background processes started, files written, timeouts
+ * extended) and switches for the failures the spec talks about (E2B quota on create, a sandbox
+ * vanishing on connect, a kill that errors, a hook that runs before a matching command).
+ */
 import { InMemorySandboxGateway } from '../../../testing/in-memory-sandbox-gateway';
 
 import type { SandboxCommandResult } from '@repo/shared-types/code-generation-worker/features/preview/sandbox-gateway';

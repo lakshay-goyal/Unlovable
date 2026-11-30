@@ -7,12 +7,12 @@ component props, and error classes mirrored by owning workspace.
 
 | Path               | Responsibility                                                           |
 | ------------------ | ------------------------------------------------------------------------ |
-| `src/index.ts`     | Common plan, generation, API response, and client data contracts.        |
+| `src/index.ts`     | Public exports for common, plan, generation, and project contracts.      |
 | `src/projects.ts`  | Project, revision, turn, preview, and project-stream contracts.          |
 | `src/<workspace>/` | Types and errors for the matching implementation path in that workspace. |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.
 
 ## Setup and further details
 
@@ -36,3 +36,9 @@ stay next to that value. Schema-inferred request types live with their schemas
 in `@repo/validation-schemas`.
 
 Run `bun run --cwd packages/shared-types check-types` to check the package.
+
+## Internal layout
+
+The root `src/index.ts` is an export list. Shared domain contracts live in
+`src/common/`, `src/plans/`, and `src/code-generation/`; workspace-specific
+contracts still mirror their implementations. Each error class has its own file.

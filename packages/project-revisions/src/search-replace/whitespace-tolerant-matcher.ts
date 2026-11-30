@@ -2,6 +2,15 @@
 // dropped trailing spaces, so compare lines after trimming them. Exactly one
 // window of file lines must match; the REPLACE lines are re-indented to fit.
 
+// Step 2 of the matching ladder: the model may have changed indentation or
+// dropped trailing spaces, so compare lines after trimming them. Exactly one
+// window of file lines must match; the REPLACE lines are re-indented to fit.
+// Step 2 of the matching ladder: the model may have changed indentation or
+// dropped trailing spaces, so compare lines after trimming them. Exactly one
+// window of file lines must match; the REPLACE lines are re-indented to fit.
+// Step 2 of the matching ladder: the model may have changed indentation or
+// dropped trailing spaces, so compare lines after trimming them. Exactly one
+// window of file lines must match; the REPLACE lines are re-indented to fit.
 import { createLineWindowMatch, prepareSearchAndReplaceLines } from './line-window';
 
 import type { BlockMatch } from '@repo/shared-types/project-revisions/search-replace/block-match';

@@ -159,9 +159,56 @@ details.
 
 ## Project navigation and naming
 
-See [Naming conventions](docs/naming-conventions.md) for folder, file, function,
-class, and documentation rules, with examples and the migration reference. Each
-workspace README explains its responsibility and important modules.
+Each workspace README explains its responsibility and important modules. The
+conventions below keep new work consistent with the feature folders.
+
+### Code organization
+
+- Group files by the capability they provide. Add a subfolder when a feature has
+  separate jobs, storage, transport, rendering, or lifecycle responsibilities.
+  Keep small, cohesive folders simple.
+- Keep one production class per file; ESLint enforces this. Name the file after
+  its class or responsibility using kebab-case. Local test doubles may share
+  their test file; reusable doubles belong in test helper folders.
+- Keep components focused on rendering. Put subscriptions, hydration, replay,
+  and other independent effects in named hooks, and extract distinct panels into
+  their own components. Framework route files should delegate to features.
+- Extract a collaborator when a class starts owning separate responsibilities.
+  Prefer composition over inheritance. A file approaching 300 lines deserves a
+  responsibility review; split by behavior rather than an arbitrary line count.
+  Static specifications and cohesive test scenarios can be longer.
+- Keep package entry points as small export lists. Import implementation helpers
+  directly within a feature, and preserve the package's public entry points.
+- Keep shared contracts under their domain or mirrored workspace path in
+  `packages/shared-types`; implementation classes stay in the owning workspace.
+  Define each error class once and re-export it where an existing API needs it.
+- Mirror source ownership in `packages/tests/src/<workspace>/`; keep fixtures
+  and helpers with the feature they support. Update imports, package exports,
+  filesystem lookups, and README navigation whenever files move.
+
+Typical layouts:
+
+```text
+packages/durable-job-runtime/src/
+  events/       # Event history, subscriptions, WebSocket delivery
+  queue/        # Job production, consumption, leases and retries
+  redis/        # Redis connections and ownership locks
+  runtime/      # Logging and loop lifecycle
+
+apps/code-generation-worker/src/features/preview/
+  jobs/
+    ensure/     # Processor and focused preview collaborators
+  locking/      # Job locks and keepalive
+  sandbox/      # Sandbox adapters, file sync and dev server
+  sessions/     # Session persistence and legacy mirroring
+
+apps/web/features/playground/
+  components/
+    chat/
+    workspace/
+  hooks/        # Streaming, hydration, replay and presence
+  utils/        # Parsing and pure presentation helpers
+```
 
 ### Applications
 

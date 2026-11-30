@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { createPlanStreamState, planStreamReducer } from '@repo/client-state';
 import { isGenerationInProgress, isGenerationFinished } from '@repo/generation-display-formatters';
 import { Button, Screen, Text } from '@repo/ui-mobile';
-import { MOBILE_GENERATION_POLL_INTERVAL_MS as POLL_INTERVAL_MS } from '@repo/utils/constants/mobile';
+import { MOBILE_GENERATION_POLL_INTERVAL_MS as POLL_INTERVAL_MS } from '@repo/utils/constants/clients/mobile';
 
 import type { PlanStreamEvent } from '@repo/backend-api-client';
 

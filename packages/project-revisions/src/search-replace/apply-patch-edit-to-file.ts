@@ -2,6 +2,15 @@
 // Blocks run in order (a later block sees earlier results). The file is
 // all-or-nothing: if any block fails, the caller keeps the original content.
 
+// Applies every SEARCH/REPLACE block of one `patch` edit to one file's content.
+// Blocks run in order (a later block sees earlier results). The file is
+// all-or-nothing: if any block fails, the caller keeps the original content.
+// Applies every SEARCH/REPLACE block of one `patch` edit to one file's content.
+// Blocks run in order (a later block sees earlier results). The file is
+// all-or-nothing: if any block fails, the caller keeps the original content.
+// Applies every SEARCH/REPLACE block of one `patch` edit to one file's content.
+// Blocks run in order (a later block sees earlier results). The file is
+// all-or-nothing: if any block fails, the caller keeps the original content.
 import { findExactMatch } from './exact-matcher';
 import { findFuzzyMatch } from './fuzzy-matcher';
 import { findWhitespaceTolerantMatch } from './whitespace-tolerant-matcher';

@@ -13,8 +13,8 @@ for users, plans, projects, revisions, and previews.
 | `src/schema/projects.ts` | Project, thread, turn, revision, preview, and model-call tables.               |
 | `drizzle/`               | Recorded SQL migrations and schema snapshots; filenames are migration history. |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.
 
 ## Setup and further details
 

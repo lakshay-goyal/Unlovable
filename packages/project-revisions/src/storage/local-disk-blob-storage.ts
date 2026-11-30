@@ -4,6 +4,12 @@
  * atomic, so a reader never sees half a file, and it fails with EEXIST when the
  * object already exists, so an object is never overwritten.
  */
+/**
+ * Blob storage on the local disk, for development without S3. A write goes to a
+ * temporary file first and is then hard-linked to its final name: the link is
+ * atomic, so a reader never sees half a file, and it fails with EEXIST when the
+ * object already exists, so an object is never overwritten.
+ */
 import { randomUUID } from 'node:crypto';
 import { link, mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';

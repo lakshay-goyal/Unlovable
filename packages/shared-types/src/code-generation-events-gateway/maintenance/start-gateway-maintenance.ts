@@ -6,7 +6,7 @@ import type {
   JobEventStreamWriter,
   RedisCommandClient,
   Clock,
-} from '../../durable-job-runtime/job-queue-types';
+} from '../../durable-job-runtime/queue/job-queue-types';
 
 export type CodegenMaintenanceDependencies = {
   repository: StaleCodegenRowsRepository;

@@ -3,7 +3,7 @@ import {
   PRESENCE_PAUSED_MESSAGE,
   PRESENCE_STOPPED_MESSAGE,
   PRESENCE_SWEEP_BATCH_SIZE,
-} from '@repo/utils/constants/presence';
+} from '@repo/utils/constants/generation/presence';
 
 import { decideKeepAliveActionForSession } from './keepalive-decision';
 

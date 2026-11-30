@@ -11,8 +11,8 @@ shared plan-event reducer for web and mobile.
 | `src/prompt-draft-store.ts`              | Stores the in-progress generation prompt and selected build options. |
 | `src/plan-stream/plan-stream-reducer.ts` | Reduces streamed plan events into a client view of plan progress.    |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.
 
 ## Setup and further details
 

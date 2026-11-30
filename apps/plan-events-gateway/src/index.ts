@@ -7,8 +7,32 @@
  * writes durable plan jobs straight to the plan job stream.
  */
 
+/**
+ * Plan events gateway entrypoint.
+ *
+ * Starts the Redis event subscriber (worker → clients), the WebSocket server
+ * (clients → upgrade) and the maintenance work (legacy list drain, stale-plan
+ * reaper, dead-letter monitor). Jobs are no longer routed here: the backend
+ * writes durable plan jobs straight to the plan job stream.
+ */
+/**
+ * Plan events gateway entrypoint.
+ *
+ * Starts the Redis event subscriber (worker → clients), the WebSocket server
+ * (clients → upgrade) and the maintenance work (legacy list drain, stale-plan
+ * reaper, dead-letter monitor). Jobs are no longer routed here: the backend
+ * writes durable plan jobs straight to the plan job stream.
+ */
+/**
+ * Plan events gateway entrypoint.
+ *
+ * Starts the Redis event subscriber (worker → clients), the WebSocket server
+ * (clients → upgrade) and the maintenance work (legacy list drain, stale-plan
+ * reaper, dead-letter monitor). Jobs are no longer routed here: the backend
+ * writes durable plan jobs straight to the plan job stream.
+ */
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
-import { assertRequiredSecretsArePresent } from '@repo/utils/env/required-secrets';
+import { assertRequiredSecretsArePresent } from '@repo/utils/env/secrets/required-secrets';
 
 import { startPlanEventsWebSocketServer } from './generation-events-websocket-server';
 import { startPlanGatewayMaintenance } from './maintenance/start-gateway-maintenance';

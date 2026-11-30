@@ -1,4 +1,4 @@
-import type { Clock, JobQueueProducer } from '../../../durable-job-runtime/job-queue-types';
+import type { Clock, JobQueueProducer } from '../../../durable-job-runtime/queue/job-queue-types';
 import type { WorkerEventPublisher } from '../../../events/event-publisher';
 import type {
   ParsedEditsResponse,

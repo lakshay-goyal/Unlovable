@@ -10,7 +10,7 @@ import {
   PREVIEW_HEARTBEAT_INTERVAL_MS,
   PREVIEW_PRESENCE_WINDOW_MS,
 } from '@repo/utils/constants';
-import { createBackendEnvironmentSchema } from '@repo/utils/env/backend';
+import { createBackendEnvironmentSchema } from '@repo/utils/env/services/backend';
 
 /**
  * Validated backend environment. A bad value throws at boot naming the variable;

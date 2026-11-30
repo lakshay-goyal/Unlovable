@@ -12,8 +12,8 @@ requests, and preview control.
 | `src/modules/projects/` | Reads projects and revisions, submits edits, reverts files, and controls previews. |
 | `src/shared/`           | Publishes durable jobs and serves resumable server-sent events.                    |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.
 
 ## Setup and further details
 

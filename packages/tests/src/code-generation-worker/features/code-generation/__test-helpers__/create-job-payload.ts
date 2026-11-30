@@ -1,7 +1,10 @@
 /** Payload, turn and job-context builders shared by the spec 06 tests. Imports no code under test. */
 
+/** Payload, turn and job-context builders shared by the spec 06 tests. Imports no code under test. */
+/** Payload, turn and job-context builders shared by the spec 06 tests. Imports no code under test. */
+/** Payload, turn and job-context builders shared by the spec 06 tests. Imports no code under test. */
 import type { CodegenCreateJobPayload, RetrievedComponent, TurnStatus } from '@repo/shared-types';
-import type { JobHandlerContext } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { JobHandlerContext } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 import type { TurnRecord } from 'code-generation-worker/src/features/turns/turn-repository.ts';
 
 export const TEST_CODEGEN_MODEL = 'test/codegen-model';

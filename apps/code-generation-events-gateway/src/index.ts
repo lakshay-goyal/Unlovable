@@ -7,8 +7,32 @@
  * durable jobs straight to the job streams.
  */
 
+/**
+ * Code generation events gateway entrypoint.
+ *
+ * Starts the Redis event subscriber (worker → clients), the maintenance work
+ * (legacy list drain, stale-row reaper, dead-letter monitor) and the WebSocket
+ * server (clients → upgrade). Jobs are no longer routed here: the backend writes
+ * durable jobs straight to the job streams.
+ */
+/**
+ * Code generation events gateway entrypoint.
+ *
+ * Starts the Redis event subscriber (worker → clients), the maintenance work
+ * (legacy list drain, stale-row reaper, dead-letter monitor) and the WebSocket
+ * server (clients → upgrade). Jobs are no longer routed here: the backend writes
+ * durable jobs straight to the job streams.
+ */
+/**
+ * Code generation events gateway entrypoint.
+ *
+ * Starts the Redis event subscriber (worker → clients), the maintenance work
+ * (legacy list drain, stale-row reaper, dead-letter monitor) and the WebSocket
+ * server (clients → upgrade). Jobs are no longer routed here: the backend writes
+ * durable jobs straight to the job streams.
+ */
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
-import { assertRequiredSecretsArePresent } from '@repo/utils/env/required-secrets';
+import { assertRequiredSecretsArePresent } from '@repo/utils/env/secrets/required-secrets';
 
 import { startCodeGenerationEventsWebSocketServer } from './generation-events-websocket-server';
 import { startCodeGenerationGatewayMaintenance } from './maintenance/start-gateway-maintenance';

@@ -1,5 +1,11 @@
 // Built by spec 11 of feature 001-architecture-revamp: an owner goes back to an earlier version.
 // A revert is a new revision that copies an older one; no worker is involved (decisions.md D16).
+// Built by spec 11 of feature 001-architecture-revamp: an owner goes back to an earlier version.
+// A revert is a new revision that copies an older one; no worker is involved (decisions.md D16).
+// Built by spec 11 of feature 001-architecture-revamp: an owner goes back to an earlier version.
+// A revert is a new revision that copies an older one; no worker is involved (decisions.md D16).
+// Built by spec 11 of feature 001-architecture-revamp: an owner goes back to an earlier version.
+// A revert is a new revision that copies an older one; no worker is involved (decisions.md D16).
 import { randomUUID } from 'node:crypto';
 
 import { systemClock } from '@repo/durable-job-runtime';
@@ -10,7 +16,7 @@ import {
 } from '@repo/project-revisions';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 import { buildPreviewEnsureJobId, PREVIEW_ENSURE_DEDUPLICATE_SECONDS } from '@repo/utils/constants';
-import { ALREADY_CURRENT_MESSAGE } from '@repo/utils/constants/backend';
+import { ALREADY_CURRENT_MESSAGE } from '@repo/utils/constants/services/backend';
 
 import { ConflictError, NotFoundError } from '../../../errors/api-error';
 import { backendEventPublisher } from '../../../shared/events/backend-event-publisher';

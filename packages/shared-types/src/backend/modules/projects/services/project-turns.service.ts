@@ -1,4 +1,7 @@
-import type { JobQueueProducer, Clock } from '../../../../durable-job-runtime/job-queue-types';
+import type {
+  JobQueueProducer,
+  Clock,
+} from '../../../../durable-job-runtime/queue/job-queue-types';
 import type { CodegenJobPayload, ProjectStreamEvent } from '../../../../projects';
 import type { ProjectTurnsRepository } from '../repositories/project-turns.repository';
 

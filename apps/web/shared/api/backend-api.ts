@@ -1,5 +1,5 @@
-import { resolvePublicBackendUrl } from '@repo/utils/env/web-public';
-import { resolveWebServerBackendUrl } from '@repo/utils/env/web-server';
+import { resolvePublicBackendUrl } from '@repo/utils/env/clients/web-public';
+import { resolveWebServerBackendUrl } from '@repo/utils/env/clients/web-server';
 
 function getBackendBaseURL(): string {
   return typeof window === 'undefined' ? resolveWebServerBackendUrl() : resolvePublicBackendUrl();

@@ -1,6 +1,12 @@
 // Test fake for spec 11 of feature 001-architecture-revamp.
 // Same rules as Postgres: one queued/running turn per project, conditional status moves.
 
+// Test fake for spec 11 of feature 001-architecture-revamp.
+// Same rules as Postgres: one queued/running turn per project, conditional status moves.
+// Test fake for spec 11 of feature 001-architecture-revamp.
+// Same rules as Postgres: one queued/running turn per project, conditional status moves.
+// Test fake for spec 11 of feature 001-architecture-revamp.
+// Same rules as Postgres: one queued/running turn per project, conditional status moves.
 import { ActiveTurnAlreadyExistsError } from 'backend/src/modules/projects/repositories/project-turns.repository.ts';
 
 import type {
@@ -10,7 +16,7 @@ import type {
   ThreadRow,
   TurnRow,
 } from '@repo/shared-types/backend/modules/projects/repositories/project-turns.repository';
-import type { Clock } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { Clock } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 type StoredThread = ThreadRow & { createdAt: Date };
 type StoredTurn = TurnRow & { userId: string };

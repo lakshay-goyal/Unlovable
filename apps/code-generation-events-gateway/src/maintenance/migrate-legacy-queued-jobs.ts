@@ -9,12 +9,42 @@
  * and old restore requests are dropped. Called by `start-maintenance.ts`.
  */
 
+/**
+ * Boot-time drain of the old codegen Redis lists.
+ *
+ * Before the durable job streams, the backend pushed codegen requests onto
+ * `codegen:requests` and the router moved them to `codegen:workers`. Items still
+ * sitting there at deploy time would be stranded, so on every boot this drain
+ * pops them all: each referenced code_generation row is failed with a message
+ * asking the user to approve again (legacy requests carry no project or turn),
+ * and old restore requests are dropped. Called by `start-maintenance.ts`.
+ */
+/**
+ * Boot-time drain of the old codegen Redis lists.
+ *
+ * Before the durable job streams, the backend pushed codegen requests onto
+ * `codegen:requests` and the router moved them to `codegen:workers`. Items still
+ * sitting there at deploy time would be stranded, so on every boot this drain
+ * pops them all: each referenced code_generation row is failed with a message
+ * asking the user to approve again (legacy requests carry no project or turn),
+ * and old restore requests are dropped. Called by `start-maintenance.ts`.
+ */
+/**
+ * Boot-time drain of the old codegen Redis lists.
+ *
+ * Before the durable job streams, the backend pushed codegen requests onto
+ * `codegen:requests` and the router moved them to `codegen:workers`. Items still
+ * sitting there at deploy time would be stranded, so on every boot this drain
+ * pops them all: each referenced code_generation row is failed with a message
+ * asking the user to approve again (legacy requests carry no project or turn),
+ * and old restore requests are dropped. Called by `start-maintenance.ts`.
+ */
 import {
   CODEGEN_REQUEST_QUEUE,
   CODEGEN_RESTORE_QUEUE,
   CODEGEN_WORKER_QUEUE,
 } from '@repo/utils/constants';
-import { LEGACY_POP_TIMEOUT_SECONDS } from '@repo/utils/constants/code-generation-events-gateway';
+import { LEGACY_POP_TIMEOUT_SECONDS } from '@repo/utils/constants/services/code-generation-events-gateway';
 import { legacyCodegenItemSchema } from '@repo/validation-schemas';
 
 import {

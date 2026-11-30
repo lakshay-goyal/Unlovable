@@ -4,7 +4,7 @@ import {
 } from '@repo/service-integrations/plans';
 import { env } from '@repo/utils/config/backend';
 import { DEFAULT_CODEGENERATION_CONTROL_PUBLIC_URL } from '@repo/utils/constants';
-import { getCodegenPreviewTemplate } from '@repo/utils/constants/codegen';
+import { getCodegenPreviewTemplate } from '@repo/utils/constants/generation/codegen';
 
 class CodeGenerationResponseService {
   enrichForResponse<

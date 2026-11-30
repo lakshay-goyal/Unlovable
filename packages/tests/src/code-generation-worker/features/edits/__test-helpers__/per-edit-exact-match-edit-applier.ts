@@ -4,6 +4,21 @@
  * as it was before that edit (earlier edits of the same file stay applied). Exact SEARCH matching only.
  */
 
+/**
+ * Test-only stand-in for spec 04's `applyFileEditsToFiles` with its real outcome contract: one
+ * outcome per edit, in edit order; a later edit sees earlier results; a failed edit leaves its file
+ * as it was before that edit (earlier edits of the same file stay applied). Exact SEARCH matching only.
+ */
+/**
+ * Test-only stand-in for spec 04's `applyFileEditsToFiles` with its real outcome contract: one
+ * outcome per edit, in edit order; a later edit sees earlier results; a failed edit leaves its file
+ * as it was before that edit (earlier edits of the same file stay applied). Exact SEARCH matching only.
+ */
+/**
+ * Test-only stand-in for spec 04's `applyFileEditsToFiles` with its real outcome contract: one
+ * outcome per edit, in edit order; a later edit sees earlier results; a failed edit leaves its file
+ * as it was before that edit (earlier edits of the same file stay applied). Exact SEARCH matching only.
+ */
 import type { FileEdit } from '@repo/shared-types/generated-artifact-xml/artifact-xml-types';
 import type {
   ApplyFileEditsResult,

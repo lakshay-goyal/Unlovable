@@ -1,21 +1,27 @@
 // Spec 01 against a real Redis. Skipped when `PING` does not answer within 500 ms.
 // Run: docker compose up -d redis && REDIS_URL=redis://localhost:6379 bun test <this file>
+// Spec 01 against a real Redis. Skipped when `PING` does not answer within 500 ms.
+// Run: docker compose up -d redis && REDIS_URL=redis://localhost:6379 bun test <this file>
+// Spec 01 against a real Redis. Skipped when `PING` does not answer within 500 ms.
+// Run: docker compose up -d redis && REDIS_URL=redis://localhost:6379 bun test <this file>
+// Spec 01 against a real Redis. Skipped when `PING` does not answer within 500 ms.
+// Run: docker compose up -d redis && REDIS_URL=redis://localhost:6379 bun test <this file>
 import { RedisClient } from 'bun';
 import { afterAll, describe, expect, test } from 'bun:test';
 
 import {
   createJobEventStreamReader,
   createJobEventStreamWriter,
-} from '@repo/durable-job-runtime/src/job-event-stream.ts';
-import { RedisStreamJobConsumer } from '@repo/durable-job-runtime/src/redis-stream-job-consumer.ts';
-import { RedisStreamJobQueue } from '@repo/durable-job-runtime/src/redis-stream-job-queue.ts';
+} from '@repo/durable-job-runtime/src/events/job-event-stream.ts';
+import { RedisStreamJobConsumer } from '@repo/durable-job-runtime/src/queue/redis-stream-job-consumer.ts';
+import { RedisStreamJobQueue } from '@repo/durable-job-runtime/src/queue/redis-stream-job-queue.ts';
 
 import { isRedisReachable, testRedisUrl } from './__tests__/redis-availability';
 
 import type {
   JobEnvelope,
   PublishedStreamEvent,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 const redisIsReachable = await isRedisReachable();
 const runId = crypto.randomUUID();

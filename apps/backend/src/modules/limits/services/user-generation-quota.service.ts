@@ -1,6 +1,6 @@
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 import { env } from '@repo/utils/config/backend';
-import { QUOTA_RETRY_AFTER_SECONDS } from '@repo/utils/constants/backend';
+import { QUOTA_RETRY_AFTER_SECONDS } from '@repo/utils/constants/services/backend';
 
 import { ServiceUnavailableError, TooManyRequestsError } from '../../../errors/api-error';
 import { PostgresActiveGenerationsRepository } from '../repositories/active-generations.repository';

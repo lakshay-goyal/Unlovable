@@ -7,12 +7,12 @@ import {
 import {
   DEFAULT_CODEGEN_STREAM_SECRET,
   DEFAULT_STREAM_TOKEN_SECRET,
-} from '@repo/utils/constants/auth';
-import { MissingRequiredSecretsError } from '@repo/utils/env/required-secrets';
+} from '@repo/utils/constants/clients/auth';
+import { MissingRequiredSecretsError } from '@repo/utils/env/secrets/required-secrets';
 import {
   getCodegenStreamTokenSecret,
   getPlanStreamTokenSecret,
-} from '@repo/utils/env/stream-token-secrets';
+} from '@repo/utils/env/secrets/stream-token-secrets';
 
 const secretNames = [
   'CODEGEN_STREAM_TOKEN_SECRET',

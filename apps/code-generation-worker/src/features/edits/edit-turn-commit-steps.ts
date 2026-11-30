@@ -3,6 +3,11 @@
  * fallbacks, commit one revision, save the transcript, complete the turn and ask for a preview.
  * A turn is atomic: every proposed file applies and one revision is committed, or nothing is.
  */
+/**
+ * The second half of an edit or repair turn (spec 07): parse the reply, apply the edits with
+ * fallbacks, commit one revision, save the transcript, complete the turn and ask for a preview.
+ * A turn is atomic: every proposed file applies and one revision is committed, or nothing is.
+ */
 import { EmptyRevisionError, RevisionConflictError } from '@repo/project-revisions';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/utils/constants';

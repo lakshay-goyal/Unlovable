@@ -10,7 +10,7 @@ import type {
   EnqueueJobInput,
   EnqueueJobResult,
   JobQueueProducer,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 const userId = 'user-owner';
 const payload = { prompt: 'Build a todo app', techStack: 'reactjs', mode: 'plan' } as const;

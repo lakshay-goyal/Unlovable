@@ -4,7 +4,7 @@ import type {
   Clock,
   RedisLockHandle,
   RedisLockProvider,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 type HeldLock = { token: string; expiresAtMs: number };
 

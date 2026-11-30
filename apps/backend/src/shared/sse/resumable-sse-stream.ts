@@ -5,7 +5,7 @@ import {
   SSE_PING_INTERVAL_MS,
   SSE_CATCH_UP_PAGE_SIZE,
   SSE_CLIENT_RETRY_MS,
-} from '@repo/utils/constants/backend';
+} from '@repo/utils/constants/services/backend';
 
 import { redisChannelFanout } from './redis-channel-fanout';
 import { isStreamIdGreaterThan, isValidStreamId, STREAM_START_ID } from './stream-id-comparison';
@@ -20,9 +20,9 @@ import type {
 // Subscribe first, catch up from the Redis stream, then go live (spec 10 of feature
 // 001-architecture-revamp). Closes the gap between "read history" and "subscribe".
 
-export { SSE_PING_INTERVAL_MS } from '@repo/utils/constants/backend';
-export { SSE_CATCH_UP_PAGE_SIZE } from '@repo/utils/constants/backend';
-export { SSE_CLIENT_RETRY_MS } from '@repo/utils/constants/backend';
+export { SSE_PING_INTERVAL_MS } from '@repo/utils/constants/services/backend';
+export { SSE_CATCH_UP_PAGE_SIZE } from '@repo/utils/constants/services/backend';
+export { SSE_CLIENT_RETRY_MS } from '@repo/utils/constants/services/backend';
 
 const STREAM_ERROR_EVENT = {
   type: 'stream_error',

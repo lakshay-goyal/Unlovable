@@ -1,9 +1,12 @@
 // Built by spec 11 of feature 001-architecture-revamp: an owner asks for a change to their app.
+// Built by spec 11 of feature 001-architecture-revamp: an owner asks for a change to their app.
+// Built by spec 11 of feature 001-architecture-revamp: an owner asks for a change to their app.
+// Built by spec 11 of feature 001-architecture-revamp: an owner asks for a change to their app.
 import { randomUUID } from 'node:crypto';
 
 import { systemClock } from '@repo/durable-job-runtime';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
-import { QUEUE_UNAVAILABLE_TURN_MESSAGE } from '@repo/utils/constants/backend';
+import { QUEUE_UNAVAILABLE_TURN_MESSAGE } from '@repo/utils/constants/services/backend';
 
 import { ConflictError, NotFoundError, ServiceUnavailableError } from '../../../errors/api-error';
 import { backendEventPublisher } from '../../../shared/events/backend-event-publisher';

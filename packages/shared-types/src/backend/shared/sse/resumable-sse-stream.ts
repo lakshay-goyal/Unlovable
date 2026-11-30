@@ -4,7 +4,7 @@ import type {
   JobEventStreamReader,
   PublishedStreamEvent,
   StreamEventParser,
-} from '../../../durable-job-runtime/job-queue-types';
+} from '../../../durable-job-runtime/queue/job-queue-types';
 import type { Request, Response } from 'express';
 
 export type ResumableSseStreamOptions<TEvent> = {

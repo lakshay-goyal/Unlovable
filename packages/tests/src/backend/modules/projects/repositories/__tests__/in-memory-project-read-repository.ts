@@ -1,6 +1,15 @@
 // In-memory ProjectReadRepository for service and controller tests (spec 10 of feature
 // 001-architecture-revamp). It follows the documented SQL: owner + not archived, newest
 // updatedAt first, turns/revisions newest first with LIMIT, active preview = creating|ready|paused.
+// In-memory ProjectReadRepository for service and controller tests (spec 10 of feature
+// 001-architecture-revamp). It follows the documented SQL: owner + not archived, newest
+// updatedAt first, turns/revisions newest first with LIMIT, active preview = creating|ready|paused.
+// In-memory ProjectReadRepository for service and controller tests (spec 10 of feature
+// 001-architecture-revamp). It follows the documented SQL: owner + not archived, newest
+// updatedAt first, turns/revisions newest first with LIMIT, active preview = creating|ready|paused.
+// In-memory ProjectReadRepository for service and controller tests (spec 10 of feature
+// 001-architecture-revamp). It follows the documented SQL: owner + not archived, newest
+// updatedAt first, turns/revisions newest first with LIMIT, active preview = creating|ready|paused.
 import type { PreviewSessionStatus } from '@repo/shared-types';
 import type {
   PreviewSessionRow,

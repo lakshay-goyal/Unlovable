@@ -2,6 +2,10 @@
  * Wires the edit and repair processors to spec 00 fakes and returns every fake, so spec 07 tests can
  * assert stored revisions, turn records, recorded LLM requests, project events and queued preview jobs.
  */
+/**
+ * Wires the edit and repair processors to spec 00 fakes and returns every fake, so spec 07 tests can
+ * assert stored revisions, turn records, recorded LLM requests, project events and queued preview jobs.
+ */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -41,7 +45,7 @@ import type {
   EnqueueJobInput,
   EnqueueJobResult,
   JobHandlerContext,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
 import type { TurnRecord } from 'code-generation-worker/src/features/turns/turn-repository.ts';
 

@@ -1,1 +1,1 @@
-export * from '@repo/utils/env/secret-contracts';
+export * from '@repo/utils/env/secrets/secret-contracts';

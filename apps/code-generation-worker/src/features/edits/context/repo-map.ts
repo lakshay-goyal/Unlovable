@@ -3,6 +3,18 @@
  * whole project even when only a few files are shown in full. Used by `EditContextBuilder`.
  */
 
+/**
+ * Builds the repository map: one line per file with its exported names, so the model sees the
+ * whole project even when only a few files are shown in full. Used by `EditContextBuilder`.
+ */
+/**
+ * Builds the repository map: one line per file with its exported names, so the model sees the
+ * whole project even when only a few files are shown in full. Used by `EditContextBuilder`.
+ */
+/**
+ * Builds the repository map: one line per file with its exported names, so the model sees the
+ * whole project even when only a few files are shown in full. Used by `EditContextBuilder`.
+ */
 import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
 
 const EXPORTED_NAME_PATTERN =

@@ -10,5 +10,5 @@ for web workspaces.
 | `shared-styles.css` | Shared Tailwind stylesheet.            |
 | `postcss.config.js` | Reusable PostCSS plugin configuration. |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.

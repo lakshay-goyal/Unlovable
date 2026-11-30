@@ -1,11 +1,20 @@
 // Business rules for a project's preview: read status, ensure, heartbeat, stop (spec 12).
 // The backend never touches a sandbox: it reads preview_session rows and enqueues jobs on
 // stream:jobs:preview for the Preview Manager (spec 08). Called by project-preview.controller.ts.
+// Business rules for a project's preview: read status, ensure, heartbeat, stop (spec 12).
+// The backend never touches a sandbox: it reads preview_session rows and enqueues jobs on
+// stream:jobs:preview for the Preview Manager (spec 08). Called by project-preview.controller.ts.
+// Business rules for a project's preview: read status, ensure, heartbeat, stop (spec 12).
+// The backend never touches a sandbox: it reads preview_session rows and enqueues jobs on
+// stream:jobs:preview for the Preview Manager (spec 08). Called by project-preview.controller.ts.
+// Business rules for a project's preview: read status, ensure, heartbeat, stop (spec 12).
+// The backend never touches a sandbox: it reads preview_session rows and enqueues jobs on
+// stream:jobs:preview for the Preview Manager (spec 08). Called by project-preview.controller.ts.
 import { systemClock } from '@repo/durable-job-runtime';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 import { env } from '@repo/utils/config/backend';
 import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/utils/constants';
-import { PREVIEW_QUEUE_UNAVAILABLE_MESSAGE } from '@repo/utils/constants/backend';
+import { PREVIEW_QUEUE_UNAVAILABLE_MESSAGE } from '@repo/utils/constants/services/backend';
 
 import { ConflictError, ServiceUnavailableError } from '../../../errors/api-error';
 import { requireProjectOwnedByUser } from '../../../shared/projects/project-ownership.repository';
@@ -28,7 +37,7 @@ import type {
   ProjectPreviewServiceDependencies,
   ProjectWithHead,
 } from '@repo/shared-types/backend/modules/projects/services/project-preview.service';
-import type { EnqueueJobResult } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { EnqueueJobResult } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 /** What a heartbeat should do after recording presence: one `if` per row of the spec table. */
 export function decideHeartbeatFollowUp(input: {

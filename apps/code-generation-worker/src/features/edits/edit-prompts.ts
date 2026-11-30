@@ -1,7 +1,7 @@
 import {
   REPAIR_ERROR_TEXT_MAX_CHARACTERS,
   HISTORY_MESSAGE_MAX_CHARACTERS,
-} from '@repo/utils/constants/code-generation-worker';
+} from '@repo/utils/constants/services/code-generation-worker';
 
 /**
  * Every prompt the edit and repair workers send to the model (spec 07). Stable content comes first
@@ -9,6 +9,21 @@ import {
  * can reuse the prefix across a long edit session. Used by both processors and the apply pipeline.
  */
 
+/**
+ * Every prompt the edit and repair workers send to the model (spec 07). Stable content comes first
+ * (system prompt, repository map, files) and the variable request last, so provider prompt caching
+ * can reuse the prefix across a long edit session. Used by both processors and the apply pipeline.
+ */
+/**
+ * Every prompt the edit and repair workers send to the model (spec 07). Stable content comes first
+ * (system prompt, repository map, files) and the variable request last, so provider prompt caching
+ * can reuse the prefix across a long edit session. Used by both processors and the apply pipeline.
+ */
+/**
+ * Every prompt the edit and repair workers send to the model (spec 07). Stable content comes first
+ * (system prompt, repository map, files) and the variable request last, so provider prompt caching
+ * can reuse the prefix across a long edit session. Used by both processors and the apply pipeline.
+ */
 import type { TurnRecord } from '../turns/turn-repository';
 import type { EditContext } from '@repo/shared-types/code-generation-worker/features/edits/context/edit-context-builder';
 import type { FileEdit } from '@repo/shared-types/generated-artifact-xml/artifact-xml-types';
@@ -18,7 +33,7 @@ export const REPAIR_PROMPT_VERSION = 'repair@1';
 export const SELF_CORRECT_PROMPT_VERSION = 'edit-self-correct@1';
 export const FILE_REWRITE_PROMPT_VERSION = 'edit-file-rewrite@1';
 export const EDIT_CONTINUATION_BOUNDARY_TAG = '</edit>';
-export { REPAIR_ERROR_TEXT_MAX_CHARACTERS } from '@repo/utils/constants/code-generation-worker';
+export { REPAIR_ERROR_TEXT_MAX_CHARACTERS } from '@repo/utils/constants/services/code-generation-worker';
 
 const NO_EARLIER_CHANGES_TEXT = 'No earlier changes.';
 const UNKNOWN_CAUSING_CHANGE_TEXT = 'Unknown.';

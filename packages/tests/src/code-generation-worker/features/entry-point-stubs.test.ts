@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { stopCodegenJobConsumer } from 'code-generation-worker/src/features/code-generation/codegen-job-consumer.ts';
+import { stopCodegenJobConsumer } from 'code-generation-worker/src/features/code-generation/create/codegen-job-consumer.ts';
 import {
   startPreviewJobConsumer,
   stopPreviewJobConsumer,
-} from 'code-generation-worker/src/features/preview/preview-job-consumer.ts';
+} from 'code-generation-worker/src/features/preview/jobs/preview-job-consumer.ts';
 import {
   startPreviewKeepAliveLoop,
   stopPreviewKeepAliveLoop,

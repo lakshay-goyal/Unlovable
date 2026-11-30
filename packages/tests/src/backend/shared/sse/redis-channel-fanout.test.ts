@@ -6,7 +6,7 @@ import { parseProjectStreamEvent, parseStreamEventBase } from '@repo/validation-
 import { InMemoryJobEventStream } from '../../../durable-job-runtime/testing';
 
 import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
-import type { PublishedStreamEvent } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { PublishedStreamEvent } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 const channel = 'project:events';
 const silentLog: PipelineLogger = () => {};

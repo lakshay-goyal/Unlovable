@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { HEARTBEAT_TICK_INTERVAL_MS } from '@repo/utils/constants/web';
+import { HEARTBEAT_TICK_INTERVAL_MS } from '@repo/utils/constants/clients/web';
 
 import {
   decideWhetherToSendHeartbeat,

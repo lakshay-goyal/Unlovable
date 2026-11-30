@@ -7,68 +7,25 @@ import {
   isGenerationInProgress,
   isPreviewPreparationFinished,
   isGenerationFinished,
-  parseGeneratedFileProgressFromXml,
 } from '@repo/generation-display-formatters';
 import { Screen, Text } from '@repo/ui-mobile';
-import { MOBILE_GENERATION_POLL_INTERVAL_MS as POLL_INTERVAL_MS } from '@repo/utils/constants/mobile';
+import { MOBILE_GENERATION_POLL_INTERVAL_MS as POLL_INTERVAL_MS } from '@repo/utils/constants/clients/mobile';
 
-import type {
-  CodeGeneration,
-  CodeGenerationSandboxStatus,
-  CodeGenerationStreamEvent,
-} from '@repo/backend-api-client';
+import { GeneratedFilesList } from './components/generated-files-list';
+import { useCodegenProgressEvents } from './hooks/use-codegen-progress-events';
+import { resolveActiveStep } from './utils/resolve-active-step';
+
+import type { CodeGeneration, CodeGenerationSandboxStatus } from '@repo/backend-api-client';
 import type { CodegenFileProgress } from '@repo/shared-types/generation-display-formatters/index';
 import type { StageCard } from '@repo/shared-types/mobile/shared/progress/progress-card';
-import type { BuildStepIndex } from '@repo/shared-types/mobile/shared/ui/build-process-stepper';
 
 import { mobileApiClient } from '@/shared/api/mobile-api';
 import { getParam } from '@/shared/navigation/params';
 import { routes } from '@/shared/navigation/routes';
-import { readStoredStream, removeStoredStream } from '@/shared/storage/stream-storage';
+import { readStoredStream } from '@/shared/storage/stream-storage';
 import { parseCodeGenerationStreamMessage } from '@/shared/stream/parse-stream-message';
 import { AppHeader } from '@/shared/ui/app-header';
 import { BuildProcessStepper, BuildTipBanner } from '@/shared/ui/build-process-stepper';
-
-function resolveActiveStep(
-  codegenStatus: string,
-  sandboxStatus: CodeGenerationSandboxStatus | null,
-  cards: StageCard[]
-): BuildStepIndex {
-  if (sandboxStatus === 'ready' || codegenStatus === 'completed') {
-    return 5;
-  }
-
-  if (
-    sandboxStatus === 'building' ||
-    sandboxStatus === 'starting' ||
-    sandboxStatus === 'installing'
-  ) {
-    return 5;
-  }
-
-  if (sandboxStatus === 'creating' || sandboxStatus === 'syncing') {
-    return 4;
-  }
-
-  const hasImplementation = cards.some(
-    (card) => card.id === 'implementation' || card.id.startsWith('stage-') || card.id === 'xml'
-  );
-  if (hasImplementation) {
-    return 3;
-  }
-
-  const hasArtifact = cards.some((card) => card.id === 'artifact');
-  if (hasArtifact) {
-    return 2;
-  }
-
-  const hasClaimed = cards.some((card) => card.id === 'build-claimed');
-  if (hasClaimed) {
-    return 1;
-  }
-
-  return 0;
-}
 
 export default function ProjectStatusScreen() {
   const router = useRouter();
@@ -194,203 +151,18 @@ export default function ProjectStatusScreen() {
     };
   }, [codeGenerationId, refreshCodeGeneration]);
 
-  const handleCodegenEvent = useCallback(
-    (event: CodeGenerationStreamEvent) => {
-      if (event.type === 'heartbeat') {
-        return;
-      }
-
-      if (event.type === 'queued') {
-        setCodegenStatus('queued');
-        addCard({
-          id: 'build-queued',
-          title: 'Build queued',
-          description: event.message ?? 'Waiting for an implementation worker.',
-          state: 'running',
-          icon: {
-            ios: 'tray.full.fill',
-            android: 'inventory_2',
-            web: 'inventory_2',
-          },
-        });
-        return;
-      }
-
-      if (event.type === 'claimed') {
-        setCodegenStatus('running');
-        addCard({
-          id: 'build-claimed',
-          title: 'Builder assigned',
-          description: event.message,
-          state: 'running',
-          icon: {
-            ios: 'person.crop.circle.badge.checkmark',
-            android: 'person_check',
-            web: 'person_check',
-          },
-        });
-        return;
-      }
-
-      if (event.type === 'artifact_metadata') {
-        setCodegenStatus('running');
-        addCard({
-          id: 'artifact',
-          title: event.title,
-          description: 'Project implementation has started.',
-          state: 'running',
-          icon: {
-            ios: 'wand.and.stars',
-            android: 'auto_fix_high',
-            web: 'auto_fix_high',
-          },
-        });
-        return;
-      }
-
-      if (event.type === 'xml_chunk') {
-        setCodegenStatus('running');
-
-        // The orchestrator replays buffered chunks on connect; skip any chunk
-        // we already appended so the XML buffer never doubles up.
-        if (event.chunkIndex <= lastChunkIndexRef.current) {
-          return;
-        }
-
-        lastChunkIndexRef.current = event.chunkIndex;
-        xmlBufferRef.current += event.delta;
-
-        const progress = parseGeneratedFileProgressFromXml(xmlBufferRef.current);
-        setFileProgress(progress);
-
-        const completedCount = progress.completedFilePaths.length;
-        addCard({
-          id: 'implementation',
-          title: 'Generating implementation',
-          description: progress.activeFilePath
-            ? `Writing ${progress.activeFilePath}`
-            : `${completedCount} file${completedCount === 1 ? '' : 's'} generated.`,
-          state: 'running',
-          icon: {
-            ios: 'shippingbox.fill',
-            android: 'deployed_code',
-            web: 'deployed_code',
-          },
-        });
-        return;
-      }
-
-      if (event.type === 'stage_log') {
-        if (event.level === 'error') {
-          setErrorMessage('A backend build stage reported an error.');
-        }
-        addCard({
-          id: `stage-${event.stage}`,
-          title: event.stage,
-          description: event.message,
-          state: event.level === 'error' ? 'error' : 'running',
-          icon: { ios: 'terminal.fill', android: 'terminal', web: 'terminal' },
-        });
-        return;
-      }
-
-      if (event.type === 'sandbox_status') {
-        setSandboxStatus(event.status);
-        if (event.previewUrl) {
-          setSandboxPreviewUrl(event.previewUrl);
-        }
-        if (event.status === 'failed') {
-          setErrorMessage(event.message);
-        } else {
-          setErrorMessage(null);
-        }
-        addCard({
-          id: `sandbox-${event.status}`,
-          title: event.status,
-          description: event.message,
-          state: event.status === 'failed' ? 'error' : 'running',
-          icon: {
-            ios: 'iphone.gen3.radiowaves.left.and.right',
-            android: 'deployed_code',
-            web: 'deployed_code',
-          },
-        });
-        return;
-      }
-
-      if (event.type === 'sandbox_ready') {
-        setSandboxStatus('ready');
-        setSandboxPreviewUrl(event.previewUrl);
-        setErrorMessage(null);
-        addCard({
-          id: 'sandbox-ready',
-          title: 'Preview ready',
-          description: 'Opening the generated app inside mobile preview.',
-          state: 'done',
-          icon: {
-            ios: 'rectangle.on.rectangle',
-            android: 'web_asset',
-            web: 'web_asset',
-          },
-        });
-        return;
-      }
-
-      if (event.type === 'sandbox_error') {
-        setSandboxStatus('failed');
-        setErrorMessage(event.message);
-        addCard({
-          id: 'sandbox-error',
-          title: 'Preview reported an error',
-          description: 'Waiting for the backend worker to repair the generated app.',
-          state: 'error',
-          icon: { ios: 'xmark.octagon.fill', android: 'error', web: 'error' },
-        });
-        return;
-      }
-
-      if (event.type === 'completed') {
-        setCodegenStatus('completed');
-        setFileProgress((progress) => ({
-          completedFilePaths:
-            progress.activeFilePath &&
-            !progress.completedFilePaths.includes(progress.activeFilePath)
-              ? [...progress.completedFilePaths, progress.activeFilePath]
-              : progress.completedFilePaths,
-          activeFilePath: null,
-        }));
-        addCard({
-          id: 'build-completed',
-          title: 'Implementation complete',
-          description: 'Generated files were saved and preview setup has finished.',
-          state: 'done',
-          icon: {
-            ios: 'checkmark.seal.fill',
-            android: 'task_alt',
-            web: 'task_alt',
-          },
-        });
-        void removeStoredStream('codegen', event.jobId);
-        void refreshCodeGeneration();
-        return;
-      }
-
-      if (event.type === 'error') {
-        setCodegenStatus('failed');
-        setErrorMessage(event.message);
-        addCard({
-          id: 'build-error',
-          title: 'Build failed',
-          description: event.message,
-          state: 'error',
-          icon: { ios: 'xmark.octagon.fill', android: 'error', web: 'error' },
-        });
-        void removeStoredStream('codegen', event.jobId);
-        codegenSocketRef.current?.close();
-      }
-    },
-    [addCard, refreshCodeGeneration]
-  );
+  const handleCodegenEvent = useCodegenProgressEvents({
+    addCard,
+    codegenSocketRef,
+    lastChunkIndexRef,
+    refreshCodeGeneration,
+    setCodegenStatus,
+    setErrorMessage,
+    setFileProgress,
+    setSandboxPreviewUrl,
+    setSandboxStatus,
+    xmlBufferRef,
+  });
 
   // Reconnect only when the job changes or the run finishes; status changes inside a live
   // run (queued -> running) must not tear down the socket and drop events.
@@ -554,42 +326,5 @@ export default function ProjectStatusScreen() {
         ) : null}
       </ScrollView>
     </Screen>
-  );
-}
-
-function GeneratedFilesList({ fileProgress }: { fileProgress: CodegenFileProgress }) {
-  return (
-    <View className="gap-3 rounded-[22px] border border-[#ead7ca] bg-white/90 p-4 shadow-sm">
-      <Text className="text-[17px] font-bold text-[#15130f]">Generated files</Text>
-      <View className="gap-2">
-        {fileProgress.completedFilePaths.map((filePath) => (
-          <View key={filePath} className="flex-row items-center gap-2.5">
-            <SymbolView
-              name={{
-                ios: 'checkmark.circle.fill',
-                android: 'check_circle',
-                web: 'check_circle',
-              }}
-              size={16}
-              tintColor="#168a4a"
-            />
-            <Text className="flex-1 text-[14px] leading-5 text-[#6b625c]" numberOfLines={1}>
-              {filePath}
-            </Text>
-          </View>
-        ))}
-        {fileProgress.activeFilePath ? (
-          <View className="flex-row items-center gap-2.5">
-            <ActivityIndicator color="#ff4b0a" size="small" />
-            <Text
-              className="flex-1 text-[14px] leading-5 font-semibold text-[#15130f]"
-              numberOfLines={1}
-            >
-              {fileProgress.activeFilePath}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-    </View>
   );
 }

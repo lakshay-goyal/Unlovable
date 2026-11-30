@@ -1,6 +1,6 @@
 import { RedisClient } from 'bun';
 
-import { readRedisConfiguration } from '@repo/utils/env/redis';
+import { readRedisConfiguration } from '@repo/utils/env/infrastructure/redis';
 
 import { logGenerationPipelineEvent } from '../plans/logger';
 

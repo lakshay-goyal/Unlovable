@@ -3,6 +3,11 @@
  * context, ask the model for SEARCH/REPLACE edits, apply them with fallbacks, commit a new revision
  * and ask for a preview. Called by the codegen job router (spec 00).
  */
+/**
+ * Handles `codegen.edit` jobs (spec 07, R1–R13): load the base revision, build a small relevant
+ * context, ask the model for SEARCH/REPLACE edits, apply them with fallbacks, commit a new revision
+ * and ask for a preview. Called by the codegen job router (spec 00).
+ */
 import { RedisStreamJobQueue, systemClock } from '@repo/durable-job-runtime';
 import { serializeTurnTranscriptXml, parseEditsXml } from '@repo/generated-artifact-xml';
 import { applyFileEditsToFiles, createRevisionStoreFromEnvironment } from '@repo/project-revisions';
@@ -11,7 +16,7 @@ import { serviceConfiguration } from '@repo/utils/config/code-generation-service
 import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, PREVIEW_JOBS_STREAM } from '@repo/utils/constants';
 
 import { workerEventPublisher } from '../events/worker-event-publisher';
-import { createOpenRouterLlmStreamClient } from '../llm/openrouter-llm-stream-client';
+import { createOpenRouterLlmStreamClient } from '../llm/openrouter/openrouter-llm-stream-client';
 import { turnRepository } from '../turns/turn-repository';
 
 import { EditContextBuilder } from './context/edit-context-builder';
@@ -41,7 +46,7 @@ import {
 import type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
 import type { CodegenEditJobPayload, PreviewJobPayload } from '@repo/shared-types';
 import type { EditTurnDescription } from '@repo/shared-types/code-generation-worker/features/edits/edit-turn-shared-steps';
-import type { JobHandlerContext } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { JobHandlerContext } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 export type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
 

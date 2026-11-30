@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { JobEnvelope } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { JobEnvelope } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 /**
  * The envelope `RedisStreamJobQueue` writes around every job. The payload is only required to be

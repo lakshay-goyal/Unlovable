@@ -12,7 +12,7 @@ import type {
   JobEventStreamReader,
   PublishedStreamEvent,
   StreamEventParser,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

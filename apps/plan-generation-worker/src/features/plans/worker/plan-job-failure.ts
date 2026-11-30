@@ -1,5 +1,11 @@
 // Shared failure path for a plan job: write `failed` on the row and publish one `error` event.
 // Called by `plan-job-processor.ts` when a stage throws after the plan was claimed.
+// Shared failure path for a plan job: write `failed` on the row and publish one `error` event.
+// Called by `plan-job-processor.ts` when a stage throws after the plan was claimed.
+// Shared failure path for a plan job: write `failed` on the row and publish one `error` event.
+// Called by `plan-job-processor.ts` when a stage throws after the plan was claimed.
+// Shared failure path for a plan job: write `failed` on the row and publish one `error` event.
+// Called by `plan-job-processor.ts` when a stage throws after the plan was claimed.
 import { logGenerationPipelineEvent, type PlanWorkerJob } from '@repo/service-integrations/plans';
 
 import type { PlanJobDependencies } from './plan-job-processor';

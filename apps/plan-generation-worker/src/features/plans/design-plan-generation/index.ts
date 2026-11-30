@@ -4,6 +4,12 @@
  * UI-ready plan grounded in the component vector library. This barrel is the
  * module's public surface.
  */
+/**
+ * Design pipeline: vector retrieval → anchor ranking → long-format design.md.
+ * Runs after query meaning is extracted and turns the request into a complete,
+ * UI-ready plan grounded in the component vector library. This barrel is the
+ * module's public surface.
+ */
 import { logGenerationPipelineEvent, type GeneratedPlan } from '@repo/service-integrations/plans';
 
 import { retrieveRankedComponents } from './component-library-retrieval';
