@@ -103,12 +103,24 @@ nano "$OPS/providers.env"</code></pre>
           <code>E2B_API_KEY</code> as individual <code>NAME=value</code> lines and run
           <code>bash scripts/deploy-mac.sh --refresh</code> from the deployment clone. For
           account-specific sandbox templates, provide <code>E2B_VITE_TEMPLATE</code> and
-          <code>E2B_NEXT_TEMPLATE</code>. Register the app's Google or GitHub OAuth clients if
-          needed, using the callback
-          <code>https://unlovable.lakshaygoyal.in/api/auth/callback/&lt;provider&gt;</code>. Add the
-          corresponding <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>,
-          <code>GITHUB_CLIENT_ID</code>, and <code>GITHUB_CLIENT_SECRET</code> to the same file.
-          Email/password auth uses local PostgreSQL.
+          <code>E2B_NEXT_TEMPLATE</code>. Email/password auth uses local PostgreSQL.
+        </p>
+        <h3>Google sign-in</h3>
+        <p>
+          In <a href="https://console.cloud.google.com/auth/clients">Google Auth Platform</a>,
+          select the Unlovable project and use a dedicated Web application OAuth client. Register
+          <code>https://unlovable.lakshaygoyal.in</code> as the authorized JavaScript origin and the
+          following as the authorized redirect URI.
+        </p>
+        <pre><code>https://unlovable.lakshaygoyal.in/api/auth/callback/google</code></pre>
+        <p>
+          Add <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> to
+          <code>$OPS/providers.env</code> on the Mac, then run
+          <code>bash scripts/deploy-mac.sh --refresh</code> from the deployment clone. If Google's
+          OAuth audience is in testing mode, use a Google account listed as a test user. For GitHub
+          sign-in, use the app's GitHub OAuth client with
+          <code>https://unlovable.lakshaygoyal.in/api/auth/callback/github</code> and set
+          <code>GITHUB_CLIENT_ID</code> and <code>GITHUB_CLIENT_SECRET</code> in the same file.
         </p>
         <p>
           Use a Cloudflare API token with Tunnel Edit on the account and DNS Edit on the existing
@@ -215,8 +227,9 @@ curl -fsS http://127.0.0.1:3401/health/ready</code></pre>
           <dt>Docker or Tunnel failed</dt>
           <dd>
             Check that Docker Desktop is running, review the LaunchAgent and container logs, and
-            correct the local fault. Once fixed, the next scheduled poll retries an unrecorded
-            release. To refresh secrets or repair an already recorded release, run
+            correct the local fault. The next scheduled poll redeploys the checked commit if the
+            local app is unhealthy or the Tunnel connector container is absent. To refresh secrets
+            or trigger recovery immediately, run
             <code>bash scripts/deploy-mac.sh --refresh</code> from the deployment clone. CI must
             still pass for the current push.
           </dd>

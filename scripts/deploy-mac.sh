@@ -19,13 +19,33 @@ if [[ "$mode" != --release ]]; then
   fi
 fi
 
+check_release() {
+  local origin=$1 expected_sha=$2 served
+  served=$(curl -fsS --connect-timeout 5 --max-time 10 "$origin/api/release") || return 1
+  [[ "$served" == "$expected_sha" ]] || return 1
+  curl -fsS --connect-timeout 5 --max-time 10 "$origin/api/health" \
+    | jq -e '.status == "ok"' >/dev/null || return 1
+  curl -fsS --connect-timeout 5 --max-time 10 "$origin/health/ready" \
+    | jq -e '.success and .data.database == "ok" and .data.redis == "ok"' >/dev/null
+}
+
 case "$mode" in
   poll|--refresh)
     git fetch --quiet origin main
     release=$(git rev-parse FETCH_HEAD)
 
     if [[ "$mode" == poll && -f "$state_dir/release.sha" && "$release" == "$(cat "$state_dir/release.sha")" ]]; then
-      exit 0
+      connector=$(docker ps --filter label=com.docker.compose.project=unlovable-production \
+        --filter label=com.docker.compose.service=cloudflared --format '{{.ID}}')
+      # Check local health before skipping a release that is already recorded.
+      # The containers may have been removed while the release file survived.
+      if [[ -n "$connector" ]] && (
+        source "$state_dir/production.env" &&
+        check_release "http://127.0.0.1:${UNLOVABLE_GATEWAY_PORT:-3401}" "$release"
+      ); then
+        exit 0
+      fi
+      echo "$(date -u +%FT%TZ) Recovering recorded release $release"
     fi
 
     runs=$(curl -fsS --max-time 20 --get \
@@ -126,18 +146,7 @@ if [[ "$UNLOVABLE_GENERATION_DISABLED" == 1 ]]; then
   compose --profile generation stop plan-generation codegeneration
 fi
 
-check_release() {
-  local origin=$1
-  local served
-  served=$(curl -fsS --connect-timeout 5 --max-time 10 "$origin/api/release") || return 1
-  [[ "$served" == "$UNLOVABLE_RELEASE_SHA" ]] || return 1
-  curl -fsS --connect-timeout 5 --max-time 10 "$origin/api/health" \
-    | jq -e '.status == "ok"' >/dev/null || return 1
-  curl -fsS --connect-timeout 5 --max-time 10 "$origin/health/ready" \
-    | jq -e '.success and .data.database == "ok" and .data.redis == "ok"' >/dev/null
-}
-
-check_release "http://127.0.0.1:${UNLOVABLE_GATEWAY_PORT:-3401}"
+check_release "http://127.0.0.1:${UNLOVABLE_GATEWAY_PORT:-3401}" "$UNLOVABLE_RELEASE_SHA"
 terraform_tunnel apply -input=false -no-color "$plan"
 tunnel_id=$(terraform_tunnel output -raw tunnel_id)
 printf 'Authorization: Bearer %s\n' "$(cat "$state_dir/cloudflare-api-token")" \
@@ -153,7 +162,7 @@ else
 fi
 
 for attempt in $(seq 1 36); do
-  if check_release "$UNLOVABLE_PUBLIC_URL"; then
+  if check_release "$UNLOVABLE_PUBLIC_URL" "$UNLOVABLE_RELEASE_SHA"; then
     printf '%s\n' "$UNLOVABLE_RELEASE_SHA" > "$state_dir/release.next"
     mv "$state_dir/release.next" "$state_dir/release.sha"
     echo "$(date -u +%FT%TZ) Verified $UNLOVABLE_RELEASE_SHA at $UNLOVABLE_PUBLIC_URL"
