@@ -4,7 +4,7 @@
 # ==========================================
 # Base Stage - Install dependencies
 # ==========================================
-FROM oven/bun:1.3.0-alpine AS base
+FROM oven/bun:1.3.14-alpine AS base
 WORKDIR /app
 
 # curl for healthchecks, libc6-compat for native modules on musl
@@ -19,7 +19,7 @@ COPY packages ./packages
 COPY scripts ./scripts
 
 # Install dependencies
-RUN bun install --frozen-lockfile
+RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile
 
 # ==========================================
 # Build Stage - Bundle the application
@@ -34,7 +34,7 @@ RUN bun build apps/plan-events-gateway/src/index.ts \
 # ==========================================
 # Production Stage - Runtime image
 # ==========================================
-FROM oven/bun:1.3.0-alpine AS production
+FROM oven/bun:1.3.14-alpine AS production
 WORKDIR /app
 
 RUN apk add --no-cache curl libc6-compat
