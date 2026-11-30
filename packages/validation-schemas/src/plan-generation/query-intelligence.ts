@@ -8,7 +8,7 @@ import { z } from 'zod';
 export const validationSchema = z
   .object({
     status: z.enum(['valid', 'invalid', 'rejected']).optional(),
-    isValid: z.boolean().optional(),
+    isValid: z.union([z.boolean(), z.enum(['valid', 'invalid', 'rejected'])]).optional(),
     confidence: z.number().min(0).max(1).optional(),
     reason: z.string().min(1).max(400).optional(),
     normalizedQuery: z.string().min(1).max(1_000).optional(),
