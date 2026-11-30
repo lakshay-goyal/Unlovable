@@ -7,6 +7,30 @@
  * and the latest dead-letter counts for `GET /health`.
  */
 
+/**
+ * Starts the codegen orchestrator's maintenance work, called once from `index.ts`.
+ *
+ * Step 1 drains the legacy Redis lists left over from the old router, Step 2
+ * starts the stale-row reaper (every 60 s), Step 3 starts the dead-letter
+ * monitor (every 5 min, first check right away). Returns `stop()` for shutdown
+ * and the latest dead-letter counts for `GET /health`.
+ */
+/**
+ * Starts the codegen orchestrator's maintenance work, called once from `index.ts`.
+ *
+ * Step 1 drains the legacy Redis lists left over from the old router, Step 2
+ * starts the stale-row reaper (every 60 s), Step 3 starts the dead-letter
+ * monitor (every 5 min, first check right away). Returns `stop()` for shutdown
+ * and the latest dead-letter counts for `GET /health`.
+ */
+/**
+ * Starts the codegen orchestrator's maintenance work, called once from `index.ts`.
+ *
+ * Step 1 drains the legacy Redis lists left over from the old router, Step 2
+ * starts the stale-row reaper (every 60 s), Step 3 starts the dead-letter
+ * monitor (every 5 min, first check right away). Returns `stop()` for shutdown
+ * and the latest dead-letter counts for `GET /health`.
+ */
 import {
   createJobEventStreamWriter,
   createRedisCommandClient,

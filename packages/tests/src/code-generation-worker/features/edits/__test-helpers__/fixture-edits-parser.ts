@@ -3,6 +3,18 @@
  * `<edits base>`, `<summary>`, `<edit path op>` with CDATA, and SEARCH/REPLACE blocks.
  */
 
+/**
+ * Test-only stand-in for spec 02's `parseEditsXml`, good enough for the `__fixtures__` replies:
+ * `<edits base>`, `<summary>`, `<edit path op>` with CDATA, and SEARCH/REPLACE blocks.
+ */
+/**
+ * Test-only stand-in for spec 02's `parseEditsXml`, good enough for the `__fixtures__` replies:
+ * `<edits base>`, `<summary>`, `<edit path op>` with CDATA, and SEARCH/REPLACE blocks.
+ */
+/**
+ * Test-only stand-in for spec 02's `parseEditsXml`, good enough for the `__fixtures__` replies:
+ * `<edits base>`, `<summary>`, `<edit path op>` with CDATA, and SEARCH/REPLACE blocks.
+ */
 import type {
   FileEdit,
   ParsedEditsResponse,

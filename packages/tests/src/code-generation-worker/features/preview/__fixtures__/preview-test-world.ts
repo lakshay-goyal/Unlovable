@@ -5,8 +5,26 @@
  * here: sessions, build statuses, sandboxes, project events, legacy events, enqueued jobs.
  */
 
-import { DevServerController } from 'code-generation-worker/src/features/preview/dev-server-controller.ts';
-import { LegacyCodegenPreviewMirror } from 'code-generation-worker/src/features/preview/legacy-codegen-preview-mirror.ts';
+/**
+ * Test-only wiring for the spec 08 preview processors: every seam the spec names, replaced by
+ * the spec 00 fakes (clock, lock, queue, revision store, turn repository) plus the spec 08
+ * in-memory session repository and a recording sandbox. Tests read the observable outcome from
+ * here: sessions, build statuses, sandboxes, project events, legacy events, enqueued jobs.
+ */
+/**
+ * Test-only wiring for the spec 08 preview processors: every seam the spec names, replaced by
+ * the spec 00 fakes (clock, lock, queue, revision store, turn repository) plus the spec 08
+ * in-memory session repository and a recording sandbox. Tests read the observable outcome from
+ * here: sessions, build statuses, sandboxes, project events, legacy events, enqueued jobs.
+ */
+/**
+ * Test-only wiring for the spec 08 preview processors: every seam the spec names, replaced by
+ * the spec 00 fakes (clock, lock, queue, revision store, turn repository) plus the spec 08
+ * in-memory session repository and a recording sandbox. Tests read the observable outcome from
+ * here: sessions, build statuses, sandboxes, project events, legacy events, enqueued jobs.
+ */
+import { DevServerController } from 'code-generation-worker/src/features/preview/sandbox/dev-server-controller.ts';
+import { LegacyCodegenPreviewMirror } from 'code-generation-worker/src/features/preview/sessions/legacy-codegen-preview-mirror.ts';
 
 import { buildPreviewLockKey } from '@repo/utils/constants';
 
@@ -32,11 +50,11 @@ import type {
   ProjectStreamEvent,
   TechStack,
 } from '@repo/shared-types';
-import type { RepeatingTimer } from '@repo/shared-types/code-generation-worker/features/preview/job-keepalive-ticker';
-import type { JobHandlerContext } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { RepeatingTimer } from '@repo/shared-types/code-generation-worker/features/preview/locking/job-keepalive-ticker';
+import type { JobHandlerContext } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
-import type { PreviewProcessorDependencies } from 'code-generation-worker/src/features/preview/preview-ensure-job-processor.ts';
-import type { PreviewSessionRecord } from 'code-generation-worker/src/features/preview/preview-session-repository.ts';
+import type { PreviewProcessorDependencies } from 'code-generation-worker/src/features/preview/jobs/ensure/preview-ensure-job-processor.ts';
+import type { PreviewSessionRecord } from 'code-generation-worker/src/features/preview/sessions/preview-session-repository.ts';
 import type {
   ProjectRecord,
   TurnRecord,

@@ -9,5 +9,5 @@ plan, generation, sandbox, and streamed file-progress states.
 | -------------- | ---------------------------------------------------------------------------------------------------- |
 | `src/index.ts` | Formats dates and labels, identifies progress states, and extracts generated-file progress from XML. |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.

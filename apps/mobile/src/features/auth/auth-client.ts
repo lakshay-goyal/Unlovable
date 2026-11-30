@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 
 import { createExpoAuthClient } from '@repo/auth/expo';
-import { readMobileConfiguration } from '@repo/utils/env/public-client';
+import { readMobileConfiguration } from '@repo/utils/env/clients/public-client';
 
 import { resolveBackendBaseURL } from '@/shared/network/backend-url';
 

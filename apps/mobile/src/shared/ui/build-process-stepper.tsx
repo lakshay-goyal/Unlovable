@@ -2,7 +2,7 @@ import { SymbolView } from 'expo-symbols';
 import { ActivityIndicator, View } from 'react-native';
 
 import { Text } from '@repo/ui-mobile';
-import { MOBILE_BUILD_PROCESS_STEPS as BUILD_PROCESS_STEPS } from '@repo/utils/constants/mobile';
+import { MOBILE_BUILD_PROCESS_STEPS as BUILD_PROCESS_STEPS } from '@repo/utils/constants/clients/mobile';
 
 import type {
   BuildStepIndex,

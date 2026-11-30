@@ -15,8 +15,8 @@ text embeddings, and indexes it in Qdrant for plan retrieval.
 | `src/vector-store/qdrant-collection-writer.ts` | Creates collections and writes embedded chunks with searchable payloads.          |
 | `data/`                                        | Component example corpus; category/source paths determine stored search metadata. |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.
 
 ## Setup and further details
 

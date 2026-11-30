@@ -3,8 +3,13 @@
  * the files named in the preview error, the prompt asks for the smallest fix, and the commit is a
  * `repair` revision. Whether another repair may follow is decided by the preview manager (spec 08).
  */
+/**
+ * Handles `codegen.repair` jobs (spec 07, R14): the same edit pipeline, but the context starts with
+ * the files named in the preview error, the prompt asks for the smallest fix, and the commit is a
+ * `repair` revision. Whether another repair may follow is decided by the preview manager (spec 08).
+ */
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
-import { getCodegenPreviewTemplate } from '@repo/utils/constants/codegen';
+import { getCodegenPreviewTemplate } from '@repo/utils/constants/generation/codegen';
 
 import { AUTOMATIC_REPAIR_USER_MESSAGE } from '../turns/repair-turn-message';
 
@@ -33,7 +38,7 @@ import {
 import type { EditTurnJobProcessorDependencies } from './edit-turn-dependencies';
 import type { CodegenRepairJobPayload } from '@repo/shared-types';
 import type { EditTurnDescription } from '@repo/shared-types/code-generation-worker/features/edits/edit-turn-shared-steps';
-import type { JobHandlerContext } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { JobHandlerContext } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 const DEFAULT_REPAIR_SUMMARY = 'Fixed the preview error.';
 

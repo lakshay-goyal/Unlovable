@@ -4,6 +4,12 @@
  * checksummed with SHA-256 and encrypted at rest.
  * Modelled on packages/service-integrations/src/storage/s3-artifact-storage.ts.
  */
+/**
+ * Blob storage on Amazon S3 for production. Every write is conditional
+ * (`IfNoneMatch: '*'`), so an object is written once and never overwritten,
+ * checksummed with SHA-256 and encrypted at rest.
+ * Modelled on packages/service-integrations/src/storage/s3-artifact-storage.ts.
+ */
 import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
 import { BlobNotFoundError } from './blob-storage';

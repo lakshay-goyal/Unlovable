@@ -1,4 +1,4 @@
-import type { JobQueueProducer } from '../../../../durable-job-runtime/job-queue-types';
+import type { JobQueueProducer } from '../../../../durable-job-runtime/queue/job-queue-types';
 import type { PlanGenerateJobPayload, PlanStreamEvent, StreamMetadata } from '../../../../index';
 import type { PlanRepository, PlanRow } from '../repositories/plans.repository';
 

@@ -4,7 +4,7 @@ import type {
   PublishedStreamEvent,
   StoredStreamEvent,
   StreamEventParser,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 type Subscriber = { channel: string; onMessage(message: PublishedStreamEvent<unknown>): void };
 

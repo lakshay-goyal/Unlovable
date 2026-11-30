@@ -7,7 +7,7 @@ import type { CodegenJobPayload } from '@repo/shared-types';
 import type {
   JobEnvelope,
   JobHandlerContext,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 const context: JobHandlerContext = {
   jobId: 'job-1',

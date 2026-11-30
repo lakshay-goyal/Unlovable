@@ -4,7 +4,22 @@
  * still `queued`, `assigned` or `running`.
  */
 
-import type { CreateJobRepository } from '@repo/shared-types/code-generation-worker/features/code-generation/create-job-repository';
+/**
+ * Create-job repository backed by a Map, with the same conditional status rules as
+ * `PostgresCreateJobRepository` (spec 06 § Contracts): a status change only moves a row that is
+ * still `queued`, `assigned` or `running`.
+ */
+/**
+ * Create-job repository backed by a Map, with the same conditional status rules as
+ * `PostgresCreateJobRepository` (spec 06 § Contracts): a status change only moves a row that is
+ * still `queued`, `assigned` or `running`.
+ */
+/**
+ * Create-job repository backed by a Map, with the same conditional status rules as
+ * `PostgresCreateJobRepository` (spec 06 § Contracts): a status change only moves a row that is
+ * still `queued`, `assigned` or `running`.
+ */
+import type { CreateJobRepository } from '@repo/shared-types/code-generation-worker/features/code-generation/create/create-job-repository';
 
 export type CodeGenerationTestRow = {
   id: string;

@@ -1,9 +1,12 @@
 // Test helpers for the resumable SSE helper (spec 10 of feature 001-architecture-revamp).
+// Test helpers for the resumable SSE helper (spec 10 of feature 001-architecture-revamp).
+// Test helpers for the resumable SSE helper (spec 10 of feature 001-architecture-revamp).
+// Test helpers for the resumable SSE helper (spec 10 of feature 001-architecture-revamp).
 import { EventEmitter } from 'node:events';
 
 import { InMemoryJobEventStream } from '../../../../durable-job-runtime/testing';
 
-import type { PublishedStreamEvent } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { PublishedStreamEvent } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 import type { Request, Response } from 'express';
 
 /** The express request the helper sees: only headers and the 'close' event matter. */

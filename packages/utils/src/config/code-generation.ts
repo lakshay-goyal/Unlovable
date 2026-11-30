@@ -1,8 +1,8 @@
 import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
-import { parseCodegenConfig } from '@repo/utils/env/codegen-worker';
+import { parseCodegenConfig } from '@repo/utils/env/services/codegen-worker';
 
-export { parseCodegenConfig } from '@repo/utils/env/codegen-worker';
-export { OPENROUTER_CHAT_COMPLETIONS_URL as openRouterUrl } from '@repo/utils/constants/code-generation-worker';
+export { parseCodegenConfig } from '@repo/utils/env/services/codegen-worker';
+export { OPENROUTER_CHAT_COMPLETIONS_URL as openRouterUrl } from '@repo/utils/constants/services/code-generation-worker';
 
 const codegenConfig = parseCodegenConfig(process.env);
 

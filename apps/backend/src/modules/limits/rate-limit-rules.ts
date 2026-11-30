@@ -1,4 +1,5 @@
 /** Per-subject limits for each write route. A constant, not env (spec 14 decision). */
+/** Per-subject limits for each write route. A constant, not env (spec 14 decision). */
 import type { RateLimitRuleName } from '@repo/shared-types/backend/modules/limits/middleware/rate-limit.middleware';
 import type { RateLimitRule } from '@repo/shared-types/backend/modules/limits/rate-limit-rules';
 

@@ -13,7 +13,7 @@ import type { PreviewJobPayload, ProjectStreamEvent } from '@repo/shared-types';
 import type {
   EnqueueJobInput,
   JobQueueProducer,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 import type { RevisionFile } from '@repo/shared-types/project-revisions/revision-types';
 
 const ownerId = 'user-owner';

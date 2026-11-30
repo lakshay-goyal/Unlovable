@@ -1,7 +1,7 @@
 import type {
   PublishedStreamEvent,
   StreamEventParser,
-} from '../../../durable-job-runtime/job-queue-types';
+} from '../../../durable-job-runtime/queue/job-queue-types';
 
 export type ChannelMessageListener = (message: PublishedStreamEvent<{ type: string }>) => void;
 

@@ -6,7 +6,7 @@ import { useCallback } from 'react';
 
 import { authClient } from '@repo/auth/client';
 import { useAuthStatus, useAuthStore, useAuthUser } from '@repo/client-state';
-import { Skeleton } from '@repo/ui-web/components/skeleton';
+import { Skeleton } from '@repo/ui-web/components/primitives/skeleton';
 
 const coralPillClassName =
   'inline-flex h-9 items-center justify-center rounded-full bg-coral px-4 text-sm font-medium whitespace-nowrap text-white shadow-[0_6px_16px_-6px_var(--color-coral)] transition-all outline-none hover:-translate-y-px hover:bg-coral-deep focus-visible:shadow-glow';

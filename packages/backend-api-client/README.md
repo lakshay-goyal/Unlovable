@@ -9,5 +9,5 @@ revisions, turns, and preview control.
 | -------------- | -------------------------------------------------------------------------------------------------- |
 | `src/index.ts` | BackendApiClient methods construct API requests and attach authentication cookies when configured. |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.

@@ -1,4 +1,7 @@
 // Review 10 F2 (R3): an archived project counts as missing for the events route too.
+// Review 10 F2 (R3): an archived project counts as missing for the events route too.
+// Review 10 F2 (R3): an archived project counts as missing for the events route too.
+// Review 10 F2 (R3): an archived project counts as missing for the events route too.
 import { randomUUID } from 'node:crypto';
 
 import { NotFoundError, UnauthorizedError } from 'backend/src/errors/api-error.ts';

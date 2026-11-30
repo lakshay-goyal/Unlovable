@@ -1,4 +1,7 @@
 // Shared by the tests that need a real Redis: they skip when it is not reachable.
+// Shared by the tests that need a real Redis: they skip when it is not reachable.
+// Shared by the tests that need a real Redis: they skip when it is not reachable.
+// Shared by the tests that need a real Redis: they skip when it is not reachable.
 import { RedisClient } from 'bun';
 
 import { testRedisUrl } from './config';

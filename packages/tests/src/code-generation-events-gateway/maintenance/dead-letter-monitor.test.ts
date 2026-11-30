@@ -3,7 +3,7 @@ import { WATCHED_DEAD_LETTER_STREAMS } from 'code-generation-events-gateway/src/
 import { DeadLetterQueueMonitor } from 'code-generation-events-gateway/src/maintenance/dead-letter-monitor.ts';
 
 import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
-import type { RedisCommandClient } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { RedisCommandClient } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 const CODEGEN_DEAD = 'stream:jobs:codegen:dead';
 const PREVIEW_DEAD = 'stream:jobs:preview:dead';

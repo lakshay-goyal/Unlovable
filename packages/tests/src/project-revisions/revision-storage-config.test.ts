@@ -2,7 +2,7 @@ import path from 'node:path';
 
 import { describe, expect, test } from 'bun:test';
 
-import { readRevisionStorageConfiguration } from '@repo/utils/env/revision-storage';
+import { readRevisionStorageConfiguration } from '@repo/utils/env/infrastructure/revision-storage';
 
 describe('revision storage configuration', () => {
   // TP18 (R8)

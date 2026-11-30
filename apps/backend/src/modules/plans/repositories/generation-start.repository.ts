@@ -4,7 +4,7 @@ import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
 import { codeGeneration, project, thread, turn } from '@repo/database/schema';
 import { BackfillLostRaceError } from '@repo/shared-types/backend/modules/plans/repositories/generation-start.repository';
-import { IN_PROGRESS_MESSAGE } from '@repo/utils/constants/backend';
+import { IN_PROGRESS_MESSAGE } from '@repo/utils/constants/services/backend';
 
 import { ConflictError } from '../../../errors/api-error';
 

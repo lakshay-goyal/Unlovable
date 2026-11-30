@@ -1,11 +1,14 @@
 // Regression tests for XML parsing review findings F1–F5.
 
+// Regression tests for XML parsing review findings F1–F5.
+// Regression tests for XML parsing review findings F1–F5.
+// Regression tests for XML parsing review findings F1–F5.
 import { describe, expect, test } from 'bun:test';
 
-import { parseBoltArtifactXml } from '@repo/generated-artifact-xml/src/bolt-artifact-parser.ts';
-import { parseEditsXml } from '@repo/generated-artifact-xml/src/edits-xml-parser.ts';
-import { IncrementalBoltArtifactParser } from '@repo/generated-artifact-xml/src/incremental-bolt-parser.ts';
-import { readCdataContentWithResumeState } from '@repo/generated-artifact-xml/src/xml-scanner.ts';
+import { parseBoltArtifactXml } from '@repo/generated-artifact-xml/src/bolt/bolt-artifact-parser.ts';
+import { IncrementalBoltArtifactParser } from '@repo/generated-artifact-xml/src/bolt/incremental-bolt-parser.ts';
+import { parseEditsXml } from '@repo/generated-artifact-xml/src/edits/edits-xml-parser.ts';
+import { readCdataContentWithResumeState } from '@repo/generated-artifact-xml/src/shared/xml-scanner.ts';
 
 describe('F1 (R8, Q6) the open action is not rescanned from its start', () => {
   test('a not-closed CDATA read returns a resume position at the end of the text, past code that contains ]]>', () => {

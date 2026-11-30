@@ -14,7 +14,7 @@ import type { CodegenJobPayload, ProjectStreamEvent } from '@repo/shared-types';
 import type {
   EnqueueJobInput,
   JobQueueProducer,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 const ownerId = 'user-owner';
 const projectId = 'project-1';

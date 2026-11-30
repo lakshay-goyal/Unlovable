@@ -14,4 +14,10 @@ contracts, startup secret checks, and preview templates live in
 
 Import runtime helpers through `/redis`, `/plans`, and `/storage`. Import
 constants through `@repo/utils/constants` and secret checks through
-`@repo/utils/env/required-secrets`.
+`@repo/utils/env/secrets/required-secrets`.
+
+## Internal layout
+
+`src/plans/index.ts` is the public entry point. Token encoding and the three
+token-signing flows live in `src/plans/tokens/`; plan transformations live in
+`src/plans/generated-plan.ts`.

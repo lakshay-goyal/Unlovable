@@ -1,6 +1,6 @@
-import { parseDesignConfig } from '@repo/utils/env/plan-design';
+import { parseDesignConfig } from '@repo/utils/env/services/plan-design';
 
-export { DEFAULT_DESIGN_MODEL, parseDesignConfig } from '@repo/utils/env/plan-design';
+export { DEFAULT_DESIGN_MODEL, parseDesignConfig } from '@repo/utils/env/services/plan-design';
 /**
  * Environment-derived configuration for the design pipeline: vector retrieval,
  * anchor ranking, and design.md generation. Every `process.env` read lives here

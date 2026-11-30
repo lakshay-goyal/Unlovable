@@ -12,7 +12,7 @@ import { InMemoryStalePlanRowsRepository } from './__test-helpers__/in-memory-st
 
 import type { PlanStreamEvent } from '@repo/service-integrations/plans';
 import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
-import type { RedisCommandClient } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { RedisCommandClient } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 import type { LegacyListReader } from '@repo/shared-types/plan-events-gateway/maintenance/migrate-legacy-queued-jobs';
 import type { IntervalScheduler } from '@repo/shared-types/plan-events-gateway/maintenance/schedule-maintenance-task';
 import type { PlanMaintenanceDependencies } from '@repo/shared-types/plan-events-gateway/maintenance/start-gateway-maintenance';

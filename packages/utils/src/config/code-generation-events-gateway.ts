@@ -3,7 +3,7 @@ import {
   PREVIEW_JOBS_STREAM,
   buildDeadLetterStreamKey,
 } from '@repo/utils/constants';
-import { parseCodegenOrchestratorConfig } from '@repo/utils/env/code-generation-events-gateway';
+import { parseCodegenOrchestratorConfig } from '@repo/utils/env/services/code-generation-events-gateway';
 
 const orchestratorConfig = parseCodegenOrchestratorConfig(process.env);
 

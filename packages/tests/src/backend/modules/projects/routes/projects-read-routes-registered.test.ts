@@ -2,6 +2,18 @@
 // validators. Read from the router itself, so a dropped `projectsRouter.get(...)` line fails here
 // (the TP21/TP28 controller tests build their own Router). Spec 11/12 routes are covered by
 // projects.routes.test.ts and are not repeated here.
+// Review 10 F6(a): the production projectsRouter mounts every spec 10 read route with its
+// validators. Read from the router itself, so a dropped `projectsRouter.get(...)` line fails here
+// (the TP21/TP28 controller tests build their own Router). Spec 11/12 routes are covered by
+// projects.routes.test.ts and are not repeated here.
+// Review 10 F6(a): the production projectsRouter mounts every spec 10 read route with its
+// validators. Read from the router itself, so a dropped `projectsRouter.get(...)` line fails here
+// (the TP21/TP28 controller tests build their own Router). Spec 11/12 routes are covered by
+// projects.routes.test.ts and are not repeated here.
+// Review 10 F6(a): the production projectsRouter mounts every spec 10 read route with its
+// validators. Read from the router itself, so a dropped `projectsRouter.get(...)` line fails here
+// (the TP21/TP28 controller tests build their own Router). Spec 11/12 routes are covered by
+// projects.routes.test.ts and are not repeated here.
 import { projectsRouter } from 'backend/src/modules/projects/routes/projects.routes.ts';
 import { describe, expect, test } from 'bun:test';
 

@@ -3,13 +3,18 @@
  * project (a second insert returns the existing row) and status writes that only move active rows.
  * `sessions` and `revisionBuildStatuses` are public so tests can seed and inspect them.
  */
+/**
+ * Test-only preview session repository with the same rules as Postgres: one active session per
+ * project (a second insert returns the existing row) and status writes that only move active rows.
+ * `sessions` and `revisionBuildStatuses` are public so tests can seed and inspect them.
+ */
 import { randomUUID } from 'node:crypto';
 
 import {
   ACTIVE_PREVIEW_SESSION_STATUSES,
   type PreviewSessionRecord,
   type PreviewSessionRepository,
-} from 'code-generation-worker/src/features/preview/preview-session-repository.ts';
+} from 'code-generation-worker/src/features/preview/sessions/preview-session-repository.ts';
 
 import type { CodeGenerationSandboxStatus } from '@repo/shared-types';
 

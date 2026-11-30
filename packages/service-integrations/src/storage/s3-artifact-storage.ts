@@ -1,6 +1,6 @@
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
-import { readArtifactStorageConfiguration } from '@repo/utils/env/storage';
+import { readArtifactStorageConfiguration } from '@repo/utils/env/infrastructure/storage';
 
 let s3Client: S3Client | null = null;
 

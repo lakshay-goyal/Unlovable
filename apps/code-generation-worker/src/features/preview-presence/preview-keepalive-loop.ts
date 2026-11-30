@@ -3,7 +3,7 @@ import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
 
 import { workerEventPublisher } from '../events/worker-event-publisher';
-import { createE2bSandboxGateway } from '../preview/e2b-sandbox-gateway';
+import { createE2bSandboxGateway } from '../preview/sandbox/e2b-sandbox-gateway';
 
 import { presenceSessionRepository } from './presence-session-repository';
 import { PreviewKeepAliveSweeper } from './preview-keepalive-sweeper';

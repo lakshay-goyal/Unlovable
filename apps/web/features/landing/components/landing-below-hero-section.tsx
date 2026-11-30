@@ -4,15 +4,15 @@ import { useEffect, useState } from 'react';
 
 import { useAuthStatus } from '@repo/client-state';
 
-import { ArchitectureApiSection } from './architecture-api-section';
-import { ArchitectureLockedTeaser } from './architecture-locked-teaser';
+import { ArchitectureApiSection } from './architecture/architecture-api-section';
+import { ArchitectureLockedTeaser } from './architecture/architecture-locked-teaser';
 import { CtaBandSection } from './cta-band-section';
-import { FeaturesBentoSection } from './features-bento-section';
-import { HowItWorksSection } from './how-it-works-section';
+import { ProjectHistorySection } from './history/project-history-section';
 import { landingContainerClassName } from './landing-decor';
-import { ProductScreensSection } from './product-screens-section';
-import { ProjectHistorySection } from './project-history-section';
-import { ShowcaseGallerySection } from './showcase-gallery-section';
+import { FeaturesBentoSection } from './product/features-bento-section';
+import { HowItWorksSection } from './product/how-it-works-section';
+import { ProductScreensSection } from './product/product-screens-section';
+import { ShowcaseGallerySection } from './product/showcase-gallery-section';
 
 const LandingBelowHeroSkeleton = () => (
   <div aria-busy="true" aria-label="Loading" className="py-20 sm:py-24" role="status">

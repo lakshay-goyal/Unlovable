@@ -1,4 +1,4 @@
-import { MAXIMUM_SINGLE_EDITABLE_FILE_CHARACTERS } from '@repo/utils/constants/code-generation-worker';
+import { MAXIMUM_SINGLE_EDITABLE_FILE_CHARACTERS } from '@repo/utils/constants/services/code-generation-worker';
 
 /**
  * The one context provider spec 07 ships: picks the most relevant project files and returns each in
@@ -6,6 +6,21 @@ import { MAXIMUM_SINGLE_EDITABLE_FILE_CHARACTERS } from '@repo/utils/constants/c
  * Used by `EditContextBuilder` in the edit and repair processors.
  */
 
+/**
+ * The one context provider spec 07 ships: picks the most relevant project files and returns each in
+ * full while they fit the character budget. A file is never clipped; one that does not fit is skipped.
+ * Used by `EditContextBuilder` in the edit and repair processors.
+ */
+/**
+ * The one context provider spec 07 ships: picks the most relevant project files and returns each in
+ * full while they fit the character budget. A file is never clipped; one that does not fit is skipped.
+ * Used by `EditContextBuilder` in the edit and repair processors.
+ */
+/**
+ * The one context provider spec 07 ships: picks the most relevant project files and returns each in
+ * full while they fit the character budget. A file is never clipped; one that does not fit is skipped.
+ * Used by `EditContextBuilder` in the edit and repair processors.
+ */
 import { ENTRY_FILE_PATHS, scoreFilesByRelevanceToMessage } from './relevance-scoring';
 import { buildRepositoryMapText } from './repo-map';
 

@@ -1,5 +1,11 @@
 // Test fake for spec 09: the PresenceSessionRepository contract over plain arrays,
 // with the same conditional-update rules as the Postgres SQL table in the spec.
+// Test fake for spec 09: the PresenceSessionRepository contract over plain arrays,
+// with the same conditional-update rules as the Postgres SQL table in the spec.
+// Test fake for spec 09: the PresenceSessionRepository contract over plain arrays,
+// with the same conditional-update rules as the Postgres SQL table in the spec.
+// Test fake for spec 09: the PresenceSessionRepository contract over plain arrays,
+// with the same conditional-update rules as the Postgres SQL table in the spec.
 import type { CodeGenerationSandboxStatus } from '@repo/shared-types';
 import type {
   ControlledCodeGenerationRow,

@@ -7,8 +7,8 @@ import {
   readMobileDevelopmentConfiguration,
   createLocalServiceEnvironment,
 } from '@repo/utils/config/development';
-import { DEFAULT_BACKEND_PORT } from '@repo/utils/constants/network';
-import { REQUIRED_SECRETS_BY_SERVICE } from '@repo/utils/env/secret-contracts';
+import { DEFAULT_BACKEND_PORT } from '@repo/utils/constants/network/network';
+import { REQUIRED_SECRETS_BY_SERVICE } from '@repo/utils/env/secrets/secret-contracts';
 
 import { repositoryRoot } from '../support/paths';
 
@@ -87,8 +87,8 @@ describe('central configuration boundaries', () => {
     const result = await Bun.build({
       entrypoints: [
         path.join(utilsRoot, 'src/constants/index.ts'),
-        path.join(utilsRoot, 'src/env/public-client.ts'),
-        path.join(utilsRoot, 'src/env/web-public.ts'),
+        path.join(utilsRoot, 'src/env/clients/public-client.ts'),
+        path.join(utilsRoot, 'src/env/clients/web-public.ts'),
       ],
       target: 'browser',
     });

@@ -6,6 +6,27 @@
  * so the client stops spinning and shows the error.
  */
 
+/**
+ * The plan reaper: fails plans a crashed worker left in progress forever.
+ *
+ * Every 60 s (see `start-maintenance.ts`) one pass fails plans that nobody has
+ * updated for 15 min and publishes one plan `error` event per plan that moved,
+ * so the client stops spinning and shows the error.
+ */
+/**
+ * The plan reaper: fails plans a crashed worker left in progress forever.
+ *
+ * Every 60 s (see `start-maintenance.ts`) one pass fails plans that nobody has
+ * updated for 15 min and publishes one plan `error` event per plan that moved,
+ * so the client stops spinning and shows the error.
+ */
+/**
+ * The plan reaper: fails plans a crashed worker left in progress forever.
+ *
+ * Every 60 s (see `start-maintenance.ts`) one pass fails plans that nobody has
+ * updated for 15 min and publishes one plan `error` event per plan that moved,
+ * so the client stops spinning and shows the error.
+ */
 import {
   PLAN_REAPER_WORKER_ID,
   STALE_PLAN_AFTER_MS,
@@ -14,7 +35,7 @@ import {
 
 import type { PlanStreamEvent } from '@repo/service-integrations/plans';
 import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
-import type { Clock } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { Clock } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 import type {
   FailedPlanRow,
   StalePlanRowsRepository,

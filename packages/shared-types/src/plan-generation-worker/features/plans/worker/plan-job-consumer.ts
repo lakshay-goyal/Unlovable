@@ -1,7 +1,7 @@
 import type {
   JobEnvelope,
   JobConsumerOptions,
-} from '../../../../durable-job-runtime/job-queue-types';
+} from '../../../../durable-job-runtime/queue/job-queue-types';
 import type { PlanGenerateJobPayload } from '../../../../projects';
 
 /**

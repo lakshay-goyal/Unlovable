@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 
-import { DEFAULT_CODEGEN_STREAM_SECRET } from '@repo/utils/constants/auth';
+import { DEFAULT_CODEGEN_STREAM_SECRET } from '@repo/utils/constants/clients/auth';
 import {
   assertRequiredSecretsArePresent,
   findProblemSecretNames,
   MissingRequiredSecretsError,
   UnknownServiceNameError,
-} from '@repo/utils/env/required-secrets';
+} from '@repo/utils/env/secrets/required-secrets';
 
 const strongSecret = 'a'.repeat(32);
 const thirtyOneCharacterSecret = 'b'.repeat(31);

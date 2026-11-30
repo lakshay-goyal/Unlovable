@@ -6,7 +6,7 @@ import type {
   JobQueueProducer,
   RedisCommandClient,
   Clock,
-} from '../../durable-job-runtime/job-queue-types';
+} from '../../durable-job-runtime/queue/job-queue-types';
 import type { PlanStreamEvent } from '../../index';
 import type { PlanGenerateJobPayload } from '../../projects';
 

@@ -1,4 +1,7 @@
 // Built by spec 11 of feature 001-architecture-revamp: guards shared by the edit and revert flows.
+// Built by spec 11 of feature 001-architecture-revamp: guards shared by the edit and revert flows.
+// Built by spec 11 of feature 001-architecture-revamp: guards shared by the edit and revert flows.
+// Built by spec 11 of feature 001-architecture-revamp: guards shared by the edit and revert flows.
 import { isTechStack } from '@repo/shared-types';
 
 import { ConflictError, InternalServerError, NotFoundError } from '../../../errors/api-error';
@@ -9,7 +12,7 @@ import type {
 } from '@repo/shared-types/backend/modules/projects/repositories/project-turns.repository';
 import type { ProjectWithHead } from '@repo/shared-types/backend/modules/projects/services/project-turn-guards';
 
-export { ACTIVE_TURN_CONFLICT_MESSAGE } from '@repo/utils/constants/backend';
+export { ACTIVE_TURN_CONFLICT_MESSAGE } from '@repo/utils/constants/services/backend';
 
 /** Only the owner sees the project; archived, missing and foreign projects look the same (404). */
 export async function requireOwnedProjectForTurns(

@@ -3,6 +3,11 @@
  * Only relative ('./x', '../x') and app-root alias ('@/x') imports are followed; packages are ignored.
  * Used by relevance scoring (spec 07).
  */
+/**
+ * Finds the project files a file imports, so the edit context can include a file's neighbours.
+ * Only relative ('./x', '../x') and app-root alias ('@/x') imports are followed; packages are ignored.
+ * Used by relevance scoring (spec 07).
+ */
 import { posix } from 'node:path';
 
 const IMPORT_PATTERN =

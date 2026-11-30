@@ -5,7 +5,7 @@ const {
   DEFAULT_CODEGEN_ORCHESTRATOR_URL,
   DEFAULT_CODEGENERATION_CONTROL_URL,
   DEFAULT_BACKEND_ALLOWED_ORIGINS,
-} = require('../constants/network.cjs');
+} = require('../constants/network/network.cjs');
 const { mergeOrigins } = require('../env/load-files.cjs');
 
 function readDevelopmentConfiguration(environment, mobileEnvironment = {}) {

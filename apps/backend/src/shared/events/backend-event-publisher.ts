@@ -9,7 +9,7 @@ import {
 } from '@repo/utils/constants';
 
 import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/shared-types';
-import type { JobEventStreamWriter } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { JobEventStreamWriter } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

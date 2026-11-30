@@ -1,5 +1,5 @@
 import type { PipelineLogger } from '../../durable-job-runtime/index';
-import type { JobQueueProducer } from '../../durable-job-runtime/job-queue-types';
+import type { JobQueueProducer } from '../../durable-job-runtime/queue/job-queue-types';
 import type { PlanGenerateJobPayload } from '../../projects';
 
 /** The one method of `RedisJsonClient` the drain needs (BLPOP + JSON.parse). */

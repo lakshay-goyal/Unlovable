@@ -9,7 +9,7 @@ import {
 } from '@repo/utils/constants';
 
 import type { CodeGenerationStreamEvent, ProjectStreamEvent } from '@repo/shared-types';
-import type { JobEventStreamWriter } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { JobEventStreamWriter } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 /** Publishes worker events to their durable stream + live channel; a failure is logged, never thrown. */
 export function createWorkerEventPublisher(writer: JobEventStreamWriter) {

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { NETWORK_ERROR_STATUS } from '@repo/utils/constants/web';
+import { NETWORK_ERROR_STATUS } from '@repo/utils/constants/clients/web';
 
 import { previewPatchFromProjectEvent } from '../utils/project-preview-state';
 import {

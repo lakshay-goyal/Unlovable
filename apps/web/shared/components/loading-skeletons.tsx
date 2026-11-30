@@ -1,4 +1,4 @@
-import { Skeleton } from '@repo/ui-web/components/skeleton';
+import { Skeleton } from '@repo/ui-web/components/primitives/skeleton';
 
 import { AppTopbar } from './layout/app-topbar';
 

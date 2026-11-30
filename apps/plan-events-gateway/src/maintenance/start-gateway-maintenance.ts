@@ -7,6 +7,30 @@
  * for shutdown and the latest dead-letter counts for `GET /health`.
  */
 
+/**
+ * Starts the plan orchestrator's maintenance work, called once from `index.ts`.
+ *
+ * Step 1 moves items left in the legacy Redis lists onto the durable plan job
+ * stream, Step 2 starts the stale-plan reaper (every 60 s), Step 3 starts the
+ * dead-letter monitor (every 5 min, first check right away). Returns `stop()`
+ * for shutdown and the latest dead-letter counts for `GET /health`.
+ */
+/**
+ * Starts the plan orchestrator's maintenance work, called once from `index.ts`.
+ *
+ * Step 1 moves items left in the legacy Redis lists onto the durable plan job
+ * stream, Step 2 starts the stale-plan reaper (every 60 s), Step 3 starts the
+ * dead-letter monitor (every 5 min, first check right away). Returns `stop()`
+ * for shutdown and the latest dead-letter counts for `GET /health`.
+ */
+/**
+ * Starts the plan orchestrator's maintenance work, called once from `index.ts`.
+ *
+ * Step 1 moves items left in the legacy Redis lists onto the durable plan job
+ * stream, Step 2 starts the stale-plan reaper (every 60 s), Step 3 starts the
+ * dead-letter monitor (every 5 min, first check right away). Returns `stop()`
+ * for shutdown and the latest dead-letter counts for `GET /health`.
+ */
 import {
   RedisStreamJobQueue,
   createRedisCommandClient,

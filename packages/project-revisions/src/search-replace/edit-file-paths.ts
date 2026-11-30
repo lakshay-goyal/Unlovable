@@ -3,6 +3,21 @@
 // Paths that could escape the project (absolute, `..`) or name nothing are
 // rejected with `null`, and the engine reports them as `invalid_path`.
 // Mirrors spec 03's path rules but lives here (see spec 04 § Decisions).
+// Cleans up a file path written by the model before the edit engine uses it.
+// A model may write `./src/a.ts` or `src\a.ts`; both mean `src/a.ts`.
+// Paths that could escape the project (absolute, `..`) or name nothing are
+// rejected with `null`, and the engine reports them as `invalid_path`.
+// Mirrors spec 03's path rules but lives here (see spec 04 § Decisions).
+// Cleans up a file path written by the model before the edit engine uses it.
+// A model may write `./src/a.ts` or `src\a.ts`; both mean `src/a.ts`.
+// Paths that could escape the project (absolute, `..`) or name nothing are
+// rejected with `null`, and the engine reports them as `invalid_path`.
+// Mirrors spec 03's path rules but lives here (see spec 04 § Decisions).
+// Cleans up a file path written by the model before the edit engine uses it.
+// A model may write `./src/a.ts` or `src\a.ts`; both mean `src/a.ts`.
+// Paths that could escape the project (absolute, `..`) or name nothing are
+// rejected with `null`, and the engine reports them as `invalid_path`.
+// Mirrors spec 03's path rules but lives here (see spec 04 § Decisions).
 import { posix } from 'node:path';
 
 const LEADING_CURRENT_FOLDER = './';

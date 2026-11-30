@@ -4,7 +4,7 @@ import { ChevronRightIcon, FolderIcon, FolderOpenIcon } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 
 import { cn } from '@repo/ui-web/lib/utils';
-import { FILE_EXPLORER_ROOT_ITEM_ID as ROOT_ITEM_ID } from '@repo/utils/constants/web';
+import { FILE_EXPLORER_ROOT_ITEM_ID as ROOT_ITEM_ID } from '@repo/utils/constants/clients/web';
 
 import { FileTypeIcon } from './file-type-icon';
 

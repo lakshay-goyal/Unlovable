@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import { createRedisCommandClient } from '@repo/durable-job-runtime';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 import { env } from '@repo/utils/config/backend';
-import { READINESS_CHECK_TIMEOUT_MS } from '@repo/utils/constants/backend';
+import { READINESS_CHECK_TIMEOUT_MS } from '@repo/utils/constants/services/backend';
 
 import type {
   DependencyCheck,
@@ -11,9 +11,9 @@ import type {
   ReadinessReport,
 } from '@repo/shared-types/backend/modules/health/services/readiness.service';
 import type { PipelineLogger } from '@repo/shared-types/durable-job-runtime/index';
-import type { RedisCommandClient } from '@repo/shared-types/durable-job-runtime/job-queue-types';
+import type { RedisCommandClient } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
-export { READINESS_CHECK_TIMEOUT_MS } from '@repo/utils/constants/backend';
+export { READINESS_CHECK_TIMEOUT_MS } from '@repo/utils/constants/services/backend';
 
 /**
  * Runs one dependency check against a timer. Answers 'ok' when the check finishes first,

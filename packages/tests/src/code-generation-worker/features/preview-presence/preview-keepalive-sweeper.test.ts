@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { PreviewKeepAliveSweeper } from 'code-generation-worker/src/features/preview-presence/preview-keepalive-sweeper.ts';
 
-import { PRESENCE_PAUSED_MESSAGE, PRESENCE_STOPPED_MESSAGE } from '@repo/utils/constants/presence';
+import {
+  PRESENCE_PAUSED_MESSAGE,
+  PRESENCE_STOPPED_MESSAGE,
+} from '@repo/utils/constants/generation/presence';
 
 import { FakeClock } from '../../../durable-job-runtime/testing';
 import { InMemorySandboxGateway } from '../../testing/in-memory-sandbox-gateway';

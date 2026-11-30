@@ -3,11 +3,23 @@
 // the best one only when it is similar enough AND clearly better than the
 // runner-up. Bounded by size so a huge file cannot stall a worker.
 
+// Step 3 of the matching ladder: the model may have misspelled something in
+// the SEARCH. Score every window of file lines by text similarity and accept
+// the best one only when it is similar enough AND clearly better than the
+// runner-up. Bounded by size so a huge file cannot stall a worker.
+// Step 3 of the matching ladder: the model may have misspelled something in
+// the SEARCH. Score every window of file lines by text similarity and accept
+// the best one only when it is similar enough AND clearly better than the
+// runner-up. Bounded by size so a huge file cannot stall a worker.
+// Step 3 of the matching ladder: the model may have misspelled something in
+// the SEARCH. Score every window of file lines by text similarity and accept
+// the best one only when it is similar enough AND clearly better than the
+// runner-up. Bounded by size so a huge file cannot stall a worker.
 import {
   FUZZY_MATCH_MAXIMUM_FILE_LINES,
   FUZZY_MATCH_MAXIMUM_SEARCH_LINES,
   FUZZY_MATCH_MINIMUM_LEAD,
-} from '@repo/utils/constants/search-replace';
+} from '@repo/utils/constants/revisions/search-replace';
 
 import { calculateLevenshteinDistance } from './levenshtein-distance';
 import { createLineWindowMatch, prepareSearchAndReplaceLines } from './line-window';

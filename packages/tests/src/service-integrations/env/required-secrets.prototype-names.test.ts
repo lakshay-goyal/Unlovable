@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   assertRequiredSecretsArePresent,
   UnknownServiceNameError,
-} from '@repo/utils/env/required-secrets';
+} from '@repo/utils/env/secrets/required-secrets';
 
 describe('assertRequiredSecretsArePresent with Object prototype names', () => {
   // F5: names inherited from Object.prototype are not service names.

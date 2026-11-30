@@ -1,9 +1,10 @@
 /** Records enqueued jobs; a repeated job id is a duplicate until forgotten. */
+/** Records enqueued jobs; a repeated job id is a duplicate until forgotten. */
 import type {
   EnqueueJobInput,
   EnqueueJobResult,
   JobQueueProducer,
-} from '@repo/shared-types/durable-job-runtime/job-queue-types';
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 export class InMemoryJobQueueProducer<TPayload> implements JobQueueProducer<TPayload> {
   readonly enqueuedJobs: EnqueueJobInput<TPayload>[] = [];

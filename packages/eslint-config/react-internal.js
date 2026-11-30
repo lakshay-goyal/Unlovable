@@ -6,7 +6,7 @@ import globals from 'globals';
 import { config as baseConfig } from './base.js';
 
 export const reactRules = {
-  files: ['**/*.{jsx,tsx}'],
+  files: ['**/*.{jsx,tsx}', '**/hooks/**/*.ts'],
   plugins: { react: pluginReact, 'react-hooks': pluginReactHooks },
   languageOptions: {
     parserOptions: { ecmaFeatures: { jsx: true } },

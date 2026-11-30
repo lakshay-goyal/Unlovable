@@ -4,6 +4,21 @@
  * carries a credential URL. The test reads this process's stderr, where `logGenerationPipelineEvent` writes warnings.
  */
 
+/**
+ * Script run in a child process by `edit-log-fields-review.test.ts` (review 07 F5): one successful
+ * edit job whose context provider, transcript save and preview enqueue throw errors whose message
+ * carries a credential URL. The test reads this process's stderr, where `logGenerationPipelineEvent` writes warnings.
+ */
+/**
+ * Script run in a child process by `edit-log-fields-review.test.ts` (review 07 F5): one successful
+ * edit job whose context provider, transcript save and preview enqueue throw errors whose message
+ * carries a credential URL. The test reads this process's stderr, where `logGenerationPipelineEvent` writes warnings.
+ */
+/**
+ * Script run in a child process by `edit-log-fields-review.test.ts` (review 07 F5): one successful
+ * edit job whose context provider, transcript save and preview enqueue throw errors whose message
+ * carries a credential URL. The test reads this process's stderr, where `logGenerationPipelineEvent` writes warnings.
+ */
 import { EditContextBuilder } from 'code-generation-worker/src/features/edits/context/edit-context-builder.ts';
 import { RepositoryFilesContextProvider } from 'code-generation-worker/src/features/edits/context/repository-files-context-provider.ts';
 

@@ -10,8 +10,8 @@ clients.
 | `src/server/` | Authentication server configuration. |
 | `src/client/` | Browser and Expo session clients.    |
 
-Use the [project naming guide](../../docs/naming-conventions.md) when adding
-folders, files, functions, or classes.
+Follow the [code organization rules](../../README.md#code-organization) when
+adding folders, files, functions, or classes.
 
 ## Setup and further details
 
