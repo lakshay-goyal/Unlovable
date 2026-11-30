@@ -19,7 +19,7 @@ COPY packages ./packages
 COPY scripts ./scripts
 
 # Install dependencies
-RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile
+RUN --mount=type=cache,id=unlovable-bun,target=/root/.bun/install/cache,sharing=locked bun install --frozen-lockfile
 
 # ==========================================
 # Build Stage - Bundle the application

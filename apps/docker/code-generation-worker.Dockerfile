@@ -18,15 +18,16 @@ COPY package.json bun.lock bunfig.toml turbo.json .npmrc ./
 COPY apps ./apps
 COPY packages ./packages
 COPY scripts ./scripts
-COPY sandbox-templates ./sandbox-templates
 
 # Install dependencies
-RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile
+RUN --mount=type=cache,id=unlovable-bun,target=/root/.bun/install/cache,sharing=locked bun install --frozen-lockfile
 
 # ==========================================
 # Build Stage - Bundle the application
 # ==========================================
 FROM base AS builder
+
+COPY sandbox-templates ./sandbox-templates
 
 # Bundle entry + all deps (incl. the E2B SDK) into one file so the runtime
 # image needs no node_modules (see backend-api.Dockerfile for rationale).
