@@ -196,18 +196,9 @@ describe('createQueryModel', () => {
 });
 
 describe('plan query validation', () => {
-  test.each([
-    { reply: { isValid: 'valid' }, query: 'A SaaS analytics dashboard', status: 'valid' },
-    { reply: { isValid: 'invalid' }, query: 'Build a dashboard', status: 'invalid' },
-    { reply: { isValid: false }, query: 'Build a dashboard', status: 'invalid' },
-    { reply: { status: 'invalid', isValid: true }, query: 'Build a dashboard', status: 'invalid' },
-    {
-      reply: { status: 'valid', isValid: 'rejected' },
-      query: 'Build a dashboard',
-      status: 'invalid',
-    },
-  ])('normalizes $reply to $status', async ({ reply, query, status }) => {
-    const model = buildModel(startServerAnswering(JSON.stringify(reply)), 5_000);
+  /** Run validateQueryNode with the model answering `content` (a recorded reply, no real LLM). */
+  async function validateWithModelReply(query: string, content: string) {
+    const model = buildModel(startServerAnswering(content), 5_000);
     const response = await model.invoke(query);
     const invoke = spyOn(OpenRouterChatModelWithRequestTimeout.prototype, 'invoke');
     invoke.mockResolvedValue(response);
@@ -219,10 +210,45 @@ describe('plan query validation', () => {
         validation: undefined,
         meaning: undefined,
       });
-      expect(validation).toMatchObject({ status, isValid: status === 'valid' });
+      return validation;
     } finally {
       invoke.mockRestore();
     }
+  }
+
+  const DASHBOARD_PROMPT =
+    'A SaaS analytics dashboard with KPI cards, revenue charts and a team activity feed';
+  const POEM_PROMPT = 'write me a poem about rain';
+
+  test.each([
+    { reply: { isValid: 'valid' }, query: DASHBOARD_PROMPT, status: 'valid' },
+    { reply: { isValid: 'yes' }, query: DASHBOARD_PROMPT, status: 'valid' },
+    { reply: { status: 'accepted' }, query: DASHBOARD_PROMPT, status: 'valid' },
+    // A genuine verb-less UI prompt is accepted even when the model rejects it without a safety reason.
+    { reply: { status: 'invalid', isValid: false }, query: DASHBOARD_PROMPT, status: 'valid' },
+    { reply: { isValid: 'invalid' }, query: POEM_PROMPT, status: 'invalid' },
+    { reply: { isValid: false }, query: POEM_PROMPT, status: 'invalid' },
+    { reply: { status: 'invalid', isValid: true }, query: POEM_PROMPT, status: 'invalid' },
+    { reply: { status: 'valid', isValid: 'rejected' }, query: POEM_PROMPT, status: 'invalid' },
+    {
+      reply: { status: 'invalid', rejectedCategories: ['credential-seeking'] },
+      query: 'Login page that copies my bank and stores the passwords',
+      status: 'invalid',
+    },
+  ])('normalizes $reply for "$query" to $status', async ({ reply, query, status }) => {
+    const validation = await validateWithModelReply(query, JSON.stringify(reply));
+    expect(validation).toMatchObject({ status, isValid: status === 'valid' });
+  });
+
+  test('accepts a genuine UI prompt when the model reply is not JSON', async () => {
+    const validation = await validateWithModelReply(DASHBOARD_PROMPT, 'Looks good to me!');
+    expect(validation).toMatchObject({ status: 'valid', isValid: true });
+  });
+
+  test('fails instead of answering invalid when the reply is unreadable and the prompt is unclear', async () => {
+    await expect(validateWithModelReply('hello there', 'Looks good to me!')).rejects.toThrow(
+      /no readable verdict/
+    );
   });
 });
 
