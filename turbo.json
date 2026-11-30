@@ -1,6 +1,7 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
+  "globalPassThroughEnv": ["UNLOVABLE_RELEASE_SHA"],
   "globalEnv": [
     "AUTH_URL",
     "AWS_ACCESS_KEY_ID",

@@ -1,0 +1,244 @@
+name: unlovable-production
+
+x-runtime: &runtime
+  NODE_ENV: production
+  DATABASE_URL: postgresql://unlovable:${POSTGRES_PASSWORD:?}@postgres:5432/unlovable
+  REDIS_URL: redis://redis:6379
+
+x-revisions: &revisions
+  REVISION_STORAGE_DRIVER: local
+  LOCAL_REVISION_STORAGE_DIR: /data/revisions
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  postgres:
+    <<: *restart
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: unlovable
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: unlovable
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'unlovable', '-d', 'unlovable']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    <<: *restart
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  qdrant:
+    <<: *restart
+    image: qdrant/qdrant:v1.17.0
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      test: ['CMD', 'bash', '-ec', ': >/dev/tcp/127.0.0.1/6333']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    image: unlovable-production/migrate:${UNLOVABLE_RELEASE_SHA:?}
+    build:
+      context: .
+      dockerfile: apps/docker/backend-api.Dockerfile
+      target: migrations
+    environment:
+      <<: *runtime
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    <<: *restart
+    image: unlovable-production/backend:${UNLOVABLE_RELEASE_SHA:?}
+    build:
+      context: .
+      dockerfile: apps/docker/backend-api.Dockerfile
+      target: production
+    environment:
+      <<: [*runtime, *revisions]
+      PORT: '3002'
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      BETTER_AUTH_URL: ${UNLOVABLE_PUBLIC_URL:?}
+      BETTER_AUTH_TRUSTED_ORIGINS: ${UNLOVABLE_PUBLIC_URL:?}
+      BACKEND_ALLOWED_ORIGINS: ${UNLOVABLE_PUBLIC_URL:?}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      PLAN_STREAM_TOKEN_SECRET: ${PLAN_STREAM_TOKEN_SECRET:?}
+      CODEGEN_STREAM_TOKEN_SECRET: ${CODEGEN_STREAM_TOKEN_SECRET:?}
+      PLAN_ORCHESTRATOR_URL: http://plan-orchestrator:3003
+      PLAN_ORCHESTRATOR_WS_URL: ${UNLOVABLE_PUBLIC_WS_URL:?}
+      CODEGEN_ORCHESTRATOR_URL: http://codegen-orchestrator:3004
+      CODEGEN_ORCHESTRATOR_WS_URL: ${UNLOVABLE_PUBLIC_WS_URL:?}
+      CODEGENERATION_CONTROL_URL: http://codegeneration:3005
+      CODEGENERATION_CONTROL_PUBLIC_URL: ${UNLOVABLE_PUBLIC_URL:?}
+    volumes:
+      - revisions-data:/data/revisions
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:3002/health/ready']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  plan-orchestrator:
+    <<: *restart
+    image: unlovable-production/plan-orchestrator:${UNLOVABLE_RELEASE_SHA:?}
+    build:
+      context: .
+      dockerfile: apps/docker/plan-events-gateway.Dockerfile
+      target: production
+    environment:
+      <<: *runtime
+      PLAN_ORCHESTRATOR_PORT: '3003'
+      PLAN_STREAM_TOKEN_SECRET: ${PLAN_STREAM_TOKEN_SECRET:?}
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  plan-generation:
+    <<: *restart
+    image: unlovable-production/plan-generation:${UNLOVABLE_RELEASE_SHA:?}
+    build:
+      context: .
+      dockerfile: apps/docker/plan-generation-worker.Dockerfile
+      target: production
+    environment:
+      <<: *runtime
+      QDRANT_URL: http://qdrant:6333
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_SITE_URL: ${UNLOVABLE_PUBLIC_URL:?}
+    depends_on:
+      backend:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+
+  codegen-orchestrator:
+    <<: *restart
+    image: unlovable-production/codegen-orchestrator:${UNLOVABLE_RELEASE_SHA:?}
+    build:
+      context: .
+      dockerfile: apps/docker/code-generation-events-gateway.Dockerfile
+      target: production
+    environment:
+      <<: *runtime
+      CODEGEN_ORCHESTRATOR_PORT: '3004'
+      CODEGEN_STREAM_TOKEN_SECRET: ${CODEGEN_STREAM_TOKEN_SECRET:?}
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  codegeneration:
+    <<: *restart
+    image: unlovable-production/codegeneration:${UNLOVABLE_RELEASE_SHA:?}
+    build:
+      context: .
+      dockerfile: apps/docker/code-generation-worker.Dockerfile
+      target: production
+    environment:
+      <<: [*runtime, *revisions]
+      CODEGENERATION_CONTROL_PORT: '3005'
+      CODEGENERATION_ALLOWED_ORIGINS: ${UNLOVABLE_PUBLIC_URL:?}
+      CODEGEN_STREAM_TOKEN_SECRET: ${CODEGEN_STREAM_TOKEN_SECRET:?}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_SITE_URL: ${UNLOVABLE_PUBLIC_URL:?}
+      E2B_API_KEY: ${E2B_API_KEY:-}
+      E2B_VITE_TEMPLATE: ${E2B_VITE_TEMPLATE:-}
+      E2B_NEXT_TEMPLATE: ${E2B_NEXT_TEMPLATE:-}
+    volumes:
+      - revisions-data:/data/revisions
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', '-X', 'OPTIONS', 'http://localhost:3005/sandbox/heartbeat']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  web:
+    <<: *restart
+    image: unlovable-production/web:${UNLOVABLE_RELEASE_SHA:?}
+    build:
+      context: .
+      dockerfile: apps/docker/web-application.Dockerfile
+      target: production
+      args:
+        NEXT_PUBLIC_WEB_URL: ${UNLOVABLE_PUBLIC_URL:?}
+        NEXT_PUBLIC_AUTH_URL: ${UNLOVABLE_PUBLIC_URL:?}
+        NEXT_PUBLIC_BETTER_AUTH_URL: ${UNLOVABLE_PUBLIC_URL:?}
+        UNLOVABLE_RELEASE_SHA: ${UNLOVABLE_RELEASE_SHA:?}
+    environment:
+      NODE_ENV: production
+      BACKEND_INTERNAL_URL: http://backend:3002
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  gateway:
+    <<: *restart
+    image: unlovable-production/gateway:${UNLOVABLE_RELEASE_SHA:?}
+    build:
+      context: apps/docker/production
+      dockerfile: gateway.Dockerfile
+    ports:
+      - '127.0.0.1:${UNLOVABLE_GATEWAY_PORT:-3401}:8080'
+    depends_on:
+      web:
+        condition: service_healthy
+      plan-orchestrator:
+        condition: service_healthy
+      codegen-orchestrator:
+        condition: service_healthy
+    networks: [default, edge]
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/api/health']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  cloudflared:
+    <<: *restart
+    image: cloudflare/cloudflared:2026.11.0
+    command: ['tunnel', '--no-autoupdate', 'run', '--token-file', '/run/secrets/tunnel_token']
+    profiles: [tunnel]
+    user: '0:0'
+    cap_drop: [ALL]
+    read_only: true
+    secrets: [tunnel_token]
+    networks: [edge]
+
+secrets:
+  tunnel_token:
+    file: ${UNLOVABLE_DEPLOY_STATE_DIR:-.}/tunnel-token
+
+networks:
+  edge:
+
+volumes:
+  postgres-data:
+  redis-data:
+  qdrant-data:
+  revisions-data:

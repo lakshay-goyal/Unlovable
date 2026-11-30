@@ -16,9 +16,14 @@ Worker ASG (t3.micro, 1–3 instances)
   └─ scales on queue backlog (QueueDepth alarms)
 ```
 
-Deploys are driven by `.github/workflows/deploy.yml`: every push to `main`
-builds all Docker images, pushes them to ECR, runs `terraform apply`, and rolls
-the Lambda, the worker ASG, and the core box.
+The active production deployment uses a Mac and Cloudflare Tunnel. See the
+[Mac deployment runbook](../../docs/deployment-runbook.html) for its setup and
+release process. This directory describes the legacy AWS deployment. The AWS
+workflow is available in Git history before the Mac deployment switch.
+
+The legacy AWS workflow was originally at `.github/workflows/deploy.yml`: every
+push to `main` builds all Docker images, pushes them to ECR, runs
+`terraform apply`, and rolls the Lambda, the worker ASG, and the core box.
 
 ## One-time setup
 

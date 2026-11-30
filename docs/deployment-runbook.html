@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Unlovable production runbook</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, sans-serif;
+        line-height: 1.65;
+      }
+
+      body {
+        max-width: 54rem;
+        margin: 0 auto;
+        padding: 2rem 1rem 4rem;
+      }
+
+      h1,
+      h2,
+      h3 {
+        line-height: 1.2;
+      }
+
+      section {
+        margin-block-start: 2.75rem;
+      }
+
+      pre {
+        overflow-x: auto;
+        padding: 1rem;
+        border: 1px solid currentcolor;
+        border-radius: 0.4rem;
+        font-size: 0.9rem;
+      }
+
+      dt {
+        font-weight: bold;
+      }
+
+      dd {
+        margin: 0 0 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Unlovable production runbook</h1>
+      <p>
+        <a href="https://unlovable.lakshaygoyal.in">Production site</a> ·
+        <a href="https://github.com/lakshay-goyal/Unlovable/actions">GitHub Actions</a>
+      </p>
+      <p>
+        Keep the Mac awake, the deployment user logged in, and Docker Desktop running. Cloudflare
+        Tunnel is available on the free plan. The Mac runs the application, data services, and
+        connector. OpenRouter and E2B usage is billed by those providers.
+      </p>
+      <nav aria-label="Sections">
+        <a href="#setup">Setup</a> · <a href="#terraform">Terraform</a> ·
+        <a href="#releases">Releases</a> · <a href="#logs">Logs</a> ·
+        <a href="#recovery">Recovery</a>
+      </nav>
+
+      <section id="setup">
+        <h2>Set up the Mac</h2>
+        <p>
+          Install Docker Desktop and enable its start-at-login option. Install Terraform 1.10 or
+          later, GitHub CLI, and jq. Use a dedicated deployment clone so the LaunchAgent can check
+          out releases independently of your development working tree.
+        </p>
+        <pre><code>brew install --cask docker-desktop
+brew install hashicorp/tap/terraform gh jq
+open -a Docker
+gh auth login
+
+umask 077
+export OPS="$HOME/.config/unlovable-deploy"
+export REPO="$HOME/.local/share/unlovable-deploy/repo"
+mkdir -p "$OPS" "$(dirname "$REPO")"
+git clone https://github.com/lakshay-goyal/Unlovable.git "$REPO"
+cd "$REPO"</code></pre>
+        <p>
+          Initialize <code>production.env</code> once. PostgreSQL uses this password when its volume
+          is created. Keep the original database and auth secrets when restoring an existing
+          deployment.
+        </p>
+        <pre><code>(
+  set -C
+  exec &gt; "$OPS/production.env"
+  for key in POSTGRES_PASSWORD BETTER_AUTH_SECRET PLAN_STREAM_TOKEN_SECRET CODEGEN_STREAM_TOKEN_SECRET; do
+    printf '%s=%s\n' "$key" "$(openssl rand -hex 32)"
+  done
+  printf '%s\n' UNLOVABLE_HOSTNAME=unlovable.lakshaygoyal.in UNLOVABLE_GATEWAY_PORT=3401
+)
+
+touch "$OPS/providers.env"
+chmod 600 "$OPS/production.env" "$OPS/providers.env"
+nano "$OPS/providers.env"</code></pre>
+        <p>
+          Add <code>OPENROUTER_API_KEY</code> and <code>E2B_API_KEY</code> as individual
+          <code>NAME=value</code> lines. For account-specific sandbox templates, provide
+          <code>E2B_VITE_TEMPLATE</code> and <code>E2B_NEXT_TEMPLATE</code>. Register the app's
+          Google or GitHub OAuth clients if needed, using the callback
+          <code>https://unlovable.lakshaygoyal.in/api/auth/callback/&lt;provider&gt;</code>. Add the
+          corresponding <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>,
+          <code>GITHUB_CLIENT_ID</code>, and <code>GITHUB_CLIENT_SECRET</code> to the same file.
+          Email/password auth uses local PostgreSQL.
+        </p>
+        <p>
+          Use a Cloudflare API token with Tunnel Edit on the account and DNS Edit on the existing
+          zone. Enter it through a hidden local prompt. Put the Cloudflare account and zone IDs in
+          their own files.
+        </p>
+        <pre><code>read -rs 'token?Cloudflare API token: '; printf '\n'
+printf '%s\n' "$token" &gt; "$OPS/cloudflare-api-token"
+unset token
+printf '%s\n' 'YOUR_ACCOUNT_ID' &gt; "$OPS/cloudflare-account-id"
+printf '%s\n' 'YOUR_ZONE_ID' &gt; "$OPS/cloudflare-zone-id"</code></pre>
+      </section>
+
+      <section id="terraform">
+        <h2>Review the Tunnel and DNS</h2>
+        <p>
+          Check the registrar delegation before changing DNS. The active Cloudflare zone for
+          <code>lakshaygoyal.in</code> is shared with Exness. If a registrar nameserver change ever
+          becomes necessary, export and reconcile existing DNS records, including mail and
+          verification records, and get approval before switching nameservers.
+        </p>
+        <pre><code>curl -fsS 'https://dns.google/resolve?name=lakshaygoyal.in&amp;type=NS' | jq '.Answer'
+bash scripts/deploy-mac.sh --plan</code></pre>
+        <p>
+          For a new state directory, first check whether the Unlovable hostname already has a
+          Cloudflare record. Restore existing Terraform state if available. Otherwise, back up an
+          existing record and import it by zone and DNS record ID before reviewing the plan.
+        </p>
+        <pre><code>(
+  export TF_DATA_DIR="$OPS/terraform"
+  export CLOUDFLARE_API_TOKEN="$(cat "$OPS/cloudflare-api-token")"
+  export TF_VAR_cloudflare_account_id="$(cat "$OPS/cloudflare-account-id")"
+  export TF_VAR_cloudflare_zone_id="$(cat "$OPS/cloudflare-zone-id")"
+  export TF_VAR_hostname=unlovable.lakshaygoyal.in
+  printf 'Authorization: Bearer %s\n' "$CLOUDFLARE_API_TOKEN" |
+    curl -fsSG -H @- --data-urlencode "name=$TF_VAR_hostname" \
+      "https://api.cloudflare.com/client/v4/zones/$TF_VAR_cloudflare_zone_id/dns_records" \
+      &gt; "$OPS/dns-before.json"
+  record_id=$(jq -er '.result | if length == 1 then .[0].id else error("expected one record") end' "$OPS/dns-before.json")
+  terraform -chdir=infra/mac-tunnel init -input=false -reconfigure -lockfile=readonly \
+    -backend-config="path=$OPS/tunnel.tfstate"
+  terraform -chdir=infra/mac-tunnel import \
+    cloudflare_dns_record.unlovable "$TF_VAR_cloudflare_zone_id/$record_id"
+)
+bash scripts/deploy-mac.sh --plan</code></pre>
+        <p>
+          The plan should include only the Unlovable Tunnel, its ingress, and its DNS record. The
+          release automation accepts creates and updates for those three resources and applies the
+          saved plan it checked. Renew the provider lock from the registry if you upgrade it.
+        </p>
+        <pre><code>terraform -chdir=infra/mac-tunnel providers lock \
+  -platform=darwin_arm64 -platform=darwin_amd64 -platform=linux_amd64
+terraform -chdir=infra/mac-tunnel fmt -check</code></pre>
+      </section>
+
+      <section id="releases">
+        <h2>Install the LaunchAgent and check releases</h2>
+        <pre><code>cd "$REPO"
+bash scripts/install-mac-launch-agent.sh
+launchctl print "gui/$(id -u)/in.lakshaygoyal.unlovable-deploy"
+
+gh run list --repo lakshay-goyal/Unlovable --branch main --workflow ci.yml
+gh run list --repo lakshay-goyal/Unlovable --branch main --workflow deploy.yml
+gh run watch RUN_ID --repo lakshay-goyal/Unlovable --exit-status</code></pre>
+        <p>
+          Push through the normal <code>main</code> workflow. The LaunchAgent polls every five
+          minutes and checks the exact push's CI result. After migrations and Docker startup, the
+          poller applies Terraform and records the release after public health and SHA match. GitHub
+          independently waits for the same public release and readiness checks.
+        </p>
+        <pre><code>git -C "$REPO" ls-remote origin refs/heads/main
+cat "$OPS/release.sha"
+export PUBLIC_URL=https://unlovable.lakshaygoyal.in
+curl -fsSi "$PUBLIC_URL/api/release"
+curl -fsS "$PUBLIC_URL/api/health" | jq .
+curl -fsS "$PUBLIC_URL/health/ready" | jq .
+curl -fsS -o /dev/null -w '%{http_code}\n' "$PUBLIC_URL/"</code></pre>
+      </section>
+
+      <section id="logs">
+        <h2>Inspect Docker and deployment logs</h2>
+        <pre><code>tail -n 100 "$OPS/deploy.log" "$OPS/deploy.error.log"
+
+cd "$REPO"
+export UNLOVABLE_DEPLOY_STATE_DIR="$OPS"
+export UNLOVABLE_RELEASE_SHA="$(git rev-parse HEAD)"
+export UNLOVABLE_PUBLIC_URL=https://unlovable.lakshaygoyal.in
+export UNLOVABLE_PUBLIC_WS_URL=wss://unlovable.lakshaygoyal.in
+prod() {
+  docker compose --env-file "$OPS/production.env" --env-file "$OPS/providers.env" \
+    -f compose.production.yaml --profile tunnel "$@"
+}
+prod ps
+prod logs --tail=100 cloudflared gateway web backend
+prod logs --tail=100 plan-generation codegeneration
+curl -fsS http://127.0.0.1:3401/health/ready</code></pre>
+      </section>
+
+      <section id="recovery">
+        <h2>Recover a release</h2>
+        <dl>
+          <dt>GitHub CI failed</dt>
+          <dd>Fix the failing check or revert the change on <code>main</code>.</dd>
+          <dt>Docker or Tunnel failed</dt>
+          <dd>
+            Check that Docker Desktop is running, review the LaunchAgent and container logs, and
+            correct the local fault. Once fixed, the next scheduled poll retries an unrecorded
+            release. To refresh secrets or repair an already recorded release, run
+            <code>bash scripts/deploy-mac.sh --refresh</code> from the deployment clone. CI must
+            still pass for the current push.
+          </dd>
+          <dt>Pause or resume polling</dt>
+          <dd>
+            Unload the LaunchAgent to pause releases. Existing containers continue serving. Run the
+            installer again to resume.
+          </dd>
+          <dt>Roll back application code</dt>
+          <dd>
+            Revert the change through Git and let CI and the LaunchAgent release the revert.
+            Database migrations and stored data need a separate recovery decision.
+          </dd>
+        </dl>
+        <pre><code>launchctl bootout "gui/$(id -u)/in.lakshaygoyal.unlovable-deploy"
+cd "$REPO"
+bash scripts/install-mac-launch-agent.sh</code></pre>
+        <h3>Back up persistent data before recovery</h3>
+        <p>
+          Compose volumes hold PostgreSQL, Redis queue data, Qdrant collections, and local revision
+          files. Keep them together and use a consistent snapshot when recovering an existing
+          deployment. For a consistent database and revision-file backup, pause app writes and
+          worker activity first. Retain the Terraform state and any separately stored S3 artifacts
+          from prior deployments. Never remove volumes as part of an app rollback.
+        </p>
+        <pre><code>umask 077
+backup="$OPS/backups/$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir -p "$backup"
+prod exec -T postgres pg_dump -U unlovable -Fc unlovable &gt; "$backup/postgres.dump"
+prod exec -T backend tar -C /data/revisions -czf - . &gt; "$backup/revisions.tar.gz"
+cp "$OPS/tunnel.tfstate" "$backup/"</code></pre>
+        <p>
+          Test database restores in a separate Compose project and volume with
+          <code>pg_restore --exit-on-error</code> before scheduling a production restore. Keep
+          backup copies on an encrypted disk outside the Mac. If the component index needs
+          rebuilding, use <code>bun run vectordb:ingest</code> with authenticated access to the
+          private Qdrant service and the project's OpenRouter key.
+        </p>
+        <p>
+          <a href="https://developers.cloudflare.com/tunnel/guides/terraform/"
+            >Cloudflare Tunnel Terraform guide</a
+          >
+          ·
+          <a href="https://docs.github.com/en/rest/actions/workflow-runs"
+            >GitHub Actions workflow API</a
+          >
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
