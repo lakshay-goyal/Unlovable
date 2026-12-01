@@ -18,7 +18,7 @@ export const toneChipClassNames: Record<AccentTone, string> = {
 };
 
 /** Solid accent dot classes per accent. */
-export const toneDotClassNames: Record<AccentTone, string> = {
+const toneDotClassNames: Record<AccentTone, string> = {
   coral: 'bg-coral',
   sky: 'bg-sky',
   sun: 'bg-sun',

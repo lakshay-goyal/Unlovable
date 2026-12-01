@@ -168,7 +168,7 @@ export const ArchitectureApiSection = () => {
         {architectureVersions.map((version) => (
           <article
             aria-labelledby={`architecture-tab-${version.tag}`}
-            className="bg-paper shadow-lift ring-line mt-8 grid gap-6 rounded-[32px] p-3 ring-1 data-[hidden=true]:hidden lg:grid-cols-[1.6fr_1fr] lg:p-4"
+            className="bg-paper shadow-lift ring-line mt-8 grid gap-6 rounded-[32px] p-3 ring-1 data-[hidden=true]:hidden lg:p-4"
             data-hidden={activeTag !== version.tag}
             id={`architecture-panel-${version.tag}`}
             key={version.tag}
@@ -195,7 +195,7 @@ export const ArchitectureApiSection = () => {
               </span>
             </a>
 
-            <div className="flex flex-col px-3 pt-1 pb-4 lg:py-4 lg:pr-4">
+            <div className="flex flex-col px-3 pt-1 pb-4 lg:px-4 lg:pb-5">
               <span
                 className={`inline-flex w-fit rounded-full px-3 py-1 text-xs font-semibold ${version.tagClassName}`}
               >
