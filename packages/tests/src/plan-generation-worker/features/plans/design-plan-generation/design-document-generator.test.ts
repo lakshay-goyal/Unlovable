@@ -78,3 +78,35 @@ describe('streamDesignDocument finish reasons', () => {
     await expect(streamDesignDocument(designInput)).rejects.toThrow(/without a finish reason/);
   });
 });
+
+describe('buildDesignSystemPrompt', () => {
+  test.each(['nextjs', 'reactjs'] as const)(
+    'asks for a product-specific art direction and a real brand palette (%s)',
+    async (techStack) => {
+      const { buildDesignSystemPrompt } =
+        await import('plan-generation-worker/src/features/plans/design-plan-generation/design-document-generator.ts');
+      const prompt = buildDesignSystemPrompt(techStack);
+
+      expect(prompt).toContain('## Art Direction');
+      expect(prompt).toContain('must be a real brand color, not black or grey');
+      expect(prompt).toContain('Google Fonts');
+    }
+  );
+
+  test('asks for adaptation notes instead of re-emitting library source, which the build step already gets', async () => {
+    const { buildDesignSystemPrompt } =
+      await import('plan-generation-worker/src/features/plans/design-plan-generation/design-document-generator.ts');
+    const prompt = buildDesignSystemPrompt('nextjs');
+
+    expect(prompt).toContain('## Component Adaptation');
+    expect(prompt).toContain('do NOT copy their code into this');
+    expect(prompt).not.toContain('## Component Code');
+  });
+
+  test('asks for the sections the retrieved set does not cover', async () => {
+    const { buildDesignSystemPrompt } =
+      await import('plan-generation-worker/src/features/plans/design-plan-generation/design-document-generator.ts');
+
+    expect(buildDesignSystemPrompt('nextjs')).toContain('Specify the\nmissing sections anyway');
+  });
+});
