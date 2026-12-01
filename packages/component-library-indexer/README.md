@@ -51,6 +51,30 @@ Keyword payload indexes on `category`, `subcategory`, `source`, `fileName`,
 `kind` make filtered fetches fast. Adding new folders/sub-folders/files needs no
 code changes — taxonomy is derived from the path.
 
+## Corpus conventions
+
+Each folder under `data/Components/` is one component type (the `subcategory`).
+Retrieval returns the best-matching chunk of every type, then ranks types by
+similarity × structural impact (`component-structural-impact.ts` in the plan
+worker; give a new type a weight there). Codegen receives each picked document's
+full source, so a document's code sets the quality bar of generated apps.
+
+A document follows this shape:
+
+- `# <Title> — <Subcategory> component`, then 3–4 sentences on the look and
+  where it fits, and `**Best for:**`, `**Keywords:**`, `**Built with:**` lines.
+  This prose is what the request embedding matches, so make it descriptive.
+- `## Design notes`, `## Code` with exactly one self-contained ` ```tsx ` block,
+  and `## Customization`.
+- Code targets the Next.js starter (`sandbox-templates/starters/next`): only
+  `react`, `next/link`, `recharts`, `lucide-react` (v1, no brand icons),
+  `@/lib/utils` and existing `@/components/ui/*` files; colors only from theme
+  tokens (`bg-primary/10`, `text-muted-foreground`) so a plan can retheme it; no
+  extra packages, no external images; realistic copy and seed data.
+- The code must type-check against the starter before it is added.
+
+After adding or changing documents, re-index: `bun run vectordb:ingest`.
+
 ## Usage (from repo root)
 
 ```bash

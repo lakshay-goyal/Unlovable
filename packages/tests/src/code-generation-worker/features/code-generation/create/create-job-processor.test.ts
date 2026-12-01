@@ -228,7 +228,7 @@ describe('CreateGenerationJobProcessor happy path', () => {
   });
 
   // TP08 (R6)
-  test('TP08 the model request uses purpose create, prompt version create@2, the configured models and the boltAction boundary tag', async () => {
+  test('TP08 the model request uses purpose create, prompt version create@3, the configured models and the boltAction boundary tag', async () => {
     const setup = await setupWithLandingPageReply();
     const { payload } = setup;
 
@@ -237,7 +237,7 @@ describe('CreateGenerationJobProcessor happy path', () => {
     expect(setup.llmStreamClient.requests).toEqual([
       {
         purpose: 'create',
-        promptVersion: 'create@2',
+        promptVersion: 'create@3',
         model: TEST_CODEGEN_MODEL,
         fallbackModel: TEST_FALLBACK_MODEL,
         messages: buildCreateGenerationMessages(
