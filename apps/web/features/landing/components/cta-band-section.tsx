@@ -1,10 +1,9 @@
 'use client';
 
-import { ArrowUpIcon } from 'lucide-react';
+import { ArrowUpRightIcon } from 'lucide-react';
 import Image from 'next/image';
-import { useCallback } from 'react';
+import Link from 'next/link';
 
-import { focusHeroPrompt } from './hero/hero-prompt-focus';
 import { Doodle } from './landing-decor';
 
 import type { CSSProperties } from 'react';
@@ -33,71 +32,64 @@ const glassSquares = [
   },
 ] as const;
 
-export const CtaBandSection = () => {
-  const handleStartBuildingClick = useCallback(() => {
-    focusHeroPrompt();
-  }, []);
+export const CtaBandSection = () => (
+  <section aria-labelledby="cta-heading" className="relative px-4 py-16 sm:px-6 sm:py-24">
+    <Doodle
+      className="animate-sway top-4 left-[10%] hidden md:block"
+      size={52}
+      src="/illustrations/daisy.svg"
+    />
 
-  return (
-    <section aria-labelledby="cta-heading" className="relative px-4 py-16 sm:px-6 sm:py-24">
-      <Doodle
-        className="animate-sway top-4 left-[10%] hidden md:block"
-        size={52}
-        src="/illustrations/daisy.svg"
+    <div className="bg-sky-deep shadow-lift relative mx-auto max-w-[1180px] overflow-hidden rounded-[40px]">
+      <Image
+        alt=""
+        aria-hidden="true"
+        className="object-cover"
+        fill
+        sizes="(min-width: 1180px) 1180px, 100vw"
+        src="/illustrations/cta-sky.svg"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_45%,rgb(63_134_212/0.35),transparent_75%)]"
       />
 
-      <div className="bg-sky-deep shadow-lift relative mx-auto max-w-[1180px] overflow-hidden rounded-[40px]">
-        <Image
-          alt=""
-          aria-hidden="true"
-          className="object-cover"
-          fill
-          sizes="(min-width: 1180px) 1180px, 100vw"
-          src="/illustrations/cta-sky.svg"
-        />
+      {glassSquares.map((square) => (
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_45%,rgb(63_134_212/0.35),transparent_75%)]"
+          className={`animate-float absolute rounded-[22px] border border-white/50 bg-white/20 shadow-[0_20px_50px_-20px_rgb(43_36_32/0.35)] backdrop-blur-md ${square.className}`}
+          key={`${square.className}-${String(square.rotate)}`}
+          style={
+            {
+              '--float-rotate': `${String(square.rotate)}deg`,
+              animationDelay: square.delay,
+              transform: `rotate(${String(square.rotate)}deg)`,
+            } as CSSProperties
+          }
         />
+      ))}
 
-        {glassSquares.map((square) => (
-          <div
-            aria-hidden="true"
-            className={`animate-float absolute rounded-[22px] border border-white/50 bg-white/20 shadow-[0_20px_50px_-20px_rgb(43_36_32/0.35)] backdrop-blur-md ${square.className}`}
-            key={`${square.className}-${String(square.rotate)}`}
-            style={
-              {
-                '--float-rotate': `${String(square.rotate)}deg`,
-                animationDelay: square.delay,
-                transform: `rotate(${String(square.rotate)}deg)`,
-              } as CSSProperties
-            }
-          />
-        ))}
-
-        <div className="relative z-10 mx-auto flex max-w-[680px] flex-col items-center px-6 py-24 text-center sm:py-32">
-          <h2
-            className="font-display text-[44px] leading-[1.02] text-white [text-shadow:0_2px_30px_rgb(43_36_32/0.2)] sm:text-[72px]"
-            id="cta-heading"
-          >
-            Make anything you <em className="italic">imagine</em>
-          </h2>
-          <p className="mt-4 max-w-[460px] text-[16px] leading-7 text-white/90 [text-shadow:0_1px_12px_rgb(43_36_32/0.2)] sm:text-[17px]">
-            One sentence is all it takes. Unlovable plans it, builds it and hands you a live preview
-            in minutes.
-          </p>
-          <button
-            className="bg-paper text-ink shadow-lift focus-visible:shadow-glow mt-8 inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-semibold transition duration-200 hover:-translate-y-0.5 hover:bg-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none motion-reduce:transition-none"
-            onClick={handleStartBuildingClick}
-            type="button"
-          >
-            Start building
-            <span className="bg-coral flex size-7 items-center justify-center rounded-full text-white">
-              <ArrowUpIcon aria-hidden="true" className="size-4" />
-            </span>
-          </button>
-        </div>
+      <div className="relative z-10 mx-auto flex max-w-[680px] flex-col items-center px-6 py-24 text-center sm:py-32">
+        <h2
+          className="font-display text-[44px] leading-[1.02] text-white [text-shadow:0_2px_30px_rgb(43_36_32/0.2)] sm:text-[72px]"
+          id="cta-heading"
+        >
+          Make anything you <em className="italic">imagine</em>
+        </h2>
+        <p className="mt-4 max-w-[460px] text-[16px] leading-7 text-white/90 [text-shadow:0_1px_12px_rgb(43_36_32/0.2)] sm:text-[17px]">
+          One sentence is all it takes. Unlovable plans it, builds it and hands you a live preview
+          in minutes.
+        </p>
+        <Link
+          className="bg-paper text-ink shadow-lift focus-visible:shadow-glow mt-8 inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-semibold transition duration-200 hover:-translate-y-0.5 hover:bg-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none motion-reduce:transition-none"
+          href="/docs"
+        >
+          Explore the developer API reference
+          <span className="bg-coral flex size-7 items-center justify-center rounded-full text-white">
+            <ArrowUpRightIcon aria-hidden="true" className="size-4" />
+          </span>
+        </Link>
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);

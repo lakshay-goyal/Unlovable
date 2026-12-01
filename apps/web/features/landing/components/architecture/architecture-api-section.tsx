@@ -4,7 +4,6 @@ import { ExternalLinkIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useCallback, useState } from 'react';
 
-import { ApiReferenceSection } from '../api-reference/api-reference-section';
 import { Doodle, landingContainerClassName, SectionIntro } from '../landing-decor';
 
 const architectureVersions = [
@@ -249,8 +248,6 @@ export const ArchitectureApiSection = () => {
             ))}
           </div>
         </div>
-
-        <ApiReferenceSection />
       </div>
     </section>
   );
