@@ -29,8 +29,15 @@ const IMPACT_WEIGHTS: Record<string, number> = {
   pricing: 1.25,
   pricingsection: 1.25,
   authform: 1.3,
+  portfolio: 1.3,
+  blog: 1.15,
+  howitworks: 1.1,
   // App surfaces.
   dashboard: 1.5,
+  chatinterface: 1.45,
+  kanban: 1.35,
+  productgrid: 1.35,
+  settings: 1.2,
   datatable: 1.2,
   table: 1.2,
   stats: 1.05,
@@ -42,6 +49,7 @@ const IMPACT_WEIGHTS: Record<string, number> = {
   form: 1.15,
   contactform: 1.15,
   newsletter: 0.9,
+  team: 0.95,
   // Decorative / secondary.
   card: 0.9,
   gallery: 0.9,
