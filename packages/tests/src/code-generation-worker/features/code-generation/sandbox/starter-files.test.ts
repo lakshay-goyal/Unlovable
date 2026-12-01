@@ -2,7 +2,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { describe, expect, test } from 'bun:test';
-import { mergePackageJsonDependencies } from 'code-generation-worker/src/features/code-generation/sandbox/starter-files.ts';
+import {
+  getStarterFiles,
+  mergePackageJsonDependencies,
+} from 'code-generation-worker/src/features/code-generation/sandbox/starter-files.ts';
+
+import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/utils/constants/generation/codegen';
 
 import { repositoryRoot } from '../../../../support/paths';
 
@@ -95,4 +100,15 @@ test('starter files are found from an unrelated working directory after module r
   });
   expect(result.stderr.toString()).toBe('');
   expect(result.exitCode).toBe(0);
+});
+
+test('the Next.js starter maps font-sans to the font variable its layout defines, so apps do not render in a serif fallback', async () => {
+  const files = await getStarterFiles(CODEGEN_PREVIEW_TEMPLATES.nextjs);
+  const globalsCss = files.find((file) => file.path === 'app/globals.css')?.content ?? '';
+  const layout = files.find((file) => file.path === 'app/layout.tsx')?.content ?? '';
+  const fontSans = globalsCss.match(/--font-sans:\s*var\((--[\w-]+)\)/)?.[1];
+
+  expect(fontSans).toBeDefined();
+  expect(fontSans).not.toBe('--font-sans');
+  expect(layout).toContain(`variable: '${fontSans}'`);
 });

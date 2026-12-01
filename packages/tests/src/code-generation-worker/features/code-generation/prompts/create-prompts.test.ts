@@ -3,6 +3,7 @@ import {
   COMPONENT_LIBRARY_INSTRUCTIONS,
   CREATE_CONTINUATION_BOUNDARY_TAG,
   CREATE_PROMPT_VERSION,
+  UI_QUALITY_RULES,
   buildCreateGenerationMessages,
   buildCreateGenerationSystemPrompt,
   selectComponentLibraryForPrompt,
@@ -55,8 +56,38 @@ describe('create generation prompts', () => {
   });
 
   test('TP05 the prompt version and continuation boundary tag are fixed', () => {
-    expect(CREATE_PROMPT_VERSION).toBe('create@2');
+    expect(CREATE_PROMPT_VERSION).toBe('create@3');
     expect(CREATE_CONTINUATION_BOUNDARY_TAG).toBe('</boltAction>');
+  });
+
+  test('React and Next.js prompts both hold the UI quality bar; other stacks do not', () => {
+    expect(buildCreateGenerationSystemPrompt('nextjs')).toContain(UI_QUALITY_RULES);
+    expect(buildCreateGenerationSystemPrompt('reactjs')).toContain(UI_QUALITY_RULES);
+    expect(buildCreateGenerationSystemPrompt('react-native')).not.toContain(UI_QUALITY_RULES);
+    expect(UI_QUALITY_RULES).toContain("Never ship the starter's default grey theme");
+  });
+
+  test("the Next.js prompt applies the plan's palette and fonts instead of keeping the starter theme", () => {
+    const nextPrompt = buildCreateGenerationSystemPrompt('nextjs');
+
+    expect(nextPrompt).toContain('replace the oklch values of the :root and .dark variables');
+    expect(nextPrompt).toContain('Set fonts in app/layout.tsx with next/font/google');
+    expect(nextPrompt).not.toContain('only touch app/globals.css when preserving');
+  });
+
+  test('the React prompt puts design tokens in src/index.css and adds an icon library', () => {
+    const reactPrompt = buildCreateGenerationSystemPrompt('reactjs');
+
+    expect(reactPrompt).toContain(
+      'src/index.css keeps the Tailwind import and holds the design tokens'
+    );
+    expect(reactPrompt).toContain('add lucide-react to package.json');
+  });
+
+  test('library components are restyled to the plan theme so sections match', () => {
+    expect(COMPONENT_LIBRARY_INSTRUCTIONS).toContain(
+      'restyle them with the approved plan theme tokens'
+    );
   });
 
   test('the user message carries the library sources once, with instructions on how to use them', () => {

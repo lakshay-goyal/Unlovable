@@ -14,7 +14,20 @@ import {
 import { rankComponentCandidatesByRelevanceAndImpact } from './component-relevance-ranking';
 
 import type { RetrievedComponent } from '@repo/shared-types';
+import type {
+  ComponentRetrievalDependencies,
+  ComponentSearchHit,
+  ComponentVectorStore,
+} from '@repo/shared-types/plan-generation-worker/features/plans/design-plan-generation/component-library-retrieval';
 import type { RankingCandidate } from '@repo/shared-types/plan-generation-worker/features/plans/design-plan-generation/component-relevance-ranking';
+
+/** Payload field that names a component type; grouped search returns the best chunk per value. */
+const COMPONENT_TYPE_FIELD = 'subcategory';
+
+/** Production clients: OpenRouter embeddings and the shared Qdrant client. */
+function productionDependencies(): ComponentRetrievalDependencies {
+  return { createEmbeddings: createTextEmbeddings, vectorStore: getQdrantClient() };
+}
 
 /** Read a string field from a Qdrant payload, falling back when absent. */
 function payloadString(payload: Record<string, unknown>, key: string, fallback = ''): string {
@@ -66,14 +79,17 @@ function mergeChunkContents(chunks: { chunkIndex: number; content: string }[]): 
  * so the design pass receives the real component code rather than an excerpt.
  * Returns an empty string on any failure — retrieval degrades to the excerpt.
  */
-async function fetchDocumentContent(category: string, source: string): Promise<string> {
+async function fetchDocumentContent(
+  vectorStore: ComponentVectorStore,
+  category: string,
+  source: string
+): Promise<string> {
   if (!source) {
     return '';
   }
 
   try {
-    const client = getQdrantClient();
-    const result = await client.scroll(getQdrantCollectionNameForCategory(category), {
+    const result = await vectorStore.scroll(getQdrantCollectionNameForCategory(category), {
       filter: { must: [{ key: 'source', match: { value: source } }] },
       limit: DOCUMENT_CHUNK_SCROLL_LIMIT,
       with_payload: true,
@@ -99,39 +115,69 @@ async function fetchDocumentContent(category: string, source: string): Promise<s
 }
 
 /** Discover every ingested component collection by the shared name prefix. */
-async function listComponentCollections(): Promise<string[]> {
-  const client = getQdrantClient();
-  const { collections } = await client.getCollections();
+async function listComponentCollections(vectorStore: ComponentVectorStore): Promise<string[]> {
+  const { collections } = await vectorStore.getCollections();
 
   return collections
     .map((collection) => collection.name)
     .filter((name) => name.startsWith(QDRANT_COLLECTION_PREFIX));
 }
 
-/** Cosine-search one collection and map hits to ranking candidates. */
-async function searchCollection(name: string, vector: number[]): Promise<RankingCandidate[]> {
-  const client = getQdrantClient();
-  const hits = await client.search(name, {
+/** Map one vector-search hit to a ranking candidate. */
+function toRankingCandidate(hit: ComponentSearchHit): RankingCandidate {
+  const payload = hit.payload ?? {};
+  const subcategory = payloadString(payload, COMPONENT_TYPE_FIELD);
+  const title = payloadString(payload, 'title');
+  const componentType = subcategory || title || payloadString(payload, 'fileName') || 'Component';
+
+  return {
+    componentType,
+    category: payloadString(payload, 'category', 'Components'),
+    title: title || componentType,
+    source: payloadString(payload, 'source'),
+    similarity: typeof hit.score === 'number' ? hit.score : 0,
+    content: payloadString(payload, 'content'),
+  };
+}
+
+/**
+ * Cosine-search one collection for the best chunk of each component type. A plain top-N chunk
+ * search lets a few long documents (one type) fill every slot and hide the other types, so the
+ * search is grouped by component type. When grouping fails or returns nothing (an older Qdrant,
+ * or a collection without the payload index), a plain search is used instead.
+ */
+async function searchCollection(
+  vectorStore: ComponentVectorStore,
+  name: string,
+  vector: number[]
+): Promise<RankingCandidate[]> {
+  try {
+    const { groups } = await vectorStore.searchPointGroups(name, {
+      vector,
+      group_by: COMPONENT_TYPE_FIELD,
+      group_size: 1,
+      limit: RETRIEVAL_CANDIDATE_LIMIT,
+      with_payload: true,
+    });
+    const hits = groups.flatMap((group) => group.hits);
+
+    if (hits.length) {
+      return hits.map(toRankingCandidate);
+    }
+  } catch (error) {
+    logGenerationPipelineEvent('warn', 'design.retrieval.grouped_search_failed', {
+      collection: name,
+      error: error instanceof Error ? error.message : 'unknown',
+    });
+  }
+
+  const hits = await vectorStore.search(name, {
     vector,
     limit: RETRIEVAL_CANDIDATE_LIMIT,
     with_payload: true,
   });
 
-  return hits.map((hit) => {
-    const payload = hit.payload ?? {};
-    const subcategory = payloadString(payload, 'subcategory');
-    const title = payloadString(payload, 'title');
-    const componentType = subcategory || title || payloadString(payload, 'fileName') || 'Component';
-
-    return {
-      componentType,
-      category: payloadString(payload, 'category', 'Components'),
-      title: title || componentType,
-      source: payloadString(payload, 'source'),
-      similarity: typeof hit.score === 'number' ? hit.score : 0,
-      content: payloadString(payload, 'content'),
-    };
-  });
+  return hits.map(toRankingCandidate);
 }
 
 /**
@@ -141,16 +187,18 @@ async function searchCollection(name: string, vector: number[]): Promise<Ranking
  * component request surfaces few (the anchor gate drops weak matches).
  */
 export async function retrieveRankedComponents(
-  enhancedPrompt: string
+  enhancedPrompt: string,
+  dependencies: ComponentRetrievalDependencies = productionDependencies()
 ): Promise<RetrievedComponent[]> {
-  const [vector] = await createTextEmbeddings([enhancedPrompt]);
+  const { createEmbeddings, vectorStore } = dependencies;
+  const [vector] = await createEmbeddings([enhancedPrompt]);
 
   if (!vector) {
     logGenerationPipelineEvent('warn', 'design.retrieval.no_embedding', {});
     return [];
   }
 
-  const collections = await listComponentCollections();
+  const collections = await listComponentCollections(vectorStore);
 
   if (!collections.length) {
     logGenerationPipelineEvent('warn', 'design.retrieval.no_collections', {
@@ -160,7 +208,7 @@ export async function retrieveRankedComponents(
   }
 
   const candidateBatches = await Promise.all(
-    collections.map((name) => searchCollection(name, vector))
+    collections.map((name) => searchCollection(vectorStore, name, vector))
   );
   const candidates = candidateBatches.flat();
 
@@ -175,7 +223,7 @@ export async function retrieveRankedComponents(
   // works from real component code, not a truncated chunk.
   const enriched = await Promise.all(
     ranked.map(async (component) => {
-      const content = await fetchDocumentContent(component.category, component.source);
+      const content = await fetchDocumentContent(vectorStore, component.category, component.source);
       return content ? { ...component, content } : component;
     })
   );
