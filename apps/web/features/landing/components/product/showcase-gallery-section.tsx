@@ -92,8 +92,6 @@ const showcaseProjects: readonly ShowcaseProject[] = [
   },
 ];
 
-const marqueeProjects = [...showcaseProjects].reverse();
-
 const ShowcaseCard = ({ project, index }: { project: ShowcaseProject; index: number }) => {
   const handleRemixClick = useCallback(() => {
     focusHeroPrompt(project.prompt);
@@ -153,24 +151,6 @@ const ShowcaseCard = ({ project, index }: { project: ShowcaseProject; index: num
   );
 };
 
-const MarqueeTile = ({ project }: { project: ShowcaseProject }) => (
-  <span className="bg-paper shadow-soft ring-line mr-5 block w-[240px] shrink-0 rounded-[20px] p-1.5 ring-1 sm:w-[300px]">
-    <span className="bg-cream-deep block overflow-hidden rounded-[15px]">
-      <span className="flex items-center gap-1.5 px-2.5 py-1.5">
-        <BrowserDots />
-        <span className="text-ink-faint truncate font-mono text-[9px]">{project.url}</span>
-      </span>
-      <Image
-        alt=""
-        className="aspect-[3/2] h-auto w-full object-cover"
-        height={800}
-        src={`/showcase/${project.slug}.svg`}
-        width={1200}
-      />
-    </span>
-  </span>
-);
-
 export const ShowcaseGallerySection = () => (
   <section
     aria-labelledby="showcase-heading"
@@ -207,17 +187,6 @@ export const ShowcaseGallerySection = () => (
           <ShowcaseCard index={index} key={project.slug} project={project} />
         ))}
       </ul>
-    </div>
-
-    <div
-      aria-hidden="true"
-      className="mt-12 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
-    >
-      <div className="animate-marquee flex w-max py-3 [animation-direction:reverse] hover:[animation-play-state:paused]">
-        {[...marqueeProjects, ...marqueeProjects].map((project, index) => (
-          <MarqueeTile key={`${project.slug}-${String(index)}`} project={project} />
-        ))}
-      </div>
     </div>
   </section>
 );
