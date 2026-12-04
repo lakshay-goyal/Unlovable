@@ -56,7 +56,7 @@ export const unlovableLandingConfig = {
     { label: 'Showcase', href: '#showcase' },
     { label: 'Features', href: '#features' },
     { label: 'Architecture', href: '#architecture' },
-    { label: 'Docs', href: '#api-reference' },
+    { label: 'Docs', href: '/docs' },
   ] as NavItem[],
   hero: {
     badge: 'Now with live E2B previews',
@@ -110,7 +110,7 @@ export const unlovableLandingConfig = {
       {
         title: 'Resources',
         links: [
-          { label: 'API reference', href: '#api-reference' },
+          { label: 'API reference', href: '/docs' },
           { label: 'GitHub', href: UNLOVABLE_GITHUB_URL, external: true },
           { label: 'Docs', href: `${UNLOVABLE_GITHUB_URL}#readme`, external: true },
         ],
