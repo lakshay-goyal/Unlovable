@@ -1,15 +1,16 @@
 'use client';
 
-import { BlocksIcon, CodeIcon, EyeIcon, PaletteIcon } from 'lucide-react';
+import { BlocksIcon, BookOpenIcon, CodeIcon, PaletteIcon } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useEffect, useRef } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-import { ScrollArea } from '@repo/ui-web/components/primitives/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui-web/components/primitives/tabs';
 import { cn } from '@repo/ui-web/lib/utils';
 import { PLAN_PRIORITY_ACCENTS as PRIORITY_ACCENTS } from '@repo/utils/constants/clients/web';
+
+import { getHeadingText, slugifyHeading } from '../utils/plan-outline';
 
 import type { OnMount } from '@monaco-editor/react';
 import type { RetrievedComponent } from '@repo/shared-types';
@@ -38,17 +39,22 @@ const markdownComponents: Components = {
     </h1>
   ),
   h2: ({ children }) => (
-    <h2 className="font-display text-ink mt-6 mb-2 text-2xl leading-tight">{children}</h2>
+    <h2
+      className="font-display text-ink border-line-soft mt-8 mb-3 scroll-mt-24 border-t pt-6 text-2xl leading-tight first:mt-0 first:border-t-0 first:pt-0"
+      id={slugifyHeading(getHeadingText(children))}
+    >
+      {children}
+    </h2>
   ),
   h3: ({ children }) => <h3 className="text-ink mt-4 mb-2 text-base font-semibold">{children}</h3>,
-  p: ({ children }) => <p className="text-ink-soft my-2 text-sm leading-7">{children}</p>,
+  p: ({ children }) => <p className="text-ink-soft my-2 text-[15px] leading-7">{children}</p>,
   ul: ({ children }) => (
-    <ul className="text-ink-soft marker:text-coral my-2 list-disc pl-5 text-sm leading-7">
+    <ul className="text-ink-soft marker:text-coral my-2 list-disc pl-5 text-[15px] leading-7">
       {children}
     </ul>
   ),
   ol: ({ children }) => (
-    <ol className="text-ink-soft marker:text-coral-deep my-2 list-decimal pl-5 text-sm leading-7">
+    <ol className="text-ink-soft marker:text-coral-deep my-2 list-decimal pl-5 text-[15px] leading-7">
       {children}
     </ol>
   ),
@@ -78,7 +84,7 @@ const markdownComponents: Components = {
     </code>
   ),
   pre: ({ children }) => (
-    <pre className="border-line bg-cream my-3 overflow-x-auto rounded-[14px] border p-3 text-xs leading-6 [&_code]:bg-transparent [&_code]:p-0">
+    <pre className="border-line bg-cream my-3 max-h-96 overflow-auto rounded-[14px] border p-3 text-xs leading-6 [&_code]:bg-transparent [&_code]:p-0">
       {children}
     </pre>
   ),
@@ -104,44 +110,22 @@ const ComponentInventory = ({ components }: { components: RetrievedComponent[] }
   }
 
   return (
-    <div className="grid gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-ink flex items-center gap-2 text-sm font-semibold">
-          <BlocksIcon className="text-sky-deep size-4" aria-hidden="true" />
-          Components from the vector library
-        </h3>
-        <StatusPill label={`${components.length} ranked`} tone="sky" />
-      </div>
-      <ul className="grid gap-2 sm:grid-cols-2">
+    <div>
+      <h3 className="text-ink-faint flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase">
+        <BlocksIcon className="size-3.5" aria-hidden="true" />
+        Built from {components.length} {components.length === 1 ? 'component' : 'components'}
+      </h3>
+      <ul className="mt-2.5 flex flex-wrap gap-2">
         {components.map((component, index) => (
           <li
-            className="border-line-soft bg-cream/70 flex items-center justify-between gap-3 rounded-[16px] border px-3 py-2.5"
+            className={cn(
+              'rounded-full px-3 py-1 text-[13px] font-medium',
+              PRIORITY_ACCENTS[index % PRIORITY_ACCENTS.length]
+            )}
             key={`${component.componentType}-${component.priority}`}
+            title={component.title || undefined}
           >
-            <div className="flex min-w-0 items-center gap-3">
-              <span
-                className={cn(
-                  'flex size-8 shrink-0 items-center justify-center rounded-[10px] text-xs font-semibold',
-                  PRIORITY_ACCENTS[index % PRIORITY_ACCENTS.length]
-                )}
-              >
-                {component.priority}
-              </span>
-              <div className="min-w-0">
-                <p className="text-ink truncate text-sm font-medium">{component.componentType}</p>
-                <p className="text-ink-faint truncate text-xs">
-                  {component.source || component.title}
-                </p>
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-1 text-[11px] font-medium">
-              <span className="bg-sage-soft text-sage-deep rounded-full px-2 py-0.5">
-                {Math.round(component.similarity * 100)}% match
-              </span>
-              <span className="bg-sun-soft text-ink-soft rounded-full px-2 py-0.5">
-                impact {component.impactWeight.toFixed(2)}
-              </span>
-            </div>
+            {component.componentType}
           </li>
         ))}
       </ul>
@@ -150,9 +134,9 @@ const ComponentInventory = ({ components }: { components: RetrievedComponent[] }
 };
 
 /**
- * Renders the streamed `design.md`: a structured component inventory plus a
- * tabbed view of the document — a rendered markdown Preview and a live Monaco
- * Source that follows the stream as deltas arrive.
+ * Renders the streamed `design.md`: the components it builds on plus a tabbed
+ * view of the document — a readable rendered plan and a live Monaco Markdown
+ * source that follows the stream as deltas arrive.
  */
 export const DesignDocumentView = ({
   markdown,
@@ -187,24 +171,28 @@ export const DesignDocumentView = ({
   const hasContent = markdown.length > 0;
 
   return (
-    <section className="border-line bg-paper shadow-soft rounded-[24px] border p-5 sm:p-6">
+    <section
+      aria-labelledby="design-plan-heading"
+      className="border-line bg-paper shadow-soft scroll-mt-24 rounded-[24px] border p-5 sm:p-8"
+      id="design-plan"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="bg-lilac-soft text-lilac-deep flex size-10 shrink-0 items-center justify-center rounded-[14px]">
-            <PaletteIcon className="size-5" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <h2 className="font-display text-ink text-2xl leading-tight">Design plan</h2>
-            <p className="text-ink-faint text-sm">
-              Theming and component approach generated as{' '}
-              <code className="bg-cream-deep text-ink-soft rounded-md px-1.5 py-0.5 font-mono text-xs">
-                design.md
-              </code>
-              .
-            </p>
-          </div>
+        <div className="min-w-0">
+          <p className="text-coral-deep flex items-center gap-1.5 text-xs font-semibold tracking-[0.08em] uppercase">
+            <PaletteIcon className="size-3.5" aria-hidden="true" />
+            Design plan
+          </p>
+          <h2
+            className="font-display text-ink mt-1 text-2xl leading-tight"
+            id="design-plan-heading"
+          >
+            How it will look and work
+          </h2>
+          <p className="text-ink-soft mt-1 text-sm">
+            Art direction, theming and a page-by-page layout for your app.
+          </p>
         </div>
-        {isStreaming ? <StatusPill busy label="Streaming" tone="sky" /> : null}
+        {isStreaming ? <StatusPill busy label="Writing" tone="sky" /> : null}
       </div>
 
       <div className="mt-5 grid gap-5">
@@ -214,23 +202,23 @@ export const DesignDocumentView = ({
           <Tabs className="w-full gap-3" defaultValue="preview">
             <TabsList className="bg-cream-deep h-9 rounded-full p-1 group-data-horizontal/tabs:h-9">
               <TabsTrigger className={segmentTriggerClassName} value="preview">
-                <EyeIcon className="size-4" aria-hidden="true" />
-                Preview
+                <BookOpenIcon className="size-4" aria-hidden="true" />
+                Read
               </TabsTrigger>
               <TabsTrigger className={segmentTriggerClassName} value="source">
                 <CodeIcon className="size-4" aria-hidden="true" />
-                Source
+                Markdown
               </TabsTrigger>
             </TabsList>
             <TabsContent value="preview">
-              <ScrollArea className="border-line bg-cream/40 h-[32rem] rounded-[18px] border p-5">
+              <article className="pt-2">
                 <Markdown components={markdownComponents} remarkPlugins={[remarkGfm]}>
                   {markdown}
                 </Markdown>
-              </ScrollArea>
+              </article>
             </TabsContent>
             <TabsContent value="source">
-              <div className="border-line h-[32rem] overflow-hidden rounded-[18px] border">
+              <div className="border-line h-[36rem] overflow-hidden rounded-[18px] border">
                 <MonacoEditor
                   beforeMount={defineMonacoWarmTheme}
                   height="100%"
@@ -257,7 +245,7 @@ export const DesignDocumentView = ({
           <div className="border-line rounded-[18px] border border-dashed p-5" role="status">
             <p className="text-ink-soft text-sm">
               {isStreaming
-                ? 'Generating the theming and design approach...'
+                ? 'Writing the art direction, theming and page layout...'
                 : 'The design plan will appear here.'}
             </p>
             {isStreaming ? (
