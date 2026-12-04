@@ -42,7 +42,7 @@ export const PlanSkeleton = () => (
       <Skeleton className="bg-cream-deep h-12 w-3/4 max-w-xl rounded-2xl" />
       <Skeleton className="bg-cream-deep h-4 w-2/3 max-w-lg" />
     </div>
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
       <div className="space-y-5">
         {[0, 1, 2].map((index) => (
           <div className="border-line bg-paper space-y-6 rounded-[24px] border p-6" key={index}>
