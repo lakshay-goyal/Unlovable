@@ -6,7 +6,6 @@ import { useCallback } from 'react';
 
 import { focusHeroPrompt } from '../hero/hero-prompt-focus';
 import {
-  BrowserDots,
   Doodle,
   landingContainerClassName,
   SectionIntro,
@@ -22,7 +21,7 @@ const showcaseProjects: readonly ShowcaseProject[] = [
     kind: 'Neighbourhood bakery',
     url: 'crumb-and-co.unlovable.app',
     prompt:
-      'A cozy bakery website with a seasonal menu, online pre-orders and a warm, hand-drawn feel',
+      "A cozy neighbourhood bakery website with a warm cream-and-brown palette, hand-drawn illustrated breads, a hero headline like 'Bread worth waking up for', an order-ahead section, a daily-bake card with prices, a 4.9-star review badge and a scrolling footer ribbon of baked goods.",
     stack: 'Next.js',
     tone: 'coral',
   },
@@ -31,7 +30,8 @@ const showcaseProjects: readonly ShowcaseProject[] = [
     title: 'Wanderlust',
     kind: 'Trip planner',
     url: 'wanderlust.unlovable.app',
-    prompt: 'A travel agency landing page with dreamy destination cards, trip filters and reviews',
+    prompt:
+      "A dreamy travel-agency landing page with a sunset sky gradient, layered mountains and a sailboat on the sea, a bold 'Go where the map runs out' headline, a rounded search bar for destination, dates and travellers, and a 'Trending escapes' destination card row.",
     stack: 'React',
     tone: 'sky',
   },
@@ -40,7 +40,8 @@ const showcaseProjects: readonly ShowcaseProject[] = [
     title: 'Pulse',
     kind: 'Analytics dashboard',
     url: 'pulse.unlovable.app',
-    prompt: 'A SaaS analytics dashboard with KPI cards, revenue charts and a team activity feed',
+    prompt:
+      "A dark-mode SaaS analytics landing page with a deep navy background, purple-to-cyan gradient glows, a headline like 'Analytics that explain themselves', KPI stat cards for revenue, active users and churn, a revenue line chart, a top-channels bar chart and an AI anomaly-alert badge.",
     stack: 'Next.js',
     tone: 'lilac',
   },
@@ -49,7 +50,8 @@ const showcaseProjects: readonly ShowcaseProject[] = [
     title: 'Mira Studio',
     kind: 'Designer portfolio',
     url: 'mira-studio.unlovable.app',
-    prompt: 'A minimal portfolio for a product designer with case studies and a contact form',
+    prompt:
+      "A minimal editorial designer portfolio with huge 'Bold by default' display typography, an off-white background with electric blue and bright yellow accents, a rotating 'Available for projects' badge, tilted artwork cards and a numbered 'Selected work' case-study grid.",
     stack: 'React',
     tone: 'blush',
   },
@@ -59,7 +61,7 @@ const showcaseProjects: readonly ShowcaseProject[] = [
     kind: 'Boutique gym',
     url: 'bloom-fitness.unlovable.app',
     prompt:
-      'A boutique fitness studio site with a class schedule, trainer bios and membership plans',
+      "A high-energy boutique gym website with a bold red-orange gradient, an italic 'FEEL THE BLOOM' headline, lime-green accents, a kettlebell illustration, live stat cards for calories burned and heart rate, a class schedule and a scrolling band of class types.",
     stack: 'Next.js',
     tone: 'sage',
   },
@@ -68,7 +70,8 @@ const showcaseProjects: readonly ShowcaseProject[] = [
     title: 'Sunwave Festival',
     kind: 'Summer festival',
     url: 'sunwave.unlovable.app',
-    prompt: 'A summer music festival site with the lineup, a stages map and ticket tiers',
+    prompt:
+      "A vibrant summer music-festival site with a purple-to-pink desert sunset, a striped sun and palm silhouettes, a giant poster-style 'SUNWAVE' title, the event dates and headliners, a stages map, ticket tiers and an early-bird pass call-to-action.",
     stack: 'React',
     tone: 'sun',
   },
@@ -77,7 +80,8 @@ const showcaseProjects: readonly ShowcaseProject[] = [
     title: 'Leafy',
     kind: 'Plant shop',
     url: 'leafy.unlovable.app',
-    prompt: 'A plant shop with product grid, care guides, a cart and a friendly plant-finder quiz',
+    prompt:
+      "A friendly plant shop website with a soft cream-and-green palette, a 'Grow a little jungle at home' headline, a plant search bar, a plant-finder quiz, an illustrated monstera, and product cards for snake plant, pothos, fiddle-leaf fig and bunny cactus with prices and a pet-safe badge.",
     stack: 'Next.js',
     tone: 'sage',
   },
@@ -86,90 +90,65 @@ const showcaseProjects: readonly ShowcaseProject[] = [
     title: 'Penny',
     kind: 'Budgeting app',
     url: 'penny.unlovable.app',
-    prompt: 'A personal budgeting app with spending categories, savings goals and a monthly recap',
+    prompt:
+      "A friendly personal budgeting app landing page with a warm cream palette, a 'Money stuff, made friendly' headline, a round-up savings badge, app-store buttons, feature tiles for smart budgets, auto-save goals and security, and a phone mockup showing a balance card, spending donut and weekly chart.",
     stack: 'React Native',
     tone: 'sky',
   },
 ];
-
-const marqueeProjects = [...showcaseProjects].reverse();
 
 const ShowcaseCard = ({ project, index }: { project: ShowcaseProject; index: number }) => {
   const handleRemixClick = useCallback(() => {
     focusHeroPrompt(project.prompt);
   }, [project.prompt]);
 
-  const tiltClassName = index % 2 === 0 ? 'hover:-rotate-1' : 'hover:rotate-1';
-
   return (
     <li className={index >= 4 ? 'hidden sm:block' : undefined}>
       <button
         aria-label={`Remix the ${project.title} prompt: ${project.prompt}`}
-        className={`group bg-paper shadow-soft ring-line hover:shadow-lift focus-visible:shadow-glow focus-visible:ring-coral block w-full rounded-[24px] p-2 text-left ring-1 transition duration-300 ease-out hover:-translate-y-1.5 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:transform-none ${tiltClassName}`}
+        className="group bg-paper shadow-soft ring-line hover:shadow-lift focus-visible:shadow-glow focus-visible:ring-coral flex h-full w-full flex-col overflow-hidden rounded-[28px] text-left ring-1 transition duration-300 ease-out hover:-translate-y-1.5 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:transform-none"
         onClick={handleRemixClick}
         type="button"
       >
-        <span className="bg-cream-deep ring-line-soft block overflow-hidden rounded-[18px] ring-1">
-          <span className="flex items-center gap-2 px-3 py-2">
-            <BrowserDots />
-            <span className="bg-paper text-ink-faint min-w-0 flex-1 truncate rounded-full px-2.5 py-0.5 text-center font-mono text-[10px]">
-              {project.url}
-            </span>
-          </span>
-          <span className="bg-paper relative block aspect-[3/2] overflow-hidden">
-            <Image
-              alt={`${project.title} website generated by Unlovable`}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
-              height={800}
-              src={`/showcase/${project.slug}.svg`}
-              width={1200}
-            />
-            <span className="from-ink/25 absolute inset-0 flex items-end justify-center bg-gradient-to-t via-transparent to-transparent p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-              <span className="glass text-ink shadow-soft inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold">
-                <SparklesIcon aria-hidden="true" className="text-coral size-3.5" />
-                Remix prompt
-              </span>
+        <span className="bg-cream-deep relative block aspect-[3/2] overflow-hidden">
+          <Image
+            alt={`${project.title} website generated by Unlovable`}
+            className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+            height={800}
+            src={`/showcase/${project.slug}.svg`}
+            width={1200}
+          />
+          <span
+            aria-hidden="true"
+            className="from-ink/25 absolute inset-0 bg-gradient-to-t via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+          />
+          <span className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <span className="glass text-ink shadow-soft inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold">
+              <SparklesIcon aria-hidden="true" className="text-coral size-4" />
+              Remix prompt
             </span>
           </span>
         </span>
-        <span className="block px-2 pt-3.5 pb-2">
-          <span className="flex items-center justify-between gap-2">
-            <span className="font-display text-ink truncate text-[22px] leading-none">
-              {project.title}
-            </span>
+
+        <span className="flex flex-1 flex-col px-5 pt-5 pb-5">
+          <span className="font-display text-ink text-[24px] leading-none">{project.title}</span>
+          <span className="text-ink-faint mt-1.5 text-xs font-medium">{project.kind}</span>
+          <span className="text-ink-soft mt-3 line-clamp-2 text-[13px] leading-5">
+            “{project.prompt}”
+          </span>
+
+          <span className="flex flex-1 items-end pt-4">
             <span
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${toneChipClassNames[project.tone]}`}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${toneChipClassNames[project.tone]}`}
             >
               {project.stack}
             </span>
-          </span>
-          <span className="text-ink-faint mt-1 block text-xs font-medium">{project.kind}</span>
-          <span className="text-ink-soft mt-2 line-clamp-2 block text-[13px] leading-5">
-            “{project.prompt}”
           </span>
         </span>
       </button>
     </li>
   );
 };
-
-const MarqueeTile = ({ project }: { project: ShowcaseProject }) => (
-  <span className="bg-paper shadow-soft ring-line mr-5 block w-[240px] shrink-0 rounded-[20px] p-1.5 ring-1 sm:w-[300px]">
-    <span className="bg-cream-deep block overflow-hidden rounded-[15px]">
-      <span className="flex items-center gap-1.5 px-2.5 py-1.5">
-        <BrowserDots />
-        <span className="text-ink-faint truncate font-mono text-[9px]">{project.url}</span>
-      </span>
-      <Image
-        alt=""
-        className="aspect-[3/2] h-auto w-full object-cover"
-        height={800}
-        src={`/showcase/${project.slug}.svg`}
-        width={1200}
-      />
-    </span>
-  </span>
-);
 
 export const ShowcaseGallerySection = () => (
   <section
@@ -207,17 +186,6 @@ export const ShowcaseGallerySection = () => (
           <ShowcaseCard index={index} key={project.slug} project={project} />
         ))}
       </ul>
-    </div>
-
-    <div
-      aria-hidden="true"
-      className="mt-12 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
-    >
-      <div className="animate-marquee flex w-max py-3 [animation-direction:reverse] hover:[animation-play-state:paused]">
-        {[...marqueeProjects, ...marqueeProjects].map((project, index) => (
-          <MarqueeTile key={`${project.slug}-${String(index)}`} project={project} />
-        ))}
-      </div>
     </div>
   </section>
 );

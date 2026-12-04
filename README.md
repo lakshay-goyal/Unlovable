@@ -1,15 +1,7 @@
 # Unlovable
 
-An AI-powered app-building platform built as a Turborepo monorepo — web and
-mobile clients, dual Redis-backed AI pipelines (plan + code generation), E2B
-sandbox previews, and a Docker Compose stack for local development.
-
-## Code quality
-
-Run `bun run check` for linting, formatting, and type checks across the
-workspace. Use `bun run lint:fix` and `bun run format` to apply automatic fixes.
-A pre-commit hook checks staged files after `bun install`. See the
-[shared quality rules](packages/eslint-config/README.md) for the full workflow.
+An AI app builder for web and mobile. Describe an idea, review the plan,
+generate a React or Next.js app, and make edits with a live preview.
 
 ## System Architecture
 
@@ -29,8 +21,8 @@ A pre-commit hook checks staged files after `bun install`. See the
    code-generation pipeline through the same queue → worker → event gateway
    pattern.
 5. **Code generation** — the Code Generation worker parses Bolt XML, assembles
-   files, uploads artifacts to S3, and spins up an E2B sandbox for a live
-   preview (Vite or Next.js).
+   files, stores revisions on local disk or S3, and spins up an E2B sandbox for
+   a live preview (Vite or Next.js).
 6. **Live codegen streaming** — the client connects to the Code Generation
    Events Gateway (`:3004`) for XML chunks, queue status, and sandbox heartbeat
    updates.
@@ -46,8 +38,9 @@ Web / mobile → Backend API :3002 → Redis durable job streams
                                          ↓
                               Web / mobile subscribers
 
-PostgreSQL stores jobs, projects, and revisions.
-S3 stores generated files; E2B runs sandbox previews.
+PostgreSQL stores jobs, projects, and revision metadata.
+Qdrant stores component embeddings used during plan generation.
+Local disk or S3 stores generated revision files; E2B runs sandbox previews.
 ```
 
 ## Web UI
@@ -89,73 +82,206 @@ S3 stores generated files; E2B runs sandbox previews.
 Direct links: [web demo](packages/assets/video/UnlovableWeb.mp4) ·
 [mobile demo](packages/assets/video/UnlovableMobile.mp4)
 
-## Getting Started
+## Project walkthrough
 
-### Prerequisites
+The web client uses **Next.js and React**; mobile uses **Expo and React
+Native**. An **Express API** handles authentication and projects, while separate
+workers use **OpenRouter** to generate plans and code. **Redis** handles jobs
+and live updates, **PostgreSQL** stores application records, **Qdrant**
+retrieves component examples, and **E2B** runs previews. Generated revisions use
+local disk or S3.
 
-- [Bun](https://bun.sh) ≥ 1.3
-- [Docker](https://docs.docker.com/get-docker/) (for the containerized stack)
-- API keys: OpenRouter (plan/codegen LLM), E2B (sandbox previews), AWS S3
-  (artifact storage)
+### Folder structure
 
-### Local development (recommended)
-
-```bash
-bun install
-
-# Copy env templates
-cp packages/utils/src/env/examples/.env.MobileApp.example apps/mobile/.env
-cp packages/utils/src/env/examples/.env.Backend.example apps/docker/env/.env.Backend
-# … repeat for other services — see apps/docker/env/README.md
-
-# Full stack: ngrok + backend + workers + web + mobile
-bun run dev
-
-# Without ngrok (backend + workers + web + mobile)
-bun run dev:local
-
-# Mobile only (backend must already be running)
-bun run dev:mobile
+```text
+apps/
+  web/                         Next.js frontend
+  mobile/                      Expo mobile app
+  backend/                     Express API
+  plan-generation-worker/      AI planning worker
+  code-generation-worker/      Code generation and previews
+  plan-events-gateway/         Live plan updates
+  code-generation-events-gateway/  Live code updates
+  docker/                      Dockerfiles and service env files
+packages/
+  auth/                        Shared authentication
+  database/                    Drizzle schemas and migrations
+  component-library-indexer/   Component examples and vector indexing
+  ui-web/, ui-mobile/           Shared UI components
+  tests/                       Central test suite
+  ...                          Shared types, utilities, and runtime packages
+sandbox-templates/             E2B starter apps
+infra/terraform/               AWS deployment infrastructure
+scripts/                       Development and CI helpers
 ```
 
-| Service                        | Port |
-| ------------------------------ | ---- |
-| Web (Next.js)                  | 3001 |
-| Backend API                    | 3002 |
-| Plan Events Gateway            | 3003 |
-| Code Generation Events Gateway | 3004 |
-| Code Generation (E2B control)  | 3005 |
-| PostgreSQL                     | 5434 |
-| Redis                          | 6379 |
+Each app/package has its own README for implementation details.
 
-Open [http://localhost:3001](http://localhost:3001) for the web app.
+### Code organization
 
-### Docker Compose
+Keep code grouped by feature, shared contracts in `packages/shared-types`, and
+tests under `packages/tests/src/<workspace>`. See the
+[quality guide](packages/eslint-config/README.md) for linting and commit checks.
+
+## Local setup
+
+You need **Git, Bun 1.3+, Node.js 22.13+ (22.x), Docker with Compose v2**, and
+**OpenSSL**. Start Docker before continuing. Run commands from the repository
+root; shell examples use Bash/Zsh.
+
+You also need **OpenRouter and E2B API keys**. App services and databases run
+locally, but AI calls and previews use these external services. S3 and social
+login are optional.
+
+### 1. Clone and install
 
 ```bash
-# Create env files from templates (see apps/docker/env/README.md)
+git clone https://github.com/lakshay-goyal/Unlovable.git
+cd Unlovable
+bun install --frozen-lockfile
+```
+
+### 2. Configure the environment
+
+Create a root `.env` with the following values. Replace the API-key placeholders
+and generate each of the three secrets with `openssl rand -hex 32`.
+
+```dotenv
+DATABASE_URL=postgresql://unlovable:unlovable@localhost:5434/unlovable
+REDIS_URL=redis://localhost:6379
+QDRANT_URL=http://localhost:6333
+BETTER_AUTH_SECRET=replace_with_auth_secret
+PLAN_STREAM_TOKEN_SECRET=replace_with_plan_secret
+CODEGEN_STREAM_TOKEN_SECRET=replace_with_codegen_secret
+BETTER_AUTH_URL=http://localhost:3002
+BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:3001
+BACKEND_ALLOWED_ORIGINS=http://localhost:3001
+PLAN_ORCHESTRATOR_WS_URL=ws://localhost:3003
+CODEGEN_ORCHESTRATOR_WS_URL=ws://localhost:3004
+CODEGENERATION_CONTROL_PUBLIC_URL=http://localhost:3005
+NEXT_PUBLIC_WEB_URL=http://localhost:3001
+NEXT_PUBLIC_AUTH_URL=http://localhost:3002
+NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:3002
+BACKEND_INTERNAL_URL=http://localhost:3002
+OPENROUTER_API_KEY=replace_with_openrouter_key
+E2B_API_KEY=replace_with_e2b_key
+REVISION_STORAGE_DRIVER=local
+```
+
+Leave S3 bucket settings unset to store revisions in `.data/revisions`. More
+settings are listed in the [environment reference](packages/utils/.env.example).
+
+### 3. Start databases and prepare data
+
+Compose needs its service env files even when starting only databases. Copy
+missing files, then initialize the local stack:
+
+```bash
 for service in Backend Web PlanOrchestrator PlanGeneration CodegenOrchestrator CodeGeneration; do
-  cp "packages/utils/src/env/examples/.env.${service}.example" "apps/docker/env/.env.${service}"
+  if [ ! -f "apps/docker/env/.env.${service}" ]; then
+    cp "packages/utils/src/env/examples/.env.${service}.example" "apps/docker/env/.env.${service}"
+  fi
 done
 
-# Start the full stack (mobile runs separately via Expo)
-docker compose up -d --build
+docker compose up -d --wait postgres redis qdrant
+bun run --cwd packages/database db:migrate
+bun run vectordb:ingest
+bun run e2b:build:dev
 ```
 
-See [`apps/docker/env/README.md`](apps/docker/env/README.md) for per-service
-credential setup.
+No database dump or user seed is needed. Migrations create the tables; ingestion
+indexes the included Markdown examples in
+`packages/component-library-indexer/data/`. The E2B command builds the preview
+templates in your account. Ingestion and template builds use external services.
 
-### E2B sandbox templates
-
-Build the preview templates used by the code generation worker:
+### 4. Run the web stack
 
 ```bash
-bun run e2b:build:dev    # dev templates (Vite + Next.js)
-bun run e2b:build:prod   # production templates
+bunx turbo run dev --filter=backend --filter=plan-events-gateway --filter=plan-generation-worker --filter=code-generation-events-gateway --filter=code-generation-worker --filter=web
 ```
 
-See [`sandbox-templates/README.md`](sandbox-templates/README.md) for template
-details.
+Open **[localhost:3001](http://localhost:3001)**, create an email/password
+account, submit an idea, and approve its plan to generate an app. On later runs,
+start the databases and rerun the command above. Repeat migrations after schema
+updates; repeat ingestion/template builds when their inputs change.
+
+**Service ports:** web `3001`, API `3002`, plan events `3003`, code events
+`3004`, preview control `3005`, PostgreSQL `5434`, Redis `6379`, Qdrant `6333`.
+
+**Mobile:** copy the
+[mobile env templates](packages/utils/src/env/examples/README.md), set
+`MOBILE_START_BACKEND=0` and `EXPO_PUBLIC_BACKEND_PORT=3002`, then follow the
+[mobile guide](apps/mobile/README.md) to build the app. The template's `8080`
+gateway is not part of this stack. Physical devices need your computer's LAN
+address for auth, WebSocket, and preview-control URLs.
+
+**All-Docker option:** fill the six service env files using the
+[Docker env guide](apps/docker/env/README.md), then run
+`docker compose up -d --build` instead of the host app command. Keep stream
+secrets identical in root and service env files. For local storage, remove S3
+placeholders and set `REVISION_STORAGE_DRIVER=local` and
+`LOCAL_REVISION_STORAGE_DIR=/app/.data/revisions` in backend and code-worker env
+files. Set backend `BETTER_AUTH_URL=http://localhost:3002`. Internal connections
+use Docker hostnames; browser URLs use localhost.
+
+## Command reference
+
+Run these from the repository root after configuring the environment.
+
+### Development and checks
+
+| Command                                   | What it does                                                                             |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `bun install --frozen-lockfile`           | Install workspace dependencies from the lockfile.                                        |
+| `bun run dev:local`                       | Start backend, workers, gateways, web, and mobile without ngrok. Configure mobile first. |
+| `bun run dev`                             | Start the same services with an ngrok backend tunnel; requires ngrok setup.              |
+| `bun run dev:mobile`                      | Start Expo; use `MOBILE_START_BACKEND=0` with an existing backend.                       |
+| `bun run dev:mobile:tunnel`               | Start mobile and a backend with ngrok/Expo tunnels; stop an existing backend first.      |
+| `bun run build`                           | Build/export the workspaces.                                                             |
+| `bun run test`                            | Run the central test suite.                                                              |
+| `bun run check`                           | Run lint, formatting, and type checks.                                                   |
+| `bun run lint` / `bun run lint:fix`       | Check lint/dead code, or apply automatic lint fixes.                                     |
+| `bun run lint:dead-code`                  | Run the unused-code check.                                                               |
+| `bun run check-types`                     | Check workspace TypeScript types.                                                        |
+| `bun run format` / `bun run format:check` | Format files, or check formatting without editing.                                       |
+| `bun run lint:staged`                     | Check/fix staged files; also used by the commit hook.                                    |
+| `bun run prepare`                         | Install Git hooks; normally runs during dependency installation.                         |
+
+### Databases and preview templates
+
+| Command                                                      | What it does                                                                     |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `bun run --cwd packages/database db:migrate`                 | Apply database migrations; includes legacy migration baselining.                 |
+| `bun run --cwd packages/database db:test`                    | Check the database connection.                                                   |
+| `bun run --cwd packages/database db:studio`                  | Open the database browser.                                                       |
+| `bun run --cwd packages/database db:generate`                | Generate migration files after schema changes.                                   |
+| `bun run --cwd packages/database db:push`                    | Push the schema directly; an alternative to migrations for disposable databases. |
+| `bun run vectordb:up` / `bun run vectordb:down`              | Start/stop Qdrant.                                                               |
+| `bun run vectordb:ingest`                                    | Index the included component examples.                                           |
+| `bun run vectordb:reingest`                                  | Drop and rebuild component collections.                                          |
+| `bun run vectordb`                                           | Start Qdrant and run ingestion.                                                  |
+| `bun run e2b:build:dev` / `bun run e2b:build:prod`           | Build both preview templates for development/production.                         |
+| `bun run e2b:build:vite:dev` / `bun run e2b:build:vite:prod` | Build only the Vite template.                                                    |
+| `bun run e2b:build:next:dev` / `bun run e2b:build:next:prod` | Build only the Next.js template.                                                 |
+
+### Docker controls
+
+| Command                                             | What it does                                     |
+| --------------------------------------------------- | ------------------------------------------------ |
+| `docker compose up -d --wait postgres redis qdrant` | Start local infrastructure.                      |
+| `docker compose up -d --build`                      | Build/start the full container stack.            |
+| `docker compose ps`                                 | Show container status.                           |
+| `docker compose logs -f <service>`                  | Follow logs, e.g. `backend` or `codegeneration`. |
+| `docker compose down`                               | Stop containers and keep stored data.            |
+
+Stop host development servers with **Ctrl+C**. `docker compose down -v` also
+deletes database/vector volumes; use it only for an intentional reset.
+
+For more detail: [database](packages/database/README.md),
+[component indexing](packages/component-library-indexer/README.md),
+[E2B templates](sandbox-templates/README.md), and
+[AWS infrastructure](infra/terraform/README.md). The running web app serves its
+interactive API spec at `/api/openapi`.
 
 ## Production deployment
 
