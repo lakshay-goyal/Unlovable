@@ -111,7 +111,7 @@ packages/
   tests/                       Central test suite
   ...                          Shared types, utilities, and runtime packages
 sandbox-templates/             E2B starter apps
-infra/terraform/               AWS deployment infrastructure
+infra/mac-tunnel/              Cloudflare Tunnel Terraform (production)
 scripts/                       Development and CI helpers
 ```
 
@@ -278,9 +278,8 @@ Stop host development servers with **Ctrl+C**. `docker compose down -v` also
 deletes database/vector volumes; use it only for an intentional reset.
 
 For more detail: [database](packages/database/README.md),
-[component indexing](packages/component-library-indexer/README.md),
-[E2B templates](sandbox-templates/README.md), and
-[AWS infrastructure](infra/terraform/README.md). The running web app serves its
+[component indexing](packages/component-library-indexer/README.md), and
+[E2B templates](sandbox-templates/README.md). The running web app serves its
 interactive API spec at `/api/openapi`.
 
 ## Production deployment
@@ -394,8 +393,8 @@ apps/web/features/playground/
 
 Other directories: `sandbox-templates/` builds E2B preview environments;
 `apps/docker/` contains Dockerfiles and environment templates;
-`infra/terraform/` contains AWS infrastructure; `packages/assets/` contains
-screenshots, diagrams, and demo recordings.
+`infra/mac-tunnel/` contains the Cloudflare Tunnel Terraform; `packages/assets/`
+contains screenshots, diagrams, and demo recordings.
 
 ## Technology Stack
 
