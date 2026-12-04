@@ -1,6 +1,13 @@
 'use client';
 
-import { MessageSquareQuoteIcon, PlusIcon, SparklesIcon, TriangleAlertIcon } from 'lucide-react';
+import {
+  CalendarIcon,
+  LayersIcon,
+  PlusIcon,
+  SparklesIcon,
+  TriangleAlertIcon,
+  WandSparklesIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
@@ -9,18 +16,15 @@ import { createPlanStreamState, isTerminalPlanStatus, planStreamReducer } from '
 
 import { usePlanEventStream } from '../hooks/use-plan-event-stream';
 import { usePlanHydration } from '../hooks/use-plan-hydration';
-import { formatPlanDate } from '../utils/plan-formatters';
+import { formatPlanDate, getBuildModeLabel, getTechStackLabel } from '../utils/plan-formatters';
+import { extractPlanOutline } from '../utils/plan-outline';
 import { logPlanClient, getStatusLabel } from '../utils/plan-stream-metadata';
 
-import { CardHeading } from './cards/card-heading';
-import { cardClassName } from './cards/plan-card-styles';
 import { DesignDocumentView } from './design-document-view';
+import { PlanBrief } from './details/plan-brief';
 import { PlanBuildAction } from './details/plan-build-action';
+import { PlanOutlineRail } from './details/plan-outline-rail';
 import { PlanProgress } from './details/plan-progress';
-import { PlanQueryMeaning } from './details/plan-query-meaning';
-import { PlanQueryValidation } from './details/plan-query-validation';
-import { PlanSections } from './details/plan-sections';
-import { PlanSelections } from './details/plan-selections';
 
 import type {
   CodeGenerationResponse,
@@ -56,11 +60,9 @@ export const PlanStreamDetails = ({
   const {
     plan,
     status,
-    workerId,
     queryValidation,
     queryMeaning,
     enhancedPrompt: streamedEnhancedPrompt,
-    sections,
     generatedPlan,
     retrievedComponents,
     designMarkdown,
@@ -88,6 +90,7 @@ export const PlanStreamDetails = ({
     () => Boolean(effectiveJobId && !isTerminalPlanStatus(status)),
     [effectiveJobId, status]
   );
+  const planOutline = useMemo(() => extractPlanOutline(designMarkdown), [designMarkdown]);
 
   const refreshPlan = useCallback(async (planId: string) => {
     logPlanClient('web.plan.refresh.start', {
@@ -251,7 +254,12 @@ export const PlanStreamDetails = ({
     { label: 'Plan', done: status === 'completed' },
   ];
   const activeStepIndex = progressSteps.findIndex((step) => !step.done);
-  const confidencePercent = queryValidation ? Math.round(queryValidation.confidence * 100) : 0;
+  const isPromptRejected = queryValidation?.isValid === false;
+  const hasBrief = Boolean(queryMeaning || streamedEnhancedPrompt);
+  const promptHeadingClassName =
+    plan.prompt.length > 160
+      ? 'text-2xl leading-snug sm:text-3xl'
+      : 'text-4xl leading-[1.08] sm:text-5xl';
 
   let actionHeadline = 'Saved plan';
   let actionDetail = 'Waiting on the plan worker.';
@@ -288,101 +296,64 @@ export const PlanStreamDetails = ({
             tone={getJobStatusTone(status)}
           />
         }
-        title={generatedPlan?.title ?? 'Build plan'}
       />
 
-      <header className="relative px-1 pt-2 sm:pt-6">
-        <p className="text-coral-deep flex items-center gap-2 text-sm font-medium">
-          <SparklesIcon className="size-4" aria-hidden="true" />
-          Your build plan · saved{' '}
-          <time dateTime={plan.createdAt} suppressHydrationWarning>
-            {formatPlanDate(plan.createdAt)}
-          </time>
+      <header className="relative px-1 pt-4 sm:pt-8">
+        <p className="text-coral-deep flex items-center gap-2 text-xs font-semibold tracking-[0.08em] uppercase">
+          <SparklesIcon className="size-3.5" aria-hidden="true" />
+          You asked for
         </p>
-        <h1 className="font-display text-ink mt-2 max-w-3xl text-4xl leading-[1.05] sm:text-5xl">
-          {generatedPlan?.title ??
-            (isLive ? (
-              <>
-                Sketching your <em className="italic">plan</em>...
-              </>
-            ) : (
-              <>
-                Your saved build <em className="italic">request</em>
-              </>
-            ))}
+        <h1
+          className={`font-display text-ink mt-3 max-w-4xl break-words whitespace-pre-wrap ${promptHeadingClassName}`}
+        >
+          {plan.prompt}
         </h1>
-        <p className="text-ink-soft mt-3 max-w-2xl text-base leading-7">
-          {generatedPlan?.summary ??
-            (isLive
-              ? 'Streaming the plan as the worker generates it.'
-              : 'The generated plan will appear here.')}
-        </p>
+        <ul className="mt-5 flex flex-wrap items-center gap-2 text-[13px]">
+          <li className="bg-sky-soft text-sky-deep inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
+            <LayersIcon className="size-3.5" aria-hidden="true" />
+            {getTechStackLabel(plan.techStack)}
+          </li>
+          <li className="bg-sun-soft text-ink inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
+            <WandSparklesIcon className="size-3.5" aria-hidden="true" />
+            {getBuildModeLabel(plan.mode)} mode
+          </li>
+          <li className="text-ink-faint inline-flex items-center gap-1.5 px-1.5">
+            <CalendarIcon className="size-3.5" aria-hidden="true" />
+            <time dateTime={plan.createdAt} suppressHydrationWarning>
+              {formatPlanDate(plan.createdAt)}
+            </time>
+          </li>
+        </ul>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div className="grid min-w-0 content-start gap-5">
-          <section className={cardClassName}>
-            <CardHeading
-              description={
-                <>
-                  Saved{' '}
-                  <time dateTime={plan.createdAt} suppressHydrationWarning>
-                    {formatPlanDate(plan.createdAt)}
-                  </time>
-                </>
-              }
-              icon={<MessageSquareQuoteIcon className="size-5" />}
-              iconClassName="bg-coral-soft text-coral-deep"
-              title="Your prompt"
-              trailing={
-                <StatusPill
-                  busy={status === 'running'}
-                  label={getStatusLabel(status)}
-                  tone={getJobStatusTone(status)}
-                />
-              }
-            />
-            <blockquote className="border-line-soft bg-cream text-ink mt-4 rounded-[18px] border px-4 py-3 text-base leading-7 whitespace-pre-wrap">
-              {plan.prompt}
-            </blockquote>
-          </section>
+          <PlanProgress
+            activeStepIndex={activeStepIndex}
+            isLive={isLive}
+            progressSteps={progressSteps}
+            status={status}
+          />
 
-          {
-            <PlanProgress
-              activeStepIndex={activeStepIndex}
-              isLive={isLive}
-              progressSteps={progressSteps}
-              status={status}
-            />
-          }
+          {isPromptRejected ? (
+            <section
+              className="border-blush/40 bg-blush-soft rounded-[24px] border p-5 sm:p-6"
+              role="alert"
+            >
+              <p className="text-coral-deep flex items-center gap-2 text-sm font-semibold">
+                <TriangleAlertIcon className="size-4 shrink-0" aria-hidden="true" />
+                Unlovable couldn&apos;t plan this prompt
+              </p>
+              <p className="text-ink-soft mt-2 text-sm leading-6">{queryValidation.reason}</p>
+            </section>
+          ) : null}
 
-          {
-            <PlanQueryValidation
-              confidencePercent={confidencePercent}
-              isLive={isLive}
-              queryValidation={queryValidation}
-            />
-          }
-
-          {
-            <PlanQueryMeaning
-              isLive={isLive}
-              queryMeaning={queryMeaning}
-              queryValidation={queryValidation}
-              streamedEnhancedPrompt={streamedEnhancedPrompt}
-            />
-          }
-
-          {
-            <PlanSections
-              designMarkdown={designMarkdown}
-              isLive={isLive}
-              queryValidation={queryValidation}
-              retrievedComponents={retrievedComponents}
-              sections={sections}
-              streamedEnhancedPrompt={streamedEnhancedPrompt}
-            />
-          }
+          <PlanBrief
+            isLive={isLive}
+            isWaitingForMeaning={queryValidation?.isValid === true}
+            queryMeaning={queryMeaning}
+            streamedEnhancedPrompt={streamedEnhancedPrompt}
+          />
 
           {streamError ? (
             <p
@@ -397,16 +368,26 @@ export const PlanStreamDetails = ({
             </p>
           ) : null}
 
-          {designMarkdown || retrievedComponents.length > 0 ? (
+          {designMarkdown || retrievedComponents.length > 0 || (isLive && queryMeaning) ? (
             <DesignDocumentView
               components={retrievedComponents}
               isStreaming={isLive && !generatedPlan}
               markdown={designMarkdown}
             />
           ) : null}
+
+          {!isLive && !isPromptRejected && !hasBrief && !designMarkdown && !streamError ? (
+            <section className="border-line bg-paper/70 rounded-[24px] border border-dashed p-6 text-center">
+              <p className="text-ink-soft text-sm">
+                {status === 'failed'
+                  ? 'This plan did not finish. Start a new prompt to try again.'
+                  : 'The generated plan will appear here.'}
+              </p>
+            </section>
+          ) : null}
         </div>
 
-        <PlanSelections effectiveJobId={effectiveJobId} plan={plan} workerId={workerId} />
+        <PlanOutlineRail hasBrief={hasBrief} outline={planOutline} />
       </div>
 
       <PlanBuildAction
