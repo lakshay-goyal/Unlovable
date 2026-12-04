@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  CalendarIcon,
-  LayersIcon,
-  PlusIcon,
-  SparklesIcon,
-  TriangleAlertIcon,
-  WandSparklesIcon,
-} from 'lucide-react';
+import { PlusIcon, SparklesIcon, TriangleAlertIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
@@ -16,15 +9,15 @@ import { createPlanStreamState, isTerminalPlanStatus, planStreamReducer } from '
 
 import { usePlanEventStream } from '../hooks/use-plan-event-stream';
 import { usePlanHydration } from '../hooks/use-plan-hydration';
-import { formatPlanDate, getBuildModeLabel, getTechStackLabel } from '../utils/plan-formatters';
 import { extractPlanOutline } from '../utils/plan-outline';
 import { logPlanClient, getStatusLabel } from '../utils/plan-stream-metadata';
 
+import { SkeletonCard } from './cards/skeleton-card';
 import { DesignDocumentView } from './design-document-view';
-import { PlanBrief } from './details/plan-brief';
 import { PlanBuildAction } from './details/plan-build-action';
 import { PlanOutlineRail } from './details/plan-outline-rail';
 import { PlanProgress } from './details/plan-progress';
+import { PlanPromptHeader } from './details/plan-prompt-header';
 
 import type {
   CodeGenerationResponse,
@@ -256,10 +249,6 @@ export const PlanStreamDetails = ({
   const activeStepIndex = progressSteps.findIndex((step) => !step.done);
   const isPromptRejected = queryValidation?.isValid === false;
   const hasBrief = Boolean(queryMeaning || streamedEnhancedPrompt);
-  const promptHeadingClassName =
-    plan.prompt.length > 160
-      ? 'text-2xl leading-snug sm:text-3xl'
-      : 'text-4xl leading-[1.08] sm:text-5xl';
 
   let actionHeadline = 'Saved plan';
   let actionDetail = 'Waiting on the plan worker.';
@@ -298,33 +287,12 @@ export const PlanStreamDetails = ({
         }
       />
 
-      <header className="relative px-1 pt-4 sm:pt-8">
-        <p className="text-coral-deep flex items-center gap-2 text-xs font-semibold tracking-[0.08em] uppercase">
-          <SparklesIcon className="size-3.5" aria-hidden="true" />
-          You asked for
-        </p>
-        <h1
-          className={`font-display text-ink mt-3 max-w-4xl break-words whitespace-pre-wrap ${promptHeadingClassName}`}
-        >
-          {plan.prompt}
-        </h1>
-        <ul className="mt-5 flex flex-wrap items-center gap-2 text-[13px]">
-          <li className="bg-sky-soft text-sky-deep inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
-            <LayersIcon className="size-3.5" aria-hidden="true" />
-            {getTechStackLabel(plan.techStack)}
-          </li>
-          <li className="bg-sun-soft text-ink inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
-            <WandSparklesIcon className="size-3.5" aria-hidden="true" />
-            {getBuildModeLabel(plan.mode)} mode
-          </li>
-          <li className="text-ink-faint inline-flex items-center gap-1.5 px-1.5">
-            <CalendarIcon className="size-3.5" aria-hidden="true" />
-            <time dateTime={plan.createdAt} suppressHydrationWarning>
-              {formatPlanDate(plan.createdAt)}
-            </time>
-          </li>
-        </ul>
-      </header>
+      <PlanPromptHeader
+        enhancedPrompt={streamedEnhancedPrompt || queryMeaning?.enhancedPrompt || ''}
+        isLive={isLive}
+        plan={plan}
+        queryMeaning={queryMeaning}
+      />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div className="grid min-w-0 content-start gap-5">
@@ -348,12 +316,9 @@ export const PlanStreamDetails = ({
             </section>
           ) : null}
 
-          <PlanBrief
-            isLive={isLive}
-            isWaitingForMeaning={queryValidation?.isValid === true}
-            queryMeaning={queryMeaning}
-            streamedEnhancedPrompt={streamedEnhancedPrompt}
-          />
+          {isLive && queryValidation?.isValid === true && !queryMeaning ? (
+            <SkeletonCard label="Turning your prompt into a detailed brief..." />
+          ) : null}
 
           {streamError ? (
             <p
@@ -387,7 +352,7 @@ export const PlanStreamDetails = ({
           ) : null}
         </div>
 
-        <PlanOutlineRail hasBrief={hasBrief} outline={planOutline} />
+        <PlanOutlineRail outline={planOutline} />
       </div>
 
       <PlanBuildAction
