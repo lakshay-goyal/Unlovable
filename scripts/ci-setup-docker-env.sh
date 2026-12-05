@@ -35,8 +35,32 @@ patch_env_file() {
 }
 
 EXAMPLE_DIR="${ROOT_DIR}/packages/utils/src/env/examples"
+SERVICES=(Backend Web PlanOrchestrator PlanGeneration CodegenOrchestrator CodeGeneration Mobile)
 
-for service in Backend Web PlanOrchestrator PlanGeneration CodegenOrchestrator CodeGeneration Mobile; do
+# This script writes placeholder secrets over the root .env and apps/docker/env/*. On a
+# developer machine those hold real values, so refuse to overwrite them unless running in
+# CI (GitHub Actions sets CI=true) or the caller passes --force.
+FORCE=false
+if [[ "${1:-}" == "--force" ]]; then
+  FORCE=true
+fi
+
+if [[ "${CI:-}" != "true" && "${FORCE}" != "true" ]]; then
+  existing=()
+  [[ -e "${ROOT_DIR}/.env" ]] && existing+=("${ROOT_DIR}/.env")
+  for service in "${SERVICES[@]}"; do
+    [[ -e "${ENV_DIR}/.env.${service}" ]] && existing+=("${ENV_DIR}/.env.${service}")
+  done
+
+  if (( ${#existing[@]} > 0 )); then
+    echo "Refusing to overwrite existing env files outside CI:" >&2
+    printf '  %s\n' "${existing[@]}" >&2
+    echo "Re-run with CI=true or --force to replace them with CI placeholders." >&2
+    exit 1
+  fi
+fi
+
+for service in "${SERVICES[@]}"; do
   example="${EXAMPLE_DIR}/.env.${service}.example"
   target="${ENV_DIR}/$(basename "${example%.example}")"
   cp "${example}" "${target}"

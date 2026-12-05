@@ -1,6 +1,11 @@
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 
-import { buildEventContext, logFields, countArtifactActions } from './create-job-context';
+import {
+  buildEventContext,
+  countArtifactActions,
+  enqueueStopOfWarmPreviewSafely,
+  logFields,
+} from './create-job-context';
 import * as createJobEvents from './create-job-events';
 
 import type { CodegenCreateJobPayload } from '@repo/shared-types';
@@ -108,6 +113,7 @@ export class CreateTurnFinalizer {
         createdAt,
       })
     );
+    await enqueueStopOfWarmPreviewSafely(this.dependencies.previewJobQueue, payload);
     logGenerationPipelineEvent('warn', 'codegen.create.failed', {
       ...logFields(payload, context),
       reason: failure.reason,

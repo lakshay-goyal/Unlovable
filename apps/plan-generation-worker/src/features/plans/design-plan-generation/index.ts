@@ -12,6 +12,9 @@
  */
 import { logGenerationPipelineEvent, type GeneratedPlan } from '@repo/service-integrations/plans';
 
+import { LlmFinishReasonError } from '../prompt-analysis/model-response-completion-checks';
+import { isLlmTimeoutError } from '../prompt-analysis/openrouter-prompt-analysis-model';
+
 import { retrieveRankedComponents } from './component-library-retrieval';
 import { streamDesignDocument } from './design-document-generator';
 import { buildFallbackDesignMarkdown, buildGeneratedPlan } from './generated-plan-builder';
@@ -37,8 +40,9 @@ function stripComponentContent(components: RetrievedComponent[]): RetrievedCompo
  *
  * Retrieval and design generation degrade independently: a vector-store or
  * embeddings failure still yields a design from the meaning alone, and a design
- * model failure falls back to a component-derived markdown — the job always
- * completes with a usable plan.
+ * model failure falls back to a component-derived markdown. A design reply that was
+ * cut off (non-stop finish reason) or timed out is not degraded: it fails the plan,
+ * because LLM finish reasons other than a normal stop and timeouts are failures.
  */
 export async function buildDesignPlan(input: {
   meaning: QueryMeaning;
@@ -76,6 +80,7 @@ export async function buildDesignPlan(input: {
     logGenerationPipelineEvent('info', 'design.doc.success', { characters: designMarkdown.length });
   } catch (error) {
     logGenerationPipelineEvent('error', 'design.doc.failed', { error: errorMessage(error) });
+    if (error instanceof LlmFinishReasonError || isLlmTimeoutError(error)) throw error;
     designMarkdown = buildFallbackDesignMarkdown(meaning, publicComponents);
   }
 

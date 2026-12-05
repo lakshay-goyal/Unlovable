@@ -5,6 +5,8 @@ import {
 } from 'code-generation-worker/src/features/edits/edit-apply-pipeline.ts';
 import { LlmCallFailedError } from 'code-generation-worker/src/features/llm/llm-types.ts';
 
+import { applyFileEditsToFiles } from '@repo/project-revisions';
+
 import { FakeLlmStreamClient } from '../../testing/fake-llm-stream-client';
 
 import {
@@ -257,5 +259,33 @@ describe('edit apply pipeline with fallbacks', () => {
     expect(selfCorrectRequests[0]?.messages.at(-1)?.content).toContain(
       'SECOND BLOCK SEARCH THAT IS MISSING'
     );
+  });
+});
+
+describe('edit apply pipeline with a model path written as ./path', () => {
+  test('the self-correct call still shows the failed SEARCH when the model wrote ./ before the path', async () => {
+    const llmStreamClient = new FakeLlmStreamClient(64);
+    // The real edit engine reports the normalized path (src/...) for an edit written as ./src/....
+    const pipeline = new EditApplyPipeline({
+      applyEdits: applyFileEditsToFiles,
+      parseEdits: parseFixtureEditsXml,
+      llmStreamClient,
+      fuzzyMinimumSimilarity: 0.9,
+      model: TEST_EDIT_MODEL,
+      fallbackModel: TEST_FALLBACK_MODEL,
+    });
+    llmStreamClient.scriptResult({ text: readEditFixture('self-correct-reply.xml') });
+
+    const result = await runPipeline(pipeline, loadBaseAppFiles(), [
+      unmatchedPatch(`./${FEATURES_PATH}`),
+    ]);
+
+    expect(llmStreamClient.requests).toHaveLength(1);
+    expect(llmStreamClient.requests[0]!.messages.at(-1)?.content).toContain(
+      'THIS TEXT IS NOT IN THE FILE'
+    );
+    expect(result.fileResults).toEqual([
+      { path: FEATURES_PATH, status: 'applied', strategy: 'self_correct', changed: true },
+    ]);
   });
 });

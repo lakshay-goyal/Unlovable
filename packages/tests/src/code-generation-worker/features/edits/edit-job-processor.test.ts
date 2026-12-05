@@ -660,3 +660,50 @@ describe('edit turn job processor — edge cases', () => {
     expect(setup.turn(EDIT_TURN_ID)?.status).toBe('completed');
   });
 });
+
+describe('edit turn job processor — a turn the stale reaper failed meanwhile', () => {
+  /** The reaper fails the running turn while the model is still answering. */
+  function reapTurnDuringTheModelCall(setup: Awaited<ReturnType<typeof createEditJobTestSetup>>) {
+    const streamChatCompletion = setup.llmStreamClient.streamChatCompletion.bind(
+      setup.llmStreamClient
+    );
+    setup.llmStreamClient.streamChatCompletion = async (...args) => {
+      await setup.turnRepository.markTurnAsFailed({
+        turnId: EDIT_TURN_ID,
+        reason: 'internal_error',
+        message: 'The turn stopped responding.',
+      });
+      return streamChatCompletion(...args);
+    };
+  }
+
+  test('a model failure publishes no second turn_failed and keeps the reaper outcome', async () => {
+    const setup = await createEditJobTestSetup();
+    setup.seedCurrentEditTurn();
+    setup.llmStreamClient.scriptError(new LlmCallFailedError('idle_timeout', 'No text.'));
+    reapTurnDuringTheModelCall(setup);
+
+    await setup.runEdit();
+
+    expect(setup.turn(EDIT_TURN_ID)).toMatchObject({
+      status: 'failed',
+      failureReason: 'internal_error',
+    });
+    expect(eventsOfType(setup.projectEvents(), 'turn_failed')).toEqual([]);
+  });
+
+  test('a commit still publishes the revision and asks for its preview, but not turn_completed', async () => {
+    const setup = await createSuccessfulEditSetup();
+    reapTurnDuringTheModelCall(setup);
+
+    await setup.runEdit();
+
+    expect(setup.headRevisionId()).toBe('rev_2');
+    expect(setup.turn(EDIT_TURN_ID)?.status).toBe('failed');
+    expect(eventsOfType(setup.projectEvents(), 'revision_committed')).toHaveLength(1);
+    expect(eventsOfType(setup.projectEvents(), 'turn_completed')).toEqual([]);
+    expect(setup.previewJobQueue.enqueuedJobs.map((job) => job.payload.kind)).toEqual([
+      'preview.ensure',
+    ]);
+  });
+});

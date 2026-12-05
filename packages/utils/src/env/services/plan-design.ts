@@ -23,6 +23,7 @@ const designEnvironmentSchema = z.object({
   OPENROUTER_DESIGN_MODEL: z.preprocess(blankAsUnset, z.string().default(DEFAULT_DESIGN_MODEL)),
   PLAN_DESIGN_MAX_TOKENS: positiveInteger(16_000),
   PLAN_DESIGN_TEMPERATURE: z.preprocess(blankAsUnset, z.coerce.number().min(0).max(2).default(0.4)),
+  PLAN_DESIGN_TIMEOUT_MS: positiveInteger(300_000),
 });
 
 /** Reads and validates the design pipeline environment; throws naming every invalid variable. */

@@ -127,4 +127,58 @@ describe('findFuzzyMatch', () => {
       'alpha();\nbeta(2);\ngamma();'
     );
   });
+
+  test('a large non-matching SEARCH in a big file is not found without blocking the worker', () => {
+    // 1,500 code-like lines and a 40-line SEARCH with the same shape but other
+    // names and numbers: every window is close enough that the old exhaustive
+    // Levenshtein scan ran for over a minute.
+    const fileLines: string[] = [];
+    for (let lineNumber = 0; lineNumber < 1_500; lineNumber++) {
+      fileLines.push(
+        `  const value${lineNumber} = computeTotal(items[${lineNumber % 13}], { offset: ${lineNumber} });`
+      );
+    }
+    const searchLines: string[] = [];
+    for (let lineNumber = 0; lineNumber < 40; lineNumber++) {
+      searchLines.push(
+        `  const result${lineNumber + 7_000} = computeTotals(entries[${lineNumber % 11}], { shift: ${lineNumber * 9} });`
+      );
+    }
+
+    const startedAt = performance.now();
+    const match = findFuzzyMatch({
+      fileContent: fileLines.join('\n'),
+      search: searchLines.join('\n'),
+      replace: 'replaced();',
+      minimumSimilarity: 0.9,
+    });
+    const elapsedMilliseconds = performance.now() - startedAt;
+
+    expect(match).toEqual({ status: 'not_found' });
+    expect(elapsedMilliseconds).toBeLessThan(2_000);
+  });
+
+  test('a SEARCH with one typo is still found near the end of a big file', () => {
+    const fileLines: string[] = [];
+    for (let lineNumber = 0; lineNumber < 1_500; lineNumber++) {
+      fileLines.push(`  const value${lineNumber} = computeTotal(items, ${lineNumber});`);
+    }
+    const fileContent = fileLines.join('\n');
+    const searchLines = fileLines.slice(1_400, 1_440);
+    searchLines[20] = searchLines[20]!.replace('computeTotal', 'computeTotel');
+
+    const match = findFuzzyMatch({
+      fileContent,
+      search: searchLines.join('\n'),
+      replace: 'replaced();',
+      minimumSimilarity: 0.9,
+    });
+
+    expect(match.status).toBe('found');
+    if (match.status !== 'found') return;
+    expect(match.strategy).toBe('fuzzy');
+    expect(applyFoundMatchToContent({ fileContent, ...match })).toBe(
+      [...fileLines.slice(0, 1_400), 'replaced();', ...fileLines.slice(1_440)].join('\n')
+    );
+  });
 });

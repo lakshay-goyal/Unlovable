@@ -11,10 +11,14 @@ apps/mobile/ios/Pods
 apps/mobile/android/.gradle
 apps/mobile/android/build
 
-# Environment files
+# Environment files (any depth, so apps/*/.env* never reach an image; examples stay)
 .env
 .env.local
 .env.*.local
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
 apps/docker/env/.env.*
 !apps/docker/env/.env.*.example
 
@@ -50,6 +54,9 @@ coverage
 
 # Turbo cache
 **/.turbo
+
+# Docs media (~115 MB of images and video); no package.json, no build reads it
+packages/assets
 
 # Docker itself (not needed inside images)
 docker-compose.yml

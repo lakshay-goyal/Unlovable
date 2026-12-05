@@ -53,7 +53,17 @@ export interface GenerationStartRepository {
     jobId: string;
   }): Promise<BackfillClaimResult>;
   completeBackfillTurn(input: { turnId: string; resultRevisionId: string }): Promise<void>;
-  failBackfillTurn(input: { turnId: string; message: string }): Promise<void>;
+  /**
+   * Fails the backfill turn. When the project never got a revision it is archived and the
+   * code generation row is unlinked, so a later restore claims the row again instead of
+   * finding a project without a head forever.
+   */
+  failBackfillTurn(input: {
+    turnId: string;
+    message: string;
+    projectId: string;
+    codeGenerationId: string;
+  }): Promise<void>;
 }
 
 export class BackfillLostRaceError extends Error {

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { PLAN_PROMPT_MAX_CHARACTERS } from '@repo/utils/constants/generation/app';
+
 /** Default OpenRouter model used for query validation and meaning extraction. */
 export const DEFAULT_QUERY_MODEL = 'google/gemini-2.5-flash-lite';
 
@@ -24,7 +26,7 @@ const planEnvironmentSchema = z.object({
   REDIS_URL: urlWithDefault('redis://localhost:6379'),
   REDIS_RETRY_MS: positiveInteger(2_000),
   OPENROUTER_QUERY_MODEL: textWithDefault(DEFAULT_QUERY_MODEL),
-  PLAN_QUERY_MAX_CHARACTERS: positiveInteger(2_000),
+  PLAN_QUERY_MAX_CHARACTERS: positiveInteger(PLAN_PROMPT_MAX_CHARACTERS),
   OPENROUTER_SITE_NAME: textWithDefault('Unlovable'),
   OPENROUTER_SITE_URL: urlWithDefault('https://unlovable.local'),
   OPENROUTER_API_KEY: z.preprocess(blankAsUnset, z.string().optional()),

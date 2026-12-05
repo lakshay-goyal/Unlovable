@@ -27,6 +27,7 @@ export function createPlanStreamToken(
     ...input,
     expiresAt,
     nonce: randomBytes(12).toString('hex'),
+    typ: 'plan_stream',
   };
   const encodedPayload = base64UrlEncode(JSON.stringify(payload));
   const signature = signPayload(encodedPayload, options.secret);

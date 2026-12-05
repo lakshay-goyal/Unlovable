@@ -3,6 +3,7 @@ import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
 import {
   CODEGEN_EVENTS_CHANNEL,
+  EVENT_STREAM_EXPIRE_AFTER_FINISH_SECONDS,
   PROJECT_EVENTS_CHANNEL,
   buildCodegenEventStreamKey,
   buildProjectEventStreamKey,
@@ -34,15 +35,26 @@ export function createWorkerEventPublisher(writer: JobEventStreamWriter) {
       this: void,
       event: CodeGenerationStreamEvent
     ): Promise<void> {
+      const streamKey = buildCodegenEventStreamKey(event.codeGenerationId);
       try {
-        await writer.appendEvent({
-          streamKey: buildCodegenEventStreamKey(event.codeGenerationId),
-          pubSubChannel: CODEGEN_EVENTS_CHANNEL,
-          event,
-        });
+        await writer.appendEvent({ streamKey, pubSubChannel: CODEGEN_EVENTS_CHANNEL, event });
       } catch (error) {
         logGenerationPipelineEvent('error', 'codegen.events.publish.failed', {
           eventType: event.type,
+          codeGenerationId: event.codeGenerationId,
+          error: error instanceof Error ? error.message : String(error),
+        });
+        return;
+      }
+      if (event.type !== 'completed' && event.type !== 'error') return;
+      // A finished generation's stream only serves late reconnects: let Redis drop it a day later.
+      try {
+        await writer.expireStreamLater({
+          streamKey,
+          afterSeconds: EVENT_STREAM_EXPIRE_AFTER_FINISH_SECONDS,
+        });
+      } catch (error) {
+        logGenerationPipelineEvent('warn', 'codegen.events.expire.failed', {
           codeGenerationId: event.codeGenerationId,
           error: error instanceof Error ? error.message : String(error),
         });

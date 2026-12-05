@@ -29,6 +29,7 @@
  */
 import {
   CODEGEN_EVENTS_CHANNEL,
+  EVENT_STREAM_EXPIRE_AFTER_FINISH_SECONDS,
   PROJECT_EVENTS_CHANNEL,
   buildCodegenEventStreamKey,
   buildProjectEventStreamKey,
@@ -76,11 +77,17 @@ export async function publishLegacyCodegenErrorSafely(
     message: input.message,
     createdAt: input.createdAt,
   };
+  const streamKey = buildCodegenEventStreamKey(row.codeGenerationId);
   try {
     await dependencies.eventWriter.appendEvent({
-      streamKey: buildCodegenEventStreamKey(row.codeGenerationId),
+      streamKey,
       pubSubChannel: CODEGEN_EVENTS_CHANNEL,
       event,
+    });
+    // The generation is finished: its stream only serves late reconnects for a day.
+    await dependencies.eventWriter.expireStreamLater({
+      streamKey,
+      afterSeconds: EVENT_STREAM_EXPIRE_AFTER_FINISH_SECONDS,
     });
   } catch (error) {
     dependencies.log('warn', 'codegen.orchestrator.event.publish_failed', {

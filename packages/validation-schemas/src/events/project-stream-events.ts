@@ -8,7 +8,7 @@ import {
   type ProjectStreamEvent,
 } from '@repo/shared-types/projects';
 
-import { streamLogLevelSchema } from './codegen-stream-events';
+import { previewUrlSchema, streamLogLevelSchema } from './codegen-stream-events';
 import { parseWithStreamEventSchema } from './stream-event-parsing';
 
 import type {
@@ -112,7 +112,7 @@ const projectStreamEventSchema = z.discriminatedUnion('type', [
     ...projectIds,
     revisionId: z.string(),
     sandboxId: z.string(),
-    previewUrl: z.string(),
+    previewUrl: previewUrlSchema,
   }),
   z.object({
     type: z.literal('preview_failed'),

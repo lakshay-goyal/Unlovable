@@ -114,6 +114,8 @@ export type RevisionDiffResponseData = {
   patch: string | null;
 };
 export type StopPreviewResponseData = { queued: boolean };
+/** `GET /api/projects/:projectId/preview`: the active preview session, if any. */
+export type ProjectPreviewResponseData = { preview: PreviewSessionSummary | null };
 export type EnsurePreviewResponseData = {
   preview: PreviewSessionSummary | null;
   queued: boolean;
@@ -191,7 +193,7 @@ export type PreviewStopJobPayload = {
   kind: 'preview.stop';
   projectId: string;
   userId: string;
-  reason: 'user_requested' | 'project_archived';
+  reason: 'user_requested' | 'project_archived' | 'create_failed';
 };
 export type PreviewJobPayload = PreviewEnsureJobPayload | PreviewStopJobPayload;
 

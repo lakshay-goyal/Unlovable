@@ -8,6 +8,13 @@ export const techStacks = ['nextjs', 'reactjs', 'react-native'] as const;
 // Build modes
 export const buildModes = ['plan', 'build'] as const;
 
+/**
+ * Longest plan prompt, in characters. The API rejects longer prompts with a 400 and the plan
+ * worker's query-validation limit (`PLAN_QUERY_MAX_CHARACTERS`) defaults to the same value, so a
+ * prompt the API accepts is never failed later by the worker.
+ */
+export const PLAN_PROMPT_MAX_CHARACTERS = 2_000;
+
 // Tech stack labels for display
 export const techStackLabels = {
   nextjs: 'Next.js',

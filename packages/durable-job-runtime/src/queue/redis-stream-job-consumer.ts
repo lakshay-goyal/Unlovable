@@ -458,7 +458,10 @@ export class RedisStreamJobConsumer<TPayload> {
     }
   }
 
-  /** Renews the lease. Returns false when this worker no longer owns the entry. */
+  /**
+   * Renews the lease. Returns true only when Redis confirmed this worker still owns the entry;
+   * false when it lost it or the call failed (ownership unknown).
+   */
   private async extendLease(
     entryId: string,
     workerName: string,
@@ -467,9 +470,11 @@ export class RedisStreamJobConsumer<TPayload> {
     try {
       return await extendEntryLease(this.commandContext(client), { entryId, workerName });
     } catch (error) {
-      // Safe to continue: the next extension tries again; a crash is what reclaim is for.
+      // Safe to continue: the periodic renewal tries again next tick. For a failed attempt,
+      // "unknown" must not schedule a retry (the reclaimer may have scheduled one already);
+      // the entry stays pending and the reclaimer counts it as one crashed attempt.
       this.log('warn', 'lease.extend_failed', { entryId, errorMessage: readErrorMessage(error) });
-      return true;
+      return false;
     }
   }
 

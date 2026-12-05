@@ -193,6 +193,39 @@ describe('PreviewRestoreService', () => {
     expect(previewJobQueue.enqueuedJobs).toEqual([]);
   });
 
+  test('a restore after a failed backfill claims the generation again and queues its preview', async () => {
+    // Arrange: the first restore fails while committing revision 1.
+    const { service, store, revisionStore, previewJobQueue, plan } = createKit();
+    const record = store.addCodeGeneration({
+      planId: plan.id,
+      status: 'completed',
+      artifactXml: legacyXml,
+    });
+    revisionStore.failNextCommitWith(new Error('S3 PutObject failed.'));
+    await expect(
+      service.restorePreviewForCodeGeneration({ userId: ownerId, codeGenerationId: record.id })
+    ).rejects.toBeInstanceOf(ConflictError);
+    const failedProject = store.projects[0]!;
+    expect(failedProject.archivedAt).not.toBeNull();
+    expect(store.codeGeneration(record.id)).toMatchObject({ projectId: null, turnId: null });
+
+    // Act: the user retries.
+    await service.restorePreviewForCodeGeneration({ userId: ownerId, codeGenerationId: record.id });
+
+    // Assert: a fresh project got revision 1 and its preview was queued.
+    const linkedProjectId = store.codeGeneration(record.id)!.projectId;
+    expect(linkedProjectId).not.toBeNull();
+    expect(linkedProjectId).not.toBe(failedProject.id);
+    const headRevisionId = revisionStore.headRevisionIdByProject.get(linkedProjectId!)!;
+    expect(previewJobQueue.enqueuedJobs.map((job) => job.payload)).toEqual([
+      expect.objectContaining({
+        kind: 'preview.ensure',
+        projectId: linkedProjectId,
+        revisionId: headRevisionId,
+      }),
+    ]);
+  });
+
   // TP24 (R8, R11) — edge case from edge-case-finder
   test('TP24 a row linked to a missing project, or to a project without a head, answers the unavailable conflict and queues nothing', async () => {
     // Arrange

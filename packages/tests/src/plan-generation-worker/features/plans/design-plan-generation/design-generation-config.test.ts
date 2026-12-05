@@ -24,6 +24,7 @@ describe('design pipeline configuration', () => {
       OPENROUTER_DESIGN_MODEL: DEFAULT_DESIGN_MODEL,
       PLAN_DESIGN_MAX_TOKENS: 16_000,
       PLAN_DESIGN_TEMPERATURE: 0.4,
+      PLAN_DESIGN_TIMEOUT_MS: 300_000,
     });
   });
 

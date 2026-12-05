@@ -185,6 +185,7 @@ async function buildPreviewJobConsumer(
     CODEGEN_JOBS_STREAM,
     JOB_DEDUPLICATE_SECONDS,
     JOB_RETRY_DELAYS_MS,
+    PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
     PREVIEW_JOBS_STREAM,
     PREVIEW_WORKERS_GROUP,
   } = await import('@repo/utils/constants');
@@ -216,6 +217,11 @@ async function buildPreviewJobConsumer(
       redisUrl: serviceConfiguration.redisUrl,
       streamKey: CODEGEN_JOBS_STREAM,
       defaultDeduplicateForSeconds: JOB_DEDUPLICATE_SECONDS,
+    }),
+    previewJobQueue: new runtime.RedisStreamJobQueue<PreviewJobPayload>({
+      redisUrl: serviceConfiguration.redisUrl,
+      streamKey: PREVIEW_JOBS_STREAM,
+      defaultDeduplicateForSeconds: PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
     }),
     publishProjectEventSafely: workerEventPublisher.publishProjectEventSafely,
     legacyMirror: new LegacyCodegenPreviewMirror({

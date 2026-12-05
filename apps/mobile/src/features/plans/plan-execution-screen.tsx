@@ -185,6 +185,7 @@ export default function ExecutionScreen() {
       setPlanNeedsPolling(false);
       const socket = new WebSocket(storedStream.url);
       planSocketRef.current = socket;
+      let streamFinished = false;
 
       socket.onmessage = (message) => {
         const event = parsePlanStreamMessage(message.data);
@@ -194,6 +195,10 @@ export default function ExecutionScreen() {
             console.warn('[plan-stream] ignored an invalid plan stream message');
           }
           return;
+        }
+
+        if (event.type === 'completed' || event.type === 'error') {
+          streamFinished = true;
         }
 
         try {
@@ -206,6 +211,17 @@ export default function ExecutionScreen() {
       socket.onerror = () => {
         setPlanNeedsPolling(true);
       };
+
+      // A clean close (e.g. a gateway restart) mid-plan fires no error event, and the gateway
+      // does not replay missed events: reload the saved plan and poll until it finishes.
+      socket.onclose = () => {
+        if (disposed || streamFinished) {
+          return;
+        }
+
+        setPlanNeedsPolling(true);
+        void refreshPlan().catch(() => null);
+      };
     }
 
     void connectPlanStream();
@@ -215,7 +231,7 @@ export default function ExecutionScreen() {
       planSocketRef.current?.close();
       planSocketRef.current = null;
     };
-  }, [currentPlanId, effectivePlanJobId, handlePlanEvent, planIsTerminal]);
+  }, [currentPlanId, effectivePlanJobId, handlePlanEvent, planIsTerminal, refreshPlan]);
 
   useEffect(() => {
     if (!planNeedsPolling || !planId || !isGenerationInProgress(planStatus)) {

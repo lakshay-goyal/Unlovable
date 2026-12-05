@@ -24,6 +24,22 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+      # Same image, credentials and host port as the dev compose Postgres, so the
+      # Postgres integration tests run in CI instead of skipping.
+      postgres:
+        image: postgres:16-alpine
+        ports: ['5434:5432']
+        env:
+          POSTGRES_USER: unlovable
+          POSTGRES_PASSWORD: unlovable
+          POSTGRES_DB: unlovable
+        options: >-
+          --health-cmd "pg_isready -U unlovable -d unlovable"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://unlovable:unlovable@localhost:5434/unlovable
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,6 +60,9 @@ jobs:
 
       - name: Type check
         run: bun run check-types
+
+      - name: Apply database migrations
+        run: bun run --cwd packages/database db:migrate
 
       - name: Run test suite
         run: bun run test

@@ -144,6 +144,10 @@ export default function PreviewScreen() {
             <WebView
               ref={webViewRef}
               source={{ uri: previewUrl }}
+              // The preview runs generated code: never let it navigate to app schemes
+              // (tel:, intent:, custom deep links) or local files, only to web pages.
+              originWhitelist={WEB_ORIGINS}
+              onShouldStartLoadWithRequest={(request) => isWebPageUrl(request.url)}
               style={styles.webview}
               onError={() => setErrorMessage('Preview failed to load.')}
               onLoadEnd={() => setIsWebViewLoading(false)}
@@ -169,6 +173,12 @@ export default function PreviewScreen() {
       ) : null}
     </Screen>
   );
+}
+
+const WEB_ORIGINS = ['https://*', 'http://*'];
+
+function isWebPageUrl(url: string): boolean {
+  return url.startsWith('https://') || url.startsWith('http://') || url === 'about:blank';
 }
 
 function NativeModuleMissingState() {

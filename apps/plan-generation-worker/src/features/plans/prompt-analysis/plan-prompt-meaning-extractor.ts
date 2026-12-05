@@ -15,7 +15,7 @@ import type { QueryMeaning } from '@repo/shared-types';
 import type { EnhancedPromptState } from '@repo/shared-types/plan-generation-worker/features/plans/prompt-analysis/plan-prompt-analysis-state';
 
 const ENHANCED_PROMPT_SYSTEM_PROMPT =
-  "You rewrite user prompts into richer generation briefs for a website, web app, and UI generation service. Output ONLY the enhanced prompt text. Do not return JSON, markdown fences, labels, or commentary. Preserve the user's intent and add only reasonable context from the selected tech stack and mode.";
+  "You rewrite user prompts into richer generation briefs for a website, web app, and UI generation service. Output ONLY the enhanced prompt text. Do not return JSON, markdown fences, labels, or commentary. Preserve the user's intent and add only reasonable context from the selected tech stack and mode. Keep it under 250 words.";
 
 const MEANING_SYSTEM_PROMPT =
   'You extract structured metadata for a website, web app, and UI generation service. Return strict JSON only with intent, conciseSummary, targetAudience, requestedOutcome, constraints, assumptions, and missingContext. Do not rewrite the enhanced prompt.';

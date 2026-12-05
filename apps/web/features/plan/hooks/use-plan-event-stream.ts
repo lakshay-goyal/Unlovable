@@ -74,6 +74,17 @@ export function usePlanEventStream({
     socketRef.current = socket;
     let intentionalClose = false;
     let hasOpened = false;
+    // The gateway only forwards live events (no replay), so anything published before the
+    // socket opened, or while it was down, is only in the saved row: reload it then.
+    const refreshSavedPlan = (reason: string) => {
+      refreshPlan(planId).catch((error: unknown) => {
+        logPlanClient('web.plan.refresh.failed', {
+          planId,
+          reason,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      });
+    };
 
     socket.onopen = () => {
       hasOpened = true;
@@ -82,6 +93,7 @@ export function usePlanEventStream({
         planId,
       });
       dispatch({ type: 'error_message_set', message: null });
+      refreshSavedPlan('stream_opened');
     };
 
     socket.onmessage = (message) => {
@@ -156,6 +168,11 @@ export function usePlanEventStream({
         reason: event.reason,
         intentionalClose,
       });
+      const isPlanFinished =
+        terminalStatusRef.current === 'completed' || terminalStatusRef.current === 'failed';
+      if (!intentionalClose && !isPlanFinished) {
+        refreshSavedPlan('stream_closed');
+      }
     };
 
     return () => {

@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
-import { shouldConnectCodegenStream } from '../utils/codegen-stream';
+import { advanceCodegenStatus, shouldConnectCodegenStream } from '../utils/codegen-stream';
 import { createDebugEventId, logCodegenClient } from '../utils/debug-events';
 import { parseLiveBoltXml } from '../utils/live-bolt-xml';
 
@@ -70,16 +70,23 @@ export function useCodegenEventStream({
   status: string;
 }) {
   const codeGenerationId = codeGeneration?.id;
+  // The stream is keyed on this boolean, not on the statuses behind it: reopening the
+  // EventSource on every status change replayed the stream from its first event, and the
+  // replayed `queued` changed the status again, so it reconnected in a loop.
+  const shouldConnectStream = shouldConnectCodegenStream({
+    codeGenerationId,
+    status,
+    replayMode,
+    sandboxStatus,
+    projectId,
+  });
+  // Values the handlers read but that must not reopen the stream when they change.
+  const latestRef = useRef({ applyGenerationXmlFiles, effectiveJobId });
+  useEffect(() => {
+    latestRef.current = { applyGenerationXmlFiles, effectiveJobId };
+  }, [applyGenerationXmlFiles, effectiveJobId]);
 
   useEffect(() => {
-    const shouldConnectStream = shouldConnectCodegenStream({
-      codeGenerationId,
-      status,
-      replayMode,
-      sandboxStatus,
-      projectId,
-    });
-
     if (!shouldConnectStream || !codeGenerationId) {
       return;
     }
@@ -103,7 +110,7 @@ export function useCodegenEventStream({
         },
       ]);
       logCodegenClient('web.stream.open', {
-        jobId: effectiveJobId,
+        jobId: latestRef.current.effectiveJobId,
         codeGenerationId,
       });
     };
@@ -121,18 +128,18 @@ export function useCodegenEventStream({
       }
 
       if (event.type === 'queued') {
-        setStatus('queued');
+        setStatus((currentStatus) => advanceCodegenStatus(currentStatus, 'queued'));
         return;
       }
 
       if (event.type === 'claimed') {
-        setStatus('running');
+        setStatus((currentStatus) => advanceCodegenStatus(currentStatus, 'running'));
         setWorkerId(event.workerId);
         return;
       }
 
       if (event.type === 'artifact_metadata') {
-        setStatus('running');
+        setStatus((currentStatus) => advanceCodegenStatus(currentStatus, 'running'));
         setWorkerId(event.workerId);
         setArtifactTitle(event.title);
         return;
@@ -150,7 +157,7 @@ export function useCodegenEventStream({
 
         const parsed = parseLiveBoltXml(nextXml);
         setActions(parsed.actions);
-        applyGenerationXmlFiles(parsed.files, parsed.activeFilePath);
+        latestRef.current.applyGenerationXmlFiles(parsed.files, parsed.activeFilePath);
 
         if (parsed.errors.length) {
           setDebugEvents((currentEvents) => [...currentEvents, ...parsed.errors]);
@@ -262,7 +269,7 @@ export function useCodegenEventStream({
         setWorkerId(event.workerId);
         {
           const parsed = parseLiveBoltXml(liveXmlRef.current);
-          applyGenerationXmlFiles(parsed.files);
+          latestRef.current.applyGenerationXmlFiles(parsed.files);
           setActions(parsed.actions);
         }
         setCodeGeneration((currentCodeGeneration) =>
@@ -310,14 +317,9 @@ export function useCodegenEventStream({
       source.close();
     };
   }, [
-    applyGenerationXmlFiles,
     codeGenerationId,
-    effectiveJobId,
     liveXmlRef,
-    projectId,
     receivedRawChunkIndexesRef,
-    replayMode,
-    sandboxStatus,
     setActions,
     setActiveWorkspaceTab,
     setArtifactTitle,
@@ -332,6 +334,6 @@ export function useCodegenEventStream({
     setStatus,
     setStreamError,
     setWorkerId,
-    status,
+    shouldConnectStream,
   ]);
 }

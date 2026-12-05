@@ -1,3 +1,4 @@
+import { normalizeEditFilePath } from '@repo/project-revisions';
 import {
   MAXIMUM_FILES_WITH_FALLBACK_CALLS,
   DEFAULT_FALLBACK_CALL_TEMPERATURE,
@@ -47,12 +48,21 @@ function toPipelineStrategy(
   return outcome.strategy;
 }
 
+/**
+ * The edits for one outcome path. Outcomes carry the normalized path (`src/a.ts`) while the model
+ * may have written `./src/a.ts` or `src\a.ts`, so the edit's path is normalized the same way.
+ */
+function findEditsForPath(edits: FileEdit[], path: string): FileEdit[] {
+  return edits.filter((edit) => (normalizeEditFilePath(edit.path) ?? edit.path) === path);
+}
+
 /** All edits the model wrote for one path, as one edit (patches are merged so no block is lost). */
 function findFailedEditForPath(edits: FileEdit[], path: string): FileEdit {
-  const editsForPath = edits.filter((edit) => edit.path === path);
+  const editsForPath = findEditsForPath(edits, path);
   const blocks = [];
   for (const edit of editsForPath) {
-    if (edit.operation !== 'patch') return editsForPath[editsForPath.length - 1] ?? edit;
+    if (edit.operation !== 'patch')
+      return { ...(editsForPath[editsForPath.length - 1] ?? edit), path };
     blocks.push(...edit.blocks);
   }
   return { operation: 'patch', path, blocks };
@@ -176,7 +186,7 @@ export class EditApplyPipeline implements EditApplyPipelineContract {
       run.fileResults.push({ path, status: 'failed', reason: outcome.reason });
       return;
     }
-    const editsForPath = run.input.edits.filter((edit) => edit.path === path);
+    const editsForPath = findEditsForPath(run.input.edits, path);
     if (
       outcome.reason === 'file_already_exists' &&
       editsForPath.some((edit) => edit.operation === 'create')
@@ -237,9 +247,7 @@ export class EditApplyPipeline implements EditApplyPipelineContract {
     });
     const reply = await this.askModelForFallback(run, 'edit_self_correct', userMessage, path);
     if (!reply.isAnswered) return { isApplied: false, reason: reply.reason };
-    const editsForPath = this.dependencies
-      .parseEdits(reply.text)
-      .edits.filter((edit) => edit.path === path);
+    const editsForPath = findEditsForPath(this.dependencies.parseEdits(reply.text).edits, path);
     if (editsForPath.length === 0) return { isApplied: false, reason: failureReason };
     return this.retryEditsForPath(run, path, editsForPath);
   }
@@ -255,13 +263,10 @@ export class EditApplyPipeline implements EditApplyPipelineContract {
     });
     const reply = await this.askModelForFallback(run, 'edit_file_rewrite', userMessage, path);
     if (!reply.isAnswered) return { isApplied: false, reason: reply.reason };
-    const rewriteEdit = this.dependencies
-      .parseEdits(reply.text)
-      .edits.find(
-        (edit) =>
-          edit.path === path && (edit.operation === 'rewrite' || edit.operation === 'create')
-      );
-    if (!rewriteEdit || rewriteEdit.operation === 'patch' || rewriteEdit.operation === 'delete') {
+    const rewriteEdit = findEditsForPath(this.dependencies.parseEdits(reply.text).edits, path).find(
+      (edit) => edit.operation === 'rewrite' || edit.operation === 'create'
+    );
+    if (!rewriteEdit) {
       return { isApplied: false, reason: 'the file-rewrite reply held no complete file' };
     }
     // A 'create' for a missing file is accepted too; as a rewrite it applies either way.

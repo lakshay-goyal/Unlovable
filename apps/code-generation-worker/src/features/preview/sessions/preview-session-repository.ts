@@ -102,11 +102,15 @@ export class PostgresPreviewSessionRepository implements PreviewSessionRepositor
     sessionId: string;
     sandboxId: string;
     now: Date;
-  }): Promise<void> {
-    await (await this.getDatabase())
+  }): Promise<boolean> {
+    // Only an active row: a session stopped meanwhile (user stop) must not get a sandbox id
+    // nothing will ever kill.
+    const updated = await (await this.getDatabase())
       .update(previewSession)
       .set({ sandboxId: input.sandboxId, updatedAt: input.now })
-      .where(eq(previewSession.id, input.sessionId));
+      .where(this.isActiveSession(input.sessionId))
+      .returning({ id: previewSession.id });
+    return updated.length > 0;
   }
 
   async markPreviewSessionReady(input: {

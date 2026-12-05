@@ -22,7 +22,7 @@ when it fails.**
    `createdAt`) in `packages/service-integrations/src/plans/index.ts` (or a
    sibling module for a new pipeline), with a zod schema for anything parsed
    from Redis. Queue/channel names only in
-   `packages/service-integrations/src/constants/queues.ts`.
+   `packages/utils/src/constants/jobs/queues.ts`.
 3. **Stage code** in `apps/<worker>/src/features/<feature>/`, modelled on
    `planGeneration/.../worker/processor.ts`: `markRunning` → stage →
    `mark<Stage>` repository write →

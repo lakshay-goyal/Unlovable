@@ -1,4 +1,8 @@
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import {
+  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
+  buildPreviewEnsureFollowUpJobId,
+} from '@repo/utils/constants';
 import { getCodegenPreviewTemplate } from '@repo/utils/constants/generation/codegen';
 import { PREVIEW_UNSUPPORTED_STACK_MESSAGE } from '@repo/utils/constants/generation/preview';
 
@@ -45,21 +49,71 @@ export class PreviewEnsureJobProcessor {
       dependencies: this.dependencies,
     });
     // Step 2: whatever happens below, stop the keep-alive and free the lock.
+    let shownRevisionId: string | null | undefined;
     try {
-      await this.ensurePreviewWhileHoldingLock(payload, context, lock);
+      shownRevisionId = await this.ensurePreviewWhileHoldingLock(payload, context, lock);
     } finally {
       await lock.release();
     }
+    // Step 15: an ensure for a newer HEAD may have given up on our lock meanwhile; queue it again.
+    if (shownRevisionId !== undefined) {
+      await this.enqueueEnsureWhenHeadMovedOn(payload, context, shownRevisionId);
+    }
   }
 
+  /** Queues an ensure for HEAD when it is not the revision this job just handled. Never throws. */
+  private async enqueueEnsureWhenHeadMovedOn(
+    payload: PreviewEnsureJobPayload,
+    context: JobHandlerContext,
+    shownRevisionId: string | null
+  ): Promise<void> {
+    try {
+      const project = await this.dependencies.turnRepository.findProjectById(payload.projectId);
+      const headRevisionId = project?.headRevisionId ?? null;
+      if (!project || project.archivedAt || headRevisionId === null) return;
+      if (headRevisionId === shownRevisionId) return;
+      const result = await this.dependencies.previewJobQueue.enqueueJob({
+        // Its own id: the original job for this HEAD may still sit in its deduplication window.
+        jobId: buildPreviewEnsureFollowUpJobId(payload.projectId, headRevisionId, shownRevisionId),
+        payload: {
+          kind: 'preview.ensure',
+          projectId: payload.projectId,
+          userId: payload.userId,
+          revisionId: headRevisionId,
+          triggeredByTurnId: null,
+          reason: 'revision_committed',
+        },
+        deduplicateForSeconds: PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
+      });
+      logGenerationPipelineEvent('info', 'codegen.preview.ensure.follow_up_for_newer_head', {
+        jobId: context.jobId,
+        projectId: payload.projectId,
+        shownRevisionId,
+        headRevisionId,
+        status: result.status,
+      });
+    } catch (error) {
+      // The next heartbeat or page open ensures HEAD again.
+      logGenerationPipelineEvent('warn', 'codegen.preview.ensure.follow_up_failed', {
+        jobId: context.jobId,
+        projectId: payload.projectId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  /**
+   * Returns the revision the sandbox now shows (null after a warm job), or undefined when the
+   * job stopped before reaching a sandbox (no project, unsupported stack, sandbox not created).
+   */
   private async ensurePreviewWhileHoldingLock(
     payload: PreviewEnsureJobPayload,
     context: JobHandlerContext,
     lock: PreviewJobLock
-  ): Promise<void> {
+  ): Promise<string | null | undefined> {
     // Step 3: nothing to preview for a deleted or archived project.
     const project = await this.loadProjectOrStop(payload.projectId);
-    if (!project) return;
+    if (!project) return undefined;
 
     // Step 4: always show HEAD, so a late job never rolls the preview back.
     const targetRevisionId = this.chooseTargetRevisionId(payload, project);
@@ -70,7 +124,7 @@ export class PreviewEnsureJobProcessor {
       targetRevisionId,
       context
     );
-    if (!template) return;
+    if (!template) return undefined;
 
     const job = this.createEnsureJob({
       payload,
@@ -87,7 +141,7 @@ export class PreviewEnsureJobProcessor {
     // Step 7: no usable sandbox → create exactly one (after killing leftovers).
     if (!job.progress.sandboxId) {
       const isCreated = await this.sessions.createSandboxForProject(job);
-      if (!isCreated) return;
+      if (!isCreated) return undefined;
     }
 
     // Step 8: warm mode only makes sure a sandbox exists.
@@ -97,7 +151,7 @@ export class PreviewEnsureJobProcessor {
         projectId: project.id,
         sandboxId: job.progress.sandboxId,
       });
-      return;
+      return null;
     }
 
     // Steps 9–12: bring the sandbox to the target revision and check the dev server.
@@ -112,9 +166,10 @@ export class PreviewEnsureJobProcessor {
     // Steps 13–14: tell everyone the result.
     if (verdict === 'healthy') {
       await this.results.reportHealthyPreview(job, job.targetRevisionId);
-      return;
+      return job.targetRevisionId;
     }
     await this.results.reportUnhealthyPreviewAndMaybeRepair(job, job.targetRevisionId, verdict);
+    return job.targetRevisionId;
   }
 
   // Step 3
