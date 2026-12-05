@@ -29,3 +29,14 @@ export const JOB_DEFAULT_MAX_ATTEMPTS = 3;
 export const JOB_RETRY_DELAYS_MS = [2_000, 10_000, 30_000] as const;
 export const JOB_DEDUPLICATE_SECONDS = 86_400;
 export const EVENT_STREAM_EXPIRE_AFTER_FINISH_SECONDS = 86_400;
+
+// Outbound HTTP timeouts for calls that had none.
+/** One OpenRouter `/embeddings` batch (plan retrieval and component indexing). */
+export const EMBEDDINGS_REQUEST_TIMEOUT_MS = 30_000;
+/** S3 clients: time to open a connection, then the longest a socket may sit idle mid-request. */
+export const S3_CONNECTION_TIMEOUT_MS = 5_000;
+export const S3_REQUEST_TIMEOUT_MS = 30_000;
+/** Web and mobile calls through `BackendApiClient`; every backend route answers quickly (work is queued). */
+export const BACKEND_API_REQUEST_TIMEOUT_MS = 30_000;
+/** Server-side page loads in apps/web: a hung backend fails the render instead of holding it open. */
+export const WEB_SERVER_BACKEND_FETCH_TIMEOUT_MS = 10_000;

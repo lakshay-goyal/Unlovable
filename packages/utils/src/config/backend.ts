@@ -32,11 +32,9 @@ const backendEnvironmentSchema = createBackendEnvironmentSchema({
 export function parseBackendEnv(environment: Record<string, string | undefined>) {
   const result = backendEnvironmentSchema.safeParse(environment);
   if (!result.success) {
+    // Name the variable, never echo its value: URLs such as REDIS_URL can carry a password.
     const problems = result.error.issues
-      .map((issue) => {
-        const name = issue.path.join('.');
-        return `${name}="${environment[name] ?? ''}": ${issue.message}`;
-      })
+      .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
       .join('; ');
     throw new Error(`Invalid backend environment. ${problems}`);
   }

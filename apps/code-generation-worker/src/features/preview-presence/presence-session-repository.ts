@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 
 import { codeGeneration, previewSession, project } from '@repo/database/schema';
 
@@ -53,7 +53,12 @@ export class PostgresPresenceSessionRepository implements PresenceSessionReposit
       })
       .from(previewSession)
       .where(and(isActivePreviewSession, isNotNull(previewSession.sandboxId)))
-      .orderBy(previewSession.updatedAt)
+      // Sessions being built or watched first: paused rows sit untouched for up to a day with old
+      // updatedAt, and a batch full of them must not keep a viewer's sandbox from being extended.
+      .orderBy(
+        sql`case when ${previewSession.status} = 'paused' then 1 else 0 end`,
+        previewSession.updatedAt
+      )
       .limit(limit);
     return rows.map((row) => ({
       ...row,

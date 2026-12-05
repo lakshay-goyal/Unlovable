@@ -228,7 +228,7 @@ describe('CreateGenerationJobProcessor happy path', () => {
   });
 
   // TP08 (R6)
-  test('TP08 the model request uses purpose create, prompt version create@3, the configured models and the boltAction boundary tag', async () => {
+  test('TP08 the model request uses purpose create, prompt version create@4, the configured models and the boltAction boundary tag', async () => {
     const setup = await setupWithLandingPageReply();
     const { payload } = setup;
 
@@ -237,7 +237,7 @@ describe('CreateGenerationJobProcessor happy path', () => {
     expect(setup.llmStreamClient.requests).toEqual([
       {
         purpose: 'create',
-        promptVersion: 'create@3',
+        promptVersion: 'create@4',
         model: TEST_CODEGEN_MODEL,
         fallbackModel: TEST_FALLBACK_MODEL,
         messages: buildCreateGenerationMessages(
@@ -718,5 +718,36 @@ describe('mapCreateJobErrorToTurnFailure', () => {
     });
     expect(mapCreateJobErrorToTurnFailure(new PermanentJobFailure('bad job'))).toBeNull();
     expect(mapCreateJobErrorToTurnFailure(new Error('connection refused'))).toBeNull();
+  });
+});
+
+describe('CreateGenerationJobProcessor releases the warm sandbox of a failed create', () => {
+  test('a failed create queues a preview stop after the warm ensure, so the warmed sandbox is not kept alive', async () => {
+    const setup = createCreateJobTestSetup();
+    setup.llmStreamClient.scriptError(new LlmCallFailedError('provider_error', 'upstream 502'));
+
+    await setup.run();
+
+    expect(setup.turn()?.status).toBe('failed');
+    expect(setup.previewJobQueue.enqueuedJobs.map((job) => job.payload)).toEqual([
+      expect.objectContaining({ kind: 'preview.ensure', revisionId: null }),
+      {
+        kind: 'preview.stop',
+        projectId: setup.payload.projectId,
+        userId: setup.payload.userId,
+        reason: 'create_failed',
+      },
+    ]);
+  });
+
+  test('a successful create queues no preview stop', async () => {
+    const setup = await setupWithLandingPageReply({});
+
+    await setup.run();
+
+    expect(setup.turn()?.status).toBe('completed');
+    expect(
+      setup.previewJobQueue.enqueuedJobs.filter((job) => job.payload.kind === 'preview.stop')
+    ).toEqual([]);
   });
 });

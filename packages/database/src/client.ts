@@ -15,11 +15,27 @@ const globalForDb = globalThis as typeof globalThis & {
   __unlovableDbPool?: pg.Pool;
 };
 
-export const pool =
-  globalForDb.__unlovableDbPool ??
-  new pg.Pool({
-    connectionString,
+/**
+ * A pool without an 'error' listener crashes the process when an idle client loses its
+ * connection (Postgres restart, network blip). The pool drops that client by itself, so
+ * logging is enough. Registered once, when the pool is created.
+ */
+function createPool(): pg.Pool {
+  const createdPool = new pg.Pool({ connectionString });
+  createdPool.on('error', (error) => {
+    console.error(
+      JSON.stringify({
+        scope: 'database',
+        stage: 'database.pool.idle_client_error',
+        timestamp: new Date().toISOString(),
+        error: error.message,
+      })
+    );
   });
+  return createdPool;
+}
+
+export const pool = globalForDb.__unlovableDbPool ?? createPool();
 
 if (cachePool) {
   globalForDb.__unlovableDbPool = pool;

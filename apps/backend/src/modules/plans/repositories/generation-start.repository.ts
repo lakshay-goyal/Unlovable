@@ -292,9 +292,39 @@ export class PostgresGenerationStartRepository implements GenerationStartReposit
       .where(and(eq(turn.id, input.turnId), inArray(turn.status, UNFINISHED_TURN_STATUSES)));
   }
 
-  async failBackfillTurn(input: { turnId: string; message: string }): Promise<void> {
+  async failBackfillTurn(input: {
+    turnId: string;
+    message: string;
+    projectId: string;
+    codeGenerationId: string;
+  }): Promise<void> {
     const database = await this.database();
-    await this.failTurnIfUnfinished(database, input.turnId, input.message);
+    await database.transaction(async (transaction) => {
+      await this.failTurnIfUnfinished(transaction, input.turnId, input.message);
+      // Only a project that never got revision 1 is released; one with a head still restores.
+      const now = new Date();
+      const archived = await transaction
+        .update(project)
+        .set({ archivedAt: now, updatedAt: now })
+        .where(
+          and(
+            eq(project.id, input.projectId),
+            isNull(project.headRevisionId),
+            isNull(project.archivedAt)
+          )
+        )
+        .returning({ id: project.id });
+      if (archived.length === 0) return;
+      await transaction
+        .update(codeGeneration)
+        .set({ projectId: null, turnId: null, updatedAt: now })
+        .where(
+          and(
+            eq(codeGeneration.id, input.codeGenerationId),
+            eq(codeGeneration.projectId, input.projectId)
+          )
+        );
+    });
   }
 
   private async failTurnIfUnfinished(

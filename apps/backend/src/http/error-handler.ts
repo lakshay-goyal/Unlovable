@@ -1,3 +1,5 @@
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+
 import { ApiError, ValidationError, TooManyRequestsError } from '../errors/api-error';
 
 import ResponseWriter from './response-writer';
@@ -26,7 +28,10 @@ function isBodyTooLargeError(error: unknown): boolean {
   );
 }
 
-export const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
+/** Sent for every unexpected error: raw messages (drizzle includes the SQL and its params) stay in the logs. */
+const INTERNAL_SERVER_ERROR_MESSAGE = 'Internal server error.';
+
+export const errorHandler: ErrorRequestHandler = (error, request, response, _next) => {
   if (isJsonBodyParseError(error)) {
     ResponseWriter.badRequest(response, 'The request body is not valid JSON.');
     return;
@@ -84,7 +89,11 @@ export const errorHandler: ErrorRequestHandler = (error, _request, response, _ne
     return;
   }
 
-  const message = error instanceof Error ? error.message : 'Backend request failed.';
-
-  ResponseWriter.internalServerError(response, message);
+  logGenerationPipelineEvent('error', 'backend.http.unhandled_error', {
+    method: request.method,
+    path: request.path,
+    errorName: error instanceof Error ? error.name : typeof error,
+    error: error instanceof Error ? error.message : String(error),
+  });
+  ResponseWriter.internalServerError(response, INTERNAL_SERVER_ERROR_MESSAGE);
 };

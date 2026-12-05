@@ -160,6 +160,15 @@ describe('parseBackendEnv', () => {
     ).toContain('BACKEND_ALLOWED_ORIGINS');
   });
 
+  test('names an invalid REDIS_URL without echoing the credentials it carries', () => {
+    const message = errorMessageOf(() =>
+      parseBackendEnv({ REDIS_URL: 'redis//default:s3cret-pass@redis:6379' })
+    );
+
+    expect(message).toContain('REDIS_URL');
+    expect(message).not.toContain('s3cret-pass');
+  });
+
   test('rejects a zero sandbox heartbeat interval naming the variable', () => {
     expect(
       errorMessageOf(() => parseBackendEnv({ CODEGENERATION_SANDBOX_HEARTBEAT_INTERVAL_MS: '0' }))

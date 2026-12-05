@@ -1,3 +1,5 @@
+import { WEB_SERVER_BACKEND_FETCH_TIMEOUT_MS } from '@repo/utils/constants/network/timeouts';
+
 import type { PlanResponse } from '@repo/shared-types';
 import type { FetchPlanResult } from '@repo/shared-types/web/features/plan/utils/fetch-plan';
 
@@ -8,6 +10,7 @@ export async function fetchPlanByPath(path: string, cookie: string): Promise<Fet
     headers: {
       cookie,
     },
+    signal: AbortSignal.timeout(WEB_SERVER_BACKEND_FETCH_TIMEOUT_MS),
   });
 
   const payload = (await response.json().catch(() => null)) as PlanResponse | null;

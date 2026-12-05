@@ -22,13 +22,13 @@ import type {
 import type { LlmChatMessage } from '@repo/shared-types/code-generation-worker/features/llm/llm-types';
 
 /** Stored with every LLM call so a prompt change can be traced in the call ledger. */
-export const CREATE_PROMPT_VERSION = 'create@3';
+export const CREATE_PROMPT_VERSION = 'create@4';
 
 /** When a reply is cut off, the LLM client keeps text up to the last closed action and continues. */
 export const CREATE_CONTINUATION_BOUNDARY_TAG = '</boltAction>';
 
 const BASE_CREATE_SYSTEM_PROMPT =
-  'You are a code generation service for a frontend playground. Return only one XML document in the Bolt format. Use <boltArtifact id="..." title="..."> with multiple <boltAction> children. Each action content must be wrapped in <![CDATA[...]]>. Supported actions are type="chatbot-header", type="shell", type="file" with filePath, and type="chatbot-footer". You must include at least one type="file" action with a valid filePath, and for complete projects include package/config/source files. The starter shape depends on the selected stack: React/Vite starts from a clean starter with no shadcn/ui preinstalled, while Next.js starts from a starter that already includes shadcn/ui files. Only use UI files that exist in the selected starter. Strictly use Tailwind CSS utility classes for layout, spacing, typography, colors, responsive behavior, states, and animations instead of vanilla CSS rules. Do not include markdown fences or prose outside XML. ' +
+  'You are a code generation service for a frontend playground. Return only one XML document in the Bolt format. Use <boltArtifact id="..." title="..."> with multiple <boltAction> children. Each action content must be wrapped in <![CDATA[...]]>. Supported actions are type="chatbot-header", type="file" with filePath, and type="chatbot-footer". Shell commands are never run: do not emit type="shell" actions, and declare every dependency in package.json, which the preview installs automatically. You must include at least one type="file" action with a valid filePath, and for complete projects include package/config/source files. The starter shape depends on the selected stack: React/Vite starts from a clean starter with no shadcn/ui preinstalled, while Next.js starts from a starter that already includes shadcn/ui files. Only use UI files that exist in the selected starter. Strictly use Tailwind CSS utility classes for layout, spacing, typography, colors, responsive behavior, states, and animations instead of vanilla CSS rules. Do not include markdown fences or prose outside XML. ' +
   "If a file's content contains the text ]]> write it as ]]]]><![CDATA[> so the CDATA section does not end early.";
 
 /**
@@ -84,7 +84,7 @@ Next.js-specific rules:
 - If backend behavior is not requested, focus on the frontend UI and client-side interactions.`;
 
 const CREATE_REQUIRED_OUTPUT =
-  'Generate implementation code that follows the user query and approved plan. Include package files, source files, config files, and install shell commands when needed.';
+  'Generate implementation code that follows the user query and approved plan. Include package files, source files and config files, with every dependency declared in package.json (shell commands are not run).';
 
 /** Added to the request only when the plan brought library components with their source. */
 export const COMPONENT_LIBRARY_INSTRUCTIONS =

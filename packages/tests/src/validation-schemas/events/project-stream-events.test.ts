@@ -73,4 +73,20 @@ describe('project stream event schema', () => {
       'Stream event is invalid at "type"'
     );
   });
+
+  test('a preview_ready event whose previewUrl is not https is rejected at "previewUrl"', () => {
+    for (const previewUrl of ['javascript:alert(1)', 'http://preview.example', 'not a url']) {
+      const event = {
+        type: 'preview_ready',
+        ...ids,
+        revisionId: 'r-2',
+        sandboxId: 'sb-1',
+        previewUrl,
+      };
+
+      expect(() => parseProjectStreamEvent(event)).toThrow(
+        'Stream event is invalid at "previewUrl"'
+      );
+    }
+  });
 });

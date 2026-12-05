@@ -1,5 +1,6 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
 
+import { BACKEND_API_REQUEST_TIMEOUT_MS } from '@repo/utils/constants/network/timeouts';
 import { resolveBackendApiBaseUrl } from '@repo/utils/env/clients/public-client';
 
 import type {
@@ -7,6 +8,7 @@ import type {
   CreateTurnRequestBody,
   CreateTurnResponseData,
   EnsurePreviewResponseData,
+  ProjectPreviewResponseData,
   PreviewHeartbeatResponseData,
   ProjectDetailResponseData,
   ProjectsListResponseData,
@@ -19,6 +21,7 @@ import type {
   CodeGenerationResponse,
   CreatePlanInput,
   HealthResponse,
+  PlanCreationResponse,
   PlanResponse,
   PlansResponse,
 } from '@repo/shared-types';
@@ -34,6 +37,7 @@ export type {
   GeneratedPlan,
   GeneratedPlanSection,
   HealthResponse,
+  PlanCreationResponse,
   PlanResponse,
   PlansResponse,
   PlanStreamEvent,
@@ -42,6 +46,7 @@ export type {
   CreateTurnRequestBody,
   CreateTurnResponseData,
   EnsurePreviewResponseData,
+  ProjectPreviewResponseData,
   PreviewHeartbeatResponseData,
   ProjectDetailResponseData,
   ProjectsListResponseData,
@@ -82,6 +87,7 @@ export class BackendApiClient {
     this.client = axios.create({
       baseURL: options.baseURL ?? readBackendApiBaseUrl(),
       withCredentials: true,
+      timeout: BACKEND_API_REQUEST_TIMEOUT_MS,
     });
   }
 
@@ -106,8 +112,8 @@ export class BackendApiClient {
     return response.data;
   }
 
-  async createPlan(input: CreatePlanInput): Promise<PlanResponse> {
-    const response = await this.client.post<PlanResponse>(
+  async createPlan(input: CreatePlanInput): Promise<PlanCreationResponse> {
+    const response = await this.client.post<PlanCreationResponse>(
       '/api/plans',
       input,
       await this.getRequestConfig()
@@ -212,7 +218,7 @@ export class BackendApiClient {
     return this.postJson(`${buildProjectRevisionApiPath(projectId, revisionId)}/revert`);
   }
 
-  async getProjectPreview(projectId: string): Promise<ApiResponse<EnsurePreviewResponseData>> {
+  async getProjectPreview(projectId: string): Promise<ApiResponse<ProjectPreviewResponseData>> {
     return this.getJson(`${buildProjectApiPath(projectId)}/preview`);
   }
 

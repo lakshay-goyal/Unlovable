@@ -288,3 +288,33 @@ describe('RedisStreamJobConsumer stop() (review 01)', () => {
     expect(leaseTimers.active.size).toBe(0);
   });
 });
+
+describe('RedisStreamJobConsumer lease ownership after a failed attempt', () => {
+  test('a failed attempt whose ownership check cannot reach Redis schedules no retry and stays pending for reclaim', async () => {
+    const clock = new FakeClock(start);
+    const redis = new FakeRedisCommandClient(clock);
+    let handlerRuns = 0;
+    const consumer = buildConsumer({
+      clock,
+      redis,
+      handleJob: async () => {
+        handlerRuns += 1;
+        // The lease check after this failure cannot reach Redis, so ownership is unknown.
+        redis.failNextCommand('XCLAIM', new Error('connection reset'));
+        throw new Error('model provider failed');
+      },
+    });
+    const entryId = await addJob(redis, buildEnvelope());
+    await consumer.start();
+    await letPendingWorkFinish();
+    await consumer.stop();
+    await letPendingWorkFinish();
+
+    expect(handlerRuns).toBe(1);
+    // No retry entry was added: a reclaimer that took the entry over would schedule its own.
+    expect(redis.streamEntries(streamKey).map((entry) => entry.entryId)).toEqual([entryId]);
+    expect(redis.pendingEntries(streamKey, groupName).map((pending) => pending.entryId)).toEqual([
+      entryId,
+    ]);
+  });
+});

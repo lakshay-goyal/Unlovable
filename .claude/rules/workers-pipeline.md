@@ -6,15 +6,15 @@ paths:
   - 'apps/code-generation-events-gateway/**/*.ts'
   - 'packages/durable-job-runtime/**/*.ts'
   - 'packages/service-integrations/src/plans/**/*.ts'
-  - 'packages/service-integrations/src/constants/queues.ts'
+  - 'packages/utils/src/constants/jobs/queues.ts'
 ---
 
 # Worker and pipeline rules
 
 - Queue and channel names live only in
-  `packages/service-integrations/src/constants/queues.ts`; job/event types only
-  in `@repo/service-integrations/plans`. Payloads read from Redis are parsed
-  with zod before use.
+  `packages/utils/src/constants/jobs/queues.ts`; job/event types only in
+  `@repo/service-integrations/plans`. Payloads read from Redis are parsed with
+  zod before use.
 - Every job ends in a final status (`completed` or `failed` with a typed reason)
   and a matching event; a crash path never leaves a row `running` forever.
 - Handlers are idempotent per `jobId`: a replay does not duplicate rows, S3

@@ -4,3 +4,9 @@
 **/build
 **/.turbo
 **/.DS_Store
+
+# Local env files never ship into user sandboxes; examples stay
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example

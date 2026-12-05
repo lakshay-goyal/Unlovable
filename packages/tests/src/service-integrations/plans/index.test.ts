@@ -132,4 +132,27 @@ describe('stream token payload validation', () => {
 
     expect(verifyPlanStreamToken(token, { jobId: 'job-1' }, options)).toBeNull();
   });
+
+  test('a token of one kind never verifies as another kind, even with matching ids', () => {
+    const plan = createPlanStreamToken(ids, options).token;
+    const codegen = createCodeGenerationStreamToken(ids, options).token;
+    const control = createCodeGenerationSandboxControlToken(ids, options).token;
+
+    // A 24 h sandbox control token must not open the codegen or plan stream, and back.
+    expect(verifyCodeGenerationStreamToken(control, { jobId: 'job-1' }, options)).toBeNull();
+    expect(verifyPlanStreamToken(control, { jobId: 'job-1' }, options)).toBeNull();
+    expect(
+      verifyCodeGenerationSandboxControlToken(codegen, { codeGenerationId: 'cg-1' }, options)
+    ).toBeNull();
+    expect(verifyPlanStreamToken(codegen, { jobId: 'job-1' }, options)).toBeNull();
+    expect(verifyCodeGenerationStreamToken(plan, { jobId: 'job-1' }, options)).toBeNull();
+  });
+
+  test('a token minted before the kind claim existed still verifies until it expires', () => {
+    const token = signedToken({ ...ids, expiresAt: LATER, nonce: 'n' });
+
+    expect(verifyCodeGenerationStreamToken(token, { jobId: 'job-1' }, options)).toMatchObject({
+      codeGenerationId: 'cg-1',
+    });
+  });
 });

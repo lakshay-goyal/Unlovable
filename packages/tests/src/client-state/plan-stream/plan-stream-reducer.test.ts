@@ -143,6 +143,29 @@ describe('planStreamReducer stream events', () => {
     expect(state.designMarkdown).toBe('# A\nB');
   });
 
+  test('the final design document replaces partial streamed deltas', () => {
+    const state = play([
+      { ...base, type: 'design_doc_delta', workerId, delta: '# Half a doc' },
+      {
+        ...base,
+        type: 'design_doc',
+        workerId,
+        design: { markdown: '# Fallback design', components: [] },
+      },
+    ]);
+
+    expect(state.designMarkdown).toBe('# Fallback design');
+  });
+
+  test('an empty final design document keeps the streamed text', () => {
+    const state = play([
+      { ...base, type: 'design_doc_delta', workerId, delta: '# Streamed' },
+      { ...base, type: 'design_doc', workerId, design: { markdown: '', components: [] } },
+    ]);
+
+    expect(state.designMarkdown).toBe('# Streamed');
+  });
+
   test('chunks arriving out of order keep their chunk position', () => {
     const state = play([chunk(2, section('C')), chunk(0, section('A')), chunk(1, section('B'))]);
 
@@ -246,6 +269,17 @@ describe('planStreamReducer plan_loaded', () => {
 
     expect(state.sections).toEqual(generatedPlan.sections);
     expect(state.status).toBe('completed');
+  });
+
+  test('a row read before the stream finished the plan does not reopen it', () => {
+    const done = play([{ ...base, type: 'completed', workerId, plan: generatedPlan }]);
+
+    const state = planStreamReducer(done, {
+      type: 'plan_loaded',
+      plan: { ...savedPlan, status: 'running' },
+    });
+
+    expect(state).toBe(done);
   });
 
   test('a plan without a status loads as saved', () => {

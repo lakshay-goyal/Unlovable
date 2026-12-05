@@ -65,8 +65,10 @@ async function getNgrokURL() {
     return existingTunnel.public_url;
   }
 
+  // Nothing reads ngrok's output (the tunnel URL comes from its local API), and an
+  // unread pipe fills after ~64 KB and blocks ngrok: discard logs, surface errors.
   spawnChild('ngrok', ['http', backendPort, '--log=stdout'], {
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: ['ignore', 'ignore', 'inherit'],
   });
 
   const start = Date.now();

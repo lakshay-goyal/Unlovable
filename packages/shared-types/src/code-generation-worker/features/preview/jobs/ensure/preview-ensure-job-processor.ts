@@ -7,6 +7,7 @@ import type {
 import type {
   CodegenJobPayload,
   PreviewEnsureJobPayload,
+  PreviewJobPayload,
   ProjectStreamEvent,
 } from '../../../../../index';
 import type { RevisionStore } from '../../../../../project-revisions/revision-types';
@@ -33,6 +34,8 @@ export type PreviewProcessorDependencies = {
   turnRepository: TurnRepository;
   lockProvider: RedisLockProvider;
   codegenJobQueue: JobQueueProducer<CodegenJobPayload>;
+  /** Follow-up ensures for a HEAD that moved while a job held the project lock. */
+  previewJobQueue: JobQueueProducer<PreviewJobPayload>;
   publishProjectEventSafely: (event: ProjectStreamEvent) => Promise<void>;
   legacyMirror: LegacyCodegenPreviewMirror;
   createDevServerController: (publishStageLog: PublishPreviewStageLog) => DevServerController;

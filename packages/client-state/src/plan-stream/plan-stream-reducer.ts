@@ -50,6 +50,11 @@ function applyLoadedPlan(state: PlanStreamState, plan: PromptPlan): PlanStreamSt
     return loaded;
   }
 
+  // A row read before the stream finished the plan is older than what the client shows.
+  if (isTerminalPlanStatus(state.status) && !isTerminalPlanStatus(loaded.status)) {
+    return state;
+  }
+
   const hasSavedPlan = Boolean(plan.generatedPlan);
 
   return {
@@ -117,7 +122,8 @@ function applyStreamEvent(state: PlanStreamState, event: PlanStreamEvent): PlanS
       return {
         ...running(state, event.workerId),
         retrievedComponents: event.design.components,
-        designMarkdown: state.designMarkdown || event.design.markdown,
+        // The final document is authoritative (it may be the fallback after a failed stream).
+        designMarkdown: event.design.markdown || state.designMarkdown,
       };
     case 'chunk': {
       const sectionSlots = [...state.sectionSlots];

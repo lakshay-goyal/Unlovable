@@ -121,4 +121,6 @@ export type CodeGenerationStreamTokenPayload = {
   userId: string;
   expiresAt: string;
   nonce: string;
+  /** Token kind; optional only so tokens minted before it existed verify until they expire. */
+  typ?: 'codegen_stream';
 };
