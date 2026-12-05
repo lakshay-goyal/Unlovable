@@ -135,6 +135,56 @@ describe.skipIf(!reachable)('PostgresGenerationStartRepository', () => {
     expect(linked.rows[0]!.project_id).toBe(won.projectId);
   });
 
+  test('a failed backfill archives its headless project and unlinks the row so a later claim wins', async () => {
+    // Arrange
+    const planId = await insertPlan();
+    const codeGenerationId = randomUUID();
+    await pool.query(
+      `insert into code_generation (id, plan_id, user_id, status, artifact_xml)
+       values ($1, $2, $3, 'completed', '<boltArtifact/>')`,
+      [codeGenerationId, planId, userId]
+    );
+    const backfillInput = () => ({
+      userId,
+      codeGenerationId,
+      planId,
+      projectName: 'Todo app',
+      techStack: 'reactjs',
+      prompt: 'Build a todo app',
+      turnId: randomUUID(),
+      jobId: randomUUID(),
+    });
+    const first = await repository.createBackfillProjectAndClaimCodeGeneration(backfillInput());
+    if (first.status !== 'claimed') throw new Error('expected the first backfill to claim the row');
+
+    // Act
+    await repository.failBackfillTurn({
+      turnId: first.turnId,
+      message: 'S3 PutObject failed.',
+      projectId: first.projectId,
+      codeGenerationId,
+    });
+    const second = await repository.createBackfillProjectAndClaimCodeGeneration(backfillInput());
+
+    // Assert
+    const failedProject = await pool.query<{ archived_at: Date | null }>(
+      `select archived_at from project where id = $1`,
+      [first.projectId]
+    );
+    expect(failedProject.rows[0]!.archived_at).not.toBeNull();
+    const failedTurn = await pool.query<{ status: string }>(
+      `select status from turn where id = $1`,
+      [first.turnId]
+    );
+    expect(failedTurn.rows[0]!.status).toBe('failed');
+    expect(second.status).toBe('claimed');
+    const linked = await pool.query<{ project_id: string | null }>(
+      `select project_id from code_generation where id = $1`,
+      [codeGenerationId]
+    );
+    expect(linked.rows[0]!.project_id).toBe(second.projectId);
+  });
+
   // TP23 (R3, E2) — edge case from edge-case-finder
   test('TP23 two parallel first-time creates for one plan keep one project and one generation', async () => {
     // Arrange

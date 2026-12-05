@@ -1,5 +1,9 @@
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
+import {
+  S3_CONNECTION_TIMEOUT_MS,
+  S3_REQUEST_TIMEOUT_MS,
+} from '@repo/utils/constants/network/timeouts';
 import { readArtifactStorageConfiguration } from '@repo/utils/env/infrastructure/storage';
 
 let s3Client: S3Client | null = null;
@@ -7,6 +11,10 @@ let s3Client: S3Client | null = null;
 function getS3Client() {
   s3Client ??= new S3Client({
     region: readArtifactStorageConfiguration().region,
+    requestHandler: {
+      connectionTimeout: S3_CONNECTION_TIMEOUT_MS,
+      requestTimeout: S3_REQUEST_TIMEOUT_MS,
+    },
   });
 
   return s3Client;

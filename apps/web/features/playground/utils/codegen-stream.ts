@@ -31,3 +31,22 @@ export function shouldApplyGenerationXmlFiles(input: {
 }): boolean {
   return input.appliedRevisionNumber === null;
 }
+
+const CODEGEN_STATUS_RANK: Record<string, number> = {
+  queued: 1,
+  running: 2,
+  completed: 3,
+  failed: 3,
+};
+
+/**
+ * Status changes from the live stream only move forward. A reconnect replays the
+ * stream from its first event, and a replayed `queued` must not send a running or
+ * finished generation back to the queue.
+ */
+export function advanceCodegenStatus(current: string, next: string): string {
+  const currentRank = CODEGEN_STATUS_RANK[current] ?? 0;
+  const nextRank = CODEGEN_STATUS_RANK[next] ?? 0;
+  if (currentRank === CODEGEN_STATUS_RANK.completed) return current;
+  return nextRank >= currentRank ? next : current;
+}

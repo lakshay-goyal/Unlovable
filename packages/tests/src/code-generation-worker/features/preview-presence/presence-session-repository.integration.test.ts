@@ -163,4 +163,20 @@ describe.skipIf(!reachable)('PostgresPresenceSessionRepository', () => {
     expect(ids).not.toContain(noSandbox);
     expect(ids).not.toContain(stopped);
   });
+
+  test('the sweep lists sessions being built or watched before long-paused ones', async () => {
+    const pausedProject = await createProject();
+    const readyProject = await createProject();
+    const paused = await createSession(pausedProject, 'paused');
+    const ready = await createSession(readyProject, 'ready');
+    await pool.query(`update preview_session set updated_at = $2 where id = $1`, [
+      paused,
+      new Date('2020-01-01T00:00:00.000Z'),
+    ]);
+
+    const ids = (await repository.listSessionsWithSandbox(10_000)).map((row) => row.id);
+
+    expect(ids.indexOf(ready)).toBeGreaterThanOrEqual(0);
+    expect(ids.indexOf(ready)).toBeLessThan(ids.indexOf(paused));
+  });
 });

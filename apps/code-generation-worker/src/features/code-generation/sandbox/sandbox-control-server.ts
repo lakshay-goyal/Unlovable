@@ -19,7 +19,10 @@ import {
   LEGACY_SANDBOX_HEARTBEAT_TIMEOUT_MS,
   PRESENCE_STOPPED_MESSAGE,
 } from '@repo/utils/constants/generation/presence';
-import { LEGACY_SANDBOX_REQUEST_TIMEOUT_MS } from '@repo/utils/constants/services/code-generation-worker';
+import {
+  LEGACY_SANDBOX_REQUEST_TIMEOUT_MS,
+  SANDBOX_CONTROL_FAILED_MESSAGE,
+} from '@repo/utils/constants/services/code-generation-worker';
 import { sandboxControlBodySchema, sandboxControlRequestSchema } from '@repo/validation-schemas';
 
 import { workerEventPublisher } from '../../events/worker-event-publisher';
@@ -490,14 +493,15 @@ export function startSandboxControlServer(): void {
           message: 'Sandbox control route not found.',
         });
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Sandbox control failed.';
+        const message = error instanceof Error ? error.message : SANDBOX_CONTROL_FAILED_MESSAGE;
         logGenerationPipelineEvent('error', 'codegen.sandbox.control.failed', {
           path: url.pathname,
           error: message,
         });
+        // The raw message (SQL, E2B details) stays in the log above; the browser gets a generic one.
         return jsonResponse(request, dependencies, 500, {
           success: false,
-          message,
+          message: SANDBOX_CONTROL_FAILED_MESSAGE,
         });
       }
     },

@@ -22,7 +22,7 @@ export const plansPaths: OpenApiDocument['paths'] = {
               properties: {
                 prompt: {
                   type: 'string',
-                  description: '1-5000 characters.',
+                  description: '1-2000 characters.',
                   example: 'Build a landing page for a coffee subscription startup.',
                 },
                 techStack: { type: 'string', enum: ['nextjs', 'reactjs', 'react-native'] },

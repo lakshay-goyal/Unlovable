@@ -88,7 +88,7 @@ const previewStopJobSchema = z.object({
   kind: z.literal('preview.stop'),
   projectId: nonEmptyId,
   userId: nonEmptyId,
-  reason: z.enum(['user_requested', 'project_archived']),
+  reason: z.enum(['user_requested', 'project_archived', 'create_failed']),
 });
 
 const codegenJobSchema = z.discriminatedUnion('kind', [

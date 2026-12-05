@@ -11,5 +11,9 @@ export const PREVIEW_STDERR_TAIL_MAX_CHARACTERS = 6_000;
 export const PREVIEW_STDERR_STAGE_LOG_LIMIT = 50;
 export const PREVIEW_UNSUPPORTED_STACK_MESSAGE =
   'Preview is only available for React and Next.js projects.';
+/**
+ * Each pattern is bracketed (`[v]ite`) so it does not match the `bash -c` running this very
+ * command: an unbracketed `pkill -f vite` kills its own shell and the later pkills never run.
+ */
 export const PREVIEW_DEV_SERVER_KILL_COMMAND =
-  'pkill -f vite || true; pkill -f "next dev" || true; pkill -f next-server || true';
+  'pkill -f "[v]ite" || true; pkill -f "[n]ext dev" || true; pkill -f "[n]ext-server" || true';

@@ -19,7 +19,11 @@ import {
 } from '@repo/utils/constants';
 import { parseCodegenJobPayload } from '@repo/validation-schemas';
 
-import { FakeClock, InMemoryJobEventStream } from '../../../../durable-job-runtime/testing';
+import {
+  FakeClock,
+  InMemoryJobEventStream,
+  InMemoryJobQueueProducer,
+} from '../../../../durable-job-runtime/testing';
 import { InMemoryTurnRepository } from '../../../testing/in-memory-turn-repository';
 import { buildCreateJobPayload, buildTurnRecord } from '../__test-helpers__/create-job-payload';
 import { InMemoryCreateJobRepository } from '../__test-helpers__/in-memory-create-job-repository';
@@ -28,6 +32,7 @@ import type {
   CodeGenerationStreamEvent,
   CodegenEditJobPayload,
   CodegenJobPayload,
+  PreviewJobPayload,
   ProjectStreamEvent,
   TurnStatus,
 } from '@repo/shared-types';
@@ -55,6 +60,7 @@ function createDeadLetterSetup(turnStatus: TurnStatus = 'running') {
   const turnRepository = new InMemoryTurnRepository(clock);
   const createJobRepository = new InMemoryCreateJobRepository();
   const eventStream = new InMemoryJobEventStream();
+  const previewJobQueue = new InMemoryJobQueueProducer<PreviewJobPayload>();
   const createPayload = buildCreateJobPayload();
   turnRepository.turns.set(createPayload.turnId, buildTurnRecord(createPayload, turnStatus));
   createJobRepository.addCodeGeneration(createPayload.codeGenerationId, 'running');
@@ -64,11 +70,13 @@ function createDeadLetterSetup(turnStatus: TurnStatus = 'running') {
     turnRepository,
     createJobRepository,
     eventStream,
+    previewJobQueue,
     dependencies: {
       turnRepository,
       createJobRepository,
       eventPublisher: createWorkerEventPublisher(eventStream),
       clock,
+      previewJobQueue,
     },
     turn: () => turnRepository.turns.get(createPayload.turnId) ?? null,
     codeGenerationRow: () => createJobRepository.rows.get(createPayload.codeGenerationId) ?? null,
@@ -151,6 +159,25 @@ describe('codegen job consumer lifecycle', () => {
     await stopCodegenJobConsumer();
 
     expect(fakeConsumer.stopCount).toBe(1);
+  });
+});
+
+describe('codegen job consumer start failure', () => {
+  test('a consumer that fails to start is logged instead of rejecting, and stop has nothing to stop', async () => {
+    let stopCount = 0;
+    const failingConsumer = {
+      async start() {
+        throw new Error('Redis connection refused');
+      },
+      async stop() {
+        stopCount += 1;
+      },
+    };
+
+    await expect(startCodegenJobConsumer(() => failingConsumer)).resolves.toBeUndefined();
+    await stopCodegenJobConsumer();
+
+    expect(stopCount).toBe(0);
   });
 });
 
@@ -291,5 +318,58 @@ describe('markDeadLetteredCodegenJobAsFailed', () => {
     expect(setup.turn()?.status).toBe('running');
     expect(setup.codeGenerationRow()?.status).toBe('running');
     expect(setup.eventStream.publishedMessages).toEqual([]);
+  });
+
+  test('a dead-lettered create job queues a stop of the sandbox warmed for it', async () => {
+    const setup = createDeadLetterSetup();
+    const { createPayload } = setup;
+
+    await markDeadLetteredCodegenJobAsFailed(
+      { envelope: envelopeFor(createPayload), rawEntry: '{}', errorMessage: 'connection refused' },
+      setup.dependencies
+    );
+
+    expect(setup.previewJobQueue.enqueuedJobs).toEqual([
+      {
+        jobId: `preview-stop:${createPayload.projectId}:create-failed:${createPayload.turnId}`,
+        payload: {
+          kind: 'preview.stop',
+          projectId: createPayload.projectId,
+          userId: createPayload.userId,
+          reason: 'create_failed',
+        },
+      },
+    ]);
+  });
+
+  test('a dead-lettered edit job or an already finished create queues no preview stop', async () => {
+    const finishedSetup = createDeadLetterSetup('completed');
+    await markDeadLetteredCodegenJobAsFailed(
+      {
+        envelope: envelopeFor(finishedSetup.createPayload),
+        rawEntry: '{}',
+        errorMessage: 'connection refused',
+      },
+      finishedSetup.dependencies
+    );
+
+    const editSetup = createDeadLetterSetup();
+    const editPayload: CodegenEditJobPayload = {
+      kind: 'codegen.edit',
+      projectId: editSetup.createPayload.projectId,
+      threadId: editSetup.createPayload.threadId,
+      turnId: editSetup.createPayload.turnId,
+      userId: editSetup.createPayload.userId,
+      baseRevisionId: 'rev_1',
+      userMessage: 'Make the hero blue',
+      techStack: 'reactjs',
+    };
+    await markDeadLetteredCodegenJobAsFailed(
+      { envelope: envelopeFor(editPayload), rawEntry: '{}', errorMessage: 'connection refused' },
+      editSetup.dependencies
+    );
+
+    expect(finishedSetup.previewJobQueue.enqueuedJobs).toEqual([]);
+    expect(editSetup.previewJobQueue.enqueuedJobs).toEqual([]);
   });
 });

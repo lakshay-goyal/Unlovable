@@ -7,6 +7,7 @@ import {
   OPENROUTER_SITE_NAME,
   OPENROUTER_SITE_URL,
 } from '@repo/utils/config/component-indexing';
+import { EMBEDDINGS_REQUEST_TIMEOUT_MS } from '@repo/utils/constants/network/timeouts';
 import { embeddingResponseSchema } from '@repo/validation-schemas';
 
 import { log } from '../logging/component-indexing-logger';
@@ -35,6 +36,8 @@ async function embedBatch(texts: string[]): Promise<number[][]> {
       'X-Title': OPENROUTER_SITE_NAME,
     },
     body: JSON.stringify({ model: EMBEDDING_MODEL, input: texts }),
+    // A hung provider must not hold the plan job (or the indexer) forever.
+    signal: AbortSignal.timeout(EMBEDDINGS_REQUEST_TIMEOUT_MS),
   });
 
   if (!response.ok) {

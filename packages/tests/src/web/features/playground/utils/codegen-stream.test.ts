@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  advanceCodegenStatus,
   shouldApplyGenerationXmlFiles,
   shouldConnectCodegenStream,
 } from 'web/features/playground/utils/codegen-stream.ts';
@@ -70,5 +71,23 @@ describe('first-generation XML replay never overwrites a loaded revision', () =>
 
   test('replay chunks after HEAD revision files loaded leave the file tree alone', () => {
     expect(shouldApplyGenerationXmlFiles({ appliedRevisionNumber: 3 })).toBe(false);
+  });
+});
+
+describe('advanceCodegenStatus', () => {
+  test('a replayed queued event does not send a running generation back to the queue', () => {
+    expect(advanceCodegenStatus('running', 'queued')).toBe('running');
+  });
+
+  test('a finished generation keeps its final status when old events are replayed', () => {
+    expect(advanceCodegenStatus('completed', 'queued')).toBe('completed');
+    expect(advanceCodegenStatus('completed', 'running')).toBe('completed');
+    expect(advanceCodegenStatus('failed', 'running')).toBe('failed');
+  });
+
+  test('statuses still move forward from queued to running', () => {
+    expect(advanceCodegenStatus('queued', 'running')).toBe('running');
+    expect(advanceCodegenStatus('idle', 'queued')).toBe('queued');
+    expect(advanceCodegenStatus('queued', 'queued')).toBe('queued');
   });
 });

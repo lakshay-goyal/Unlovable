@@ -34,6 +34,11 @@ beforeAll(async () => {
   app.get('/crash', () => {
     throw new Error('boom');
   });
+  app.get('/database-crash', () => {
+    throw new Error(
+      'Failed query: select "id" from "user" where "email" = $1 params: owner@example.com'
+    );
+  });
   app.post('/echo', (request, response) => {
     response.json(request.body);
   });
@@ -99,5 +104,14 @@ describe('backend error handler', () => {
     });
 
     expect(response.status).toBe(400);
+  });
+
+  test('an unexpected error is answered 500 with a generic message, never the raw error text', async () => {
+    const response = await fetch(`${baseUrl}/database-crash`);
+    const body = (await response.json()) as { message: string; success: boolean };
+
+    expect(response.status).toBe(500);
+    expect(body.success).toBe(false);
+    expect(body.message).toBe('Internal server error.');
   });
 });

@@ -129,7 +129,12 @@ export class LegacyProjectBackfillService implements LegacyProjectBackfillServic
         turnId: claim.turnId,
         error: message,
       });
-      await repository.failBackfillTurn({ turnId: claim.turnId, message });
+      await repository.failBackfillTurn({
+        turnId: claim.turnId,
+        message,
+        projectId: claim.projectId,
+        codeGenerationId: record.id,
+      });
       throw new LegacyArtifactUnavailableError(message);
     }
   }

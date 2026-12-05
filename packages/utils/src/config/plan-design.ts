@@ -58,3 +58,10 @@ export const DESIGN_MAX_TOKENS = designConfig.PLAN_DESIGN_MAX_TOKENS;
 
 /** Temperature for the design pass — grounded but allowed some creativity. */
 export const DESIGN_TEMPERATURE = designConfig.PLAN_DESIGN_TEMPERATURE;
+
+/**
+ * Whole-request timeout for the design pass (connect + full stream). Long, because
+ * the document is up to DESIGN_MAX_TOKENS tokens, but bounded so a hung provider
+ * cannot hold the plan job forever.
+ */
+export const DESIGN_TIMEOUT_MS = designConfig.PLAN_DESIGN_TIMEOUT_MS;

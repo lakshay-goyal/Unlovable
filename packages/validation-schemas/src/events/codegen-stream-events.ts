@@ -8,6 +8,12 @@ import type {
   SameStreamEventShape,
 } from '@repo/shared-types/validation-schemas/events/stream-event-schema';
 
+/**
+ * A preview URL is rendered into an iframe with scripts allowed, so only an https URL is
+ * accepted (the worker always builds `https://<e2b host>`); anything else drops the event.
+ */
+export const previewUrlSchema = z.url({ protocol: /^https$/ });
+
 const codeGenerationSandboxStatusSchema = z.enum([
   'unsupported',
   'creating',
@@ -69,7 +75,7 @@ const codeGenerationStreamEventSchema = z.discriminatedUnion('type', [
     status: codeGenerationSandboxStatusSchema,
     sandboxId: z.string().optional(),
     template: z.string().optional(),
-    previewUrl: z.string().optional(),
+    previewUrl: previewUrlSchema.optional(),
     port: z.number().optional(),
     message: z.string(),
   }),
@@ -79,7 +85,7 @@ const codeGenerationStreamEventSchema = z.discriminatedUnion('type', [
     workerId: z.string(),
     sandboxId: z.string(),
     template: z.string(),
-    previewUrl: z.string(),
+    previewUrl: previewUrlSchema,
     port: z.number(),
   }),
   z.object({

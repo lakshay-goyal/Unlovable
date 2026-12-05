@@ -232,12 +232,15 @@ async function completeTurnAndAnnounce(
   details: { committed: CommittedRevision; summary: string; turnXmlKey: string | null }
 ): Promise<void> {
   const { committed, summary } = details;
-  await dependencies.turnRepository.markTurnAsCompleted({
+  const moved = await dependencies.turnRepository.markTurnAsCompleted({
     turnId: turn.turnId,
     resultRevisionId: committed.revisionId,
     assistantSummary: summary,
     turnXmlKey: details.turnXmlKey,
   });
+  // The revision is committed and HEAD moved either way, so revision_committed and the preview
+  // request always go out. turn_completed only when this attempt moved the turn: otherwise the
+  // reaper failed it (and said so) or another attempt already completed and announced it.
   await publishTurnEvent(dependencies, {
     type: 'revision_committed',
     projectId: turn.projectId,
@@ -249,14 +252,21 @@ async function completeTurnAndAnnounce(
     changedPaths: committed.changedPaths,
     createdAt: nowAsText(dependencies),
   });
-  await publishTurnEvent(dependencies, {
-    type: 'turn_completed',
-    projectId: turn.projectId,
-    turnId: turn.turnId,
-    revisionId: committed.revisionId,
-    summary,
-    createdAt: nowAsText(dependencies),
-  });
+  if (moved) {
+    await publishTurnEvent(dependencies, {
+      type: 'turn_completed',
+      projectId: turn.projectId,
+      turnId: turn.turnId,
+      revisionId: committed.revisionId,
+      summary,
+      createdAt: nowAsText(dependencies),
+    });
+  } else {
+    logGenerationPipelineEvent('warn', logStageFor(turn, 'turn_no_longer_running'), {
+      turnId: turn.turnId,
+      revisionId: committed.revisionId,
+    });
+  }
   await enqueuePreviewForNewRevisionSafely(dependencies, turn, committed.revisionId);
 }
 

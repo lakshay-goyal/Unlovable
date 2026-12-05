@@ -1,14 +1,19 @@
 import { RevisionConflictError } from '@repo/project-revisions';
+import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
+import { buildPreviewStopAfterFailedCreateJobId } from '@repo/utils/constants';
 
 import { LlmCallFailedError } from '../../llm/llm-types';
 
-import type { CodegenCreateJobPayload } from '@repo/shared-types';
+import type { CodegenCreateJobPayload, PreviewJobPayload } from '@repo/shared-types';
 import type { CreateJobEventContext } from '@repo/shared-types/code-generation-worker/features/code-generation/create/create-job-events';
 import type {
   CreateGenerationJobProcessorDependencies,
   TurnFailure,
 } from '@repo/shared-types/code-generation-worker/features/code-generation/create/create-job-processor';
-import type { JobHandlerContext } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
+import type {
+  JobHandlerContext,
+  JobQueueProducer,
+} from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 import type { ParsedBoltArtifact } from '@repo/shared-types/generated-artifact-xml/artifact-xml-types';
 export function mapCreateJobErrorToTurnFailure(error: unknown): TurnFailure | null {
   if (error instanceof LlmCallFailedError) {
@@ -63,4 +68,33 @@ export function logFields(payload: CodegenCreateJobPayload, context: JobHandlerC
     codeGenerationId: payload.codeGenerationId,
     workerName: context.workerName,
   };
+}
+
+/**
+ * A create turn that failed never shows a revision, so the sandbox warmed for it (a `creating`
+ * session the keep-alive sweep extends forever) must be released. Queued as a normal
+ * `preview.stop`, so it waits for the preview lock if the warm job is still running. A failing
+ * queue is only logged: the turn has already failed.
+ */
+export async function enqueueStopOfWarmPreviewSafely(
+  previewJobQueue: JobQueueProducer<PreviewJobPayload>,
+  turn: { projectId: string; userId: string; turnId: string }
+): Promise<void> {
+  try {
+    await previewJobQueue.enqueueJob({
+      jobId: buildPreviewStopAfterFailedCreateJobId(turn.projectId, turn.turnId),
+      payload: {
+        kind: 'preview.stop',
+        projectId: turn.projectId,
+        userId: turn.userId,
+        reason: 'create_failed',
+      },
+    });
+  } catch (error) {
+    logGenerationPipelineEvent('warn', 'codegen.create.preview_stop_enqueue_failed', {
+      projectId: turn.projectId,
+      turnId: turn.turnId,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
 }

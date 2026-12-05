@@ -71,4 +71,46 @@ describe('worker event publisher', () => {
 
     expect(stream.eventsForStream('stream:events:project:project-1')).toHaveLength(1);
   });
+
+  test('a finished generation stream is set to expire a day later, a running one is not', async () => {
+    const stream = new InMemoryJobEventStream();
+    const publisher = createWorkerEventPublisher(stream);
+
+    await publisher.publishLegacyCodegenEventSafely(legacyEvent);
+    expect(stream.expiredStreams.size).toBe(0);
+
+    await publisher.publishLegacyCodegenEventSafely({
+      type: 'completed',
+      jobId: 'job-1',
+      codeGenerationId: 'cg-1',
+      planId: 'plan-1',
+      workerId: 'worker-1',
+      filesCount: 1,
+      actionsCount: 1,
+      createdAt: '2026-11-28T00:01:00.000Z',
+    });
+    await publisher.publishLegacyCodegenEventSafely({
+      type: 'error',
+      jobId: 'job-2',
+      codeGenerationId: 'cg-2',
+      planId: 'plan-2',
+      workerId: 'worker-1',
+      message: 'boom',
+      createdAt: '2026-11-28T00:01:00.000Z',
+    });
+
+    expect([...stream.expiredStreams.entries()]).toEqual([
+      ['stream:events:codegen:cg-1', 86_400],
+      ['stream:events:codegen:cg-2', 86_400],
+    ]);
+  });
+
+  test('project streams are never set to expire', async () => {
+    const stream = new InMemoryJobEventStream();
+    const publisher = createWorkerEventPublisher(stream);
+
+    await publisher.publishProjectEventSafely(projectEvent);
+
+    expect(stream.expiredStreams.size).toBe(0);
+  });
 });

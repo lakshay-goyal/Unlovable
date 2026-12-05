@@ -40,3 +40,6 @@ export const SHARED_WORD_SCORE = 5;
 export const PATH_MENTION_SCORE = 50;
 export const COMMAND_ABORTED_EXIT_CODE = 124;
 export const MAXIMUM_MALFORMED_LINES_PER_STREAM = 20;
+
+/** The only message a sandbox control 500 sends; the cause is logged, not returned. */
+export const SANDBOX_CONTROL_FAILED_MESSAGE = 'Sandbox control failed.';

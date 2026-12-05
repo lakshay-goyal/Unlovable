@@ -24,7 +24,8 @@ write, amend the rule in the same PR.
   (`features/preview-presence`).
 - `apps/web` (Next 16, :3001) · `apps/mobile` (Expo SDK 56; read
   `apps/mobile/AGENTS.md`).
-- `unlovable/` — E2B template builder (`template.ts`, `starters/{vite,next}`).
+- `sandbox-templates/` — E2B template builder (`template.ts`,
+  `starters/{vite,next}`).
 - Shared workspace responsibilities and current names are listed in `README.md`
   and each workspace README. Follow `docs/naming-conventions.md` for folder,
   file, function, class, and documentation conventions.

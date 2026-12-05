@@ -80,4 +80,20 @@ describe.skipIf(!reachable)('project ownership', () => {
       requireProjectOwnedByUser({ userId: ownerId, projectId: randomUUID() }, database)
     ).rejects.toBeInstanceOf(NotFoundError);
   });
+
+  test('an archived project of the owner is not found', async () => {
+    const archivedProjectId = randomUUID();
+    await pool.query(
+      `insert into project (id, user_id, name, tech_stack, archived_at)
+       values ($1, $2, 'Archived', 'reactjs', now())`,
+      [archivedProjectId, ownerId]
+    );
+
+    expect(
+      await findProjectOwnedByUser({ userId: ownerId, projectId: archivedProjectId }, database)
+    ).toBeNull();
+    await expect(
+      requireProjectOwnedByUser({ userId: ownerId, projectId: archivedProjectId }, database)
+    ).rejects.toBeInstanceOf(NotFoundError);
+  });
 });

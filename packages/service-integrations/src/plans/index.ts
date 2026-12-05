@@ -3,7 +3,6 @@ export type {
   CodeGenerationRequestJob,
   CodeGenerationSandboxStatus,
   CodeGenerationStreamEvent,
-  CodeGenerationWorkerJob,
   GeneratedCodeFile,
   GeneratedPlan,
   PlanStreamEvent,

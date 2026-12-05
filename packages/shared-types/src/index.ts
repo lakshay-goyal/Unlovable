@@ -1,4 +1,9 @@
-export { techStacks, buildModes, isTechStack } from '@repo/utils/constants/generation/app';
+export {
+  techStacks,
+  buildModes,
+  isTechStack,
+  PLAN_PROMPT_MAX_CHARACTERS,
+} from '@repo/utils/constants/generation/app';
 export type { TechStack, PlanMode } from '@repo/utils/constants/generation/app';
 export * from './projects.js';
 export { NotImplementedYetError } from './not-implemented-yet-error.js';
@@ -15,7 +20,7 @@ export type {
   PlanCodeGenerationSummary,
   PromptPlanWithCodeGeneration,
 } from './plans/plan.js';
-export type { PlanResponse, PlansResponse } from './plans/responses.js';
+export type { PlanCreationResponse, PlanResponse, PlansResponse } from './plans/responses.js';
 export type { PlanWorkerJob } from './plans/jobs.js';
 export type { PlanStreamEvent, PlanStreamTokenPayload } from './plans/events.js';
 export type { GeneratedCodeFile, GeneratedCodeAction } from './code-generation/artifacts.js';
@@ -26,7 +31,7 @@ export type {
 } from './code-generation/sandbox.js';
 export type { CodeGeneration } from './code-generation/code-generation.js';
 export type { CodeGenerationResponse } from './code-generation/responses.js';
-export type { CodeGenerationRequestJob, CodeGenerationWorkerJob } from './code-generation/jobs.js';
+export type { CodeGenerationRequestJob } from './code-generation/jobs.js';
 export type {
   CodeGenerationStreamEvent,
   CodeGenerationStreamTokenPayload,

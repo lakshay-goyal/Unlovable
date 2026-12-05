@@ -1,3 +1,5 @@
+import { WEB_SERVER_BACKEND_FETCH_TIMEOUT_MS } from '@repo/utils/constants/network/timeouts';
+
 import type { CodeGenerationResponse } from '@repo/shared-types';
 import type { FetchCodeGenerationResult } from '@repo/shared-types/web/features/playground/utils/fetch-code-generation';
 
@@ -11,6 +13,7 @@ export async function fetchCodeGenerationById(
     headers: {
       cookie,
     },
+    signal: AbortSignal.timeout(WEB_SERVER_BACKEND_FETCH_TIMEOUT_MS),
   });
 
   const payload = (await response.json().catch(() => null)) as CodeGenerationResponse | null;

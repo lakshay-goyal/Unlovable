@@ -14,8 +14,3 @@ export type CodeGenerationRequestJob = {
   queryMeaning?: QueryMeaning | null;
   createdAt: string;
 };
-
-export type CodeGenerationWorkerJob = CodeGenerationRequestJob & {
-  workerId: string;
-  assignedAt: string;
-};

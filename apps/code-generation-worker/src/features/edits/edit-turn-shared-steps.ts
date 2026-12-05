@@ -199,7 +199,18 @@ async function failTurnWithReason(
   turn: EditTurnDescription,
   failure: { reason: TurnFailureReason; message: string }
 ): Promise<void> {
-  await dependencies.turnRepository.markTurnAsFailed({ turnId: turn.turnId, ...failure });
+  const moved = await dependencies.turnRepository.markTurnAsFailed({
+    turnId: turn.turnId,
+    ...failure,
+  });
+  if (!moved) {
+    // Another attempt finished the turn or the reaper failed it; that outcome was already announced.
+    logGenerationPipelineEvent('warn', logStageFor(turn, 'turn_no_longer_running'), {
+      turnId: turn.turnId,
+      reason: failure.reason,
+    });
+    return;
+  }
   logGenerationPipelineEvent('warn', logStageFor(turn, 'failed'), {
     turnId: turn.turnId,
     reason: failure.reason,

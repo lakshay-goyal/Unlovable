@@ -1,9 +1,8 @@
-import { ChatOpenRouter } from '@langchain/openrouter';
-
 import {
   DESIGN_MAX_TOKENS,
   DESIGN_MODEL,
   DESIGN_TEMPERATURE,
+  DESIGN_TIMEOUT_MS,
 } from '@repo/utils/config/plan-design';
 import {
   OPENROUTER_API_KEY,
@@ -15,7 +14,10 @@ import {
   assertNormalFinishReason,
   readFinishReason,
 } from '../prompt-analysis/model-response-completion-checks';
-import { extractTextFromModelMessage } from '../prompt-analysis/openrouter-prompt-analysis-model';
+import {
+  extractTextFromModelMessage,
+  OpenRouterChatModelWithRequestTimeout,
+} from '../prompt-analysis/openrouter-prompt-analysis-model';
 
 import type { RetrievedComponent, TechStack } from '@repo/shared-types';
 import type { DesignInput } from '@repo/shared-types/plan-generation-worker/features/plans/design-plan-generation/design-document-generator';
@@ -123,18 +125,23 @@ export function buildDesignSystemPrompt(techStack: TechStack): string {
   ].join('\n');
 }
 
-/** Build a configured OpenRouter chat model for long-format design generation. */
+/** Build a configured OpenRouter chat model for long-format design generation (aborted after DESIGN_TIMEOUT_MS). */
 function createDesignModel() {
-  return new ChatOpenRouter({
-    model: DESIGN_MODEL,
-    apiKey: OPENROUTER_API_KEY,
-    temperature: DESIGN_TEMPERATURE,
-    maxTokens: DESIGN_MAX_TOKENS,
-    siteName: OPENROUTER_SITE_NAME,
-    siteUrl: OPENROUTER_SITE_URL,
-    appCategories: ['programming-app'],
-    streamUsage: false,
-  });
+  return new OpenRouterChatModelWithRequestTimeout(
+    {
+      model: DESIGN_MODEL,
+      apiKey: OPENROUTER_API_KEY,
+      temperature: DESIGN_TEMPERATURE,
+      maxTokens: DESIGN_MAX_TOKENS,
+      siteName: OPENROUTER_SITE_NAME,
+      siteUrl: OPENROUTER_SITE_URL,
+      appCategories: ['programming-app'],
+      streamUsage: false,
+      // LangChain's own retry would multiply the wait; retries belong to the durable queue.
+      maxRetries: 1,
+    },
+    DESIGN_TIMEOUT_MS
+  );
 }
 
 /** Model-friendly view of a retrieved component, carrying its full source code. */

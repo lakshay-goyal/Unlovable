@@ -1,6 +1,10 @@
 import type { CreateJobRepository } from './create-job-repository';
-import type { Clock } from '../../../../durable-job-runtime/queue/job-queue-types';
+import type {
+  Clock,
+  JobQueueProducer,
+} from '../../../../durable-job-runtime/queue/job-queue-types';
 import type { WorkerEventPublisher } from '../../../../events/event-publisher';
+import type { PreviewJobPayload } from '../../../../index';
 import type { TurnRepository } from '../../turns/turn-repository';
 
 export type CodegenJobConsumerHandle = {
@@ -13,4 +17,5 @@ export type CodegenDeadLetterDependencies = {
   createJobRepository: CreateJobRepository;
   eventPublisher: WorkerEventPublisher;
   clock: Clock;
+  previewJobQueue: JobQueueProducer<PreviewJobPayload>;
 };

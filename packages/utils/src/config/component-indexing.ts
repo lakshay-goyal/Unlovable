@@ -1,6 +1,8 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { readNumberEnv } from '@repo/utils/env/numeric-env';
+
 /**
  * Centralized, environment-derived configuration for the data ingestion
  * pipeline. Every `process.env` read lives here so the runtime contract is
@@ -52,26 +54,26 @@ export const OPENROUTER_SITE_NAME = process.env.OPENROUTER_SITE_NAME ?? 'Unlovab
 export const OPENROUTER_SITE_URL = process.env.OPENROUTER_SITE_URL ?? 'https://unlovable.local';
 
 /** Number of chunks embedded per request to the embeddings API. */
-export const EMBEDDING_BATCH_SIZE = Number(process.env.EMBEDDING_BATCH_SIZE ?? 32);
+export const EMBEDDING_BATCH_SIZE = readNumberEnv(process.env.EMBEDDING_BATCH_SIZE, 32);
 
 // ---------------------------------------------------------------------------
 // Chunking (sentence-aware, markdown/code-fence preserving)
 // ---------------------------------------------------------------------------
 
 /** Target maximum characters per chunk before a new chunk is started. */
-export const CHUNK_MAX_CHARS = Number(process.env.CHUNK_MAX_CHARS ?? 1_200);
+export const CHUNK_MAX_CHARS = readNumberEnv(process.env.CHUNK_MAX_CHARS, 1_200);
 
 /** Sentences carried over between consecutive prose chunks for context overlap. */
-export const CHUNK_OVERLAP_SENTENCES = Number(process.env.CHUNK_OVERLAP_SENTENCES ?? 2);
+export const CHUNK_OVERLAP_SENTENCES = readNumberEnv(process.env.CHUNK_OVERLAP_SENTENCES, 2);
 
 /** Max characters for a single code-block window when a fenced block is oversized. */
-export const CHUNK_CODE_WINDOW_CHARS = Number(process.env.CHUNK_CODE_WINDOW_CHARS ?? 1_600);
+export const CHUNK_CODE_WINDOW_CHARS = readNumberEnv(process.env.CHUNK_CODE_WINDOW_CHARS, 1_600);
 
 /** Chunks shorter than this are dropped as noise. */
-export const CHUNK_MIN_CHARS = Number(process.env.CHUNK_MIN_CHARS ?? 24);
+export const CHUNK_MIN_CHARS = readNumberEnv(process.env.CHUNK_MIN_CHARS, 24);
 
 /** Points sent to Qdrant per upsert request. */
-export const QDRANT_UPSERT_BATCH_SIZE = Number(process.env.QDRANT_UPSERT_BATCH_SIZE ?? 64);
+export const QDRANT_UPSERT_BATCH_SIZE = readNumberEnv(process.env.QDRANT_UPSERT_BATCH_SIZE, 64);
 
 /** Throw if embeddings credentials are missing before any network call. */
 export function assertEmbeddingsConfigured() {

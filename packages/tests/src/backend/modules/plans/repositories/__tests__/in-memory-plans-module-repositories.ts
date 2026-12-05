@@ -447,12 +447,26 @@ class InMemoryGenerationStartRepository implements GenerationStartRepository {
     if (projectRow) projectRow.headRevisionId = input.resultRevisionId;
   }
 
-  async failBackfillTurn(input: { turnId: string; message: string }): Promise<void> {
+  async failBackfillTurn(input: {
+    turnId: string;
+    message: string;
+    projectId: string;
+    codeGenerationId: string;
+  }): Promise<void> {
     const turnRow = this.store.turn(input.turnId);
-    if (!turnRow || (turnRow.status !== 'queued' && turnRow.status !== 'running')) return;
-    turnRow.status = 'failed';
-    turnRow.failureReason = 'internal_error';
-    turnRow.errorMessage = input.message;
+    if (turnRow && (turnRow.status === 'queued' || turnRow.status === 'running')) {
+      turnRow.status = 'failed';
+      turnRow.failureReason = 'internal_error';
+      turnRow.errorMessage = input.message;
+    }
+    const projectRow = this.store.projects.find((row) => row.id === input.projectId);
+    if (!projectRow || projectRow.headRevisionId !== null || projectRow.archivedAt !== null) return;
+    projectRow.archivedAt = fixedDate;
+    const codeGenerationRow = this.store.codeGeneration(input.codeGenerationId);
+    if (codeGenerationRow?.projectId === input.projectId) {
+      codeGenerationRow.projectId = null;
+      codeGenerationRow.turnId = null;
+    }
   }
 }
 

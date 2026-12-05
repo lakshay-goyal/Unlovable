@@ -12,6 +12,11 @@
  */
 import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
+import {
+  S3_CONNECTION_TIMEOUT_MS,
+  S3_REQUEST_TIMEOUT_MS,
+} from '@repo/utils/constants/network/timeouts';
+
 import { BlobNotFoundError } from './blob-storage';
 
 import type { BlobStorage } from '@repo/shared-types/project-revisions/storage/blob-storage';
@@ -34,7 +39,15 @@ export class S3BlobStorage implements BlobStorage {
 
   constructor(options: { bucket: string; region: string; s3Client?: S3Client }) {
     this.bucket = options.bucket;
-    this.s3Client = options.s3Client ?? new S3Client({ region: options.region });
+    this.s3Client =
+      options.s3Client ??
+      new S3Client({
+        region: options.region,
+        requestHandler: {
+          connectionTimeout: S3_CONNECTION_TIMEOUT_MS,
+          requestTimeout: S3_REQUEST_TIMEOUT_MS,
+        },
+      });
   }
 
   async putObjectIfAbsent(input: {
