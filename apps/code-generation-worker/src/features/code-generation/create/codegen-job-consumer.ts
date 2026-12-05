@@ -1,10 +1,16 @@
-import { RedisStreamJobConsumer, systemClock } from '@repo/durable-job-runtime';
+import {
+  RedisStreamJobConsumer,
+  RedisStreamJobQueue,
+  systemClock,
+} from '@repo/durable-job-runtime';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 import { serviceConfiguration } from '@repo/utils/config/code-generation-service';
 import {
   CODEGEN_JOBS_STREAM,
   CODEGEN_WORKERS_GROUP,
   JOB_RETRY_DELAYS_MS,
+  PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
+  PREVIEW_JOBS_STREAM,
 } from '@repo/utils/constants';
 import { DEAD_LETTER_MESSAGE_MAX_CHARACTERS } from '@repo/utils/constants/services/code-generation-worker';
 import { parseCodegenJobPayload } from '@repo/validation-schemas';
@@ -13,10 +19,11 @@ import { workerEventPublisher } from '../../events/worker-event-publisher';
 import { routeCodegenJobToProcessor } from '../../jobs/codegen-job-router';
 import { turnRepository } from '../../turns/turn-repository';
 
+import { enqueueStopOfWarmPreviewSafely } from './create-job-context';
 import { buildLegacyErrorEvent, buildTurnFailedEvent } from './create-job-events';
 import { createJobRepository } from './create-job-repository';
 
-import type { CodegenJobPayload } from '@repo/shared-types';
+import type { CodegenJobPayload, PreviewJobPayload } from '@repo/shared-types';
 import type {
   CodegenDeadLetterDependencies,
   CodegenJobConsumerHandle,
@@ -101,6 +108,8 @@ export async function markDeadLetteredCodegenJobAsFailed(
         createdAt,
       })
     );
+    // A failed create never shows a revision: release the sandbox warmed for it.
+    await enqueueStopOfWarmPreviewSafely(dependencies.previewJobQueue, payload);
   }
 
   // Step 4: tell the project page.
@@ -128,6 +137,13 @@ export function buildCodegenJobConsumerOptions(
     createJobRepository: dependencies.createJobRepository ?? createJobRepository,
     eventPublisher: dependencies.eventPublisher ?? workerEventPublisher,
     clock: dependencies.clock ?? systemClock,
+    previewJobQueue:
+      dependencies.previewJobQueue ??
+      new RedisStreamJobQueue<PreviewJobPayload>({
+        redisUrl: serviceConfiguration.redisUrl,
+        streamKey: PREVIEW_JOBS_STREAM,
+        defaultDeduplicateForSeconds: PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
+      }),
   };
 
   return {
@@ -148,20 +164,32 @@ export function buildCodegenJobConsumerOptions(
   };
 }
 
-/** Tests pass a fake consumer factory; production uses the Redis Streams consumer. */
+/**
+ * Tests pass a fake consumer factory; production uses the Redis Streams consumer. Never rejects:
+ * the entry point calls it with `void`, and an unhandled rejection there would end the whole
+ * service (preview roles and sandbox control server included), so a failed start is logged.
+ */
 export async function startCodegenJobConsumer(
   createConsumer: (options: JobConsumerOptions<CodegenJobPayload>) => CodegenJobConsumerHandle = (
     options
   ) => new RedisStreamJobConsumer(options)
 ): Promise<void> {
-  const options = buildCodegenJobConsumerOptions();
-  activeCodegenJobConsumer = createConsumer(options);
-  await activeCodegenJobConsumer.start();
-  logGenerationPipelineEvent('info', 'codegen.consumer.start', {
-    streamKey: options.streamKey,
-    groupName: options.groupName,
-    concurrency: options.concurrency,
-  });
+  try {
+    const options = buildCodegenJobConsumerOptions();
+    const started = createConsumer(options);
+    await started.start();
+    // Only a running consumer is kept, so `stopCodegenJobConsumer` never stops one that never started.
+    activeCodegenJobConsumer = started;
+    logGenerationPipelineEvent('info', 'codegen.consumer.start', {
+      streamKey: options.streamKey,
+      groupName: options.groupName,
+      concurrency: options.concurrency,
+    });
+  } catch (error) {
+    logGenerationPipelineEvent('error', 'codegen.consumer.start_failed', {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
 }
 
 /** In-flight jobs finish or stay pending, so another worker reclaims them after a restart. */

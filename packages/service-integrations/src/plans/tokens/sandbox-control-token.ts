@@ -24,6 +24,7 @@ export function createCodeGenerationSandboxControlToken(
     ...input,
     expiresAt,
     nonce: randomBytes(12).toString('hex'),
+    typ: 'sandbox_control',
   };
   const encodedPayload = base64UrlEncode(JSON.stringify(payload));
   const signature = base64UrlEncode(

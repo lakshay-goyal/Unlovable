@@ -24,11 +24,18 @@ export const validationSchema = z
 
 export type RawValidation = z.infer<typeof validationSchema>;
 
+/**
+ * Upper bound for the enhanced prompt. The query model may answer up to 600 tokens
+ * (about 2,400 characters of English, more for code-heavy text), so the limit sits above
+ * that: a long but complete brief must not fail the whole plan.
+ */
+const ENHANCED_PROMPT_MAX_CHARACTERS = 4_000;
+
 /** Strict schema for the structured meaning metadata produced for a valid query. */
 export const meaningSchema = z.object({
   intent: z.string().min(1).max(160),
   conciseSummary: z.string().min(1).max(500),
-  enhancedPrompt: z.string().min(1).max(1_500),
+  enhancedPrompt: z.string().min(1).max(ENHANCED_PROMPT_MAX_CHARACTERS),
   targetAudience: z.string().min(1).max(160),
   requestedOutcome: z.string().min(1).max(180),
   constraints: z.array(z.string().min(1).max(180)).max(8),

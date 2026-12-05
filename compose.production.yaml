@@ -120,6 +120,9 @@ services:
   plan-generation:
     <<: *restart
     profiles: [generation]
+    # The worker waits up to 30 s (STOP_WAIT_FOR_IN_FLIGHT_JOBS_MS) for in-flight jobs on SIGTERM;
+    # Docker's default 10 s would SIGKILL it first.
+    stop_grace_period: 60s
     image: unlovable-production/plan-generation:${UNLOVABLE_RELEASE_SHA:?}
     build:
       context: .
@@ -154,6 +157,8 @@ services:
   codegeneration:
     <<: *restart
     profiles: [generation]
+    # See plan-generation: longer than the 30 s in-flight drain on SIGTERM.
+    stop_grace_period: 60s
     image: unlovable-production/codegeneration:${UNLOVABLE_RELEASE_SHA:?}
     build:
       context: .

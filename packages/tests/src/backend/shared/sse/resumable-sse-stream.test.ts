@@ -244,6 +244,20 @@ describe('resumable SSE stream', () => {
     expect(harness.response.text()).toBe(writtenAtClose);
   });
 
+  test('a client that left before the stream started gets no listener, no ping timer and no writes', async () => {
+    const harness = createHarness();
+    (harness.request as unknown as { destroyed: boolean }).destroyed = true;
+
+    await harness.start();
+    await storeEvents(harness.stream, [1]);
+
+    expect(harness.timers.intervals).toEqual([]);
+    expect(harness.response.text()).toBe('');
+    expect(harness.logs.some((entry) => entry.stage === 'backend.sse.closed_before_start')).toBe(
+      true
+    );
+  });
+
   test('TP09 closing a live stream stops pings and live writes', async () => {
     const harness = createHarness();
     await startAndWaitForLive(harness);

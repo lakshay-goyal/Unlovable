@@ -647,3 +647,108 @@ test('TP26 a HEAD revision missing from storage rejects the job and frees the lo
   ).rejects.toBeInstanceOf(RevisionNotFoundError);
   expect(await lockIsFree(world)).toBe(true);
 });
+
+describe('PreviewEnsureJobProcessor HEAD that moved while the lock was held', () => {
+  /** Later project reads see `newerHeadRevisionId`, as if a revision landed while the job ran. */
+  function commitNewerHeadDuringTheJob(world: PreviewTestWorld, newerHeadRevisionId: string) {
+    const readProject = world.turnRepository.findProjectById.bind(world.turnRepository);
+    let reads = 0;
+    world.turnRepository.findProjectById = async (projectId) => {
+      reads += 1;
+      const project = await readProject(projectId);
+      return reads === 1 || !project
+        ? project
+        : { ...project, headRevisionId: newerHeadRevisionId };
+    };
+  }
+
+  test('a job that showed an older revision queues an ensure for the newer HEAD', async () => {
+    const world = createPreviewTestWorld();
+    seedProject(world);
+    const shownRevisionId = await commitRevision(world, BASE_FILES);
+    commitNewerHeadDuringTheJob(world, 'rev-newer');
+
+    await runEnsure(world, ensurePayload({ revisionId: shownRevisionId }));
+
+    expect(world.previewJobQueue.enqueuedJobs).toEqual([
+      {
+        jobId: `preview-ensure:${PROJECT_ID}:rev-newer:after:${shownRevisionId}`,
+        payload: {
+          kind: 'preview.ensure',
+          projectId: PROJECT_ID,
+          userId: USER_ID,
+          revisionId: 'rev-newer',
+          triggeredByTurnId: null,
+          reason: 'revision_committed',
+        },
+        deduplicateForSeconds: 60,
+      },
+    ]);
+  });
+
+  test('a warm job queues an ensure for the first revision committed while it ran', async () => {
+    const world = createPreviewTestWorld();
+    seedProject(world);
+    commitNewerHeadDuringTheJob(world, 'rev-first');
+
+    await runEnsure(world, ensurePayload({ revisionId: null, reason: 'warm_for_create' }));
+
+    expect(world.previewJobQueue.enqueuedJobs.map((job) => job.jobId)).toEqual([
+      `preview-ensure:${PROJECT_ID}:rev-first:after:warm`,
+    ]);
+  });
+
+  test('a job that showed HEAD queues nothing more', async () => {
+    const world = createPreviewTestWorld();
+    seedProject(world);
+    const revisionId = await commitRevision(world, BASE_FILES);
+
+    await runEnsure(world, ensurePayload({ revisionId }));
+
+    expect(world.previewJobQueue.enqueuedJobs).toEqual([]);
+  });
+});
+
+describe('PreviewEnsureJobProcessor sandbox created but never attached', () => {
+  test('a session the user stopped while its sandbox was being created gets no sandbox, and the new sandbox is killed', async () => {
+    const world = createPreviewTestWorld();
+    seedProject(world);
+    const revisionId = await commitRevision(world, BASE_FILES);
+    const createSandbox = world.sandboxGateway.createSandbox.bind(world.sandboxGateway);
+    world.sandboxGateway.createSandbox = async (input) => {
+      const created = await createSandbox(input);
+      // The user's stop lands while E2B is still booting the sandbox.
+      const session = await world.sessionRepository.findActivePreviewSessionForProject(PROJECT_ID);
+      await world.sessionRepository.markPreviewSessionStopped({
+        sessionId: session!.id,
+        endedAt: world.clock.now(),
+      });
+      return created;
+    };
+
+    await runEnsure(world, ensurePayload({ revisionId }));
+
+    const sandboxId = world.sandboxGateway.createdSandboxIds[0]!;
+    expect(world.sandboxGateway.killedSandboxIds).toEqual([sandboxId]);
+    expect(world.sessionRepository.sessions).toEqual([
+      expect.objectContaining({ status: 'stopped', sandboxId: null }),
+    ]);
+    expect(await lockIsFree(world)).toBe(true);
+  });
+
+  test('a database error while saving the new sandbox id kills that sandbox and fails the job', async () => {
+    const world = createPreviewTestWorld();
+    seedProject(world);
+    const revisionId = await commitRevision(world, BASE_FILES);
+    world.sessionRepository.setPreviewSessionSandboxId = async () => {
+      throw new Error('connection terminated');
+    };
+
+    await expect(runEnsure(world, ensurePayload({ revisionId }))).rejects.toThrow(
+      'connection terminated'
+    );
+
+    const sandboxId = world.sandboxGateway.createdSandboxIds[0]!;
+    expect(world.sandboxGateway.killedSandboxIds).toEqual([sandboxId]);
+  });
+});

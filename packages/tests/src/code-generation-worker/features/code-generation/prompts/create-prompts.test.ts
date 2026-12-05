@@ -55,8 +55,16 @@ describe('create generation prompts', () => {
     expect(nativePrompt).not.toContain('Next.js-specific rules:');
   });
 
+  test('the create prompt asks for dependencies in package.json, not shell actions that never run', () => {
+    const reactPrompt = buildCreateGenerationSystemPrompt('reactjs');
+
+    expect(reactPrompt).toContain('Shell commands are never run');
+    expect(reactPrompt).toContain('declare every dependency in package.json');
+    expect(reactPrompt).not.toContain('type="shell", type="file"');
+  });
+
   test('TP05 the prompt version and continuation boundary tag are fixed', () => {
-    expect(CREATE_PROMPT_VERSION).toBe('create@3');
+    expect(CREATE_PROMPT_VERSION).toBe('create@4');
     expect(CREATE_CONTINUATION_BOUNDARY_TAG).toBe('</boltAction>');
   });
 

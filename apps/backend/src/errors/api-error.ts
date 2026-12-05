@@ -2,6 +2,7 @@ export {
   ApiError,
   BadRequestError,
   ConflictError,
+  ForbiddenError,
   InternalServerError,
   NotFoundError,
   NotImplementedError,

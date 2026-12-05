@@ -24,6 +24,7 @@ import { NativePickerMenu, PromptComposer, Screen, Text } from '@repo/ui-mobile'
 import { MOBILE_HOME_SUGGESTIONS as SUGGESTIONS } from '@repo/utils/constants/clients/mobile';
 
 import { Sidebar } from './components/home-sidebar';
+import { resolvePlanSubmission } from './utils/resolve-plan-submission';
 
 import type { PromptPlan } from '@repo/backend-api-client';
 import type { SidebarTab, SymbolName } from '@repo/shared-types/mobile/features/home/home-screen';
@@ -126,21 +127,29 @@ export default function HomeScreen() {
         mode,
       });
 
-      const planId = response.data.plan?.id;
-      const jobId = response.data.jobId;
-      const stream = response.data.stream;
+      const submission = resolvePlanSubmission(mode, response);
 
-      if (!planId) {
-        setErrorMessage(response.message ?? 'Unable to create your plan.');
+      if (submission.kind === 'error') {
+        setErrorMessage(submission.message);
         return;
       }
 
-      if (jobId && stream?.url) {
-        await writeStoredStream('plan', jobId, stream);
+      if (submission.kind === 'code-generation') {
+        if (submission.jobId && submission.stream) {
+          await writeStoredStream('codegen', submission.jobId, submission.stream);
+        }
+
+        resetDraft();
+        router.push(routes.projectStatus(submission.codeGenerationId, submission.jobId));
+        return;
+      }
+
+      if (submission.jobId && submission.stream) {
+        await writeStoredStream('plan', submission.jobId, submission.stream);
       }
 
       resetDraft();
-      router.push(routes.execution(planId, jobId));
+      router.push(routes.execution(submission.planId, submission.jobId));
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Unable to create your plan.');
     } finally {

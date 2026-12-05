@@ -68,8 +68,8 @@ export class InMemoryPreviewSessionRepository implements PreviewSessionRepositor
     sessionId: string;
     sandboxId: string;
     now: Date;
-  }): Promise<void> {
-    this.updateSession(input.sessionId, false, {
+  }): Promise<boolean> {
+    return this.updateSession(input.sessionId, true, {
       sandboxId: input.sandboxId,
       updatedAt: input.now,
     });
@@ -145,11 +145,12 @@ export class InMemoryPreviewSessionRepository implements PreviewSessionRepositor
     sessionId: string,
     onlyWhenActive: boolean,
     changes: Partial<PreviewSessionRecord>
-  ): void {
+  ): boolean {
     const index = this.sessions.findIndex((row) => row.id === sessionId);
     const current = this.sessions[index];
-    if (!current) return;
-    if (onlyWhenActive && !isActive(current)) return;
+    if (!current) return false;
+    if (onlyWhenActive && !isActive(current)) return false;
     this.sessions[index] = { ...current, ...changes };
+    return true;
   }
 }

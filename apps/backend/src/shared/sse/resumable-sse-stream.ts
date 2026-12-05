@@ -223,6 +223,13 @@ export function createResumableSseStreamer(dependencies: StreamerDependencies) {
       }, SSE_PING_INTERVAL_MS);
     }
 
+    // The caller awaited (auth, ownership) before calling us: a client that already left will
+    // never emit 'close' again, so starting now would leak the fan-out listener and ping timer.
+    if (request.destroyed || response.writableEnded || response.destroyed) {
+      streamState.mode = 'closed';
+      log('info', 'backend.sse.closed_before_start', { ...logContext, streamKey });
+      return;
+    }
     request.on('close', handleClientClose);
     writeSseHeaders();
     log('info', 'backend.sse.open', {

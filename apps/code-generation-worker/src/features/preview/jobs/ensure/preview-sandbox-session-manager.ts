@@ -103,7 +103,8 @@ export class PreviewSandboxSessionManager {
     job.lock.keepSandboxAlive(sandboxId);
   }
 
-  // Step 7: returns false when E2B could not create the sandbox (already reported, no retry).
+  // Step 7: returns false when E2B could not create the sandbox (already reported, no retry) or
+  // the session was closed (user stop) while the sandbox was being created.
   async createSandboxForProject(job: EnsureJob): Promise<boolean> {
     await this.killLeftoverSandboxes(job);
 
@@ -142,12 +143,24 @@ export class PreviewSandboxSessionManager {
       return false;
     }
 
-    job.lock.throwIfLockWasLost();
-    await this.dependencies.sessionRepository.setPreviewSessionSandboxId({
-      sessionId: session.id,
-      sandboxId,
-      now: this.dependencies.clock.now(),
-    });
+    // Until its id is saved, only this job knows the new sandbox. A failure here, or a session
+    // the user stopped meanwhile, kills it; otherwise it would run unowned until E2B's timeout.
+    let isAttached: boolean;
+    try {
+      job.lock.throwIfLockWasLost();
+      isAttached = await this.dependencies.sessionRepository.setPreviewSessionSandboxId({
+        sessionId: session.id,
+        sandboxId,
+        now: this.dependencies.clock.now(),
+      });
+    } catch (error) {
+      await this.killUnownedSandbox(job, sandboxId, 'attach_failed');
+      throw error;
+    }
+    if (!isAttached) {
+      await this.killUnownedSandbox(job, sandboxId, 'session_closed');
+      return false;
+    }
     job.progress.sandboxId = sandboxId;
     job.progress.wasSandboxJustStarted = true;
     job.lock.keepSandboxAlive(sandboxId);
@@ -158,6 +171,27 @@ export class PreviewSandboxSessionManager {
       sandboxId,
     });
     return true;
+  }
+
+  /** Kills a sandbox no session row points at; a failing kill is logged (E2B's timeout ends it). */
+  private async killUnownedSandbox(
+    job: EnsureJob,
+    sandboxId: string,
+    reason: 'attach_failed' | 'session_closed'
+  ): Promise<void> {
+    let result: string;
+    try {
+      result = await this.dependencies.sandboxGateway.killSandbox(sandboxId);
+    } catch (error) {
+      result = `kill_failed: ${describeError(error)}`;
+    }
+    logGenerationPipelineEvent('warn', 'codegen.preview.ensure.unowned_sandbox_killed', {
+      jobId: job.context.jobId,
+      projectId: job.project.id,
+      sandboxId,
+      reason,
+      result,
+    });
   }
 
   // At most one sandbox per project: kill what closed sessions left behind.

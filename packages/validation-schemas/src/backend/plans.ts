@@ -1,6 +1,6 @@
 import { z } from 'zod/v3';
 
-import { buildModes, techStacks } from '@repo/shared-types';
+import { PLAN_PROMPT_MAX_CHARACTERS, buildModes, techStacks } from '@repo/shared-types';
 
 const TechStackSchema = z.enum(techStacks, {
   errorMap: () => ({
@@ -19,7 +19,10 @@ export const CreatePlanSchema = z.object({
       invalid_type_error: 'Prompt must be a string.',
     })
     .min(1, 'Prompt cannot be empty.')
-    .max(5000, 'Prompt must be less than 5000 characters.'),
+    .max(
+      PLAN_PROMPT_MAX_CHARACTERS,
+      `Prompt must be at most ${PLAN_PROMPT_MAX_CHARACTERS} characters.`
+    ),
   techStack: TechStackSchema,
   mode: BuildModeSchema,
 });

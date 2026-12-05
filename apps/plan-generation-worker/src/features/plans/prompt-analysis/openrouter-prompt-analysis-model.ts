@@ -1,6 +1,7 @@
 import { IterableReadableStream } from '@langchain/core/utils/stream';
 import { ChatOpenRouter } from '@langchain/openrouter';
 
+import { LlmRequestTimeoutError } from '@repo/shared-types/plan-generation-worker/features/plans/prompt-analysis/openrouter-prompt-analysis-model';
 import {
   MAX_QUERY_CHARACTERS,
   OPENROUTER_API_KEY,
@@ -19,9 +20,17 @@ import type { QueryModelCallOptions } from '@repo/shared-types/plan-generation-w
 /** The abort raised by LangChain's `timeout` only says "The operation timed out."; name the cause. */
 function describeTimeout(error: unknown, timeoutMs: number): unknown {
   if (error instanceof Error && error.name === 'TimeoutError') {
-    return new Error(`OpenRouter request aborted: no answer within the ${timeoutMs} ms timeout.`);
+    return new LlmRequestTimeoutError(timeoutMs);
   }
   return error;
+}
+
+/** True for an OpenRouter call that ran out of time (named by this module or a raw abort). */
+export function isLlmTimeoutError(error: unknown): boolean {
+  return (
+    error instanceof LlmRequestTimeoutError ||
+    (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError'))
+  );
 }
 
 /**

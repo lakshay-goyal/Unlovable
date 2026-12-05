@@ -25,14 +25,47 @@ function normalizeRevisionFilePath(rawPath: string): string {
     .join('/');
 }
 
+/** Most file systems (ext4, APFS) cap one path segment at 255 bytes. */
+const MAXIMUM_PATH_SEGMENT_BYTES = 255;
+
+/** NUL and other control characters cannot be written to the sandbox and break logs and diffs. */
+function hasControlCharacter(text: string): boolean {
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
+
 function assertRevisionFilePathIsAllowed(rawPath: string, normalizedPath: string): void {
+  const segments = normalizedPath.split('/');
   const isEmpty = normalizedPath === '';
   const isAbsolute = normalizedPath.startsWith('/');
-  const climbsToParent = normalizedPath.split('/').includes('..');
-  if (isEmpty || isAbsolute || climbsToParent) {
+  const climbsToParent = segments.includes('..');
+  const containsControlCharacter = hasControlCharacter(normalizedPath);
+  const hasOverlongSegment = segments.some(
+    (segment) => Buffer.byteLength(segment, 'utf8') > MAXIMUM_PATH_SEGMENT_BYTES
+  );
+  if (isEmpty || isAbsolute || climbsToParent || containsControlCharacter || hasOverlongSegment) {
     throw new InvalidRevisionFilePathError(
-      `The file path "${rawPath}" is not allowed in a revision.`
+      `The file path "${JSON.stringify(rawPath).slice(1, -1)}" is not allowed in a revision.`
     );
+  }
+}
+
+/** `src/a` as a file and `src/a/b.ts` need `src/a` to be a file and a folder at once. */
+function assertNoFileIsAlsoAFolder(sortedPaths: string[]): void {
+  const paths = new Set(sortedPaths);
+  for (const path of sortedPaths) {
+    const segments = path.split('/');
+    for (let length = 1; length < segments.length; length += 1) {
+      const folder = segments.slice(0, length).join('/');
+      if (paths.has(folder)) {
+        throw new InvalidRevisionFilePathError(
+          `The file path "${folder}" is also used as a folder by "${path}".`
+        );
+      }
+    }
   }
 }
 
@@ -46,5 +79,6 @@ export function normalizeAndValidateRevisionFiles(files: RevisionFile[]): Revisi
   }
 
   const sortedPaths = [...contentByPath.keys()].sort();
+  assertNoFileIsAlsoAFolder(sortedPaths);
   return sortedPaths.map((path) => ({ path, content: contentByPath.get(path) ?? '' }));
 }

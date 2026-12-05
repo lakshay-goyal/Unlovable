@@ -26,6 +26,7 @@ import type {
   PreviewHeartbeatAction,
   PreviewHeartbeatResponseData,
   PreviewSessionSummary,
+  ProjectPreviewResponseData,
   StopPreviewResponseData,
 } from '@repo/shared-types';
 import type { PreviewSessionRow } from '@repo/shared-types/backend/modules/projects/repositories/project-preview.repository';
@@ -109,9 +110,7 @@ function isSessionReadyAtRevision(session: PreviewSessionRow | null, revisionId:
 export class ProjectPreviewService {
   constructor(private readonly dependencies: ProjectPreviewServiceDependencies) {}
 
-  async getProjectPreview(
-    input: PreviewRequest
-  ): Promise<{ preview: PreviewSessionSummary | null }> {
+  async getProjectPreview(input: PreviewRequest): Promise<ProjectPreviewResponseData> {
     // Step 1: another user's or a missing project throws NotFoundError (404).
     const project = await this.dependencies.findOwnedProject(input);
 

@@ -12,11 +12,12 @@ export interface PreviewSessionRepository {
     templateAlias: string;
     now: Date;
   }): Promise<PreviewSessionRecord>;
+  /** Attaches the sandbox to a still-active session; false when the session was closed meanwhile. */
   setPreviewSessionSandboxId(input: {
     sessionId: string;
     sandboxId: string;
     now: Date;
-  }): Promise<void>;
+  }): Promise<boolean>;
   markPreviewSessionReady(input: {
     sessionId: string;
     revisionId: string;

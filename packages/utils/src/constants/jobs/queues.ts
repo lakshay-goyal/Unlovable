@@ -49,3 +49,15 @@ export function buildRateLimitKey(
 export function buildPreviewEnsureJobId(projectId: string, revisionId: string | null): string {
   return `preview-ensure:${projectId}:${revisionId ?? 'warm'}`;
 }
+/** A second ensure for HEAD, queued by the job that showed `shownRevisionId` (null = warm). */
+export function buildPreviewEnsureFollowUpJobId(
+  projectId: string,
+  headRevisionId: string,
+  shownRevisionId: string | null
+): string {
+  return `preview-ensure:${projectId}:${headRevisionId}:after:${shownRevisionId ?? 'warm'}`;
+}
+/** Stops the sandbox warmed for a create turn that failed; one per turn. */
+export function buildPreviewStopAfterFailedCreateJobId(projectId: string, turnId: string): string {
+  return `preview-stop:${projectId}:create-failed:${turnId}`;
+}

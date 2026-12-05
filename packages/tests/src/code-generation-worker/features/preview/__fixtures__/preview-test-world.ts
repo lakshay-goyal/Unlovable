@@ -46,6 +46,7 @@ import type {
 import type {
   CodegenJobPayload,
   PreviewEnsureJobPayload,
+  PreviewJobPayload,
   PreviewStopJobPayload,
   ProjectStreamEvent,
   TechStack,
@@ -136,6 +137,7 @@ export function createPreviewTestWorld(options: { probeOutput?: string } = {}) {
   const turnRepository = new InMemoryTurnRepository(clock);
   const lockProvider = new InMemoryRedisLockProvider(clock);
   const codegenJobQueue = new InMemoryJobQueueProducer<CodegenJobPayload>();
+  const previewJobQueue = new InMemoryJobQueueProducer<PreviewJobPayload>();
   const projectEvents: ProjectStreamEvent[] = [];
   const legacyEvents: CodeGenerationStreamEvent[] = [];
   const timer = new ManualRepeatingTimer();
@@ -156,6 +158,7 @@ export function createPreviewTestWorld(options: { probeOutput?: string } = {}) {
     turnRepository,
     lockProvider,
     codegenJobQueue,
+    previewJobQueue,
     publishProjectEventSafely: async (event) => {
       projectEvents.push(event);
     },
@@ -184,6 +187,7 @@ export function createPreviewTestWorld(options: { probeOutput?: string } = {}) {
     turnRepository,
     lockProvider,
     codegenJobQueue,
+    previewJobQueue,
     projectEvents,
     legacyEvents,
     timer,

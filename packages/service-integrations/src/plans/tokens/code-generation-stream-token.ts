@@ -21,6 +21,7 @@ export function createCodeGenerationStreamToken(
     ...input,
     expiresAt,
     nonce: randomBytes(12).toString('hex'),
+    typ: 'codegen_stream',
   };
   const encodedPayload = base64UrlEncode(JSON.stringify(payload));
   const signature = base64UrlEncode(
