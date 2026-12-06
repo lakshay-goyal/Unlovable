@@ -1,12 +1,12 @@
 import type { GeneratedCodeFile } from '../../../../index';
+import type { BuilderChatTimeline } from '../utils/builder-chat-timeline';
 import type { ProjectPreviewPatch } from '../utils/project-preview-state';
-import type { PlaygroundChatMessage } from '../utils/project-turn-chat';
 
-type ChatMessagesUpdate = (messages: PlaygroundChatMessage[]) => PlaygroundChatMessage[];
+type TimelineUpdate = (timeline: BuilderChatTimeline) => BuilderChatTimeline;
 
 export interface UseProjectEditTurnsInput {
   projectId: string | null;
-  onChatMessagesChange: (update: ChatMessagesUpdate) => void;
+  onTimelineChange: (update: TimelineUpdate) => void;
   onFilesReplaced: (files: GeneratedCodeFile[], revisionNumber: number) => void;
   onPreviewPatch: (patch: ProjectPreviewPatch) => void;
 }

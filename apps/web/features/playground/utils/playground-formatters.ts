@@ -1,6 +1,6 @@
 import { isSandboxPreparingPreview } from '@repo/generation-display-formatters';
 
-import type { CodeGenerationSandboxStatus, GeneratedCodeAction } from '@repo/shared-types';
+import type { CodeGenerationSandboxStatus } from '@repo/shared-types';
 import type { StatusTone } from '@repo/shared-types/web/shared/components/layout/app-topbar';
 
 export function getSandboxTone(status: CodeGenerationSandboxStatus | null): StatusTone {
@@ -33,39 +33,4 @@ export function getChatSubtitle(status: string) {
     default:
       return 'Ready when you are';
   }
-}
-
-export function formatActionLabel(action: GeneratedCodeAction) {
-  if (action.type === 'file') {
-    return action.filePath ?? 'File';
-  }
-
-  if (action.type === 'shell') {
-    return 'Shell command';
-  }
-
-  return 'Assistant';
-}
-
-export function getActionStatement(action: GeneratedCodeAction, starterPaths: Set<string>) {
-  if (action.type === 'file' && action.filePath) {
-    const verb = starterPaths.has(action.filePath) ? 'Updating' : 'Creating';
-    const status = action.content ? `${action.content.length} chars streamed` : 'opening file';
-
-    return `${verb} ${action.filePath} · ${status}`;
-  }
-
-  if (action.type === 'shell') {
-    return 'Preparing project command';
-  }
-
-  if (action.type === 'chatbot-header') {
-    return 'Starting the build';
-  }
-
-  if (action.type === 'chatbot-footer') {
-    return 'Finishing the build';
-  }
-
-  return 'Processing build step';
 }

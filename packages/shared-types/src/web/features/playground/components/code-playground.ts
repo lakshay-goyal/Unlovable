@@ -1,12 +1,5 @@
 import type { GeneratedCodeAction, GeneratedCodeFile } from '../../../../index';
 
-export interface ChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  createdAt: string;
-}
-
 export interface CodegenDebugEvent {
   id: string;
   level: 'debug' | 'info' | 'warn' | 'error';

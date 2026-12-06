@@ -1,0 +1,23 @@
+<edits base="revision-1">
+  <summary><![CDATA[Made the hero headline darker & added a footer.]]></summary>
+  <edit path="src/components/Hero.tsx" op="patch"><![CDATA[
+<<<<<<< SEARCH
+      <h1 className="text-4xl">
+=======
+      <h1 className="text-4xl text-foreground">
+>>>>>>> REPLACE
+]]></edit>
+  <edit path="src/components/Footer.tsx" op="create"><![CDATA[
+// A comment that mentions <edit path="fake.tsx" op="patch"> and </edit> inside code.
+export function Footer() {
+  return <footer className="py-8">Made with care</footer>;
+}
+]]></edit>
+  <edit path="src/legacy/Old.tsx" op="delete"><![CDATA[]]></edit>
+  <edit path="src/App.tsx" op="rewrite"><![CDATA[
+import { Footer } from './components/Footer';
+export default function App() {
+  return <Footer />;
+}
+]]></edit>
+</edits>

@@ -1,70 +1,15 @@
 import { parseProjectStreamMessage } from '../../../shared/stream/parse-stream-message';
 
 import type { ProjectStreamEvent } from '@repo/shared-types';
-import type {
-  PlaygroundBackendMode,
-  PlaygroundChatMessage,
-} from '@repo/shared-types/web/features/playground/utils/project-turn-chat';
+import type { PlaygroundBackendMode } from '@repo/shared-types/web/features/playground/utils/project-turn-chat';
 
-export const WORKING_ON_CHANGE_MESSAGE = 'Working on your change…';
-const APPLYING_CHANGE_MESSAGE = 'Applying your change…';
-const CHANGE_READY_MESSAGE = 'Your change is ready.';
 export const CHANGE_ALREADY_IN_PROGRESS_MESSAGE =
   'A change is already in progress. Wait for it to finish, then try again.';
 export const COULD_NOT_START_CHANGE_MESSAGE = 'Could not start your change. Please try again.';
+export const LEGACY_PROJECT_CHANGE_MESSAGE =
+  'This project was built before follow-up changes were supported. Start a new build from your plan to make changes.';
 
 const HTTP_CONFLICT = 409;
-
-function appendAssistantMessageOnce(
-  messages: PlaygroundChatMessage[],
-  id: string,
-  content: string,
-  createdAt: string
-): PlaygroundChatMessage[] {
-  const alreadyShown = messages.some((message) => message.id === id);
-
-  if (alreadyShown) {
-    return messages;
-  }
-
-  return [...messages, { id, role: 'assistant', content, createdAt }];
-}
-
-export function applyProjectEventToChatMessages(
-  messages: PlaygroundChatMessage[],
-  event: ProjectStreamEvent
-): PlaygroundChatMessage[] {
-  if (event.type === 'turn_started') {
-    return appendAssistantMessageOnce(
-      messages,
-      `turn-${event.turnId}-started`,
-      APPLYING_CHANGE_MESSAGE,
-      event.createdAt
-    );
-  }
-
-  if (event.type === 'turn_completed') {
-    const summary = event.summary?.trim() ? event.summary : CHANGE_READY_MESSAGE;
-
-    return appendAssistantMessageOnce(
-      messages,
-      `turn-${event.turnId}-completed`,
-      summary,
-      event.createdAt
-    );
-  }
-
-  if (event.type === 'turn_failed') {
-    return appendAssistantMessageOnce(
-      messages,
-      `turn-${event.turnId}-failed`,
-      `The change failed: ${event.message}`,
-      event.createdAt
-    );
-  }
-
-  return messages;
-}
 
 export function describeCreateTurnFailure(status: number): string {
   if (status === HTTP_CONFLICT) {
@@ -72,24 +17,6 @@ export function describeCreateTurnFailure(status: number): string {
   }
 
   return COULD_NOT_START_CHANGE_MESSAGE;
-}
-
-export function buildOptimisticSubmissionMessages(
-  message: string,
-  now: Date
-): PlaygroundChatMessage[] {
-  const timestamp = now.getTime();
-  const createdAt = now.toISOString();
-
-  return [
-    { id: `user-${timestamp}`, role: 'user', content: message, createdAt },
-    {
-      id: `assistant-working-${timestamp}`,
-      role: 'assistant',
-      content: WORKING_ON_CHANGE_MESSAGE,
-      createdAt,
-    },
-  ];
 }
 
 export function selectPlaygroundBackendMode(

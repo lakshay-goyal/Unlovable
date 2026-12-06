@@ -4,23 +4,39 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { NETWORK_ERROR_STATUS } from '@repo/utils/constants/clients/web';
 
-import { previewPatchFromProjectEvent } from '../utils/project-preview-state';
 import {
-  applyProjectEventToChatMessages,
-  buildOptimisticSubmissionMessages,
-  describeCreateTurnFailure,
-  parseProjectStreamEventData,
-} from '../utils/project-turn-chat';
+  addPendingTurn,
+  applyProjectEventToTimeline,
+  confirmPendingTurn,
+  mergeTurnHistory,
+  rejectPendingTurn,
+} from '../utils/builder-chat-timeline';
+import { previewPatchFromProjectEvent } from '../utils/project-preview-state';
+import { describeCreateTurnFailure, parseProjectStreamEventData } from '../utils/project-turn-chat';
 import { createRevisionLoadTracker } from '../utils/revision-load-tracker';
 
-import type { RevisionFilesResponseData } from '@repo/shared-types';
+import type {
+  CreateTurnResponseData,
+  RevisionFilesResponseData,
+  TurnSummary,
+  TurnsListResponseData,
+} from '@repo/shared-types';
 import type {
   UseProjectEditTurnsInput,
   UseProjectEditTurnsResult,
 } from '@repo/shared-types/web/features/playground/hooks/use-project-edit-turns';
-import type { PlaygroundChatMessage } from '@repo/shared-types/web/features/playground/utils/project-turn-chat';
 
 import { fetchBackend, getBackendUrl } from '@/shared/api/backend-api';
+
+// The backend's largest page; older turns stay out of the chat.
+const TURN_HISTORY_LIMIT = 100;
+
+async function readCreatedTurn(response: Response): Promise<TurnSummary | null> {
+  const body = (await response.json().catch(() => null)) as {
+    data?: CreateTurnResponseData;
+  } | null;
+  return body?.data?.turn ?? null;
+}
 
 export function useProjectEditTurns(input: UseProjectEditTurnsInput): UseProjectEditTurnsResult {
   const { projectId } = input;
@@ -28,15 +44,15 @@ export function useProjectEditTurns(input: UseProjectEditTurnsInput): UseProject
 
   // Callbacks are kept in refs so a new function from the parent on every
   // render does not reopen the event stream.
-  const onChatMessagesChangeRef = useRef(input.onChatMessagesChange);
+  const onTimelineChangeRef = useRef(input.onTimelineChange);
   const onFilesReplacedRef = useRef(input.onFilesReplaced);
   const onPreviewPatchRef = useRef(input.onPreviewPatch);
 
   useEffect(() => {
-    onChatMessagesChangeRef.current = input.onChatMessagesChange;
+    onTimelineChangeRef.current = input.onTimelineChange;
     onFilesReplacedRef.current = input.onFilesReplaced;
     onPreviewPatchRef.current = input.onPreviewPatch;
-  }, [input.onChatMessagesChange, input.onFilesReplaced, input.onPreviewPatch]);
+  }, [input.onTimelineChange, input.onFilesReplaced, input.onPreviewPatch]);
 
   const submitChange = useCallback(
     async (message: string): Promise<'started' | 'rejected'> => {
@@ -44,13 +60,17 @@ export function useProjectEditTurns(input: UseProjectEditTurnsInput): UseProject
         return 'rejected';
       }
 
-      // Step 1: show the user's message and a "working" note right away.
-      const optimisticMessages = buildOptimisticSubmissionMessages(message, new Date());
-      onChatMessagesChangeRef.current((messages) => [...messages, ...optimisticMessages]);
+      // Step 1: show the user's message right away.
+      const now = new Date();
+      const pendingKey = `pending-${now.getTime()}`;
+      onTimelineChangeRef.current((timeline) =>
+        addPendingTurn(timeline, { key: pendingKey, message, createdAt: now.toISOString() })
+      );
 
       // Step 2: ask the backend to start an edit turn.
       setIsSubmitting(true);
       let status = NETWORK_ERROR_STATUS;
+      let createdTurn: TurnSummary | null = null;
 
       try {
         const response = await fetchBackend(
@@ -62,26 +82,32 @@ export function useProjectEditTurns(input: UseProjectEditTurnsInput): UseProject
           }
         );
         status = response.status;
+
+        if (response.ok) {
+          createdTurn = await readCreatedTurn(response);
+        }
       } catch {
         status = NETWORK_ERROR_STATUS;
       } finally {
         setIsSubmitting(false);
       }
 
-      // Step 3: a non-2xx answer (or no answer) becomes a friendly chat message.
+      // Step 3: link the message to its turn, or show why it could not start.
       const succeeded = status >= 200 && status < 300;
 
       if (succeeded) {
+        const turn = createdTurn;
+
+        if (turn) {
+          onTimelineChangeRef.current((timeline) => confirmPendingTurn(timeline, pendingKey, turn));
+        }
+
         return 'started';
       }
 
-      const failureMessage: PlaygroundChatMessage = {
-        id: `assistant-turn-rejected-${Date.now()}`,
-        role: 'assistant',
-        content: describeCreateTurnFailure(status),
-        createdAt: new Date().toISOString(),
-      };
-      onChatMessagesChangeRef.current((messages) => [...messages, failureMessage]);
+      onTimelineChangeRef.current((timeline) =>
+        rejectPendingTurn(timeline, pendingKey, describeCreateTurnFailure(status))
+      );
 
       return 'rejected';
     },
@@ -147,6 +173,36 @@ export function useProjectEditTurns(input: UseProjectEditTurnsInput): UseProject
       }
     }
 
+    // The stored turns give every earlier message, including the prompt of the first build.
+    const historyFetch = new AbortController();
+
+    async function loadTurnHistory(): Promise<void> {
+      try {
+        const response = await fetchBackend(
+          `/api/projects/${encodedProjectId}/turns?limit=${TURN_HISTORY_LIMIT}`,
+          { signal: historyFetch.signal }
+        );
+
+        if (!response.ok) {
+          console.warn('[playground] could not load chat history', { status: response.status });
+          return;
+        }
+
+        const body = (await response.json()) as { data?: TurnsListResponseData };
+        const turns = body.data?.turns;
+
+        if (turns && !historyFetch.signal.aborted) {
+          onTimelineChangeRef.current((timeline) => mergeTurnHistory(timeline, turns));
+        }
+      } catch (error) {
+        if (!historyFetch.signal.aborted) {
+          console.warn('[playground] could not load chat history', { error });
+        }
+      }
+    }
+
+    void loadTurnHistory();
+
     // EventSource reconnects by itself and resends Last-Event-ID, so resuming
     // after a dropped connection needs no code here.
     const source = new EventSource(getBackendUrl(`/api/projects/${encodedProjectId}/events`), {
@@ -160,9 +216,7 @@ export function useProjectEditTurns(input: UseProjectEditTurnsInput): UseProject
         return;
       }
 
-      onChatMessagesChangeRef.current((messages) =>
-        applyProjectEventToChatMessages(messages, event)
-      );
+      onTimelineChangeRef.current((timeline) => applyProjectEventToTimeline(timeline, event));
 
       if (event.type === 'revision_committed') {
         void replaceFilesWithRevision(event.revisionId, event.revisionNumber);
@@ -176,6 +230,7 @@ export function useProjectEditTurns(input: UseProjectEditTurnsInput): UseProject
     };
 
     return () => {
+      historyFetch.abort();
       revisionTracker.cancel();
       inFlightRevisionFetch?.abort();
       source.close();

@@ -4,13 +4,18 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { isSandboxPreparingPreview } from '@repo/generation-display-formatters';
 import { SANDBOX_BOOT_STAGES as SANDBOX_STAGES } from '@repo/utils/constants/clients/web';
 
+import { isCodegenBusy, isTurnBusy } from '../utils/builder-chat-copy';
+import { addPendingTurn, rejectPendingTurn } from '../utils/builder-chat-timeline';
 import { shouldApplyGenerationXmlFiles } from '../utils/codegen-stream';
 import { clearComposerIfUnchanged } from '../utils/composer';
 import { createDebugEventId } from '../utils/debug-events';
 import { mergeTemplateAndGeneratedFiles } from '../utils/generated-files';
 import { parseLiveBoltXml } from '../utils/live-bolt-xml';
 import { previewPatchFromSummary } from '../utils/project-preview-state';
-import { selectPlaygroundBackendMode } from '../utils/project-turn-chat';
+import {
+  LEGACY_PROJECT_CHANGE_MESSAGE,
+  selectPlaygroundBackendMode,
+} from '../utils/project-turn-chat';
 
 import { useArtifactReplay } from './use-artifact-replay';
 import { useCodegenEventStream } from './use-codegen-event-stream';
@@ -56,7 +61,6 @@ export function useCodePlaygroundController({
     handleRetryLoad,
     status,
     setStatus,
-    workerId,
     setWorkerId,
     files,
     setFiles,
@@ -85,8 +89,8 @@ export function useCodePlaygroundController({
     setPreviewFrameKey,
     activeWorkspaceTab,
     setActiveWorkspaceTab,
-    chatMessages,
-    setChatMessages,
+    chatTimeline,
+    setChatTimeline,
     composerValue,
     setComposerValue,
     mobilePane,
@@ -166,7 +170,7 @@ export function useCodePlaygroundController({
   );
   const { submitChange, isSubmitting } = useProjectEditTurns({
     projectId,
-    onChatMessagesChange: setChatMessages,
+    onTimelineChange: setChatTimeline,
     onFilesReplaced: replaceFilesWithRevisionFiles,
     onPreviewPatch: applyPreviewPatch,
   });
@@ -253,7 +257,6 @@ export function useCodePlaygroundController({
     liveXmlRef,
     replayMode,
     setActions,
-    setChatMessages,
     setLiveXml,
     setStatus,
   });
@@ -289,7 +292,7 @@ export function useCodePlaygroundController({
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [actions, chatEndRef, chatMessages, debugEvents, status, streamError]);
+  }, [actions, chatEndRef, chatTimeline, status, streamError]);
 
   useEffect(() => {
     const editor = monacoEditorRef.current;
@@ -330,6 +333,11 @@ export function useCodePlaygroundController({
 
   const editorPath = selectedFile?.path ?? 'No file selected';
 
+  // A new request while the first build or a change runs would be refused (409).
+  const isChatBusy =
+    isCodegenBusy(status) ||
+    chatTimeline.turns.some((turn) => turn.kind !== 'create' && isTurnBusy(turn));
+
   const handleComposerChange = useCallback(
     (event: React.ChangeEvent<HTMLTextAreaElement>) => {
       setComposerValue(event.target.value);
@@ -349,7 +357,7 @@ export function useCodePlaygroundController({
       event.preventDefault();
       const value = composerValue.trim();
 
-      if (!value || isSubmitting) {
+      if (!value || isSubmitting || isChatBusy) {
         return;
       }
 
@@ -362,25 +370,27 @@ export function useCodePlaygroundController({
         return;
       }
 
-      const createdAt = new Date().toISOString();
-      setChatMessages((currentMessages) => [
-        ...currentMessages,
-        {
-          id: `user-${createdAt}`,
-          role: 'user',
-          content: value,
-          createdAt,
-        },
-        {
-          id: `assistant-${createdAt}`,
-          role: 'assistant',
-          content: value,
-          createdAt: new Date().toISOString(),
-        },
-      ]);
+      // Generations without a project cannot take follow-up changes.
+      const now = new Date();
+      const key = `legacy-${now.getTime()}`;
+      setChatTimeline((timeline) =>
+        rejectPendingTurn(
+          addPendingTurn(timeline, { key, message: value, createdAt: now.toISOString() }),
+          key,
+          LEGACY_PROJECT_CHANGE_MESSAGE
+        )
+      );
       setComposerValue('');
     },
-    [composerValue, isSubmitting, projectId, setChatMessages, setComposerValue, submitChange]
+    [
+      composerValue,
+      isChatBusy,
+      isSubmitting,
+      projectId,
+      setChatTimeline,
+      setComposerValue,
+      submitChange,
+    ]
   );
 
   const handleTabChange = useCallback(
@@ -425,7 +435,7 @@ export function useCodePlaygroundController({
     activeWorkspaceTab,
     artifactTitle,
     chatEndRef,
-    chatMessages,
+    chatTimeline,
     codeGeneration,
     composerValue,
     debugEvents,
@@ -444,6 +454,7 @@ export function useCodePlaygroundController({
     handleTabChange,
     isLoadingProject,
     isPreviewReady,
+    isChatBusy,
     isSubmitting,
     liveXml,
     loadError,
@@ -460,6 +471,5 @@ export function useCodePlaygroundController({
     starterPaths,
     status,
     streamError,
-    workerId,
   };
 }

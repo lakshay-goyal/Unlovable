@@ -63,7 +63,7 @@ export const CodePlayground = ({
     activeWorkspaceTab,
     artifactTitle,
     chatEndRef,
-    chatMessages,
+    chatTimeline,
     codeGeneration,
     composerValue,
     debugEvents,
@@ -82,6 +82,7 @@ export const CodePlayground = ({
     handleTabChange,
     isLoadingProject,
     isPreviewReady,
+    isChatBusy,
     isSubmitting,
     liveXml,
     loadError,
@@ -98,7 +99,6 @@ export const CodePlayground = ({
     starterPaths,
     status,
     streamError,
-    workerId,
   } = useCodePlaygroundController({
     initialCodeGeneration,
     initialSandboxControl,
@@ -194,17 +194,18 @@ export const CodePlayground = ({
             <PlaygroundChatPanel
               actions={actions}
               chatEndRef={chatEndRef}
-              chatMessages={chatMessages}
+              chatTimeline={chatTimeline}
               composerValue={composerValue}
               debugEvents={debugEvents}
               handleComposerChange={handleComposerChange}
               handleComposerKeyDown={handleComposerKeyDown}
               handleSubmitChatMessage={handleSubmitChatMessage}
+              isBusy={isChatBusy}
               isSubmitting={isSubmitting}
+              sandboxStatus={sandboxStatus}
               starterPaths={starterPaths}
               status={status}
               streamError={streamError}
-              workerId={workerId}
             />
           </ResizablePanel>
 

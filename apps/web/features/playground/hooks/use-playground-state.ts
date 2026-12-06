@@ -2,6 +2,7 @@
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
+import { EMPTY_BUILDER_CHAT_TIMELINE } from '../utils/builder-chat-timeline';
 import { mergeTemplateAndGeneratedFiles } from '../utils/generated-files';
 
 import type { OnMount } from '@monaco-editor/react';
@@ -12,10 +13,8 @@ import type {
   GeneratedCodeAction,
   GeneratedCodeFile,
 } from '@repo/shared-types';
-import type {
-  ChatMessage,
-  CodegenDebugEvent,
-} from '@repo/shared-types/web/features/playground/components/code-playground';
+import type { CodegenDebugEvent } from '@repo/shared-types/web/features/playground/components/code-playground';
+import type { BuilderChatTimeline } from '@repo/shared-types/web/features/playground/utils/builder-chat-timeline';
 export function usePlaygroundState({
   initialCodeGeneration,
   initialSandboxControl,
@@ -81,15 +80,9 @@ export function usePlaygroundState({
       ? 'preview'
       : 'code'
   );
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
-    {
-      id: 'assistant-welcome',
-      role: 'assistant',
-      content:
-        'I’ve loaded the starter codebase. As XML chunks arrive, I’ll update files here and tell you exactly which file is changing.',
-      createdAt: new Date().toISOString(),
-    },
-  ]);
+  const [chatTimeline, setChatTimeline] = useState<BuilderChatTimeline>(
+    EMPTY_BUILDER_CHAT_TIMELINE
+  );
   const [composerValue, setComposerValue] = useState('');
   // Small screens show one pane at a time (chat or workspace).
   const [mobilePane, setMobilePane] = useState<'chat' | 'workspace'>('chat');
@@ -146,8 +139,8 @@ export function usePlaygroundState({
     setPreviewFrameKey,
     activeWorkspaceTab,
     setActiveWorkspaceTab,
-    chatMessages,
-    setChatMessages,
+    chatTimeline,
+    setChatTimeline,
     composerValue,
     setComposerValue,
     mobilePane,
