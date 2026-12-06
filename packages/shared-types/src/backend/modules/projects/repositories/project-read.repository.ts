@@ -51,12 +51,14 @@ export interface ProjectReadRepository {
   findProjectForUser(input: { userId: string; projectId: string }): Promise<ProjectListRow | null>;
   findDefaultThreadIdForProject(projectId: string): Promise<string | null>;
   findActivePreviewSessionForProject(projectId: string): Promise<PreviewSessionRow | null>;
-  /** Newest first. */
+  /** Newest first; turns created in the same instant are ordered by id, newest-first too. */
   listTurnsForProject(input: {
     projectId: string;
     threadId: string | null;
     limit: number;
     before: Date | null;
+    /** Only turns strictly older than this turn of the project, comparing (createdAt, id). */
+    beforeTurnId: string | null;
   }): Promise<TurnRow[]>;
   /** Newest revision number first. */
   listRevisionsForProject(input: { projectId: string; limit: number }): Promise<RevisionRow[]>;

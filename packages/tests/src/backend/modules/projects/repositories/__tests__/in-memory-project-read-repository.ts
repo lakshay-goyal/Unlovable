@@ -72,12 +72,26 @@ export class InMemoryProjectReadRepository implements ProjectReadRepository {
     threadId: string | null;
     limit: number;
     before: Date | null;
+    beforeTurnId: string | null;
   }): Promise<TurnRow[]> {
+    // Same order as Postgres: (createdAt, id) descending.
+    const isOlder = (row: TurnRow, than: TurnRow) =>
+      row.createdAt.getTime() < than.createdAt.getTime() ||
+      (row.createdAt.getTime() === than.createdAt.getTime() && row.id < than.id);
+    const cursorTurn =
+      input.beforeTurnId === null
+        ? null
+        : this.turns.find(
+            (row) => row.id === input.beforeTurnId && row.projectId === input.projectId
+          );
+    if (cursorTurn === undefined) return [];
+
     return this.turns
       .filter((row) => row.projectId === input.projectId)
       .filter((row) => input.threadId === null || row.threadId === input.threadId)
       .filter((row) => input.before === null || row.createdAt.getTime() < input.before.getTime())
-      .sort((left, right) => right.createdAt.getTime() - left.createdAt.getTime())
+      .filter((row) => cursorTurn === null || isOlder(row, cursorTurn))
+      .sort((left, right) => (isOlder(left, right) ? 1 : isOlder(right, left) ? -1 : 0))
       .slice(0, input.limit);
   }
 

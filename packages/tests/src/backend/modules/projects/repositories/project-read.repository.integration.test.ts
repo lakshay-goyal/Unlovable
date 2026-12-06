@@ -179,9 +179,13 @@ describe.skipIf(!reachable)('postgres project read repository', () => {
   // TP20 (R4)
   test('TP20 turns come back newest first, limited, filtered by thread and before', async () => {
     const ids = async (input: { threadId: string | null; limit: number; before: Date | null }) =>
-      (await repository.listTurnsForProject({ projectId: olderProjectId, ...input })).map(
-        (row) => row.id
-      );
+      (
+        await repository.listTurnsForProject({
+          projectId: olderProjectId,
+          beforeTurnId: null,
+          ...input,
+        })
+      ).map((row) => row.id);
 
     expect(await ids({ threadId: null, limit: 50, before: null })).toEqual([
       turnIds[2],
@@ -230,22 +234,35 @@ describe.skipIf(!reachable)('postgres project read repository', () => {
   });
 
   // TP29 (R4) — edge-case-finder
-  test('TP29 paging with before = the oldest returned createdAt returns every turn exactly once', async () => {
+  test('TP29 paging with beforeTurnId = the oldest returned turn returns every turn exactly once, even within one millisecond', async () => {
     const seen: string[] = [];
-    let before: Date | null = null;
+    let beforeTurnId: string | null = null;
     for (let page = 0; page < 5; page += 1) {
       const rows = await repository.listTurnsForProject({
         projectId: pagingProjectId,
         threadId: null,
         limit: 1,
-        before,
+        before: null,
+        beforeTurnId,
       });
       if (rows.length === 0) break;
       seen.push(...rows.map((row) => row.id));
-      // The client only ever sees the millisecond ISO string from the DTO.
-      before = new Date(rows.at(-1)!.createdAt.toISOString());
+      beforeTurnId = rows.at(-1)!.id;
     }
 
+    // Microsecond order is kept, though the three turns share one millisecond.
     expect(seen).toEqual([pagingTurnIds[2], pagingTurnIds[1], pagingTurnIds[0]]);
+  });
+
+  test('a beforeTurnId from another project returns no turns', async () => {
+    const rows = await repository.listTurnsForProject({
+      projectId: pagingProjectId,
+      threadId: null,
+      limit: 50,
+      before: null,
+      beforeTurnId: turnIds[2],
+    });
+
+    expect(rows).toEqual([]);
   });
 });

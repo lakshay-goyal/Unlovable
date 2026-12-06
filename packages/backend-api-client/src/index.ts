@@ -178,7 +178,7 @@ export class BackendApiClient {
 
   async listProjectTurns(
     projectId: string,
-    query?: { threadId?: string; limit?: number; before?: string }
+    query?: { threadId?: string; limit?: number; before?: string; beforeTurnId?: string }
   ): Promise<ApiResponse<TurnsListResponseData>> {
     return this.getJson(`${buildProjectApiPath(projectId)}/turns`, query);
   }

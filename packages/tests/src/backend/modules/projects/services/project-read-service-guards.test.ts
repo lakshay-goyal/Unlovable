@@ -93,6 +93,7 @@ describe('project read service guards', () => {
       threadId: null,
       limit: null,
       before: null,
+      beforeTurnId: null,
     });
 
     expect(data.turns).toHaveLength(50);

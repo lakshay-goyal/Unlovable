@@ -166,17 +166,24 @@ export class ProjectReadService {
     threadId: string | null;
     limit: number | null;
     before: string | null;
+    beforeTurnId: string | null;
   }): Promise<TurnsListResponseData> {
     await this.requireOwnedProjectRow(input);
-    const newestFirst = await this.projectReadRepository.listTurnsForProject({
+    const limit = clampListLimit(input.limit);
+    // One extra row tells whether an older page exists without a second query.
+    const rows = await this.projectReadRepository.listTurnsForProject({
       projectId: input.projectId,
       threadId: input.threadId,
-      limit: clampListLimit(input.limit),
+      limit: limit + 1,
       before: input.before === null ? null : new Date(input.before),
+      beforeTurnId: input.beforeTurnId,
     });
+    const newestFirst = rows.slice(0, limit);
+    const hasOlderTurns = rows.length > limit;
+    const nextBeforeTurnId = hasOlderTurns ? (newestFirst.at(-1)?.id ?? null) : null;
 
-    // Queried newest first so `before` paging is cheap; shown oldest first.
-    return { turns: [...newestFirst].reverse().map(mapTurnRowToSummary) };
+    // Queried newest first so paging is cheap; shown oldest first.
+    return { turns: [...newestFirst].reverse().map(mapTurnRowToSummary), nextBeforeTurnId };
   }
 
   async listRevisionsForUser(input: {

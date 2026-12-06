@@ -294,6 +294,7 @@ describe('project read service', () => {
           threadId: null,
           limit: 50,
           before: null,
+          beforeTurnId: null,
         }),
       () =>
         service.listRevisionsForUser({ userId: ownerId, projectId: 'project-stranger', limit: 50 }),
@@ -336,7 +337,12 @@ describe('project read service', () => {
     const service = createService(repository);
     const ids = async (input: { threadId: string | null; limit: number; before: string | null }) =>
       (
-        await service.listTurnsForUser({ userId: ownerId, projectId: 'project-older', ...input })
+        await service.listTurnsForUser({
+          userId: ownerId,
+          projectId: 'project-older',
+          beforeTurnId: null,
+          ...input,
+        })
       ).turns.map((turn) => turn.id);
 
     expect(await ids({ threadId: null, limit: 50, before: null })).toEqual([
@@ -355,6 +361,81 @@ describe('project read service', () => {
       't1',
       't2',
     ]);
+  });
+
+  test('paging with nextBeforeTurnId returns every turn once, even turns created in the same millisecond', async () => {
+    const repository = seededRepository();
+    repository.turns.push(
+      turnRow({ id: 't1', projectId: 'project-older', threadId: 'thread-main', createdAt: at(1) }),
+      turnRow({ id: 't2', projectId: 'project-older', threadId: 'thread-main', createdAt: at(2) }),
+      turnRow({ id: 't3', projectId: 'project-older', threadId: 'thread-main', createdAt: at(2) }),
+      turnRow({ id: 't4', projectId: 'project-older', threadId: 'thread-main', createdAt: at(3) })
+    );
+    const service = createService(repository);
+    const pages: string[][] = [];
+    let beforeTurnId: string | null = null;
+
+    for (let page = 0; page < 5; page += 1) {
+      const result = await service.listTurnsForUser({
+        userId: ownerId,
+        projectId: 'project-older',
+        threadId: null,
+        limit: 2,
+        before: null,
+        beforeTurnId,
+      });
+      pages.push(result.turns.map((turn) => turn.id));
+      beforeTurnId = result.nextBeforeTurnId;
+      if (beforeTurnId === null) break;
+    }
+
+    expect(pages).toEqual([
+      ['t3', 't4'],
+      ['t1', 't2'],
+    ]);
+  });
+
+  test('a page shorter than the limit has no next page', async () => {
+    const repository = seededRepository();
+    repository.turns.push(
+      turnRow({ id: 't1', projectId: 'project-older', threadId: 'thread-main', createdAt: at(1) })
+    );
+
+    const result = await createService(repository).listTurnsForUser({
+      userId: ownerId,
+      projectId: 'project-older',
+      threadId: null,
+      limit: 2,
+      before: null,
+      beforeTurnId: null,
+    });
+
+    expect(result).toMatchObject({ nextBeforeTurnId: null });
+    expect(result.turns.map((turn) => turn.id)).toEqual(['t1']);
+  });
+
+  test('a beforeTurnId from another project returns an empty page', async () => {
+    const repository = seededRepository();
+    repository.turns.push(
+      turnRow({ id: 't1', projectId: 'project-older', threadId: 'thread-main', createdAt: at(1) }),
+      turnRow({
+        id: 't-other',
+        projectId: 'project-newer',
+        threadId: 'thread-newer',
+        createdAt: at(5),
+      })
+    );
+
+    const result = await createService(repository).listTurnsForUser({
+      userId: ownerId,
+      projectId: 'project-older',
+      threadId: null,
+      limit: 50,
+      before: null,
+      beforeTurnId: 't-other',
+    });
+
+    expect(result).toEqual({ turns: [], nextBeforeTurnId: null });
   });
 
   test('TP15 a turn is mapped to its summary with ISO dates', async () => {
@@ -380,6 +461,7 @@ describe('project read service', () => {
       threadId: null,
       limit: 50,
       before: null,
+      beforeTurnId: null,
     });
 
     expect(result.turns).toEqual([
@@ -423,6 +505,7 @@ describe('project read service', () => {
       threadId: null,
       limit: 1000,
       before: null,
+      beforeTurnId: null,
     });
 
     expect(result.turns).toHaveLength(100);

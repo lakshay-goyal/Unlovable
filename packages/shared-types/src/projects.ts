@@ -128,7 +128,11 @@ export type PreviewHeartbeatResponseData = {
 };
 export type ProjectsListResponseData = { projects: ProjectSummary[] };
 export type ProjectDetailResponseData = { project: ProjectDetail };
-export type TurnsListResponseData = { turns: TurnSummary[] };
+export type TurnsListResponseData = {
+  turns: TurnSummary[];
+  /** Pass as `beforeTurnId` to load the next older page; null on the last page. */
+  nextBeforeTurnId: string | null;
+};
 export type RevisionsListResponseData = { revisions: RevisionSummary[] };
 
 // ----- Durable job payloads (the "payload" inside a JobEnvelope) -----

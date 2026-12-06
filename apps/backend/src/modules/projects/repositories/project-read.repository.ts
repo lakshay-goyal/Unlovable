@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, lt, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, lt, sql, type SQL } from 'drizzle-orm';
 
 import { previewSession, project, revision, thread, turn } from '@repo/database/schema';
 
@@ -160,11 +160,22 @@ export class PostgresProjectReadRepository implements ProjectReadRepository {
     threadId: string | null;
     limit: number;
     before: Date | null;
+    beforeTurnId: string | null;
   }): Promise<TurnRow[]> {
     const database = await this.getDatabase();
-    // `before` is millisecond-aligned, so a plain compare on the column equals comparing
-    // millisecond-truncated values (spec 10 Q9) and keeps turn_project_created_idx usable.
     const beforeCondition = input.before === null ? undefined : lt(turn.createdAt, input.before);
+    // The cursor turn's own (created_at, id) is read inside Postgres, so microsecond timestamps
+    // and turns created in the same millisecond never lose or repeat a row between pages. An id
+    // that is not a turn of this project matches nothing, so the page is empty.
+    const beforeTurnCondition =
+      input.beforeTurnId === null
+        ? undefined
+        : sql`(${turn.createdAt}, ${turn.id}) < (
+            select cursor_turn.created_at, cursor_turn.id
+            from ${turn} as cursor_turn
+            where cursor_turn.id = ${input.beforeTurnId}
+              and cursor_turn.project_id = ${input.projectId}
+          )`;
     return database
       .select(turnColumns)
       .from(turn)
@@ -172,10 +183,11 @@ export class PostgresProjectReadRepository implements ProjectReadRepository {
         and(
           eq(turn.projectId, input.projectId),
           input.threadId === null ? undefined : eq(turn.threadId, input.threadId),
-          beforeCondition
+          beforeCondition,
+          beforeTurnCondition
         )
       )
-      .orderBy(desc(turn.createdAt))
+      .orderBy(desc(turn.createdAt), desc(turn.id))
       .limit(input.limit);
   }
 

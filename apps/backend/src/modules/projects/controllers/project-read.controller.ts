@@ -40,6 +40,7 @@ export function createProjectReadControllers(
       threadId: query.threadId ?? null,
       limit: query.limit ?? null,
       before: query.before ?? null,
+      beforeTurnId: query.beforeTurnId ?? null,
     });
     ResponseWriter.success(response, data, 'Turns loaded.');
   };

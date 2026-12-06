@@ -168,7 +168,11 @@ function routes(): Array<{ path: string; message: string; dataKeys: string[] }> 
   return [
     { path: '/api/projects', message: 'Projects loaded.', dataKeys: ['projects'] },
     { path: `/api/projects/${projectId}`, message: 'Project loaded.', dataKeys: ['project'] },
-    { path: `/api/projects/${projectId}/turns`, message: 'Turns loaded.', dataKeys: ['turns'] },
+    {
+      path: `/api/projects/${projectId}/turns`,
+      message: 'Turns loaded.',
+      dataKeys: ['nextBeforeTurnId', 'turns'],
+    },
     {
       path: `/api/projects/${projectId}/revisions`,
       message: 'Revisions loaded.',
@@ -235,6 +239,27 @@ describe('project read controllers', () => {
         (r) => r.number
       )
     ).toEqual([1]);
+  });
+
+  test('beforeTurnId reaches the service: paging past the only turn answers an empty last page', async () => {
+    const onlyPage = await get(`/api/projects/${projectId}/turns?limit=1`, ownerId);
+    const olderPage = await get(
+      `/api/projects/${projectId}/turns?limit=1&beforeTurnId=${turnId}`,
+      ownerId
+    );
+
+    expect(onlyPage.body.data).toMatchObject({ nextBeforeTurnId: null });
+    expect(olderPage.status).toBe(200);
+    expect(olderPage.body.data).toEqual({ turns: [], nextBeforeTurnId: null });
+  });
+
+  test('a beforeTurnId that is not a turn id answers 400', async () => {
+    const { status, body } = await get(
+      `/api/projects/${projectId}/turns?beforeTurnId=2026-11-28T09:00:00.000Z`,
+      ownerId
+    );
+
+    expect({ status, success: body.success }).toEqual({ status: 400, success: false });
   });
 
   test("TP21 another user's project answers 404 Project not found", async () => {

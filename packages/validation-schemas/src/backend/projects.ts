@@ -21,6 +21,8 @@ export const ListTurnsQuerySchema = z.object({
   threadId: z.string().uuid().optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
   before: z.string().datetime().optional(),
+  /** Turns older than this turn: the `nextBeforeTurnId` of the previous page. */
+  beforeTurnId: z.string().uuid().optional(),
 });
 
 export const ListRevisionsQuerySchema = z.object({
