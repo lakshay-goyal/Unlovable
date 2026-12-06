@@ -12,7 +12,7 @@ import {
   PREVIEW_ENSURE_DEDUPLICATE_SECONDS,
   PREVIEW_JOBS_STREAM,
 } from '@repo/utils/constants';
-import { DEAD_LETTER_MESSAGE_MAX_CHARACTERS } from '@repo/utils/constants/services/code-generation-worker';
+import { CODEGEN_DEAD_LETTER_MESSAGE } from '@repo/utils/constants/services/code-generation-worker';
 import { parseCodegenJobPayload } from '@repo/validation-schemas';
 
 import { workerEventPublisher } from '../../events/worker-event-publisher';
@@ -74,10 +74,13 @@ export async function markDeadLetteredCodegenJobAsFailed(
   const jobId = input.envelope.jobId;
 
   // Step 2: fail the turn; a turn that already finished keeps its final status.
-  const message = `This job failed too many times: ${input.errorMessage}`.slice(
-    0,
-    DEAD_LETTER_MESSAGE_MAX_CHARACTERS
-  );
+  // The queue's last error is internal detail: log it, show the user a plain message.
+  logGenerationPipelineEvent('error', 'codegen.consumer.dead_letter.last_error', {
+    jobId,
+    turnId: payload.turnId,
+    error: input.errorMessage,
+  });
+  const message = CODEGEN_DEAD_LETTER_MESSAGE;
   const moved = await dependencies.turnRepository.markTurnAsFailed({
     turnId: payload.turnId,
     reason: 'dead_letter',

@@ -6,6 +6,24 @@ import type {
 
 const terminalPlanStatuses = new Set(['completed', 'failed']);
 
+/** Shown instead of a stored error that reads like internal detail rather than a sentence. */
+export const GENERIC_PLAN_ERROR_MESSAGE =
+  "We couldn't finish planning this idea. Please try again in a moment.";
+
+const INTERNAL_ERROR_PATTERN =
+  /^\s*[[{]|"(?:code|path|origin)"\s*:|\b(?:ZodError|TypeError|ReferenceError|SyntaxError|ECONNREFUSED|ETIMEDOUT|OPENROUTER_API_KEY|finish reason|stack)\b|\n\s+at\s/i;
+
+/**
+ * Plans failed before the worker sanitised its messages still hold raw error text (schema issue
+ * arrays, provider replies). Show the user a plain sentence for those; keep real messages as is.
+ */
+export function toUserFacingPlanError(message: string | null | undefined): string | null {
+  if (!message) {
+    return null;
+  }
+  return INTERNAL_ERROR_PATTERN.test(message) ? GENERIC_PLAN_ERROR_MESSAGE : message;
+}
+
 export function isTerminalPlanStatus(status: string): boolean {
   return terminalPlanStatuses.has(status);
 }
@@ -34,7 +52,7 @@ export function createPlanStreamState(plan: PromptPlan | null = null): PlanStrea
     generatedPlan: plan?.generatedPlan ?? null,
     retrievedComponents: plan?.generatedPlan?.components ?? [],
     designMarkdown: plan?.generatedPlan?.designMarkdown ?? '',
-    errorMessage: plan?.errorMessage ?? null,
+    errorMessage: toUserFacingPlanError(plan?.errorMessage),
   };
 }
 
@@ -159,7 +177,7 @@ function applyStreamEvent(state: PlanStreamState, event: PlanStreamEvent): PlanS
       };
     }
     case 'error':
-      return { ...state, status: 'failed', errorMessage: event.message };
+      return { ...state, status: 'failed', errorMessage: toUserFacingPlanError(event.message) };
   }
 }
 

@@ -8,6 +8,7 @@ import {
 import {
   PROJECT_CHANGED_MESSAGE,
   EDITS_CHANGED_NOTHING_MESSAGE,
+  MODEL_PROVIDER_FAILED_MESSAGE,
 } from '@repo/utils/constants/services/code-generation-worker';
 
 import { LlmCallFailedError } from '../llm/llm-types';
@@ -56,7 +57,10 @@ function mapEditJobErrorToTurnFailure(
         message: 'The model reply was cut off. Try a smaller request.',
       };
     }
-    return { reason: 'llm_provider_error', message: `The model provider failed: ${error.message}` };
+    logGenerationPipelineEvent('error', 'codegen.edit.llm_provider_error', {
+      error: error.message,
+    });
+    return { reason: 'llm_provider_error', message: MODEL_PROVIDER_FAILED_MESSAGE };
   }
   if (error instanceof RevisionConflictError)
     return { reason: 'conflict', message: PROJECT_CHANGED_MESSAGE };

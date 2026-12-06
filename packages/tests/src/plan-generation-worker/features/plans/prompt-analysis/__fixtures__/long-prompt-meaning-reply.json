@@ -1,0 +1,21 @@
+{
+  "intent": "Build a multi-page marketing and ordering website for an artisan neighbourhood bakery called Crumb & Co. with online pre-orders, pickup time slots, a daily bake menu, customer reviews, gift cards and a newsletter signup",
+  "conciseSummary": "A warm, illustrated bakery website for Crumb & Co. with a hero, daily bake menu, pre-order flow, story, reviews and location.",
+  "targetAudience": "Local residents and commuters who want fresh bread and pastries",
+  "requestedOutcome": "Let customers browse today's bakes, pre-order for pickup and find the shop",
+  "constraints": [
+    "Use a warm cream and chocolate-brown palette",
+    "Hand-drawn bread illustrations in the hero",
+    "Headline 'Bread worth waking up for'",
+    "Order-ahead section with pickup time slots",
+    "Daily-bake card with prices",
+    "4.9-star review badge",
+    "Scrolling footer ribbon of baked goods",
+    "Opening hours and map",
+    "Pet-friendly patio callout",
+    "Gift card section",
+    "Newsletter signup with a 10% first-order code and a very long explanation that keeps going well past the one hundred and eighty character limit the stored schema allows for each item in the list"
+  ],
+  "assumptions": "Frontend only with seed data for the menu",
+  "missingContext": ["", "Exact address", "Real product photos", 42]
+}

@@ -2,8 +2,10 @@ import { describe, expect, test } from 'bun:test';
 
 import {
   createPlanStreamState,
+  GENERIC_PLAN_ERROR_MESSAGE,
   isTerminalPlanStatus,
   planStreamReducer,
+  toUserFacingPlanError,
 } from '@repo/client-state/src/plan-stream/plan-stream-reducer.ts';
 
 import type {
@@ -220,6 +222,15 @@ describe('planStreamReducer stream events', () => {
     expect(state.errorMessage).toBe('LLM timed out');
   });
 
+  test('an error event carrying a raw schema issue list shows a plain message instead', () => {
+    const rawZodIssues =
+      '[ { "origin": "array", "code": "too_big", "maximum": 8, "inclusive": true, "path": [ "constraints" ], "message": "Too big: expected array to have <=8 items" } ]';
+    const state = play([{ ...base, type: 'error', message: rawZodIssues }]);
+
+    expect(state.status).toBe('failed');
+    expect(state.errorMessage).toBe(GENERIC_PLAN_ERROR_MESSAGE);
+  });
+
   test('events after the plan finished do not reopen it', () => {
     const done = play([{ ...base, type: 'completed', workerId, plan: generatedPlan }]);
 
@@ -316,5 +327,36 @@ describe('isTerminalPlanStatus', () => {
     ['saved', false],
   ])('%s -> %p', (status, expected) => {
     expect(isTerminalPlanStatus(status)).toBe(expected);
+  });
+});
+
+describe('toUserFacingPlanError', () => {
+  test.each([
+    ['[{"code":"too_big","path":["constraints"]}]'],
+    ['{"error":"upstream"}'],
+    ['ZodError: invalid input'],
+    ['connect ECONNREFUSED 127.0.0.1:5432'],
+    ['The model reply was cut off by the max token limit (finish reason "length").'],
+    ['Error: boom\n    at run (worker.ts:10:5)'],
+  ])('hides internal detail: %s', (message) => {
+    expect(toUserFacingPlanError(message)).toBe(GENERIC_PLAN_ERROR_MESSAGE);
+  });
+
+  test('keeps a plain sentence and maps empty values to null', () => {
+    expect(
+      toUserFacingPlanError('The AI took too long to respond. Please try again in a moment.')
+    ).toBe('The AI took too long to respond. Please try again in a moment.');
+    expect(toUserFacingPlanError('')).toBeNull();
+    expect(toUserFacingPlanError(null)).toBeNull();
+  });
+
+  test('a failed plan loaded from the server with a raw stored error shows the plain message', () => {
+    const state = createPlanStreamState({
+      ...savedPlan,
+      status: 'failed',
+      errorMessage: '[ { "origin": "array", "code": "too_big" } ]',
+    });
+
+    expect(state.errorMessage).toBe(GENERIC_PLAN_ERROR_MESSAGE);
   });
 });

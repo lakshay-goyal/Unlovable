@@ -5,6 +5,7 @@ import { LlmCallFailedError } from 'code-generation-worker/src/features/llm/llm-
 import { PermanentJobFailure } from '@repo/durable-job-runtime';
 import { EmptyRevisionError, RevisionConflictError } from '@repo/project-revisions';
 import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/utils/constants';
+import { MODEL_PROVIDER_FAILED_MESSAGE } from '@repo/utils/constants/services/code-generation-worker';
 
 import {
   BASE_REVISION_ID,
@@ -453,7 +454,7 @@ describe('edit turn job processor — failures', () => {
       llmReason: 'provider_error',
       llmMessage: 'OpenRouter returned 502',
       turnReason: 'llm_provider_error',
-      turnMessage: 'The model provider failed: OpenRouter returned 502',
+      turnMessage: MODEL_PROVIDER_FAILED_MESSAGE,
     },
   ];
   for (const failure of modelFailures) {

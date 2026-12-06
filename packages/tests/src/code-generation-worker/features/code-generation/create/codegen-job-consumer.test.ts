@@ -17,6 +17,7 @@ import {
   buildCodegenEventStreamKey,
   buildProjectEventStreamKey,
 } from '@repo/utils/constants';
+import { CODEGEN_DEAD_LETTER_MESSAGE } from '@repo/utils/constants/services/code-generation-worker';
 import { parseCodegenJobPayload } from '@repo/validation-schemas';
 
 import {
@@ -42,7 +43,7 @@ import type {
 } from '@repo/shared-types/durable-job-runtime/queue/job-queue-types';
 
 const NOW = '2026-11-28T12:00:00.000Z';
-const DEAD_LETTER_MESSAGE = 'This job failed too many times: connection refused';
+const DEAD_LETTER_MESSAGE = CODEGEN_DEAD_LETTER_MESSAGE;
 
 function envelopeFor(payload: CodegenJobPayload): JobEnvelope<CodegenJobPayload> {
   return {
@@ -224,20 +225,19 @@ describe('markDeadLetteredCodegenJobAsFailed', () => {
     ]);
   });
 
-  test('TP21 a very long error message is cut to 1000 characters', async () => {
+  test('TP21 the queue error never reaches the user, however long it is', async () => {
     const setup = createDeadLetterSetup();
 
     await markDeadLetteredCodegenJobAsFailed(
       {
         envelope: envelopeFor(setup.createPayload),
         rawEntry: '{}',
-        errorMessage: 'x'.repeat(5_000),
+        errorMessage: `ZodError: ${'x'.repeat(5_000)}`,
       },
       setup.dependencies
     );
 
-    expect(setup.turn()?.errorMessage?.length).toBe(1_000);
-    expect(setup.turn()?.errorMessage?.startsWith('This job failed too many times: x')).toBe(true);
+    expect(setup.turn()?.errorMessage).toBe(CODEGEN_DEAD_LETTER_MESSAGE);
   });
 
   // TP22 (R3, E14)

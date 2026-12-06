@@ -1,6 +1,7 @@
 import { RevisionConflictError } from '@repo/project-revisions';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 import { buildPreviewStopAfterFailedCreateJobId } from '@repo/utils/constants';
+import { MODEL_PROVIDER_FAILED_MESSAGE } from '@repo/utils/constants/services/code-generation-worker';
 
 import { LlmCallFailedError } from '../../llm/llm-types';
 
@@ -29,10 +30,10 @@ export function mapCreateJobErrorToTurnFailure(error: unknown): TurnFailure | nu
         message: 'The model reply was too long and got cut off. Try a smaller request.',
       };
     }
-    return {
-      reason: 'llm_provider_error',
-      message: `The model provider failed: ${error.message}`,
-    };
+    logGenerationPipelineEvent('error', 'codegen.create.llm_provider_error', {
+      error: error.message,
+    });
+    return { reason: 'llm_provider_error', message: MODEL_PROVIDER_FAILED_MESSAGE };
   }
   if (error instanceof RevisionConflictError) {
     return {

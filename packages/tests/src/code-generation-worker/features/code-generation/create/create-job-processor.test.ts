@@ -9,6 +9,7 @@ import { LlmCallFailedError } from 'code-generation-worker/src/features/llm/llm-
 import { PermanentJobFailure } from '@repo/durable-job-runtime';
 import { RevisionConflictError, RevisionNotFoundError } from '@repo/project-revisions';
 import { PREVIEW_ENSURE_DEDUPLICATE_SECONDS, buildPreviewEnsureJobId } from '@repo/utils/constants';
+import { MODEL_PROVIDER_FAILED_MESSAGE } from '@repo/utils/constants/services/code-generation-worker';
 
 import {
   TEST_CODEGEN_MODEL,
@@ -445,7 +446,7 @@ describe('CreateGenerationJobProcessor failures', () => {
     {
       reason: 'provider_error',
       turnReason: 'llm_provider_error',
-      message: 'The model provider failed: upstream 502',
+      message: MODEL_PROVIDER_FAILED_MESSAGE,
     },
   ];
 
@@ -685,19 +686,19 @@ describe('mapCreateJobErrorToTurnFailure', () => {
     { reason: 'truncated', expected: { reason: 'llm_truncated', message: truncatedMessage } },
     {
       reason: 'provider_error',
-      expected: { reason: 'llm_provider_error', message: 'The model provider failed: boom' },
+      expected: { reason: 'llm_provider_error', message: MODEL_PROVIDER_FAILED_MESSAGE },
     },
     {
       reason: 'empty_response',
-      expected: { reason: 'llm_provider_error', message: 'The model provider failed: boom' },
+      expected: { reason: 'llm_provider_error', message: MODEL_PROVIDER_FAILED_MESSAGE },
     },
     {
       reason: 'content_filtered',
-      expected: { reason: 'llm_provider_error', message: 'The model provider failed: boom' },
+      expected: { reason: 'llm_provider_error', message: MODEL_PROVIDER_FAILED_MESSAGE },
     },
     {
       reason: 'missing_api_key',
-      expected: { reason: 'llm_provider_error', message: 'The model provider failed: boom' },
+      expected: { reason: 'llm_provider_error', message: MODEL_PROVIDER_FAILED_MESSAGE },
     },
   ];
 

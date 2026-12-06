@@ -262,7 +262,7 @@ export default function HomeScreen() {
                     accessibilityRole="button"
                     className="flex-row items-center gap-2 rounded-full border border-[#e8e8e8] bg-white px-3.5 py-2.5 shadow-sm"
                     key={suggestion.label}
-                    onPress={() => setPrompt(suggestion.label)}
+                    onPress={() => setPrompt(suggestion.prompt)}
                   >
                     <SymbolView
                       name={suggestion.icon as SymbolName}

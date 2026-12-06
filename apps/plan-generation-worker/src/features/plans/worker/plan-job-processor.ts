@@ -163,8 +163,7 @@ export async function runPlanJob(
   } catch (error) {
     // No retry here: deltas already reached the client, so a queue retry would replay half a plan.
     // The user resubmits instead. Retries belong to the durable queue, and only for the claim.
-    const message = error instanceof Error ? error.message : 'Plan generation failed.';
-    await recordPlanJobFailure({ job, message, dependencies: resolvedDependencies });
+    await recordPlanJobFailure({ job, error, dependencies: resolvedDependencies });
     return 'failed';
   }
 }

@@ -45,6 +45,30 @@ export const PLAN_JOB_BLOCK_TIMEOUT_MS = 5_000;
 /** Every query-intelligence model call is aborted after this long. */
 export const QUERY_MODEL_TIMEOUT_MS = 30_000;
 
+/**
+ * Reply budget for validation and meaning extraction. A long prompt (up to 2,000 characters, about
+ * 500 tokens) is echoed back as `normalizedQuery`, so the budget sits well above it: a reply cut at
+ * the cap ends with `finish_reason: length` and would fail the plan.
+ */
+export const QUERY_MODEL_MAX_TOKENS = 1_200;
+
+/**
+ * Reply budget for the streamed enhanced prompt. The brief is asked for in 180 to 350 words
+ * (about 500 tokens); the margin keeps a slightly long brief from being cut off.
+ */
+export const ENHANCED_PROMPT_MAX_TOKENS = 900;
+
 /** Stored on the plan and sent to the client when the durable queue gives up on a plan job. */
 export const DEAD_LETTERED_PLAN_MESSAGE =
   'This plan request failed too many times and was stopped. Please try again.';
+
+/**
+ * Messages stored on a failed plan and sent to the client. Raw error text (stack details, provider
+ * replies, schema errors) is only logged; the user always sees one of these.
+ */
+export const PLAN_FAILURE_MESSAGES = {
+  generic: "We couldn't finish planning this idea. Please try again in a moment.",
+  timeout: 'The AI took too long to respond. Please try again in a moment.',
+  cutOff: "The AI's answer was cut short. Please try again, or trim your prompt a little.",
+  blocked: 'The AI provider declined to answer this prompt. Try rephrasing it.',
+} as const;

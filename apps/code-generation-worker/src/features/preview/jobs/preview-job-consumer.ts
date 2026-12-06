@@ -9,6 +9,7 @@
 import { PermanentJobFailure } from '@repo/durable-job-runtime';
 import { logGenerationPipelineEvent } from '@repo/service-integrations/plans';
 import { buildPreviewLockKey } from '@repo/utils/constants';
+import { PREVIEW_DEAD_LETTER_MESSAGE } from '@repo/utils/constants/services/code-generation-worker';
 
 import { isPreviewLockContentionMessage } from '../locking/preview-errors';
 
@@ -72,6 +73,7 @@ export function createPreviewDeadLetterHandler(dependencies: {
     logGenerationPipelineEvent('error', 'codegen.preview.dead_lettered', {
       jobId: envelope?.jobId ?? null,
       projectId: envelope?.payload.projectId ?? null,
+      error: errorMessage,
     });
     // An entry we could not even parse names no project, so there is nothing to close.
     if (!envelope) return;
@@ -104,7 +106,7 @@ export function createPreviewDeadLetterHandler(dependencies: {
       await failActivePreviewSession(dependencies, {
         jobId: envelope.jobId,
         projectId,
-        message: `The preview job failed too many times: ${errorMessage}`,
+        message: PREVIEW_DEAD_LETTER_MESSAGE,
       });
     } finally {
       await lockHandle?.release();

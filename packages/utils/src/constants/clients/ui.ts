@@ -76,22 +76,22 @@ export const unlovableLandingConfig = {
       {
         label: 'Plan a quiet bakery site',
         prompt:
-          'Plan a quiet, cozy website for a neighbourhood bakery: warm hero with fresh bread photos, daily menu, opening hours, location map and a pre-order form.',
+          "Plan a quiet, cozy website for Hearth & Crumb, a neighbourhood bakery. Sections: a warm hero with the headline 'Baked slowly, every morning', a fresh-bread photo and an 'Order for pickup' button; today's menu as cards with name, short description, price and a sold-out state; opening hours and a location map; a pre-order form with item picker, pickup date and 30-minute time slots, with validation and a confirmation message; and a short story about the bakers. Style: cream and soft brown palette with a muted sage accent, a gentle serif for headings and a clean sans for body, lots of whitespace and subtle hover states. Responsive and accessible.",
       },
       {
         label: 'Portfolio for a ceramicist',
         prompt:
-          'Create a calm portfolio for a ceramicist with a large image gallery of pieces, an about page, studio story, upcoming markets and a contact form.',
+          "Create a calm portfolio for Ines Moreau, a ceramicist who makes hand-thrown stoneware. Pages: Home with a large full-width image of her work and the line 'Objects for slow days'; Gallery as a masonry grid of pieces with filters (bowls, vases, tableware) and a lightbox with title, glaze and dimensions; About with her studio story and process photos; Markets listing upcoming fairs with date, city and booth number; and Contact with a commission inquiry form. Style: warm off-white and clay tones, a refined serif with generous letter-spacing, soft shadows, slow fade-in transitions and plenty of breathing room.",
       },
       {
         label: 'Habit tracker app',
         prompt:
-          'Build a playful habit tracker app with daily check-ins, streaks, a weekly progress chart and gentle pastel colors.',
+          'Build a playful habit tracker app. Today view: a list of habits (Drink water, Read 20 pages, Meditate, Walk 8k steps) with tap-to-complete rings and a streak flame; a weekly progress chart with completion percentage; a habit detail view with a three-month calendar heatmap and best streak; a "New habit" form with name, icon, colour, frequency and reminder time; and a friendly empty state. Celebrate completions with a small confetti burst. Style: gentle pastel colours (peach, lavender, mint), a rounded font, big friendly buttons and smooth animations that respect reduced motion. Save data in local storage.',
       },
       {
         label: 'SaaS analytics dashboard',
         prompt:
-          'Build a SaaS analytics dashboard with KPI cards, a revenue line chart, active users by country, a recent signups table and a sidebar navigation.',
+          'Build a SaaS analytics dashboard for a product called Metricly. Layout: a collapsible sidebar (Overview, Revenue, Users, Reports, Settings) and a top bar with date-range picker, search and user menu. Overview: KPI cards (MRR $84.2k +6.1%, Active users 12,480, Churn 1.9%, ARPU $41) with sparklines; a revenue line chart for the last 12 months; active users by country as a bar chart with flags; a recent signups table with name, plan, country, date and status badges, plus sorting and pagination; and an activity feed. Include loading skeletons and empty states. Style: light theme with an indigo primary, neutral greys, tabular numbers and a clean, dense layout.',
       },
     ] as ExamplePrompt[],
   },

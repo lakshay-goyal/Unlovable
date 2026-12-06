@@ -3,6 +3,9 @@ import { runPlanJob } from 'plan-generation-worker/src/features/plans/worker/pla
 
 import { PermanentJobFailure } from '@repo/durable-job-runtime';
 import { createInvalidQueryPlan } from '@repo/service-integrations/plans';
+import { LlmFinishReasonError } from '@repo/shared-types/plan-generation-worker/features/plans/prompt-analysis/model-response-completion-checks';
+import { LlmRequestTimeoutError } from '@repo/shared-types/plan-generation-worker/features/plans/prompt-analysis/openrouter-prompt-analysis-model';
+import { PLAN_FAILURE_MESSAGES } from '@repo/utils/config/plan-generation';
 
 import {
   createPlanJobTestHarness,
@@ -186,11 +189,11 @@ describe('runPlanJob', () => {
   });
 
   // TP05 (R4, E4)
-  test('TP05 a meaning stage error fails the plan with its message and publishes one error event', async () => {
+  test('TP05 a meaning stage timeout fails the plan with the timeout message and publishes one error event', async () => {
     const harness = createPlanJobTestHarness(
       makeSucceedingStages({
         extractPlanQueryMeaning: async () => {
-          throw new Error('OpenRouter request timed out.');
+          throw new LlmRequestTimeoutError(30_000);
         },
       })
     );
@@ -205,11 +208,77 @@ describe('runPlanJob', () => {
       jobId: 'job-1',
       planId: 'plan-1',
       workerId: 'plan-worker-1',
-      message: 'OpenRouter request timed out.',
+      message: PLAN_FAILURE_MESSAGES.timeout,
     });
     const row = harness.repository.row('plan-1');
     expect(row?.status).toBe('failed');
-    expect(row?.errorMessage).toBe('OpenRouter request timed out.');
+    expect(row?.errorMessage).toBe(PLAN_FAILURE_MESSAGES.timeout);
+  });
+
+  test('never shows the user a raw schema error when a stage rejects long model output', async () => {
+    const zodIssues = JSON.stringify([
+      {
+        origin: 'array',
+        code: 'too_big',
+        maximum: 8,
+        inclusive: true,
+        path: ['constraints'],
+        message: 'Too big: expected array to have <=8 items',
+      },
+    ]);
+    const harness = createPlanJobTestHarness(
+      makeSucceedingStages({
+        extractPlanQueryMeaning: async () => {
+          throw new Error(zodIssues);
+        },
+      })
+    );
+    harness.repository.seedPlan('plan-1', 'queued');
+
+    const outcome = await runPlanJob(makePlanWorkerJob(), harness.dependencies);
+
+    expect(outcome).toBe('failed');
+    expect(harness.publishedEvents.at(-1)).toMatchObject({
+      type: 'error',
+      message: PLAN_FAILURE_MESSAGES.generic,
+    });
+    expect(harness.repository.row('plan-1')?.errorMessage).toBe(PLAN_FAILURE_MESSAGES.generic);
+  });
+
+  test('tells the user the answer was cut short when the model hits its token limit', async () => {
+    const harness = createPlanJobTestHarness(
+      makeSucceedingStages({
+        buildDesignPlan: async () => {
+          throw new LlmFinishReasonError('length');
+        },
+      })
+    );
+    harness.repository.seedPlan('plan-1', 'queued');
+
+    await runPlanJob(makePlanWorkerJob(), harness.dependencies);
+
+    expect(harness.publishedEvents.at(-1)).toMatchObject({
+      type: 'error',
+      message: PLAN_FAILURE_MESSAGES.cutOff,
+    });
+  });
+
+  test('tells the user to rephrase when the provider content-filters the reply', async () => {
+    const harness = createPlanJobTestHarness(
+      makeSucceedingStages({
+        validatePlanQuery: async () => {
+          throw new LlmFinishReasonError('content_filter');
+        },
+      })
+    );
+    harness.repository.seedPlan('plan-1', 'queued');
+
+    await runPlanJob(makePlanWorkerJob(), harness.dependencies);
+
+    expect(harness.publishedEvents.at(-1)).toMatchObject({
+      type: 'error',
+      message: PLAN_FAILURE_MESSAGES.blocked,
+    });
   });
 
   // TP05 (R4) — validation and design stage errors take the same path
@@ -232,7 +301,7 @@ describe('runPlanJob', () => {
       );
       expect(harness.publishedEvents.at(-1)).toMatchObject({
         type: 'error',
-        message: `${failingStage} broke`,
+        message: PLAN_FAILURE_MESSAGES.generic,
       });
       expect(harness.repository.row('plan-1')?.status).toBe('failed');
     }
@@ -255,9 +324,9 @@ describe('runPlanJob', () => {
     expect(outcome).toBe('failed');
     expect(harness.publishedEvents.at(-1)).toMatchObject({
       type: 'error',
-      message: 'Plan generation failed.',
+      message: PLAN_FAILURE_MESSAGES.generic,
     });
-    expect(harness.repository.row('plan-1')?.errorMessage).toBe('Plan generation failed.');
+    expect(harness.repository.row('plan-1')?.errorMessage).toBe(PLAN_FAILURE_MESSAGES.generic);
   });
 
   // TP05 (R4) — recordPlanJobFailure keeps going when Postgres is down (runtime.ts:25-34)
@@ -277,7 +346,7 @@ describe('runPlanJob', () => {
     expect(outcome).toBe('failed');
     expect(harness.publishedEvents.at(-1)).toMatchObject({
       type: 'error',
-      message: 'meaning failed',
+      message: PLAN_FAILURE_MESSAGES.generic,
     });
   });
 
@@ -379,7 +448,7 @@ describe('runPlanJob', () => {
     expect(types.filter((type) => type === 'error')).toHaveLength(1);
     expect(harness.publishedEvents.at(-1)).toMatchObject({
       type: 'error',
-      message: 'Connection terminated unexpectedly',
+      message: PLAN_FAILURE_MESSAGES.generic,
     });
   });
 });

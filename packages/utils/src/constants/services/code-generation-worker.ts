@@ -24,7 +24,13 @@ export const LEGACY_SANDBOX_REQUEST_TIMEOUT_MS = 30_000;
 export const PREVIEW_UNSUPPORTED_MESSAGE =
   'Preview is only available for React and Next.js projects.';
 export const NO_FILES_MESSAGE = 'The model finished without writing any files.';
-export const DEAD_LETTER_MESSAGE_MAX_CHARACTERS = 1_000;
+/** User-facing failure messages; the raw provider or queue error is only logged. */
+export const MODEL_PROVIDER_FAILED_MESSAGE =
+  'The AI model ran into a problem while writing your app. Please try again in a moment.';
+export const CODEGEN_DEAD_LETTER_MESSAGE =
+  'This build failed after several attempts and was stopped. Please try again.';
+export const PREVIEW_DEAD_LETTER_MESSAGE =
+  "The preview couldn't start after several attempts. Please try again.";
 export const OPENROUTER_CHAT_COMPLETIONS_URL = 'https://openrouter.ai/api/v1/chat/completions';
 export const PROVIDER_ERROR_BODY_PREVIEW_CHARACTERS = 500;
 export const DEFAULT_LEDGER_TIMEOUT_MS = 2_000;

@@ -17,6 +17,7 @@ import {
 import { PreviewStopJobProcessor } from 'code-generation-worker/src/features/preview/jobs/preview-stop-job-processor.ts';
 
 import { PermanentJobFailure } from '@repo/durable-job-runtime';
+import { PREVIEW_DEAD_LETTER_MESSAGE } from '@repo/utils/constants/services/code-generation-worker';
 
 import {
   BASE_FILES,
@@ -113,7 +114,7 @@ describe('createPreviewDeadLetterHandler', () => {
 
     expect(world.sessionRepository.sessions.find((row) => row.id === session.id)).toMatchObject({
       status: 'failed',
-      errorMessage: 'The preview job failed too many times: Sandbox gateway timed out',
+      errorMessage: PREVIEW_DEAD_LETTER_MESSAGE,
     });
     expect(eventsOfType(world, 'preview_failed')).toEqual([
       expect.objectContaining({ projectId: 'project-1', revisionId: 'rev-7', willRepair: false }),

@@ -8,6 +8,7 @@ import {
   OPENROUTER_SITE_NAME,
   OPENROUTER_SITE_URL,
   QUERY_MODEL,
+  QUERY_MODEL_MAX_TOKENS,
   QUERY_MODEL_TIMEOUT_MS,
 } from '@repo/utils/config/plan-generation';
 
@@ -91,14 +92,19 @@ export class OpenRouterChatModelWithRequestTimeout extends ChatOpenRouter {
   }
 }
 
-/** Build a configured OpenRouter chat model for query intelligence calls (aborted after 30 s). */
-export function createQueryModel(): OpenRouterChatModelWithRequestTimeout {
+/**
+ * Build a configured OpenRouter chat model for query intelligence calls (aborted after 30 s).
+ * `maxTokens` defaults to {@link QUERY_MODEL_MAX_TOKENS}; the enhanced-prompt stream passes its own.
+ */
+export function createQueryModel(
+  maxTokens: number = QUERY_MODEL_MAX_TOKENS
+): OpenRouterChatModelWithRequestTimeout {
   return new OpenRouterChatModelWithRequestTimeout(
     {
       model: QUERY_MODEL,
       apiKey: OPENROUTER_API_KEY,
       temperature: 0,
-      maxTokens: 600,
+      maxTokens,
       siteName: OPENROUTER_SITE_NAME,
       siteUrl: OPENROUTER_SITE_URL,
       appCategories: ['programming-app'],

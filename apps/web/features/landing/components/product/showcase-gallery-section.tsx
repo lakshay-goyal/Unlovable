@@ -1,8 +1,18 @@
 'use client';
 
-import { SparklesIcon } from 'lucide-react';
+import {
+  ArrowUpRightIcon,
+  GlobeIcon,
+  LayoutDashboardIcon,
+  ShoppingBagIcon,
+  SmartphoneIcon,
+  SparklesIcon,
+} from 'lucide-react';
 import Image from 'next/image';
-import { useCallback } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+
+import { usePromptDraftStore } from '@repo/client-state';
+import { techStackLabels } from '@repo/utils/constants';
 
 import { focusHeroPrompt } from '../hero/hero-prompt-focus';
 import {
@@ -12,100 +22,50 @@ import {
   toneChipClassNames,
 } from '../landing-decor';
 
-import type { ShowcaseProject } from '@repo/shared-types/web/features/landing/components/product/showcase-gallery-section';
+import { showcaseIdeaCategoryLabels, showcaseIdeas, showcaseProjects } from './showcase-prompts';
 
-const showcaseProjects: readonly ShowcaseProject[] = [
-  {
-    slug: 'bakery',
-    title: 'Crumb & Co.',
-    kind: 'Neighbourhood bakery',
-    url: 'crumb-and-co.unlovable.app',
-    prompt:
-      "A cozy neighbourhood bakery website with a warm cream-and-brown palette, hand-drawn illustrated breads, a hero headline like 'Bread worth waking up for', an order-ahead section, a daily-bake card with prices, a 4.9-star review badge and a scrolling footer ribbon of baked goods.",
-    stack: 'Next.js',
-    tone: 'coral',
-  },
-  {
-    slug: 'travel',
-    title: 'Wanderlust',
-    kind: 'Trip planner',
-    url: 'wanderlust.unlovable.app',
-    prompt:
-      "A dreamy travel-agency landing page with a sunset sky gradient, layered mountains and a sailboat on the sea, a bold 'Go where the map runs out' headline, a rounded search bar for destination, dates and travellers, and a 'Trending escapes' destination card row.",
-    stack: 'React',
-    tone: 'sky',
-  },
-  {
-    slug: 'saas-dashboard',
-    title: 'Pulse',
-    kind: 'Analytics dashboard',
-    url: 'pulse.unlovable.app',
-    prompt:
-      "A dark-mode SaaS analytics landing page with a deep navy background, purple-to-cyan gradient glows, a headline like 'Analytics that explain themselves', KPI stat cards for revenue, active users and churn, a revenue line chart, a top-channels bar chart and an AI anomaly-alert badge.",
-    stack: 'Next.js',
-    tone: 'lilac',
-  },
-  {
-    slug: 'portfolio',
-    title: 'Mira Studio',
-    kind: 'Designer portfolio',
-    url: 'mira-studio.unlovable.app',
-    prompt:
-      "A minimal editorial designer portfolio with huge 'Bold by default' display typography, an off-white background with electric blue and bright yellow accents, a rotating 'Available for projects' badge, tilted artwork cards and a numbered 'Selected work' case-study grid.",
-    stack: 'React',
-    tone: 'blush',
-  },
-  {
-    slug: 'fitness',
-    title: 'Bloom Fitness',
-    kind: 'Boutique gym',
-    url: 'bloom-fitness.unlovable.app',
-    prompt:
-      "A high-energy boutique gym website with a bold red-orange gradient, an italic 'FEEL THE BLOOM' headline, lime-green accents, a kettlebell illustration, live stat cards for calories burned and heart rate, a class schedule and a scrolling band of class types.",
-    stack: 'Next.js',
-    tone: 'sage',
-  },
-  {
-    slug: 'music-festival',
-    title: 'Sunwave Festival',
-    kind: 'Summer festival',
-    url: 'sunwave.unlovable.app',
-    prompt:
-      "A vibrant summer music-festival site with a purple-to-pink desert sunset, a striped sun and palm silhouettes, a giant poster-style 'SUNWAVE' title, the event dates and headliners, a stages map, ticket tiers and an early-bird pass call-to-action.",
-    stack: 'React',
-    tone: 'sun',
-  },
-  {
-    slug: 'plant-shop',
-    title: 'Leafy',
-    kind: 'Plant shop',
-    url: 'leafy.unlovable.app',
-    prompt:
-      "A friendly plant shop website with a soft cream-and-green palette, a 'Grow a little jungle at home' headline, a plant search bar, a plant-finder quiz, an illustrated monstera, and product cards for snake plant, pothos, fiddle-leaf fig and bunny cactus with prices and a pet-safe badge.",
-    stack: 'Next.js',
-    tone: 'sage',
-  },
-  {
-    slug: 'finance-app',
-    title: 'Penny',
-    kind: 'Budgeting app',
-    url: 'penny.unlovable.app',
-    prompt:
-      "A friendly personal budgeting app landing page with a warm cream palette, a 'Money stuff, made friendly' headline, a round-up savings badge, app-store buttons, feature tiles for smart budgets, auto-save goals and security, and a phone mockup showing a balance card, spending donut and weekly chart.",
-    stack: 'React Native',
-    tone: 'sky',
-  },
-];
+import type { TechStack } from '@repo/shared-types';
+import type {
+  ShowcaseIdea,
+  ShowcaseIdeaCategory,
+  ShowcaseProject,
+} from '@repo/shared-types/web/features/landing/components/product/showcase-gallery-section';
+
+/** Ideas shown before "Show more" when every category is listed. */
+const INITIAL_VISIBLE_IDEAS = 6;
+
+const ideaCategoryIcons: Record<ShowcaseIdeaCategory, typeof GlobeIcon> = {
+  websites: GlobeIcon,
+  'web-apps': LayoutDashboardIcon,
+  stores: ShoppingBagIcon,
+  mobile: SmartphoneIcon,
+};
+
+const ideaCategories = Object.keys(showcaseIdeaCategoryLabels) as ShowcaseIdeaCategory[];
+
+/** Puts a sample prompt into the hero box and switches the stack it was written for. */
+const useRemixPrompt = () => {
+  const setTechStack = usePromptDraftStore((state) => state.setTechStack);
+
+  return useCallback(
+    (prompt: string, techStack: TechStack) => {
+      setTechStack(techStack);
+      focusHeroPrompt(prompt);
+    },
+    [setTechStack]
+  );
+};
 
 const ShowcaseCard = ({ project, index }: { project: ShowcaseProject; index: number }) => {
+  const remixPrompt = useRemixPrompt();
   const handleRemixClick = useCallback(() => {
-    focusHeroPrompt(project.prompt);
-  }, [project.prompt]);
+    remixPrompt(project.prompt, project.techStack);
+  }, [project.prompt, project.techStack, remixPrompt]);
 
   return (
     <li className={index >= 4 ? 'hidden sm:block' : undefined}>
       <button
-        aria-label={`Remix the ${project.title} prompt: ${project.prompt}`}
+        aria-label={`Remix the ${project.title} prompt (${techStackLabels[project.techStack]})`}
         className="group bg-paper shadow-soft ring-line hover:shadow-lift focus-visible:shadow-glow focus-visible:ring-coral flex h-full w-full flex-col overflow-hidden rounded-[28px] text-left ring-1 transition duration-300 ease-out hover:-translate-y-1.5 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:transform-none"
         onClick={handleRemixClick}
         type="button"
@@ -141,12 +101,152 @@ const ShowcaseCard = ({ project, index }: { project: ShowcaseProject; index: num
             <span
               className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${toneChipClassNames[project.tone]}`}
             >
-              {project.stack}
+              {techStackLabels[project.techStack]}
             </span>
           </span>
         </span>
       </button>
     </li>
+  );
+};
+
+const IdeaCard = ({ idea }: { idea: ShowcaseIdea }) => {
+  const remixPrompt = useRemixPrompt();
+  const handleClick = useCallback(() => {
+    remixPrompt(idea.prompt, idea.techStack);
+  }, [idea.prompt, idea.techStack, remixPrompt]);
+  const CategoryIcon = ideaCategoryIcons[idea.category];
+
+  return (
+    <li>
+      <button
+        aria-label={`Use the ${idea.title} prompt (${techStackLabels[idea.techStack]})`}
+        className="group bg-paper ring-line hover:shadow-soft focus-visible:shadow-glow focus-visible:ring-coral flex h-full w-full flex-col rounded-[22px] p-5 text-left ring-1 transition duration-200 ease-out hover:-translate-y-1 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:transform-none"
+        onClick={handleClick}
+        type="button"
+      >
+        <span className="flex items-center justify-between gap-3">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${toneChipClassNames[idea.tone]}`}
+          >
+            <CategoryIcon aria-hidden="true" className="size-3.5" />
+            {showcaseIdeaCategoryLabels[idea.category]}
+          </span>
+          <span className="text-ink-faint text-[11px] font-medium">
+            {techStackLabels[idea.techStack]}
+          </span>
+        </span>
+        <span className="font-display text-ink mt-4 text-[21px] leading-tight">{idea.title}</span>
+        <span className="text-ink-soft mt-2 line-clamp-4 text-[13px] leading-5">{idea.prompt}</span>
+        <span className="text-coral-deep mt-auto inline-flex items-center gap-1 pt-4 text-[13px] font-semibold">
+          Use this prompt
+          <ArrowUpRightIcon
+            aria-hidden="true"
+            className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+          />
+        </span>
+      </button>
+    </li>
+  );
+};
+
+const ShowcaseIdeas = () => {
+  const [category, setCategory] = useState<ShowcaseIdeaCategory | 'all'>('all');
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const matchingIdeas = useMemo(
+    () =>
+      category === 'all'
+        ? showcaseIdeas
+        : showcaseIdeas.filter((idea) => idea.category === category),
+    [category]
+  );
+  const isCollapsible = category === 'all' && matchingIdeas.length > INITIAL_VISIBLE_IDEAS;
+  const visibleIdeas =
+    isCollapsible && !isExpanded ? matchingIdeas.slice(0, INITIAL_VISIBLE_IDEAS) : matchingIdeas;
+
+  const handleCategoryClick = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
+    setCategory((event.currentTarget.dataset.category ?? 'all') as ShowcaseIdeaCategory | 'all');
+  }, []);
+  const toggleExpanded = useCallback(() => {
+    setIsExpanded((expanded) => !expanded);
+  }, []);
+
+  const filterOptions = [
+    { value: 'all' as const, label: 'All ideas', count: showcaseIdeas.length },
+    ...ideaCategories.map((value) => ({
+      value,
+      label: showcaseIdeaCategoryLabels[value],
+      count: showcaseIdeas.filter((idea) => idea.category === value).length,
+    })),
+  ];
+
+  return (
+    <div className="mt-20">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h3
+            className="font-display text-ink text-[30px] leading-none sm:text-[36px]"
+            id="showcase-ideas-heading"
+          >
+            More ideas to remix
+          </h3>
+          <p className="text-ink-soft mt-3 max-w-xl text-[15px] leading-6">
+            Detailed briefs that name the pages, content, colours and interactions. Pick one, then
+            change the details to make it yours.
+          </p>
+        </div>
+        <div aria-label="Filter ideas by category" className="flex flex-wrap gap-1.5" role="group">
+          {filterOptions.map((option) => {
+            const isActive = option.value === category;
+
+            return (
+              <button
+                aria-pressed={isActive}
+                className={`focus-visible:shadow-glow inline-flex h-8 items-center gap-1.5 rounded-[9px] border px-3 text-[13px] font-medium transition-colors duration-200 outline-none ${
+                  isActive
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-line/80 text-ink hover:bg-cream-deep bg-[rgb(255_253_249/0.9)]'
+                }`}
+                data-category={option.value}
+                key={option.value}
+                onClick={handleCategoryClick}
+                type="button"
+              >
+                {option.label}
+                <span className={isActive ? 'text-paper/70' : 'text-ink-faint'}>
+                  {option.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <ul
+        aria-labelledby="showcase-ideas-heading"
+        className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        id="showcase-ideas-list"
+      >
+        {visibleIdeas.map((idea) => (
+          <IdeaCard idea={idea} key={idea.slug} />
+        ))}
+      </ul>
+
+      {isCollapsible ? (
+        <div className="mt-8 flex justify-center">
+          <button
+            aria-controls="showcase-ideas-list"
+            aria-expanded={isExpanded}
+            className="border-line/80 text-ink hover:bg-cream-deep focus-visible:shadow-glow inline-flex h-10 items-center rounded-full border bg-[rgb(255_253_249/0.9)] px-5 text-sm font-semibold transition-colors duration-200 outline-none"
+            onClick={toggleExpanded}
+            type="button"
+          >
+            {isExpanded ? 'Show fewer ideas' : `Show all ${matchingIdeas.length} ideas`}
+          </button>
+        </div>
+      ) : null}
+    </div>
   );
 };
 
@@ -170,7 +270,7 @@ export const ShowcaseGallerySection = () => (
 
     <div className={landingContainerClassName}>
       <SectionIntro
-        description="Every one of these started as a single sentence. Tap a card to drop its prompt into the box above and make it your own."
+        description="Every one of these started as a detailed prompt. Tap a card to drop it into the box above, with the right stack picked, and make it your own."
         eyebrow="Made with Unlovable"
         headingId="showcase-heading"
         title={
@@ -186,6 +286,8 @@ export const ShowcaseGallerySection = () => (
           <ShowcaseCard index={index} key={project.slug} project={project} />
         ))}
       </ul>
+
+      <ShowcaseIdeas />
     </div>
   </section>
 );
