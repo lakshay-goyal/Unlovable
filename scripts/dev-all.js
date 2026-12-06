@@ -37,6 +37,21 @@ function spawnChild(name, command, args, options = {}) {
 
   childProcesses.add(child);
 
+  child.once('error', (error) => {
+    childProcesses.delete(child);
+
+    if (error.code === 'ENOENT' && name === 'ngrok') {
+      console.error(
+        'ngrok is not installed or not on PATH. Install it (brew install ngrok, then ' +
+          'ngrok config add-authtoken <token>) or run `bun run dev:local` to start without a tunnel.'
+      );
+    } else {
+      console.error(`${name} failed to start: ${error.message}`);
+    }
+
+    shutdown('SIGTERM', 1);
+  });
+
   child.once('exit', (code, signal) => {
     childProcesses.delete(child);
 
@@ -80,8 +95,10 @@ async function getNgrokURL() {
     return existingTunnel.public_url;
   }
 
+  // Nothing reads ngrok's output (the tunnel URL comes from its local API), and an
+  // unread pipe fills after ~64 KB and blocks ngrok: discard logs, surface errors.
   spawnChild('ngrok', 'ngrok', ['http', backendPort, '--log=stdout'], {
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: ['ignore', 'ignore', 'inherit'],
   });
 
   const start = Date.now();
