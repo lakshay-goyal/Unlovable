@@ -2,17 +2,28 @@
 
 import {
   ArrowUpIcon,
-  BlocksIcon,
-  ChevronDownIcon,
+  AtomIcon,
   HammerIcon,
+  LayersIcon,
   ListChecksIcon,
   LoaderCircleIcon,
+  SmartphoneIcon,
   SparklesIcon,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
 
 import { useAuthStatus, usePromptDraftStore } from '@repo/client-state';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectItemText,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@repo/ui-web/components/primitives/select';
 import { unlovableLandingConfig } from '@repo/ui-web/config/unlovable-landing-config';
 import { buildModeLabels, techStackLabels } from '@repo/utils/constants';
 
@@ -25,11 +36,40 @@ import { writePlanStreamSession } from '@/shared/stream/plan-stream-session';
 const { hero } = unlovableLandingConfig;
 
 const chipToneClassNames = [
-  'hover:bg-sun-soft hover:text-ink',
-  'hover:bg-lilac-soft hover:text-lilac-deep',
-  'hover:bg-sage-soft hover:text-sage-deep',
-  'hover:bg-sky-soft hover:text-sky-deep',
+  { dot: 'bg-sun', hover: 'hover:border-sun/60 hover:bg-sun-soft' },
+  { dot: 'bg-lilac', hover: 'hover:border-lilac/50 hover:bg-lilac-soft' },
+  { dot: 'bg-sage', hover: 'hover:border-sage/50 hover:bg-sage-soft' },
+  { dot: 'bg-sky', hover: 'hover:border-sky/50 hover:bg-sky-soft' },
 ] as const;
+
+const techStackOptions: Record<
+  TechStack,
+  { description: string; Icon: typeof LayersIcon; tileClassName: string }
+> = {
+  nextjs: {
+    description: 'Full-stack React with routing',
+    Icon: LayersIcon,
+    tileClassName: 'bg-ink text-paper',
+  },
+  reactjs: {
+    description: 'Single-page app on Vite',
+    Icon: AtomIcon,
+    tileClassName: 'bg-sky-soft text-sky-deep',
+  },
+  'react-native': {
+    description: 'Mobile app with Expo',
+    Icon: SmartphoneIcon,
+    tileClassName: 'bg-lilac-soft text-lilac-deep',
+  },
+};
+
+const buildModeOptions: Record<
+  BuildMode,
+  { Icon: typeof LayersIcon; activeIconClassName: string }
+> = {
+  plan: { Icon: ListChecksIcon, activeIconClassName: 'text-sage-deep' },
+  build: { Icon: HammerIcon, activeIconClassName: 'text-coral' },
+};
 
 function logPlanClient(stage: string, fields: Record<string, unknown> = {}) {
   console.info('[plan-generation]', {
@@ -70,8 +110,8 @@ export const HeroPromptForm = () => {
   );
 
   const handleTechStackChange = useCallback(
-    (event: React.ChangeEvent<HTMLSelectElement>) => {
-      setTechStack(event.target.value as TechStack);
+    (value: string) => {
+      setTechStack(value as TechStack);
     },
     [setTechStack]
   );
@@ -269,61 +309,80 @@ export const HeroPromptForm = () => {
     [handleSubmit]
   );
 
+  const hasPrompt = prompt.trim().length > 0;
+  const selectedStack = techStackOptions[techStack];
+
   return (
     <div className="mt-10 flex w-[min(880px,calc(100vw-32px))] flex-col items-center">
       <form
-        className="glass shadow-lift w-full max-w-[720px] rounded-[24px] p-2 text-left transition-shadow duration-300 focus-within:shadow-[var(--shadow-glow),var(--shadow-lift)]"
+        className="glass shadow-lift focus-within:border-coral/30 w-full max-w-[720px] rounded-[18px] bg-[rgb(255_253_249/0.86)] text-left transition-[box-shadow,border-color] duration-300 focus-within:shadow-[var(--shadow-glow),var(--shadow-lift)]"
         onSubmit={handleFormSubmit}
       >
-        <div className="bg-paper/80 rounded-[18px] px-4 pt-4 pb-2 sm:px-5">
-          <label className="sr-only" htmlFor="landing-prompt">
-            Prompt
-          </label>
-          <textarea
-            className="text-ink placeholder:text-ink-faint block min-h-[96px] w-full resize-none bg-transparent text-[17px] leading-7 outline-none sm:min-h-[112px]"
-            id="landing-prompt"
-            name="prompt"
-            onChange={handlePromptChange}
-            placeholder={hero.inputPlaceholder}
-            ref={promptRef}
-            rows={3}
-            value={prompt}
-          />
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1.5 pt-2 pb-0.5">
+        <label className="sr-only" htmlFor="landing-prompt">
+          Prompt
+        </label>
+        <textarea
+          className="text-ink placeholder:text-ink-faint block min-h-[104px] w-full resize-none bg-transparent px-5 pt-4.5 pb-2 text-[16px] leading-7 outline-none sm:min-h-[116px] sm:text-[17px]"
+          id="landing-prompt"
+          name="prompt"
+          onChange={handlePromptChange}
+          placeholder={hero.inputPlaceholder}
+          ref={promptRef}
+          rows={3}
+          value={prompt}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-1 pb-3">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            <div className="relative min-w-[148px] flex-1 sm:flex-none">
-              <select
+            <Select name="techStack" onValueChange={handleTechStackChange} value={techStack}>
+              <SelectTrigger
                 aria-label="Tech stack"
-                className="border-line bg-paper text-ink hover:bg-cream-deep focus-visible:shadow-glow h-10 w-full cursor-pointer appearance-none rounded-full border py-0 pr-9 pl-9 text-sm font-medium transition-colors outline-none"
+                className="min-w-[148px]"
                 id="landing-tech-stack"
-                name="techStack"
-                onChange={handleTechStackChange}
-                value={techStack}
               >
-                {Object.entries(techStackLabels).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-              <BlocksIcon
-                className="text-lilac-deep pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
-                aria-hidden="true"
-              />
-              <ChevronDownIcon
-                className="text-ink-faint pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2"
-                aria-hidden="true"
-              />
-            </div>
-            <fieldset className="border-line bg-cream-deep/70 flex h-10 items-center rounded-full border p-1">
+                <span
+                  aria-hidden="true"
+                  className={`flex size-6 items-center justify-center rounded-[7px] ${selectedStack.tileClassName}`}
+                >
+                  <selectedStack.Icon className="size-3.5" />
+                </span>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="start" className="w-[260px]">
+                <SelectGroup>
+                  <SelectLabel>Tech stack</SelectLabel>
+                  {(Object.keys(techStackLabels) as TechStack[]).map((value) => {
+                    const { Icon, description, tileClassName } = techStackOptions[value];
+
+                    return (
+                      <SelectItem key={value} value={value}>
+                        <span
+                          className={`flex size-6 shrink-0 items-center justify-center rounded-[7px] ${tileClassName}`}
+                        >
+                          <Icon className="size-3.5" aria-hidden="true" />
+                        </span>
+                        <span className="flex min-w-0 flex-col">
+                          <SelectItemText>{techStackLabels[value]}</SelectItemText>
+                          <span className="text-ink-faint text-xs">{description}</span>
+                        </span>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+            <fieldset className="bg-cream-deep/80 relative grid h-9 grid-cols-2 rounded-[10px] p-[3px]">
               <legend className="sr-only">Build mode</legend>
-              {Object.entries(buildModeLabels).map(([value, label]) => {
+              <span
+                aria-hidden="true"
+                className={`bg-paper pointer-events-none absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-[7px] shadow-[0_1px_2px_rgb(43_36_32/0.08),0_2px_6px_-2px_rgb(43_36_32/0.12)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] ${mode === 'build' ? 'translate-x-full' : 'translate-x-0'}`}
+              />
+              {(Object.keys(buildModeLabels) as BuildMode[]).map((value) => {
                 const isActive = mode === value;
+                const { Icon, activeIconClassName } = buildModeOptions[value];
 
                 return (
                   <label
-                    className="cursor-pointer"
+                    className="relative cursor-pointer"
                     htmlFor={`landing-build-mode-${value}`}
                     key={value}
                   >
@@ -337,24 +396,13 @@ export const HeroPromptForm = () => {
                       value={value}
                     />
                     <span
-                      className={
-                        isActive
-                          ? 'bg-paper text-ink shadow-soft peer-focus-visible:shadow-glow flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-all'
-                          : 'text-ink-soft hover:text-ink peer-focus-visible:shadow-glow flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-all'
-                      }
+                      className={`peer-focus-visible:shadow-glow flex h-full items-center justify-center gap-1.5 rounded-[7px] px-3.5 text-sm font-medium transition-colors duration-200 ${isActive ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}
                     >
-                      {value === 'plan' ? (
-                        <ListChecksIcon
-                          className={isActive ? 'text-sage-deep size-4' : 'size-4'}
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <HammerIcon
-                          className={isActive ? 'text-coral size-4' : 'size-4'}
-                          aria-hidden="true"
-                        />
-                      )}
-                      {label}
+                      <Icon
+                        className={`size-4 transition-colors duration-200 ${isActive ? activeIconClassName : ''}`}
+                        aria-hidden="true"
+                      />
+                      {buildModeLabels[value]}
                     </span>
                   </label>
                 );
@@ -362,43 +410,53 @@ export const HeroPromptForm = () => {
             </fieldset>
           </div>
           <button
-            aria-label="Create plan"
-            className="bg-coral hover:bg-coral-deep focus-visible:shadow-glow flex size-11 shrink-0 items-center justify-center rounded-full text-white shadow-[0_8px_20px_-6px_var(--color-coral)] transition-all outline-none hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+            aria-label={mode === 'build' ? 'Start building' : 'Create plan'}
+            className={`focus-visible:shadow-glow flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-all duration-200 outline-none disabled:cursor-not-allowed ${
+              hasPrompt || isSubmitting
+                ? 'bg-coral hover:bg-coral-deep text-white shadow-[0_6px_16px_-6px_var(--color-coral)] hover:-translate-y-px active:translate-y-0'
+                : 'bg-ink/[0.07] text-ink-faint hover:bg-ink/10'
+            }`}
             disabled={isSubmitting}
             type="submit"
           >
             {isSubmitting ? (
-              <LoaderCircleIcon className="size-5 animate-spin" aria-hidden="true" />
+              <LoaderCircleIcon className="size-4.5 animate-spin" aria-hidden="true" />
             ) : (
-              <ArrowUpIcon className="size-5" aria-hidden="true" strokeWidth={2.5} />
+              <ArrowUpIcon className="size-4.5" aria-hidden="true" strokeWidth={2.5} />
             )}
           </button>
         </div>
         {errorMessage ? (
           <p
-            className="bg-coral-soft text-ink mx-1.5 mt-2 mb-0.5 rounded-2xl px-3.5 py-2 text-sm font-medium"
+            className="bg-coral-soft text-coral-deep mx-3 mb-3 rounded-[10px] px-3.5 py-2 text-sm font-medium"
             aria-live="polite"
           >
             {errorMessage}
           </p>
         ) : null}
       </form>
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-        <span className="bg-paper/60 text-ink-soft inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[13px] font-medium backdrop-blur-md">
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5">
+        <span className="text-ink-soft inline-flex h-8 items-center gap-1.5 rounded-[9px] bg-[rgb(255_253_249/0.6)] px-2.5 text-[13px] font-medium backdrop-blur-md">
           <SparklesIcon className="text-coral size-3.5" aria-hidden="true" />
           {hero.examplePromptsLabel}
         </span>
-        {hero.examplePrompts.map((example, index) => (
-          <button
-            className={`bg-paper/80 text-ink shadow-soft focus-visible:shadow-glow rounded-full border border-white/70 px-3.5 py-1.5 text-[13px] font-medium backdrop-blur-md transition-all outline-none hover:-translate-y-0.5 ${chipToneClassNames[index % chipToneClassNames.length]}`}
-            key={example.label}
-            data-prompt={example.prompt}
-            onClick={handleExamplePromptClick}
-            type="button"
-          >
-            {example.label}
-          </button>
-        ))}
+        {hero.examplePrompts.map((example, index) => {
+          const tone =
+            chipToneClassNames[index % chipToneClassNames.length] ?? chipToneClassNames[0];
+
+          return (
+            <button
+              className={`border-line/80 text-ink focus-visible:shadow-glow inline-flex h-8 items-center gap-2 rounded-[9px] border bg-[rgb(255_253_249/0.9)] px-3 text-[13px] font-medium shadow-[0_1px_2px_rgb(43_36_32/0.05)] backdrop-blur-md transition-colors duration-200 outline-none ${tone.hover}`}
+              key={example.label}
+              data-prompt={example.prompt}
+              onClick={handleExamplePromptClick}
+              type="button"
+            >
+              <span className={`size-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />
+              {example.label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
