@@ -10,7 +10,18 @@ const { brand, footer } = unlovableLandingConfig;
 const externalProps = (link: FooterLink) =>
   link.external === true ? { rel: 'noreferrer', target: '_blank' } : {};
 
-export const UnlovableFooter = ({ className }: { className?: string }) => (
+/**
+ * Site footer painted on an illustrated sky.
+ * `seamlessTop`: the section above already ends in the footer's sky colour (the landing CTA),
+ * so skip the cream fade and tighten the top padding instead of drawing a second horizon.
+ */
+export const UnlovableFooter = ({
+  className,
+  seamlessTop = false,
+}: {
+  className?: string;
+  seamlessTop?: boolean;
+}) => (
   <footer
     id="footer"
     className={cn(
@@ -26,11 +37,18 @@ export const UnlovableFooter = ({ className }: { className?: string }) => (
         loading="lazy"
         src="/illustrations/footer-landscape.svg"
       />
-      {/* Ease the cream page into the illustrated sky. */}
-      <div className="from-cream absolute inset-x-0 top-0 h-16 bg-gradient-to-b to-transparent" />
+      {seamlessTop ? null : (
+        /* Ease the cream page into the illustrated sky. */
+        <div className="from-cream absolute inset-x-0 top-0 h-16 bg-gradient-to-b to-transparent" />
+      )}
     </div>
 
-    <div className="mx-auto grid w-full max-w-[1180px] gap-10 px-6 pt-24 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16 lg:pt-28">
+    <div
+      className={cn(
+        'mx-auto grid w-full max-w-[1180px] gap-10 px-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16',
+        seamlessTop ? 'pt-10 lg:pt-12' : 'pt-24 lg:pt-28'
+      )}
+    >
       <div className="max-w-sm">
         <a
           aria-label={`${brand.name} home`}

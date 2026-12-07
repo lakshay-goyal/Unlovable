@@ -27,7 +27,7 @@ export const UnlovableLandingPage = ({
     <UnlovableNavbar actions={actions} />
     <HeroSection announcementAction={announcementAction} searchPanel={heroSearchPanel} />
     <div className="relative">{belowHeroContent}</div>
-    <UnlovableFooter />
+    <UnlovableFooter seamlessTop />
     <div aria-hidden="true" className="bg-grain pointer-events-none fixed inset-0 z-[70]" />
   </main>
 );
