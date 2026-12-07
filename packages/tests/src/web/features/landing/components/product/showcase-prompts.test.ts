@@ -2,26 +2,15 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, test } from 'bun:test';
-import {
-  showcaseIdeaCategoryLabels,
-  showcaseIdeas,
-  showcaseProjects,
-} from 'web/features/landing/components/product/showcase-prompts.ts';
+import { showcaseProjects } from 'web/features/landing/components/product/showcase-prompts.ts';
 
 import { PLAN_PROMPT_MAX_CHARACTERS, techStacks } from '@repo/utils/constants/generation/app';
 
 import { workspaceDirectory } from '../../../../../support/paths';
 
-const allPrompts = [...showcaseProjects, ...showcaseIdeas];
+const allPrompts = showcaseProjects;
 
 describe('showcase sample prompts', () => {
-  test('offers a good range of prompts across every idea category', () => {
-    expect(allPrompts.length).toBeGreaterThanOrEqual(20);
-    for (const category of Object.keys(showcaseIdeaCategoryLabels)) {
-      expect(showcaseIdeas.filter((idea) => idea.category === category).length).toBeGreaterThan(1);
-    }
-  });
-
   test.each(allPrompts.map((item) => [item.slug, item.prompt] as const))(
     '%s fits the plan prompt limit and is a detailed brief',
     (_slug, prompt) => {

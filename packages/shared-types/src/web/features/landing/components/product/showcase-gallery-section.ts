@@ -11,15 +11,3 @@ export interface ShowcaseProject {
   techStack: TechStack;
   tone: AccentTone;
 }
-
-export type ShowcaseIdeaCategory = 'websites' | 'web-apps' | 'stores' | 'mobile';
-
-/** A text-only prompt idea listed under the gallery, filterable by category. */
-export interface ShowcaseIdea {
-  slug: string;
-  title: string;
-  category: ShowcaseIdeaCategory;
-  prompt: string;
-  techStack: TechStack;
-  tone: AccentTone;
-}

@@ -1,15 +1,8 @@
 'use client';
 
-import {
-  ArrowUpRightIcon,
-  GlobeIcon,
-  LayoutDashboardIcon,
-  ShoppingBagIcon,
-  SmartphoneIcon,
-  SparklesIcon,
-} from 'lucide-react';
+import { SparklesIcon } from 'lucide-react';
 import Image from 'next/image';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback } from 'react';
 
 import { usePromptDraftStore } from '@repo/client-state';
 import { techStackLabels } from '@repo/utils/constants';
@@ -22,26 +15,10 @@ import {
   toneChipClassNames,
 } from '../landing-decor';
 
-import { showcaseIdeaCategoryLabels, showcaseIdeas, showcaseProjects } from './showcase-prompts';
+import { showcaseProjects } from './showcase-prompts';
 
 import type { TechStack } from '@repo/shared-types';
-import type {
-  ShowcaseIdea,
-  ShowcaseIdeaCategory,
-  ShowcaseProject,
-} from '@repo/shared-types/web/features/landing/components/product/showcase-gallery-section';
-
-/** Ideas shown before "Show more" when every category is listed. */
-const INITIAL_VISIBLE_IDEAS = 6;
-
-const ideaCategoryIcons: Record<ShowcaseIdeaCategory, typeof GlobeIcon> = {
-  websites: GlobeIcon,
-  'web-apps': LayoutDashboardIcon,
-  stores: ShoppingBagIcon,
-  mobile: SmartphoneIcon,
-};
-
-const ideaCategories = Object.keys(showcaseIdeaCategoryLabels) as ShowcaseIdeaCategory[];
+import type { ShowcaseProject } from '@repo/shared-types/web/features/landing/components/product/showcase-gallery-section';
 
 /** Puts a sample prompt into the hero box and switches the stack it was written for. */
 const useRemixPrompt = () => {
@@ -110,146 +87,6 @@ const ShowcaseCard = ({ project, index }: { project: ShowcaseProject; index: num
   );
 };
 
-const IdeaCard = ({ idea }: { idea: ShowcaseIdea }) => {
-  const remixPrompt = useRemixPrompt();
-  const handleClick = useCallback(() => {
-    remixPrompt(idea.prompt, idea.techStack);
-  }, [idea.prompt, idea.techStack, remixPrompt]);
-  const CategoryIcon = ideaCategoryIcons[idea.category];
-
-  return (
-    <li>
-      <button
-        aria-label={`Use the ${idea.title} prompt (${techStackLabels[idea.techStack]})`}
-        className="group bg-paper ring-line hover:shadow-soft focus-visible:shadow-glow focus-visible:ring-coral flex h-full w-full flex-col rounded-[22px] p-5 text-left ring-1 transition duration-200 ease-out hover:-translate-y-1 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:transform-none"
-        onClick={handleClick}
-        type="button"
-      >
-        <span className="flex items-center justify-between gap-3">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${toneChipClassNames[idea.tone]}`}
-          >
-            <CategoryIcon aria-hidden="true" className="size-3.5" />
-            {showcaseIdeaCategoryLabels[idea.category]}
-          </span>
-          <span className="text-ink-faint text-[11px] font-medium">
-            {techStackLabels[idea.techStack]}
-          </span>
-        </span>
-        <span className="font-display text-ink mt-4 text-[21px] leading-tight">{idea.title}</span>
-        <span className="text-ink-soft mt-2 line-clamp-4 text-[13px] leading-5">{idea.prompt}</span>
-        <span className="text-coral-deep mt-auto inline-flex items-center gap-1 pt-4 text-[13px] font-semibold">
-          Use this prompt
-          <ArrowUpRightIcon
-            aria-hidden="true"
-            className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
-          />
-        </span>
-      </button>
-    </li>
-  );
-};
-
-const ShowcaseIdeas = () => {
-  const [category, setCategory] = useState<ShowcaseIdeaCategory | 'all'>('all');
-  const [isExpanded, setIsExpanded] = useState(false);
-
-  const matchingIdeas = useMemo(
-    () =>
-      category === 'all'
-        ? showcaseIdeas
-        : showcaseIdeas.filter((idea) => idea.category === category),
-    [category]
-  );
-  const isCollapsible = category === 'all' && matchingIdeas.length > INITIAL_VISIBLE_IDEAS;
-  const visibleIdeas =
-    isCollapsible && !isExpanded ? matchingIdeas.slice(0, INITIAL_VISIBLE_IDEAS) : matchingIdeas;
-
-  const handleCategoryClick = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
-    setCategory((event.currentTarget.dataset.category ?? 'all') as ShowcaseIdeaCategory | 'all');
-  }, []);
-  const toggleExpanded = useCallback(() => {
-    setIsExpanded((expanded) => !expanded);
-  }, []);
-
-  const filterOptions = [
-    { value: 'all' as const, label: 'All ideas', count: showcaseIdeas.length },
-    ...ideaCategories.map((value) => ({
-      value,
-      label: showcaseIdeaCategoryLabels[value],
-      count: showcaseIdeas.filter((idea) => idea.category === value).length,
-    })),
-  ];
-
-  return (
-    <div className="mt-20">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h3
-            className="font-display text-ink text-[30px] leading-none sm:text-[36px]"
-            id="showcase-ideas-heading"
-          >
-            More ideas to remix
-          </h3>
-          <p className="text-ink-soft mt-3 max-w-xl text-[15px] leading-6">
-            Detailed briefs that name the pages, content, colours and interactions. Pick one, then
-            change the details to make it yours.
-          </p>
-        </div>
-        <div aria-label="Filter ideas by category" className="flex flex-wrap gap-1.5" role="group">
-          {filterOptions.map((option) => {
-            const isActive = option.value === category;
-
-            return (
-              <button
-                aria-pressed={isActive}
-                className={`focus-visible:shadow-glow inline-flex h-8 items-center gap-1.5 rounded-[9px] border px-3 text-[13px] font-medium transition-colors duration-200 outline-none ${
-                  isActive
-                    ? 'border-ink bg-ink text-paper'
-                    : 'border-line/80 text-ink hover:bg-cream-deep bg-[rgb(255_253_249/0.9)]'
-                }`}
-                data-category={option.value}
-                key={option.value}
-                onClick={handleCategoryClick}
-                type="button"
-              >
-                {option.label}
-                <span className={isActive ? 'text-paper/70' : 'text-ink-faint'}>
-                  {option.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <ul
-        aria-labelledby="showcase-ideas-heading"
-        className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-        id="showcase-ideas-list"
-      >
-        {visibleIdeas.map((idea) => (
-          <IdeaCard idea={idea} key={idea.slug} />
-        ))}
-      </ul>
-
-      {isCollapsible ? (
-        <div className="mt-8 flex justify-center">
-          <button
-            aria-controls="showcase-ideas-list"
-            aria-expanded={isExpanded}
-            className="border-line/80 text-ink hover:bg-cream-deep focus-visible:shadow-glow inline-flex h-10 items-center rounded-full border bg-[rgb(255_253_249/0.9)] px-5 text-sm font-semibold transition-colors duration-200 outline-none"
-            onClick={toggleExpanded}
-            type="button"
-          >
-            {isExpanded ? 'Show fewer ideas' : `Show all ${matchingIdeas.length} ideas`}
-          </button>
-        </div>
-      ) : null}
-    </div>
-  );
-};
-
 export const ShowcaseGallerySection = () => (
   <section
     aria-labelledby="showcase-heading"
@@ -286,8 +123,6 @@ export const ShowcaseGallerySection = () => (
           <ShowcaseCard index={index} key={project.slug} project={project} />
         ))}
       </ul>
-
-      <ShowcaseIdeas />
     </div>
   </section>
 );
