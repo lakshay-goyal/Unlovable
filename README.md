@@ -23,9 +23,14 @@ generate a React or Next.js app, and make edits with a live preview.
 5. **Code generation** — the Code Generation worker parses Bolt XML, assembles
    files, stores revisions on local disk or S3, and spins up an E2B sandbox for
    a live preview (Vite or Next.js).
-6. **Live codegen streaming** — the client connects to the Code Generation
-   Events Gateway (`:3004`) for XML chunks, queue status, and sandbox heartbeat
-   updates.
+6. **Live codegen streaming** — mobile connects to the Code Generation Events
+   Gateway (`:3004`) over WebSocket; web reads the same events over SSE from the
+   Backend. Both receive XML chunks, queue status, and sandbox updates.
+7. **Edits and versions** — a follow-up message becomes an edit job. The worker
+   loads the current XML snapshot, applies the LLM's search/replace edits, and
+   saves a new version (`snapshot.xml.gz` and `patch.diff` on S3 or local disk,
+   a version row in PostgreSQL). Failed builds trigger a repair job, and the
+   Preview Manager syncs the new version into the E2B sandbox.
 
 ```text
 Web / mobile → Backend API :3002 → Redis durable job streams
