@@ -13,4 +13,6 @@ export type CodegenPreviewTemplate = {
   installCommand: string;
   buildCommand: string;
   startCommand: string;
+  /** Fails with the real error when the app is broken although its dev server answers 200. */
+  checkCommand: string | null;
 };

@@ -28,8 +28,8 @@ import type { TurnRecord } from '../turns/turn-repository';
 import type { EditContext } from '@repo/shared-types/code-generation-worker/features/edits/context/edit-context-builder';
 import type { FileEdit } from '@repo/shared-types/generated-artifact-xml/artifact-xml-types';
 
-export const EDIT_PROMPT_VERSION = 'edit@1';
-export const REPAIR_PROMPT_VERSION = 'repair@1';
+export const EDIT_PROMPT_VERSION = 'edit@2';
+export const REPAIR_PROMPT_VERSION = 'repair@2';
 export const SELF_CORRECT_PROMPT_VERSION = 'edit-self-correct@1';
 export const FILE_REWRITE_PROMPT_VERSION = 'edit-file-rewrite@1';
 export const EDIT_CONTINUATION_BOUNDARY_TAG = '</edit>';
@@ -59,6 +59,8 @@ Rules for edits:
 - If any file content contains the text ]]> write it as ]]]]><![CDATA[> so the CDATA section does not end early.
 - Change only what the request needs. Do not rename things, reformat code or remove features the user did not ask about.
 - Style with Tailwind CSS classes and the theme's design tokens (for example bg-primary, text-foreground) instead of raw hex colours.
+- Keep the project's build setup (framework, Tailwind CSS version, config files) as it is unless the reported error comes from it. Never mix Tailwind CSS 3 and 4 syntax.
+- Declare every package you start importing in package.json, and import types with "import type".
 - Keep the app frontend-only: no databases, no ORMs, no external persistence. Use in-memory state or static data.`;
 
 export const EDIT_SYSTEM_PROMPT = `You are the editing engine of an app builder. You change an existing React or Next.js app by returning small, exact edits.

@@ -5,6 +5,7 @@ import { PREVIEW_STDERR_TAIL_MAX_CHARACTERS } from '@repo/utils/constants/genera
 import {
   calculatePackageJsonSha256,
   calculatePreviewFileChanges,
+  hasBuildConfigChange,
 } from '../../sandbox/preview-file-sync';
 
 import { PreviewEventPublisher } from './preview-event-publisher';
@@ -40,6 +41,7 @@ export class PreviewRevisionSynchronizer {
       appDirectory: job.template.appDir,
     });
 
+    job.progress.didChangeBuildConfig = hasBuildConfigChange(changes, job.template.appDir);
     const changedFileCount = changes.filesToWrite.length + changes.pathsToDelete.length;
     if (changedFileCount > 0) {
       await this.events.publishPreviewStatus(job, {
@@ -138,7 +140,10 @@ export class PreviewRevisionSynchronizer {
     const wasPreviousProbeHealthy =
       job.progress.session?.status === 'ready' && job.progress.session.errorMessage === null;
     const isRestartNeeded =
-      job.progress.wasSandboxJustStarted || job.progress.didInstall || !wasPreviousProbeHealthy;
+      job.progress.wasSandboxJustStarted ||
+      job.progress.didInstall ||
+      job.progress.didChangeBuildConfig ||
+      !wasPreviousProbeHealthy;
     if (!isRestartNeeded) return;
     await this.restartDevServer(job, previewHost);
   }

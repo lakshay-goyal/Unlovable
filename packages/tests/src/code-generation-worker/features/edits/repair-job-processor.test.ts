@@ -40,7 +40,7 @@ describe('repair turn job processor', () => {
     const request = setup.llmStreamClient.requests[0];
     expect(request).toMatchObject({
       purpose: 'repair',
-      promptVersion: 'repair@1',
+      promptVersion: 'repair@2',
       model: TEST_EDIT_MODEL,
       continuationBoundaryTag: '</edit>',
       turnId: REPAIR_TURN_ID,

@@ -55,6 +55,16 @@ export function calculatePreviewFileChanges(input: {
   return changes;
 }
 
+/** True when a root config file (vite.config.ts, tsconfig.json, .env, …) is written or deleted. */
+export function hasBuildConfigChange(changes: PreviewFileChanges, appDirectory: string): boolean {
+  const changedPaths = [...changes.filesToWrite.map((file) => file.path), ...changes.pathsToDelete];
+  return changedPaths.some((path) =>
+    /^(?:[\w-]+\.config\.[cm]?[jt]s|tsconfig[\w.-]*\.json|\.env[\w.-]*)$/.test(
+      path.slice(appDirectory.length + 1)
+    )
+  );
+}
+
 /** sha256 hex of the root package.json, or null when the revision has none. */
 export function calculatePackageJsonSha256(files: RevisionFile[]): string | null {
   for (const file of files) {

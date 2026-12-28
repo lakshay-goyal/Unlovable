@@ -61,6 +61,8 @@ function createSimulatedShell(curlOutput: CurlOutput) {
     `  printf '%s' '${curlOutput.stdout}'`,
     `  return ${curlOutput.exitCode}`,
     '}',
+    // The app check that follows a healthy answer: the build succeeds.
+    'bunx() { return 0; }',
     `sleep() { ${addToClock('${1%.*}')}; }`,
     `date() { read -r now < "${clockFile}"; echo $(( ${START_EPOCH_SECONDS} + now )); }`,
     `seq() { local i=$1; while [ $i -le $2 ]; do echo $i; i=$(( i + 1 )); done; }`,

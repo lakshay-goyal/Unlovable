@@ -60,6 +60,8 @@ type EnsureJobProgress = {
   wasSandboxReused: boolean;
   wasSandboxJustStarted: boolean;
   didInstall: boolean;
+  /** Build config changed; a dev server that reloads its own config can hang, so it is restarted. */
+  didChangeBuildConfig: boolean;
   /** True once this job restarted the dev server, so its stderr tail belongs to this job. */
   didRestartDevServer: boolean;
   installOutput: string;

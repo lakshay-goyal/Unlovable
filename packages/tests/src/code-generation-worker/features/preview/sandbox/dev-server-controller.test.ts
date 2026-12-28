@@ -168,6 +168,44 @@ describe('DevServerController.probeDevServer', () => {
     });
   }
 
+  const probeWithCheckResult = async (
+    checkResult: { exitCode: number; stdout: string },
+    template: typeof viteTemplate | typeof nextTemplate = viteTemplate
+  ) => {
+    const { controller, sandboxGateway } = createController();
+    sandboxGateway.scriptCommandResult('curl', { exitCode: 0, stdout: 'HEALTHY\n', stderr: '' });
+    sandboxGateway.scriptCommandResult('vite build', { ...checkResult, stderr: '' });
+    const verdict = await controller.probeDevServer({
+      sandboxId: 'sbx-1',
+      template,
+      timeoutMs: 90_000,
+    });
+    return { verdict, stderrTail: controller.readStderrTail() };
+  };
+
+  test('a Vite app that does not build is up, not healthy, and keeps the build error for the repair', async () => {
+    const error = 'Rollup failed to resolve import "clsx" from "src/lib/utils.ts"';
+
+    const outcome = await probeWithCheckResult({ exitCode: 1, stdout: error });
+
+    expect(outcome.verdict).toBe('up');
+    expect(outcome.stderrTail).toContain(error);
+  });
+
+  for (const exitCode of [124, 137]) {
+    test(`a check stopped with exit code ${exitCode} says nothing about the app, so it stays healthy`, async () => {
+      const outcome = await probeWithCheckResult({ exitCode, stdout: 'Killed' });
+
+      expect(outcome).toEqual({ verdict: 'healthy', stderrTail: '' });
+    });
+  }
+
+  test('a Next.js app is judged by its own response, without a separate build', async () => {
+    const outcome = await probeWithCheckResult({ exitCode: 1, stdout: 'unused' }, nextTemplate);
+
+    expect(outcome.verdict).toBe('healthy');
+  });
+
   test('TP33 a probe command that throws (E2B timeout) means down', async () => {
     const { controller, sandboxGateway } = createController();
     sandboxGateway.beforeCommand('curl', async () => {

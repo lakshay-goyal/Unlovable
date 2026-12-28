@@ -14,6 +14,7 @@ function errorMessageOf(run: () => unknown): string {
 describe('codegen worker configuration', () => {
   test('uses the documented defaults when nothing is set', () => {
     expect(parseCodegenConfig({})).toEqual({
+      nodeEnvironment: undefined,
       redisUrl: 'redis://localhost:6379',
       redisRetryMs: 2_000,
       sandboxRequestTimeoutMs: 120_000,

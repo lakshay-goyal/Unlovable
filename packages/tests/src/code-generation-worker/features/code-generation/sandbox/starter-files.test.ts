@@ -1,3 +1,4 @@
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -20,18 +21,21 @@ function packageFile(content: string): GeneratedCodeFile {
 const starter = packageFile(
   JSON.stringify({
     name: 'starter',
+    type: 'module',
+    scripts: { dev: 'vite' },
     dependencies: { react: '^19.0.0', clsx: '^2.0.0' },
     devDependencies: { vite: '^7.0.0' },
   })
 );
 
 describe('mergePackageJsonDependencies', () => {
-  test('merges starter dependencies under the generated ones and keeps other keys', () => {
+  test('keeps the starter versions and scripts and only adds the generated packages', () => {
     const generated = packageFile(
       JSON.stringify({
         name: 'generated-app',
-        scripts: { dev: 'vite' },
-        dependencies: { react: '^19.1.0', zustand: '^5.0.0' },
+        scripts: { dev: 'webpack serve' },
+        dependencies: { react: '^18.2.0', zustand: '^5.0.0', vite: '^5.0.0' },
+        devDependencies: { clsx: '^1.0.0', prettier: '^3.0.0' },
       })
     );
 
@@ -39,9 +43,10 @@ describe('mergePackageJsonDependencies', () => {
 
     expect(JSON.parse(merged.content)).toEqual({
       name: 'generated-app',
+      type: 'module',
       scripts: { dev: 'vite' },
-      dependencies: { react: '^19.1.0', clsx: '^2.0.0', zustand: '^5.0.0' },
-      devDependencies: { vite: '^7.0.0' },
+      dependencies: { react: '^19.0.0', clsx: '^2.0.0', zustand: '^5.0.0' },
+      devDependencies: { vite: '^7.0.0', prettier: '^3.0.0' },
     });
     expect(merged.content.endsWith('\n')).toBe(true);
   });
@@ -111,4 +116,50 @@ test('the Next.js starter maps font-sans to the font variable its layout defines
   expect(fontSans).toBeDefined();
   expect(fontSans).not.toBe('--font-sans');
   expect(layout).toContain(`variable: '${fontSans}'`);
+});
+
+test('the bundled worker uses the production sandbox templates when it runs with NODE_ENV=production', () => {
+  const outputDirectory = mkdtempSync(path.join(tmpdir(), 'worker-bundle-'));
+  try {
+    const entry = path.join(
+      repositoryRoot,
+      'apps/code-generation-worker/src/features/code-generation/sandbox/starter-files.ts'
+    );
+    // Same command as the worker Dockerfile: the build itself runs without NODE_ENV.
+    const build = Bun.spawnSync({
+      cmd: [process.execPath, 'build', entry, '--outdir', outputDirectory, '--target', 'bun'],
+      cwd: repositoryRoot,
+      env: { PATH: process.env.PATH },
+      stderr: 'pipe',
+    });
+    expect({ exitCode: build.exitCode, stderr: build.stderr.toString() }).toMatchObject({
+      exitCode: 0,
+    });
+
+    const readAlias = (environment: Record<string, string>) =>
+      Bun.spawnSync({
+        cmd: [
+          process.execPath,
+          '-e',
+          `const { getSandboxTemplateAlias } = await import(${JSON.stringify(path.join(outputDirectory, 'starter-files.js'))});
+           process.stdout.write(getSandboxTemplateAlias(${JSON.stringify(CODEGEN_PREVIEW_TEMPLATES.reactjs)}));`,
+        ],
+        cwd: outputDirectory,
+        env: { PATH: process.env.PATH, ...environment },
+      }).stdout.toString();
+
+    expect(readAlias({ NODE_ENV: 'production' })).toBe('unlovable-vite');
+    expect(readAlias({ NODE_ENV: 'development' })).toBe('unlovable-vite-dev');
+    expect(readAlias({ NODE_ENV: 'production', E2B_VITE_TEMPLATE: 'custom' })).toBe('custom');
+  } finally {
+    rmSync(outputDirectory, { recursive: true, force: true });
+  }
+});
+
+test('the Next.js starter accepts the sandbox host, so the preview becomes interactive', async () => {
+  const files = await getStarterFiles(CODEGEN_PREVIEW_TEMPLATES.nextjs);
+
+  expect(files.find((file) => file.path === 'next.config.ts')?.content).toContain(
+    "allowedDevOrigins: ['*.e2b.app']"
+  );
 });

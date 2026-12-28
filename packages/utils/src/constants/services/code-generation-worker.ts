@@ -9,9 +9,13 @@ export const MINIMUM_BASENAME_MENTION_LENGTH = 4;
 export const AUTOMATIC_REPAIR_USER_MESSAGE = 'Automatic repair: the preview failed to start.';
 export const KILL_COMMAND_TIMEOUT_MS = 30_000;
 export const STDERR_STAGE_LOG_MAX_CHARACTERS = 1_000;
-export const PROBE_REQUEST_MAX_SECONDS = 5;
+/** The first request to a Next.js dev server waits for the page to compile. */
+export const PROBE_REQUEST_MAX_SECONDS = 30;
 export const PROBE_SLEEP_SECONDS = 2;
-export const PROBE_DEADLINE_MARGIN_SECONDS = 15;
+export const PROBE_DEADLINE_MARGIN_SECONDS = 40;
+export const APP_CHECK_TIMEOUT_MS = 60_000;
+/** Exit codes of a check that was stopped, so it says nothing about the app: timeout, SIGKILL. */
+export const APP_CHECK_INCONCLUSIVE_EXIT_CODES = [124, 137];
 export const E2B_REQUEST_TIMEOUT_MS = 120_000;
 export const LEGACY_READY_MESSAGE = 'Generated app preview is ready.';
 export const STOPPED_MESSAGE = 'The preview was stopped.';

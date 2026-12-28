@@ -46,6 +46,7 @@ const originList = z.preprocess(
 );
 
 const codegenEnvironmentSchema = z.object({
+  NODE_ENV: optionalText(),
   REDIS_URL: z.preprocess(blankAsUnset, z.string().url().default('redis://localhost:6379')),
   REDIS_RETRY_MS: positiveInteger(2_000),
   E2B_REQUEST_TIMEOUT_MS: positiveInteger(120_000),
@@ -82,6 +83,7 @@ export function parseCodegenConfig(environment: Record<string, string | undefine
   }
   const values = result.data;
   return {
+    nodeEnvironment: values.NODE_ENV,
     redisUrl: values.REDIS_URL,
     redisRetryMs: values.REDIS_RETRY_MS,
     sandboxRequestTimeoutMs: values.E2B_REQUEST_TIMEOUT_MS,

@@ -218,7 +218,7 @@ describe('edit turn job processor — successful edit', () => {
     const request = setup.llmStreamClient.requests[0];
     expect(request).toMatchObject({
       purpose: 'edit',
-      promptVersion: 'edit@1',
+      promptVersion: 'edit@2',
       model: TEST_EDIT_MODEL,
       fallbackModel: TEST_FALLBACK_MODEL,
       temperature: TEST_TEMPERATURE,

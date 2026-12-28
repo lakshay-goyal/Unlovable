@@ -22,7 +22,7 @@ import type {
 import type { LlmChatMessage } from '@repo/shared-types/code-generation-worker/features/llm/llm-types';
 
 /** Stored with every LLM call so a prompt change can be traced in the call ledger. */
-export const CREATE_PROMPT_VERSION = 'create@4';
+export const CREATE_PROMPT_VERSION = 'create@5';
 
 /** When a reply is cut off, the LLM client keeps text up to the last closed action and continues. */
 export const CREATE_CONTINUATION_BOUNDARY_TAG = '</boltAction>';
@@ -62,7 +62,11 @@ React-specific rules:
 - If you need reusable controls, create them from scratch in local feature components for this app.
 - Use Tailwind classes in JSX/TSX for all styling. Do not add custom vanilla CSS files or CSS modules. src/index.css keeps the Tailwind import and holds the design tokens: define the theme colors, fonts and radius in an @theme block (for example --color-primary, --color-muted-foreground, --font-sans), add @keyframes only when an animation needs them, and set the body background, text color and font there.
 - The starter has no icon library: add lucide-react to package.json and import icons from it.
-- If you generate a Vite config, include server.allowedHosts with ".e2b.app" and keep the dev server on host "0.0.0.0" and port 3000.
+- The starter already holds a working build setup: React 19, Vite 8, TypeScript 6 and Tailwind CSS 4. Do not output vite.config, postcss.config, tailwind.config, tsconfig or lock files. In package.json list only the packages you add; the starter's versions and scripts always win.
+- Write Tailwind CSS 4: src/index.css starts with @import "tailwindcss"; and never uses @tailwind base, components or utilities. A color class such as border-border works only when @theme defines --color-border.
+- The starter has no tw-animate-css: to use its classes, add it to package.json and add @import "tw-animate-css"; below the Tailwind import.
+- Import types with "import type" (for example import type { Task } from './types'); a type imported as a value leaves the page blank.
+- "@/" points to the src folder.
 - Keep generated code runnable in a Vite React preview.`;
 
 const NEXT_CREATE_SYSTEM_PROMPT = `${BASE_CREATE_SYSTEM_PROMPT}
@@ -71,6 +75,9 @@ ${UI_QUALITY_RULES}
 
 Next.js-specific rules:
 - Generate a Next.js application.
+- The starter already holds a working build setup: Next.js 16 (App Router), React 19, TypeScript 5 and Tailwind CSS 4. Do not output next.config, postcss.config, tailwind.config, tsconfig or lock files. In package.json list only the packages you add; the starter's versions and scripts always win.
+- Write Tailwind CSS 4: never use @tailwind base, components or utilities.
+- Import types with "import type".
 - Include backend logic only when the user explicitly asks for backend behavior, API endpoints, server actions, mutations, auth-like flows, CRUD, or server-side processing.
 - Any backend logic must use in-memory data only. Do not add databases, ORM libraries, migrations, external persistence services, filesystem persistence, or instructions requiring a database.
 - For data examples, use module-level in-memory arrays/maps, static seed data, or request-local values that are sufficient for the preview sandbox.
@@ -84,7 +91,7 @@ Next.js-specific rules:
 - If backend behavior is not requested, focus on the frontend UI and client-side interactions.`;
 
 const CREATE_REQUIRED_OUTPUT =
-  'Generate implementation code that follows the user query and approved plan. Include package files, source files and config files, with every dependency declared in package.json (shell commands are not run).';
+  'Generate implementation code that follows the user query and approved plan. Include package.json and all source files, plus config files only where the stack rules allow them, with every dependency you add declared in package.json (shell commands are not run).';
 
 /** Added to the request only when the plan brought library components with their source. */
 export const COMPONENT_LIBRARY_INSTRUCTIONS =

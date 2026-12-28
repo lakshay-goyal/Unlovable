@@ -8,6 +8,9 @@ import {
   buildCreateGenerationSystemPrompt,
   selectComponentLibraryForPrompt,
 } from 'code-generation-worker/src/features/code-generation/prompts/create-prompts.ts';
+import { getStarterFiles } from 'code-generation-worker/src/features/code-generation/sandbox/starter-files.ts';
+
+import { CODEGEN_PREVIEW_TEMPLATES } from '@repo/utils/constants/generation/codegen';
 
 import {
   buildCreateJobPayload,
@@ -64,8 +67,39 @@ describe('create generation prompts', () => {
   });
 
   test('TP05 the prompt version and continuation boundary tag are fixed', () => {
-    expect(CREATE_PROMPT_VERSION).toBe('create@4');
+    expect(CREATE_PROMPT_VERSION).toBe('create@5');
     expect(CREATE_CONTINUATION_BOUNDARY_TAG).toBe('</boltAction>');
+  });
+
+  test('the versions the prompts state are the versions the starters install', async () => {
+    const stacks = [
+      { techStack: 'reactjs', labels: { react: 'React', vite: 'Vite' } },
+      { techStack: 'nextjs', labels: { react: 'React', next: 'Next.js' } },
+    ] as const;
+    for (const { techStack, labels } of stacks) {
+      const files = await getStarterFiles(CODEGEN_PREVIEW_TEMPLATES[techStack]);
+      const starter = JSON.parse(
+        files.find((file) => file.path === 'package.json')?.content ?? '{}'
+      ) as Record<'dependencies' | 'devDependencies', Record<string, string>>;
+      const versions = { ...starter.dependencies, ...starter.devDependencies };
+      const prompt = buildCreateGenerationSystemPrompt(techStack);
+      const statedPackages = { ...labels, typescript: 'TypeScript', tailwindcss: 'Tailwind CSS' };
+
+      for (const [packageName, label] of Object.entries(statedPackages)) {
+        const major = versions[packageName]?.match(/\d+/)?.[0];
+        expect(prompt).toContain(`${label} ${major}`);
+      }
+    }
+  });
+
+  test('both stacks are told to leave the build config alone and to use import type', () => {
+    for (const techStack of ['reactjs', 'nextjs'] as const) {
+      const prompt = buildCreateGenerationSystemPrompt(techStack);
+      expect(prompt).toMatch(
+        /Do not output [^.]*\.config, postcss\.config, tailwind\.config, tsconfig/
+      );
+      expect(prompt).toContain('Import types with "import type"');
+    }
   });
 
   test('React and Next.js prompts both hold the UI quality bar; other stacks do not', () => {

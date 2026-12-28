@@ -258,6 +258,7 @@ export class PreviewEnsureJobProcessor {
         wasSandboxReused: false,
         wasSandboxJustStarted: false,
         didInstall: false,
+        didChangeBuildConfig: false,
         didRestartDevServer: false,
         installOutput: '',
         packageJsonSha256ToRecord: null,

@@ -12,6 +12,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   calculatePackageJsonSha256,
   calculatePreviewFileChanges,
+  hasBuildConfigChange,
 } from 'code-generation-worker/src/features/preview/sandbox/preview-file-sync.ts';
 
 const appDirectory = '/home/user/app';
@@ -122,5 +123,25 @@ describe('calculatePackageJsonSha256', () => {
 
   test('TP03 returns null when the revision has no package.json', () => {
     expect(calculatePackageJsonSha256([{ path: 'src/a.ts', content: 'x' }])).toBeNull();
+  });
+});
+
+describe('hasBuildConfigChange', () => {
+  const isConfigChange = (path: string, change: 'write' | 'delete' = 'write') =>
+    hasBuildConfigChange(
+      {
+        filesToWrite: change === 'write' ? [{ path: `${appDirectory}/${path}`, content: '' }] : [],
+        pathsToDelete: change === 'delete' ? [`${appDirectory}/${path}`] : [],
+      },
+      appDirectory
+    );
+
+  test('is true for written or deleted root config files only', () => {
+    expect(isConfigChange('vite.config.ts')).toBe(true);
+    expect(isConfigChange('postcss.config.mjs', 'delete')).toBe(true);
+    expect(isConfigChange('tsconfig.app.json')).toBe(true);
+    expect(isConfigChange('.env.local')).toBe(true);
+    expect(isConfigChange('src/App.tsx')).toBe(false);
+    expect(isConfigChange('src/site.config.ts')).toBe(false);
   });
 });

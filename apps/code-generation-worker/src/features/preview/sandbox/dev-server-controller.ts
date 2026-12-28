@@ -5,6 +5,8 @@ import {
   PREVIEW_STDERR_TAIL_MAX_CHARACTERS,
 } from '@repo/utils/constants/generation/preview';
 import {
+  APP_CHECK_INCONCLUSIVE_EXIT_CODES,
+  APP_CHECK_TIMEOUT_MS,
   KILL_COMMAND_TIMEOUT_MS,
   STDERR_STAGE_LOG_MAX_CHARACTERS,
   PROBE_REQUEST_MAX_SECONDS,
@@ -94,7 +96,9 @@ export class DevServerController implements DevServerControllerContract {
         timeoutMs: input.timeoutMs,
       });
       const output = result.stdout.trim();
-      if (output.includes('HEALTHY')) return 'healthy';
+      if (output.includes('HEALTHY')) {
+        return (await this.isAppBroken(input.sandboxId, input.template)) ? 'up' : 'healthy';
+      }
       if (output.includes('UP')) return 'up';
       return 'down';
     } catch (error) {
@@ -105,6 +109,26 @@ export class DevServerController implements DevServerControllerContract {
       });
       return 'down';
     }
+  }
+
+  /** True when the server answers but the app behind it does not build; keeps the error for the repair. */
+  private async isAppBroken(sandboxId: string, template: CodegenPreviewTemplate): Promise<boolean> {
+    if (template.checkCommand === null) return false;
+    const result = await this.sandboxGateway.runCommand(sandboxId, {
+      command: template.checkCommand,
+      cwd: template.appDir,
+      timeoutMs: APP_CHECK_TIMEOUT_MS,
+    });
+    if (result.exitCode === 0) return false;
+    logGenerationPipelineEvent('warn', 'codegen.preview.dev_server.app_check_failed', {
+      sandboxId,
+      exitCode: result.exitCode,
+    });
+    if (APP_CHECK_INCONCLUSIVE_EXIT_CODES.includes(result.exitCode)) return false;
+    this.stderrTail = `${this.stderrTail}\n${result.stdout}${result.stderr}`.slice(
+      -PREVIEW_STDERR_TAIL_MAX_CHARACTERS
+    );
+    return true;
   }
 
   readStderrTail(): string {

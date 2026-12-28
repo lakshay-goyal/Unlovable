@@ -51,7 +51,11 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { e2bNextTemplate, e2bViteTemplate } from '@repo/utils/config/code-generation';
+import {
+  e2bNextTemplate,
+  e2bViteTemplate,
+  nodeEnvironment,
+} from '@repo/utils/config/code-generation';
 import { getCodegenPreviewTemplateAlias } from '@repo/utils/constants/generation/codegen';
 import { packageJsonDependenciesSchema } from '@repo/validation-schemas';
 
@@ -81,7 +85,7 @@ const skippedStarterExtensions = new Set([
 export function getSandboxTemplateAlias(template: CodegenPreviewTemplate) {
   const envOverride = template.kind === 'vite' ? e2bViteTemplate : e2bNextTemplate;
 
-  return envOverride ?? getCodegenPreviewTemplateAlias(template);
+  return envOverride ?? getCodegenPreviewTemplateAlias(template, nodeEnvironment);
 }
 
 export function sanitizeGeneratedFilePath(filePath: string) {
@@ -184,6 +188,32 @@ export function isStarterInfrastructureFile(file: GeneratedCodeFile) {
   );
 }
 
+/**
+ * Build setup only the starter may define: a generated copy mixes tool versions (a Tailwind v3
+ * config on the v4 starter, a vite.config without the Tailwind plugin) and breaks the preview.
+ * Lockfiles are included because a generated one never matches the merged package.json.
+ */
+export function isStarterOwnedBuildFile(filePath: string) {
+  return (
+    /^(?:vite|next|postcss)\.config\.[cm]?[jt]s$/.test(filePath) ||
+    /^tsconfig(?:\.[\w-]+)?\.json$/.test(filePath) ||
+    /^(?:package-lock\.json|bun\.lockb?|yarn\.lock|pnpm-lock\.yaml)$/.test(filePath)
+  );
+}
+
+function withoutPackages(
+  dependencies: Record<string, string> | undefined,
+  excludedNames: ReadonlySet<string>
+) {
+  return Object.fromEntries(
+    Object.entries(dependencies ?? {}).filter(([name]) => !excludedNames.has(name))
+  );
+}
+
+/**
+ * The generated app may add packages, but every package the starter declares keeps the starter's
+ * version and section, and the starter's scripts and module type win.
+ */
 export function mergePackageJsonDependencies(
   generatedPackage: GeneratedCodeFile,
   starterPackage: GeneratedCodeFile
@@ -192,19 +222,25 @@ export function mergePackageJsonDependencies(
     // An invalid shape throws here and keeps the generated file untouched below.
     const generated = packageJsonDependenciesSchema.parse(JSON.parse(generatedPackage.content));
     const starter = packageJsonDependenciesSchema.parse(JSON.parse(starterPackage.content));
+    const starterNames = new Set([
+      ...Object.keys(starter.dependencies ?? {}),
+      ...Object.keys(starter.devDependencies ?? {}),
+    ]);
 
     return {
       ...generatedPackage,
       content: `${JSON.stringify(
         {
           ...generated,
+          ...(starter.type === undefined ? {} : { type: starter.type }),
+          ...(starter.scripts === undefined ? {} : { scripts: starter.scripts }),
           dependencies: {
             ...(starter.dependencies ?? {}),
-            ...(generated.dependencies ?? {}),
+            ...withoutPackages(generated.dependencies, starterNames),
           },
           devDependencies: {
             ...(starter.devDependencies ?? {}),
-            ...(generated.devDependencies ?? {}),
+            ...withoutPackages(generated.devDependencies, starterNames),
           },
         },
         null,

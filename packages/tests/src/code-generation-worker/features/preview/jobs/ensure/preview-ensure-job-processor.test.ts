@@ -356,6 +356,24 @@ describe('PreviewEnsureJobProcessor — install and dev server only when needed'
     expect(activeSession(world)?.packageJsonSha256).toBe(sha256(changedPackageJson));
   });
 
+  test('a changed vite.config.ts restarts the dev server once, before the probe, without an install', async () => {
+    const world = createPreviewTestWorld();
+    await seedReadyPreview(world);
+    const headRevisionId = await commitRevision(world, {
+      ...BASE_FILES,
+      'vite.config.ts': 'export default { base: "/" };',
+    });
+
+    await runEnsure(world, ensurePayload({ revisionId: headRevisionId }));
+
+    expect(world.sandboxGateway.commandsContaining(viteTemplate.installCommand)).toEqual([]);
+    const timeline = world.sandboxGateway.timeline;
+    const startIndex = timeline.indexOf(`start:${viteTemplate.startCommand}`);
+    expect(startIndex).toBeGreaterThan(-1);
+    expect(startIndex).toBeLessThan(timeline.findIndex((entry) => entry.includes('curl')));
+    expect(world.sandboxGateway.startedProcesses).toHaveLength(1);
+  });
+
   test('TP35 a failed install does not record the new package.json, so the next ensure installs again', async () => {
     const world = createPreviewTestWorld();
     seedProject(world);
@@ -401,6 +419,28 @@ describe('PreviewEnsureJobProcessor — reporting the probe result', () => {
     expect(world.legacyEvents).toContainEqual(
       expect.objectContaining({ type: 'sandbox_ready', codeGenerationId: 'cg-1', previewUrl })
     );
+  });
+
+  test('a page that answers 200 but does not build is not passing and gets a repair with the build error', async () => {
+    const world = createPreviewTestWorld();
+    const buildError = 'Cannot apply unknown utility class `border-border`';
+    world.sandboxGateway.scriptCommandResult('vite build', {
+      exitCode: 1,
+      stdout: buildError,
+      stderr: '',
+    });
+    seedProject(world);
+    const revisionId = await commitRevision(world, BASE_FILES);
+    const createTurn = seedTurn(world, { id: 'turn-create-1', kind: 'create', repairAttempt: 0 });
+
+    await runEnsure(world, ensurePayload({ revisionId, triggeredByTurnId: createTurn.id }));
+
+    expect(world.sessionRepository.revisionBuildStatuses.get(revisionId)).toBe('failing');
+    expect(eventsOfType(world, 'preview_failed')).toEqual([
+      expect.objectContaining({ willRepair: true }),
+    ]);
+    const repairJobs = JSON.stringify(world.codegenJobQueue);
+    expect(repairJobs).toContain('Cannot apply unknown utility class');
   });
 
   test('TP19 an unhealthy preview after an edit turn creates repair turn 1, enqueues codegen.repair with its job id and publishes willRepair true', async () => {

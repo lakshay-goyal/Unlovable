@@ -28,7 +28,7 @@ describe('buildFullAppFilesFromStarterAndGeneratedFiles', () => {
           path: 'package.json',
           content: JSON.stringify({
             name: 'pet-adoption',
-            dependencies: { react: '^19.0.0', 'lucide-react': '^0.500.0' },
+            dependencies: { react: '^18.0.0', 'lucide-react': '^0.500.0' },
           }),
         },
       ],
@@ -42,7 +42,7 @@ describe('buildFullAppFilesFromStarterAndGeneratedFiles', () => {
     expect(merged.name).toBe('pet-adoption');
     expect(merged.dependencies['react-dom']).toBe(starterPackage.dependencies['react-dom']);
     expect(merged.dependencies['lucide-react']).toBe('^0.500.0');
-    expect(merged.dependencies.react).toBe('^19.0.0');
+    expect(merged.dependencies.react).toBe(starterPackage.dependencies.react);
     expect(merged.devDependencies.vite).toBe(starterPackage.devDependencies.vite);
   });
 
@@ -120,5 +120,73 @@ describe('buildFullAppFilesFromStarterAndGeneratedFiles', () => {
     });
 
     expect(contentOf(result.files, 'package.json')).toBe(brokenPackageJson);
+  });
+
+  test('generated build config and lockfiles are ignored, so the starter setup keeps working', async () => {
+    const starterFiles = await readStarterFilesFor('reactjs');
+
+    const result = await buildFullAppFilesFromStarterAndGeneratedFiles({
+      techStack: 'reactjs',
+      generatedFiles: [
+        { path: 'vite.config.ts', content: 'export default {};\n' },
+        { path: 'tsconfig.app.json', content: '{}' },
+        { path: 'postcss.config.js', content: 'export default {};\n' },
+        { path: 'package-lock.json', content: '{}' },
+      ],
+    });
+
+    for (const path of ['vite.config.ts', 'tsconfig.app.json', 'package-lock.json']) {
+      expect(contentOf(result.files, path)).toBe(contentOf(starterFiles, path));
+    }
+    expect(contentOf(result.files, 'postcss.config.js')).toBeUndefined();
+  });
+
+  test('config files are kept for a stack without a starter', async () => {
+    const result = await buildFullAppFilesFromStarterAndGeneratedFiles({
+      techStack: 'react-native',
+      generatedFiles: [{ path: 'tsconfig.json', content: '{}' }],
+    });
+
+    expect(result.files).toEqual([{ path: 'tsconfig.json', content: '{}' }]);
+  });
+
+  test('imported packages missing from package.json are added; types, aliases and folders are not', async () => {
+    const result = await buildFullAppFilesFromStarterAndGeneratedFiles({
+      techStack: 'reactjs',
+      generatedFiles: [
+        {
+          path: 'src/lib/utils.ts',
+          content: [
+            "import { clsx } from 'clsx';",
+            "import { Slot } from '@radix-ui/react-slot/dist';",
+            "import type { Plan } from 'types-only-package';",
+            "import { Hero } from '@/components/hero';",
+            "import { Card } from 'components/card';",
+            "import { join } from 'node:path';",
+            'export const value: Plan = [clsx, Slot, Hero, Card, join];',
+          ].join('\n'),
+        },
+        { path: 'src/components/card.tsx', content: 'export const Card = () => null;\n' },
+      ],
+    });
+    const starter = JSON.parse(
+      contentOf(await readStarterFilesFor('reactjs'), 'package.json') ?? '{}'
+    ) as { dependencies: Record<string, string> };
+    const merged = JSON.parse(contentOf(result.files, 'package.json') ?? '{}') as typeof starter;
+
+    expect(merged.dependencies).toEqual({
+      ...starter.dependencies,
+      '@radix-ui/react-slot': 'latest',
+      clsx: 'latest',
+    });
+  });
+
+  test('a file that does not parse does not stop the merge', async () => {
+    const result = await buildFullAppFilesFromStarterAndGeneratedFiles({
+      techStack: 'reactjs',
+      generatedFiles: [{ path: 'src/App.tsx', content: 'export default function (' }],
+    });
+
+    expect(contentOf(result.files, 'src/App.tsx')).toBe('export default function (');
   });
 });

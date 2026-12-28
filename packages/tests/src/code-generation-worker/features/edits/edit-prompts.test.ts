@@ -50,8 +50,8 @@ function expectInOrder(text: string, parts: string[]): void {
 
 describe('edit prompts', () => {
   test('prompt versions and the repair system prompt reuse the edit rules', () => {
-    expect(EDIT_PROMPT_VERSION).toBe('edit@1');
-    expect(REPAIR_PROMPT_VERSION).toBe('repair@1');
+    expect(EDIT_PROMPT_VERSION).toBe('edit@2');
+    expect(REPAIR_PROMPT_VERSION).toBe('repair@2');
     expect(EDIT_SYSTEM_PROMPT.startsWith('You are the editing engine of an app builder.')).toBe(
       true
     );
