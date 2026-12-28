@@ -30,7 +30,7 @@
     "@repo/typescript-config": "*",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
-    "@types/bun": "latest",
+    "@types/bun": "1.4.5",
     "typescript": "5.9.2",
     "@repo/eslint-config": "workspace:*"
   },

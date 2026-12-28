@@ -42,7 +42,7 @@
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
         "@repo/typescript-config": "*",
-        "@types/bun": "latest",
+        "@types/bun": "1.4.5",
         "@types/cors": "^2.8.19",
         "@types/express": "^5.0.6",
         "typescript": "5.9.2",
@@ -66,7 +66,7 @@
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
         "@repo/typescript-config": "*",
-        "@types/bun": "latest",
+        "@types/bun": "1.4.5",
         "typescript": "5.9.2",
       },
       "peerDependencies": {
@@ -90,7 +90,7 @@
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
         "@repo/typescript-config": "*",
-        "@types/bun": "latest",
+        "@types/bun": "1.4.5",
         "typescript": "5.9.2",
       },
       "peerDependencies": {
@@ -160,7 +160,7 @@
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
         "@repo/typescript-config": "*",
-        "@types/bun": "latest",
+        "@types/bun": "1.4.5",
         "typescript": "5.9.2",
       },
       "peerDependencies": {
@@ -183,7 +183,7 @@
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
         "@repo/typescript-config": "*",
-        "@types/bun": "latest",
+        "@types/bun": "1.4.5",
         "typescript": "5.9.2",
       },
       "peerDependencies": {
@@ -290,7 +290,7 @@
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
         "@repo/typescript-config": "*",
-        "@types/bun": "latest",
+        "@types/bun": "1.4.5",
         "typescript": "5.9.2",
       },
       "peerDependencies": {
@@ -324,7 +324,7 @@
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
         "@repo/typescript-config": "*",
-        "@types/bun": "latest",
+        "@types/bun": "1.4.5",
         "typescript": "5.9.2",
       },
     },
@@ -355,7 +355,7 @@
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
         "@repo/typescript-config": "*",
-        "@types/bun": "latest",
+        "@types/bun": "1.4.5",
         "typescript": "5.9.2",
       },
     },
@@ -389,7 +389,7 @@
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
         "@repo/typescript-config": "*",
-        "@types/bun": "latest",
+        "@types/bun": "1.4.5",
         "typescript": "5.9.2",
       },
     },
@@ -404,7 +404,7 @@
       },
       "devDependencies": {
         "@repo/eslint-config": "workspace:*",
-        "@types/bun": "latest",
+        "@types/bun": "1.4.5",
         "@types/node": "^22.15.30",
         "typescript": "5.9.2",
       },
@@ -467,7 +467,7 @@
         "@aws-sdk/client-s3": "^3.1065.0",
         "@repo/eslint-config": "workspace:*",
         "@repo/typescript-config": "*",
-        "@types/bun": "latest",
+        "@types/bun": "1.4.5",
         "@types/express": "^5.0.6",
         "@types/pg": "^8.20.0",
         "diff": "8.0.4",
